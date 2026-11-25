@@ -1,5 +1,5 @@
 import { escrowHttp } from "../escrow-http.js";
-import { marketView, publicCommand, subnameView } from "../escrow-public.js";
+import { marketPage, marketView, publicCommand, subnameView } from "../escrow-public.js";
 import { STANDARD_POA_AUCTION_MS } from "../escrow-titles.js";
 // LOCAL TEST ENTRYPOINT ONLY. Not imported by the production Worker. Synthetic, never-funded identities.
 import { DurableObject } from "cloudflare:workers";
@@ -88,6 +88,7 @@ export class EscrowHarness extends DurableObject<TestEnv> {
     if(path==="capabilities"){const s=this.escrow.state(),freshness=await this.escrow.readiness(),capacity=this.escrow.capacity();return {enabled:this.uiEnabled,mock:true,paused:s.paused,held:s.paused||!!s.halt||freshness.held||!capacity.admissionOpen,holdReason:s.paused?"POA payments paused":s.halt??(!capacity.admissionOpen?"POA checkout temporarily at capacity; withdrawals remain open":freshness.reason),instantSettlement:this.escrow.instantSettlement(),capacity,address:policy.wallet,limits:{perTransaction:this.escrow.policy.perTx,daily:this.escrow.policy.daily},freshness,serverTime:this.net.now,registryId:this.engine.registryId};}
     if(path==="intent")return this.escrow.depositView(query.id!,query.txid);
     if(path==="subnames")return {items:subnameView(this.escrow.state(),query.parent,(l)=>this.escrow.isSubListingLive(l)),serverTime:this.net.now};
+    if(path==="market")return marketPage(this.escrow.state(),query,this.net.now,this.escrow.instantSettlement(),STANDARD_POA_AUCTION_MS);
     return {items:marketView(this.escrow.state(),path==="domain"?query.name:undefined,this.escrow.instantSettlement(),STANDARD_POA_AUCTION_MS),serverTime:this.net.now};
   }
   async escrowRead(path:string,query:Record<string,string>){return this.web(path,query);}
