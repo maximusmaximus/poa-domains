@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { sign, verify, createPublicKey, createPrivateKey } from "node:crypto";
 import { base58 } from "../../src/native-crypto.js";
 import { canonical } from "../../src/core.js";
+import { DOMAIN } from "../../src/auth.js";
+import { clearSQLiteSnapshot, SNAPSHOT_INTERVAL, SQLiteJournal } from "../sqlite-journal.js";
 import { COMPACTED_ADMISSION_LIMIT, COMPACTED_JOURNAL_LIMIT, COMPACT_KEEP_TAIL, COMPACT_TRIGGER_ROWS, Escrow, PILOT_ADMISSION_LIMIT, PILOT_JOURNAL_LIMIT, REVIEWED_CREDITS, SQLiteEscrowJournal, exportEscrow, invariant, nextEntry, recoveryReserve, replay, restoreEscrow, reviewedCredit } from "../escrow.js";
 import { accountView } from "../escrow-public.js";
 import { CHAIN, WorkerSecretSigner, digest, micros, decimal, txid, verifyCommand, verifyTransfer } from "../escrow-codec.js";
@@ -2566,4 +2568,105 @@ test("checkpoint-covered state folding bounds live State, preserves exact reconc
  assert.ok(j2.archive.getDeposit(d1.intent)?.tx===d1.id);
  assert.ok(j2.archive.getRequest(`${who(3)}:i-d1`)!==null);
  assert.equal(j2.archive.hasTxConflict(d1.id,d1.body.from,d1.body.nonce,d1.body.memo),true);
+});
+
+test("SQLiteJournal chunked verified snapshot restores cold starts in O(1), replays tail rows, heals tampered chunks, and rejects journal tampering",()=>{
+ const journalRows=new Map<number,string>();
+ let snapMeta:any=null;
+ const snapChunks=new Map<number,string>();
+ const wrap=(arr:any[])=>({toArray:()=>arr,one:()=>arr[0],[Symbol.iterator]:()=>arr[Symbol.iterator]()});
+ const storage={
+  transactionSync:<T>(fn:()=>T)=>fn(),
+  sql:{
+   exec(query:string,...args:any[]){
+    if(query.includes("DROP TABLE IF EXISTS registry_snapshot_meta")){snapMeta=null;snapChunks.clear();return wrap([]);}
+    if(query.includes("CREATE TABLE IF NOT EXISTS"))return wrap([]);
+    if(query.includes("FROM registry_snapshot_meta WHERE id=1"))return wrap(snapMeta?[snapMeta]:[]);
+    if(query.includes("FROM journal WHERE sequence = ?")){const r=journalRows.get(Number(args[0]));return wrap(r?[{record:r}]:[]);}
+    if(query.includes("FROM registry_snapshot_chunks ORDER BY chunk_index ASC")){
+     return wrap([...snapChunks.entries()].sort((a,b)=>a[0]-b[0]).map(([chunk_index,data])=>({chunk_index,data})));
+    }
+    if(query.includes("FROM journal WHERE sequence > ? ORDER BY sequence ASC")){
+     const after=Number(args[0]);
+     return wrap([...journalRows.entries()].filter(([s])=>s>after).sort((a,b)=>a[0]-b[0]).map(([sequence,record])=>({sequence,record})));
+    }
+    if(query.includes("DELETE FROM registry_snapshot_chunks")){snapChunks.clear();return wrap([]);}
+    if(query.includes("INSERT INTO registry_snapshot_chunks")){snapChunks.set(Number(args[0]),String(args[1]));return wrap([]);}
+    if(query.includes("INSERT OR REPLACE INTO registry_snapshot_meta")){
+     snapMeta={sequence:Number(args[0]),journal_head:String(args[1]),policy_hash:String(args[2]),state_hash:String(args[3]),chunk_count:Number(args[4])};
+     return wrap([]);
+    }
+    if(query.includes("INSERT INTO journal")){journalRows.set(Number(args[0]),String(args[1]));return wrap([]);}
+    throw new Error("unexpected sql: "+query);
+   },
+  },
+ } as unknown as DurableObjectStorage;
+
+ const cfg=mainnetConfig(who(1),who(2),[who(3),who(4),who(5)]);
+ let now=1795800000;
+ const clock={now:()=>now};
+ const e1=new Engine(cfg,clock);
+ const j1=new SQLiteJournal(storage,e1,1024);
+ e1.attach(j1);
+ assert.equal(j1.loadedFromSnapshot,false);
+
+ // Commit SNAPSHOT_INTERVAL + 3 intents so onCommitted writes a multi-chunk snapshot at seq=SNAPSHOT_INTERVAL and leaves 3 tail rows.
+ for(let i=0;i<SNAPSHOT_INTERVAL+3;i++){
+  now++;
+  const body={
+   domain:DOMAIN,revision:cfg.revision,chainId:cfg.chainId,genesisHash:cfg.genesisHash,
+   registryId:e1.registryId,policyHash:e1.policyHash,normalizationHash:cfg.normalizationHash,
+   signer:who(2),coSigners:[],requestId:`snap-req-${i}`,nonce:e1.nextNonce(who(2)),
+   notBefore:now-60,deadline:now+3600,maxTotal:"0",maxNetworkFee:"0",
+   action:"issueTreasuryInventory",params:{name:`snapdom${i}`},
+  };
+  e1.submit(signBody(body,[key(2)]));
+ }
+ assert.ok(snapMeta && Number(snapMeta.sequence)===SNAPSHOT_INTERVAL,"periodic snapshot written at SNAPSHOT_INTERVAL");
+ assert.ok(snapChunks.size>1,"snapshot spans multiple chunks");
+
+ // Cold start loads verified snapshot and replays ONLY the 3 tail rows.
+ const e2=new Engine(cfg,clock);
+ const j2=new SQLiteJournal(storage,e2,1024);
+ assert.equal(j2.loadedFromSnapshot,true);
+ assert.equal(j2.replayedRows,3);
+ assert.equal(e2.stateHash(),e1.stateHash());
+ assert.deepEqual(e2.history(),e1.history());
+
+ // Tampered snapshot chunk fails SHA-256 verification, falls back to full genesis replay, and heals snapshot.
+ const origChunk=snapChunks.get(0)!;
+ const mutatedChunk=origChunk.replace(cfg.revision,"tampered-rev");
+ assert.notEqual(mutatedChunk,origChunk);
+ snapChunks.set(0,mutatedChunk);
+ const e3=new Engine(cfg,clock);
+ const j3=new SQLiteJournal(storage,e3,1024);
+ assert.equal(j3.loadedFromSnapshot,false);
+ assert.equal(j3.replayedRows,SNAPSHOT_INTERVAL+3);
+ assert.equal(e3.stateHash(),e1.stateHash());
+ assert.equal(Number((snapMeta as any).sequence),SNAPSHOT_INTERVAL+3,"healed snapshot advances to latest tip");
+
+ // Next cold start after heal replays 0 rows!
+ const e4=new Engine(cfg,clock);
+ const j4=new SQLiteJournal(storage,e4,1024);
+ assert.equal(j4.loadedFromSnapshot,true);
+ assert.equal(j4.replayedRows,0);
+ assert.equal(e4.stateHash(),e1.stateHash());
+
+ // Missing chunk index / wrong policy hash / missing anchor all safely fall back to genesis replay.
+ (snapMeta as any).policy_hash="0".repeat(64);
+ const e5=new Engine(cfg,clock);
+ assert.equal(new SQLiteJournal(storage,e5,1024).loadedFromSnapshot,false);
+ assert.equal(e5.stateHash(),e1.stateHash());
+
+ // Tampered anchor journal row fails closed with JOURNAL_CORRUPT even when snapshot exists.
+ const tipSeq=SNAPSHOT_INTERVAL+3;
+ const origTip=journalRows.get(tipSeq)!;
+ journalRows.set(tipSeq,origTip.replace("snapdom27","evil27"));
+ assert.throws(()=>new SQLiteJournal(storage,new Engine(cfg,clock),1024),/JOURNAL_CORRUPT/);
+ journalRows.set(tipSeq,origTip);
+
+ // clearSQLiteSnapshot drops snapshot tables cleanly (used by restoreBackup).
+ clearSQLiteSnapshot(storage);
+ assert.equal(snapMeta,null);
+ assert.equal(snapChunks.size,0);
 });

@@ -184,3 +184,61 @@ test("validly checksummed duplicate journal sequence is still rejected by replay
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("Engine.replayBatch and restoreVerifiedSnapshot preserve exact stateHash, history, and reject tampering", () => {
+  const c = setup();
+  const commits: import("../src/engine.js").Commit[] = [];
+  let committedCallbacks = 0;
+  c.e.attach({
+    append(commit) {
+      commits.push(structuredClone(commit));
+    },
+    onCommitted(commit) {
+      committedCallbacks++;
+      if (commit.sequence === 2) throw new Error("non-fatal snapshot cache error");
+    },
+    close() {},
+  });
+  c.win();
+  c.send("setPrimaryName", { name: "alpha" }, c.alice);
+  // Include a business-rejected intent so cloneState rollback path is exercised in batch replay.
+  assert.equal(c.send("transfer", { ...c.vp("alpha"), recipient: c.bob.id }, c.bob).status, "rejected");
+  assert.equal(committedCallbacks, commits.length);
+
+  // Batch replay matches exact stateHash, snapshot, and derived history.
+  const batched = new Engine(c.config, c.clock);
+  batched.replayBatch([]);
+  assert.equal(batched.sequence, 0);
+  batched.replayBatch(commits);
+  assert.equal(batched.stateHash(), c.e.stateHash());
+  assert.deepEqual(batched.snapshot(), c.e.snapshot());
+  assert.deepEqual(batched.history(), c.e.history());
+
+  // Tampered final stateHash fails closed in replayBatch.
+  const badTail = structuredClone(commits);
+  badTail[badTail.length - 1]!.stateHash = "0".repeat(64);
+  assert.throws(() => new Engine(c.config, c.clock).replayBatch(badTail), /REPLAY_MISMATCH/);
+
+  // restoreVerifiedSnapshot restores state + history cleanly and rejects tampering / bad order.
+  const snapRestored = new Engine(c.config, c.clock);
+  snapRestored.restoreVerifiedSnapshot(c.e.snapshot(), c.e.history(), c.e.stateHash());
+  assert.equal(snapRestored.stateHash(), c.e.stateHash());
+  assert.deepEqual(snapRestored.history(), c.e.history());
+  assert.throws(
+    () => snapRestored.restoreVerifiedSnapshot(c.e.snapshot(), c.e.history(), c.e.stateHash()),
+    /REPLAY_ORDER/,
+  );
+
+  const tamperedState = c.e.snapshot();
+  tamperedState.time += 1;
+  assert.throws(
+    () => new Engine(c.config, c.clock).restoreVerifiedSnapshot(tamperedState, c.e.history(), c.e.stateHash()),
+    /REPLAY_MISMATCH/,
+  );
+  const badRev = c.e.snapshot();
+  badRev.revision = "wrong";
+  assert.throws(
+    () => new Engine(c.config, c.clock).restoreVerifiedSnapshot(badRev, c.e.history(), c.e.stateHash()),
+    /REPLAY_MISMATCH/,
+  );
+});
