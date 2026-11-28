@@ -1,6 +1,6 @@
-import { copyText, createCopyIconSvg } from "./ui-copy.js?v=b5427e5f8ba1";
-import { endpointBase } from "./ui-core.js?v=b5427e5f8ba1";
-import { ui } from "./ui-state.js?v=b5427e5f8ba1";
+import { copyText, createCopyIconSvg } from "./ui-copy.js?v=dd58a38be90e";
+import { endpointBase } from "./ui-core.js?v=dd58a38be90e";
+import { ui } from "./ui-state.js?v=dd58a38be90e";
 
 const CSS_HREF = "./maintenance.css?v=0ed9c2b4eb87";
 const RECOVERY_MS = 8000;
