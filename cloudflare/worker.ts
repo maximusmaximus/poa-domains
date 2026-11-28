@@ -5,18 +5,7 @@ import { handleFeedbackCaptcha, handleFeedbackChallenge, handleFeedbackSubmit } 
 import { handleTermsAgree, handleTermsInfo, handleTermsStatus } from "./terms.js";
 import { UI_SECURITY, secureUiResponse } from "../src/ui-policy.js";
 import { discoveryDocument } from "../src/discovery.js";
-import {
-  AGENT_LINK_HEADER,
-  agentReadinessDocument,
-  buildDomainMarkdownFromState,
-  buildOwnerMarkdownFromState,
-  estimateMarkdownTokens,
-  extractPublicDomainNames,
-  prefersMarkdown,
-  renderHomeMarkdown,
-  renderSitemapXml,
-  renderTermsMarkdown,
-} from "../src/agent-readiness.js";
+import { handleAgentReadinessStatic, handleNegotiablePage, readEscrowSnapshot } from "./agent-readiness-http.js";
 import {mcpHttp} from "./mcp-http.js";
 import { correlationId, errorReply, envelopeResponse } from '../src/errors.js';
 import { escrowHttp } from "./escrow-http.js";
@@ -152,18 +141,12 @@ const gateway = {
 
       const discovery=discoveryDocument(u.pathname);
       if(discovery){if(request.method!=="GET"&&request.method!=="HEAD")return fail(405,{code:"METHOD_NOT_ALLOWED"});return new Response(request.method==="HEAD"?null:discovery.text,{headers:{...SECURITY,"content-type":discovery.type,"access-control-allow-origin":"*"}});}
-      const readiness=agentReadinessDocument(u.pathname);
-      if(readiness){if(request.method!=="GET"&&request.method!=="HEAD")return fail(405,{code:"METHOD_NOT_ALLOWED"});return new Response(request.method==="HEAD"?null:readiness.text,{headers:{...SECURITY,"content-type":readiness.type,"access-control-allow-origin":"*",...(u.pathname==="/auth.md"?{link:AGENT_LINK_HEADER}:{})}});}
-      if(u.pathname==="/sitemap.xml"){
-        if(request.method!=="GET"&&request.method!=="HEAD")return fail(405,{code:"METHOD_NOT_ALLOWED"});
-        let names:string[]=[];
-        try{
-          const reply=await env.REGISTRY.getByName(SINGLETON).handle({method:"GET",path:"/v1/state",query:{},requestId});
-          if(reply.status===200)names=extractPublicDomainNames(JSON.parse(reply.jsonText));
-        }catch{/* Fail closed to canonical core URLs only. */}
-        const xml=renderSitemapXml(names);
-        return new Response(request.method==="HEAD"?null:xml,{headers:{...SECURITY,"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300","access-control-allow-origin":"*"}});
-      }
+      const readPublicState = async () => {
+        const reply = await env.REGISTRY.getByName(SINGLETON).handle({ method: "GET", path: "/v1/state", query: {}, requestId });
+        return reply.status === 200 ? JSON.parse(reply.jsonText) : null;
+      };
+      const agentStatic = await handleAgentReadinessStatic(request, u, { security: SECURITY, fail, readState: readPublicState });
+      if (agentStatic) return agentStatic;
       if(u.pathname === "/v1/search-log") return searchLog(request,env);
       if(u.pathname === "/v1/media/upload") return handleMediaUpload(request,env);
       // GET/HEAD /v1/media/domain/:name
@@ -219,85 +202,24 @@ const gateway = {
 
       if (u.pathname !== "/healthz" && !u.pathname.startsWith("/v1/")) {
         if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
-        const wantMarkdown = prefersMarkdown(request.headers.get("accept"));
-        const markdownReply = (md: string) =>
-          new Response(request.method === "HEAD" ? null : md, {
-            status: 200,
-            headers: {
-              ...SECURITY,
-              "content-type": "text/markdown; charset=utf-8",
-              vary: "Accept",
-              "x-markdown-tokens": String(estimateMarkdownTokens(md)),
-              link: AGENT_LINK_HEADER,
-              "access-control-allow-origin": "*",
-            },
-          });
-        if (u.pathname === "/" || u.pathname === "/terms") {
-          if (wantMarkdown) return markdownReply(u.pathname === "/" ? renderHomeMarkdown() : renderTermsMarkdown());
-          const assetRes = await env.ASSETS.fetch(request);
-          const headers = new Headers(assetRes.headers);
-          headers.set("link", AGENT_LINK_HEADER);
-          headers.set("vary", "Accept");
-          headers.set("cache-control", "no-cache, no-store, must-revalidate");
-          return new Response(request.method === "HEAD" ? null : assetRes.body, {
-            status: assetRes.status,
-            statusText: assetRes.statusText,
-            headers,
-          });
-        }
-        // Deep links: return Markdown when explicitly requested, else SPA shell at 200 without following Assets redirects to "/".
-        const deepMatch = /^\/(d|p)\/([^/]+)\/?$/.exec(u.pathname);
-        if (deepMatch) {
-          if (wantMarkdown) {
-            let segment = deepMatch[2]!;
-            try { segment = decodeURIComponent(segment); } catch {}
-            let statePayload: any = null;
-            let nameLookup: { status?: number; body?: any } | null = null;
-            let escrowData: { market?: any[]; subnames?: any[] } | null = null;
-            try {
-              const stub = env.REGISTRY.getByName(SINGLETON);
-              try {
-                const stateReply = await stub.handle({ method: "GET", path: "/v1/state", query: {}, requestId });
-                if (stateReply.status === 200) statePayload = JSON.parse(stateReply.jsonText);
-              } catch {}
-              try {
-                const nameReply = await stub.handle({ method: "GET", path: "/v1/names/" + encodeURIComponent(segment), query: {}, requestId });
-                nameLookup = { status: nameReply.status, body: JSON.parse(nameReply.jsonText) };
-              } catch {}
-              if (String(env.POA_ESCROW_ENABLED) === "true") {
-                try {
-                  const [mRes, sRes] = await Promise.all([
-                    escrowHttp(new Request(new URL("/v1/escrow/market", u.origin), { method: "GET" }), env, () => stub),
-                    deepMatch[1] === "d"
-                      ? escrowHttp(new Request(new URL("/v1/escrow/subnames?parent=" + encodeURIComponent(segment), u.origin), { method: "GET" }), env, () => stub)
-                      : Promise.resolve(null),
-                  ]);
-                  const mJson: any = mRes.status === 200 ? await mRes.json() : null;
-                  const sJson: any = sRes && sRes.status === 200 ? await sRes.json() : null;
-                  escrowData = {
-                    market: Array.isArray(mJson?.items) ? mJson.items : Array.isArray(mJson) ? mJson : [],
-                    subnames: Array.isArray(sJson?.items) ? sJson.items : Array.isArray(sJson) ? sJson : [],
-                  };
-                } catch {}
-              }
-            } catch {}
-            const md = deepMatch[1] === "d"
-              ? buildDomainMarkdownFromState(segment, statePayload, nameLookup, escrowData)
-              : buildOwnerMarkdownFromState(segment, statePayload, nameLookup, escrowData);
-            return markdownReply(md);
-          }
-          let shell = await env.ASSETS.fetch(new Request(new URL("/", u.origin), { method: "GET" }));
-          if (shell.status >= 300 && shell.status < 400) {
-            const loc = shell.headers.get("Location");
-            if (loc) shell = await env.ASSETS.fetch(new Request(new URL(loc, u.origin), { method: "GET" }));
-          }
-          const headers = new Headers(shell.headers);
-          headers.set("cache-control", "no-cache, no-store, must-revalidate");
-          headers.set("link", AGENT_LINK_HEADER);
-          headers.set("vary", "Accept");
-          return new Response(request.method === "HEAD" ? null : shell.body, { status: 200, headers });
-        }
-        return env.ASSETS.fetch(request);
+        const pageRes = await handleNegotiablePage(request, u, {
+          security: SECURITY,
+          fetchAsset: (req) => env.ASSETS.fetch(req),
+          readState: readPublicState,
+          readName: async (encoded) => {
+            const reply = await env.REGISTRY.getByName(SINGLETON).handle({ method: "GET", path: "/v1/names/" + encoded, query: {}, requestId });
+            return { status: reply.status, body: JSON.parse(reply.jsonText) };
+          },
+          readEscrow: (segment, kind) =>
+            readEscrowSnapshot(
+              String(env.POA_ESCROW_ENABLED) === "true",
+              u.origin,
+              segment,
+              kind,
+              (req) => escrowHttp(req, env, () => env.REGISTRY.getByName(SINGLETON)),
+            ),
+        });
+        return pageRes ?? env.ASSETS.fetch(request);
       }
       if (u.pathname.startsWith("/v1/escrow/")) {
         const part=u.pathname.slice("/v1/escrow/".length);

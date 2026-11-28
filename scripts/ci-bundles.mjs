@@ -22,3 +22,5 @@ await build({entryPoints:[resolve("cloudflare/feedback.ts")],bundle:true,platfor
 await build({entryPoints:[resolve("cloudflare/terms.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",outfile:resolve("dist/terms.mjs")});
 
 await build({entryPoints:[resolve("cloudflare/profiles-storage.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",outfile:resolve("dist/profiles-storage.mjs")});
+
+await build({entryPoints:[resolve("cloudflare/agent-readiness-http.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",alias:{"#poa-unicode-data":resolve("cloudflare/unicode-data.ts")},loader:{".txt":"text"},outfile:resolve("dist/agent-readiness-http.mjs")});

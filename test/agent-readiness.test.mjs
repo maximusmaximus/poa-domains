@@ -24,6 +24,11 @@ import { mcpToolsDocument } from "../dist/src/discovery.js";
 import { TERMS_HASH, TERMS_VERSION } from "../dist/src/terms.js";
 import { UI_SECURITY } from "../dist/src/ui-policy.js";
 import { startReferenceServer } from "../dist/src/reference-server.js";
+import {
+  handleAgentReadinessStatic,
+  handleNegotiablePage,
+  readEscrowSnapshot,
+} from "../dist/agent-readiness-http.mjs";
 import { auditedEngine } from "./fixtures/audited-engine.mjs";
 
 test("robots.txt, api-catalog, MCP server card, agent skills index with SHA-256 digests, and auth.md conform to specs", () => {
@@ -351,3 +356,155 @@ test("Node reference server serves all agent-readiness docs, dynamic sitemap, Li
     await srv.close();
   }
 });
+
+test("Cloudflare Worker agent-readiness HTTP adapter covers static docs, sitemap fallback, Markdown, HTML redirects, and escrow snapshots", async () => {
+  const security = { "cache-control": "no-store", ...UI_SECURITY };
+  const fail = (status, body) => Response.json(body, { status });
+  const ownerA = "poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf";
+  const sampleState = {
+    state: {
+      primaryNames: { [ownerA]: "alpha" },
+      names: { alpha: { name: "alpha", activeId: "a".repeat(64) } },
+      deeds: { ["a".repeat(64)]: { id: "a".repeat(64), name: "alpha", owner: ownerA, parentId: null, version: 1, retired: false } },
+    },
+  };
+
+  // Static docs: GET, HEAD, 405, auth.md Link header, and non-matching path -> null
+  assert.equal(
+    await handleAgentReadinessStatic(new Request("https://poadomains.link/unrelated"), new URL("https://poadomains.link/unrelated"), {
+      security,
+      fail,
+      readState: async () => sampleState,
+    }),
+    null,
+  );
+  const robots = await handleAgentReadinessStatic(new Request("https://poadomains.link/robots.txt"), new URL("https://poadomains.link/robots.txt"), {
+    security,
+    fail,
+    readState: async () => sampleState,
+  });
+  assert.equal(robots.status, 200);
+  assert.match(await robots.text(), /Content-Signal/);
+  const headAuth = await handleAgentReadinessStatic(new Request("https://poadomains.link/auth.md", { method: "HEAD" }), new URL("https://poadomains.link/auth.md"), {
+    security,
+    fail,
+    readState: async () => sampleState,
+  });
+  assert.equal(headAuth.status, 200);
+  assert.equal(headAuth.headers.get("link"), AGENT_LINK_HEADER);
+  assert.equal(await headAuth.text(), "");
+  const postRobots = await handleAgentReadinessStatic(new Request("https://poadomains.link/robots.txt", { method: "POST" }), new URL("https://poadomains.link/robots.txt"), {
+    security,
+    fail,
+    readState: async () => sampleState,
+  });
+  assert.equal(postRobots.status, 405);
+
+  // Sitemap: GET with live names, HEAD, POST 405, and fail-closed on state error
+  const smOk = await handleAgentReadinessStatic(new Request("https://poadomains.link/sitemap.xml"), new URL("https://poadomains.link/sitemap.xml"), {
+    security,
+    fail,
+    readState: async () => sampleState,
+  });
+  assert.ok((await smOk.text()).includes("/d/alpha"));
+  const smHead = await handleAgentReadinessStatic(new Request("https://poadomains.link/sitemap.xml", { method: "HEAD" }), new URL("https://poadomains.link/sitemap.xml"), {
+    security,
+    fail,
+    readState: async () => { throw Error("DO_DOWN"); },
+  });
+  assert.equal(smHead.status, 200);
+  assert.equal(await smHead.text(), "");
+  const smFallback = await handleAgentReadinessStatic(new Request("https://poadomains.link/sitemap.xml"), new URL("https://poadomains.link/sitemap.xml"), {
+    security,
+    fail,
+    readState: async () => { throw Error("DO_DOWN"); },
+  });
+  assert.ok((await smFallback.text()).includes("<loc>https://poadomains.link/</loc>"));
+  assert.equal(
+    (await handleAgentReadinessStatic(new Request("https://poadomains.link/sitemap.xml", { method: "POST" }), new URL("https://poadomains.link/sitemap.xml"), {
+      security,
+      fail,
+      readState: async () => sampleState,
+    })).status,
+    405,
+  );
+
+  // Escrow snapshot helper: disabled, array payload, { items } payload, non-200, and owner kind ("p")
+  assert.equal(await readEscrowSnapshot(false, "https://poadomains.link", "alpha", "d", async () => { throw Error("unused"); }), null);
+  const snapItems = await readEscrowSnapshot(true, "https://poadomains.link", "alpha", "d", async (req) =>
+    req.url.includes("subnames")
+      ? Response.json({ items: [{ parent: "alpha", status: "OPEN", price: "10.000000", seller: ownerA }] })
+      : Response.json([{ name: "alpha", kind: "fixed", status: "OPEN", price: "99.000000", seller: ownerA }]),
+  );
+  assert.equal(snapItems.market.length, 1);
+  assert.equal(snapItems.subnames.length, 1);
+  const snapOwner = await readEscrowSnapshot(true, "https://poadomains.link", ownerA, "p", async () =>
+    Response.json({ notItems: true }, { status: 503 }),
+  );
+  assert.deepEqual(snapOwner, { market: [], subnames: [] });
+  const snapObj = await readEscrowSnapshot(true, "https://poadomains.link", ownerA, "p", async () =>
+    Response.json({ other: 1 }),
+  );
+  assert.deepEqual(snapObj, { market: [], subnames: [] });
+
+  // Negotiable pages: non-matching path -> null, / and /terms HTML+Markdown+HEAD
+  const baseDeps = {
+    security,
+    fetchAsset: async () => new Response("<html>ok</html>", { headers: { "content-type": "text/html" } }),
+    readState: async () => sampleState,
+    readName: async () => ({ status: 200, body: { deed: sampleState.state.deeds["a".repeat(64)] } }),
+    readEscrow: async () => snapItems,
+  };
+  assert.equal(await handleNegotiablePage(new Request("https://poadomains.link/app.js"), new URL("https://poadomains.link/app.js"), baseDeps), null);
+  const homeHtml = await handleNegotiablePage(new Request("https://poadomains.link/"), new URL("https://poadomains.link/"), baseDeps);
+  assert.equal(homeHtml.headers.get("link"), AGENT_LINK_HEADER);
+  assert.equal(homeHtml.headers.get("vary"), "Accept");
+  const headHomeHtml = await handleNegotiablePage(new Request("https://poadomains.link/", { method: "HEAD" }), new URL("https://poadomains.link/"), baseDeps);
+  assert.equal(await headHomeHtml.text(), "");
+  const homeMd = await handleNegotiablePage(new Request("https://poadomains.link/", { headers: { accept: "text/markdown" } }), new URL("https://poadomains.link/"), baseDeps);
+  assert.match(await homeMd.text(), /^# PoA Domains/m);
+  const termsMd = await handleNegotiablePage(new Request("https://poadomains.link/terms", { method: "HEAD", headers: { accept: "text/markdown" } }), new URL("https://poadomains.link/terms"), baseDeps);
+  assert.equal(await termsMd.text(), "");
+
+  // Deep links: Markdown (/d/<name>, /p/<owner>, malformed %ZZ, failing backends) + HTML (direct & 307 redirect & HEAD)
+  const dMd = await handleNegotiablePage(new Request("https://poadomains.link/d/alpha", { headers: { accept: "text/markdown" } }), new URL("https://poadomains.link/d/alpha"), baseDeps);
+  const dMdText = await dMd.text();
+  assert.match(dMdText, /POA Fixed-Price Sale \(OPEN\) — `99\.000000 POA`/);
+  assert.match(dMdText, /Subdomain registration open.*10\.000000 POA/);
+  const pMd = await handleNegotiablePage(new Request(`https://poadomains.link/p/${ownerA}`, { headers: { accept: "text/markdown" } }), new URL(`https://poadomains.link/p/${ownerA}`), baseDeps);
+  assert.match(await pMd.text(), /Public Held Domains \(1\)/);
+  const failDeps = {
+    ...baseDeps,
+    readState: async () => { throw Error("boom"); },
+    readName: async () => { throw Error("boom"); },
+    readEscrow: async () => { throw Error("boom"); },
+  };
+  const badPct = await handleNegotiablePage(new Request("https://poadomains.link/d/%E0%A4%A", { headers: { accept: "text/markdown" } }), new URL("https://poadomains.link/d/%E0%A4%A"), failDeps);
+  assert.equal(badPct.status, 200);
+  const noEscrowDeps = { ...baseDeps, readEscrow: undefined };
+  const pNoEscrow = await handleNegotiablePage(new Request("https://poadomains.link/p/alpha", { headers: { accept: "text/markdown" } }), new URL("https://poadomains.link/p/alpha"), noEscrowDeps);
+  assert.equal(pNoEscrow.status, 200);
+
+  let redirectOnce = true;
+  const redirectDeps = {
+    ...baseDeps,
+    fetchAsset: async () => {
+      if (redirectOnce) {
+        redirectOnce = false;
+        return new Response(null, { status: 307, headers: { Location: "/index.html" } });
+      }
+      return new Response("<html>redirected shell</html>", { headers: { "content-type": "text/html" } });
+    },
+  };
+  const dHtml = await handleNegotiablePage(new Request("https://poadomains.link/d/alpha"), new URL("https://poadomains.link/d/alpha"), redirectDeps);
+  assert.equal(dHtml.status, 200);
+  assert.equal(await dHtml.text(), "<html>redirected shell</html>");
+  assert.equal(dHtml.headers.get("link"), AGENT_LINK_HEADER);
+  const dHtmlHead = await handleNegotiablePage(new Request("https://poadomains.link/d/alpha", { method: "HEAD" }), new URL("https://poadomains.link/d/alpha"), {
+    ...baseDeps,
+    fetchAsset: async () => new Response(null, { status: 302 }),
+  });
+  assert.equal(dHtmlHead.status, 200);
+  assert.equal(await dHtmlHead.text(), "");
+});
+
