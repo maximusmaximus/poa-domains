@@ -90,17 +90,17 @@ export class SQLiteJournal implements Persistence {
           anchor.checksum === meta.journal_head &&
           anchor.commit.stateHash === meta.state_hash &&
           anchor.checksum === hash("journal-record/v1", [anchor.previous, anchor.commit]),
-        "SNAPSHOT_ANCHOR",
+        "REPLAY_MISMATCH",
       );
       const chunks = sql
         .exec<{ chunk_index: number; data: string }>(
           "SELECT chunk_index, data FROM registry_snapshot_chunks ORDER BY chunk_index ASC",
         )
         .toArray();
-      need(chunks.length === Number(meta.chunk_count), "SNAPSHOT_CHUNKS");
+      need(chunks.length === Number(meta.chunk_count), "REPLAY_MISMATCH");
       let raw = "";
       for (let i = 0; i < chunks.length; i++) {
-        need(Number(chunks[i]!.chunk_index) === i, "SNAPSHOT_CHUNKS");
+        need(Number(chunks[i]!.chunk_index) === i, "REPLAY_MISMATCH");
         raw += String(chunks[i]!.data);
       }
       const parsed = JSON.parse(raw) as { state: State; history: RegistryHistoryEntry[] };
