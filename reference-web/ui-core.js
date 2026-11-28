@@ -1,10 +1,10 @@
-import { createPoaCopyButton, decorateEmojiButton } from "./ui-copy.js?v=ada8c39c703f";
-import { buildOwnershipIndex, domainPath, hasPoaSiteActions, isPoaAddress, ownershipConflict, poascanAddressUrl, primaryNameForOwner, safeObject, shortenPoaAddress } from "./shared.js?v=ada8c39c703f";
-import { ui } from "./ui-state.js?v=ada8c39c703f";
+import { createPoaCopyButton, decorateEmojiButton } from "./ui-copy.js?v=8246f30c5166";
+import { buildOwnershipIndex, domainPath, hasPoaSiteActions, isPoaAddress, ownershipConflict, poascanAddressUrl, primaryNameForOwner, safeObject, shortenPoaAddress } from "./shared.js?v=8246f30c5166";
+import { ui } from "./ui-state.js?v=8246f30c5166";
 let addressNav = null;
 export function registerAddressNav(nav) { addressNav = nav; }
 export const el = (id) => document.getElementById(id);
-export async function json(url, { timeoutMs = 20000 } = {}) {
+export async function json(url, { timeoutMs = 35000 } = {}) {
  const response = await fetch(url, {
  method: "GET",
  credentials: "omit",

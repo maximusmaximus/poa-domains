@@ -1,5 +1,5 @@
-import { el, endpointBase } from "./ui-core.js?v=ada8c39c703f";
-import { ui } from "./ui-state.js?v=ada8c39c703f";
+import { el, endpointBase } from "./ui-core.js?v=8246f30c5166";
+import { ui } from "./ui-state.js?v=8246f30c5166";
 let lastQuery="",lastAt=0,queue=Promise.resolve();
 // Only explicit Check/Enter/idea selections call this. Typing, URL restoration and polls do not.
 export function logSubmittedSearch(raw){const query=String(raw??"").trim();if(!query)return;const now=Date.now();if(query===lastQuery&&now-lastAt<1000)return;lastQuery=query;lastAt=now;
