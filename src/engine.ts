@@ -73,6 +73,7 @@ export interface Commit {
 }
 export interface Persistence {
   append(commit: Commit): void;
+  onCommitted?(commit: Commit): void;
   close(): void;
 }
 export interface AdmissionPolicy {
@@ -344,6 +345,45 @@ export class Engine {
       "REPLAY_MISMATCH",
     );
   }
+  /** Batch replay verifies every signature, guard, economic transition, and final stateHash without O(N^2) per-row full-state hashing. */
+  replayBatch(commits: readonly Commit[]): void {
+    need(!this.storage, "STORAGE");
+    if (!commits.length) return;
+    for (const commit of commits) {
+      need(
+        commit.sequence === this.state.sequence + 1 &&
+          commit.time >= this.state.time,
+        "REPLAY_ORDER",
+      );
+      const r = this.execute(commit.packet, integer(commit.time), true);
+      need(r.sequence === commit.sequence, "REPLAY_MISMATCH");
+    }
+    this.assertInvariants(this.state);
+    need(
+      this.stateHash() === commits[commits.length - 1]!.stateHash,
+      "REPLAY_MISMATCH",
+    );
+  }
+  /** Restores a cached snapshot only after cryptographic SHA-256 verification against a journal-committed stateHash. */
+  restoreVerifiedSnapshot(
+    state: State,
+    history: RegistryHistoryEntry[],
+    expectedStateHash: string,
+  ): void {
+    need(!this.storage, "STORAGE");
+    need(this.state.sequence === 0, "REPLAY_ORDER");
+    need(
+      state.revision === this.config.revision &&
+        state.configHash === this.policyHash &&
+        Array.isArray(history),
+      "REPLAY_MISMATCH",
+    );
+    this.assertInvariants(state);
+    need(hash("local-state/v1", state) === expectedStateHash, "REPLAY_MISMATCH");
+    this.state = state;
+    this.historyLog = history;
+    this.ownershipKeys.clear();
+  }
   submit(packet: unknown): Receipt {
     this.admit(packet);
     return this.execute(packet, integer(this.clock.now()));
@@ -419,7 +459,26 @@ export class Engine {
     }
     return null;
   }
-  private execute(value: unknown, time: number): Receipt {
+  private cloneState(s: State): State {
+    return {
+      revision: s.revision,
+      configHash: s.configHash,
+      sequence: s.sequence,
+      time: s.time,
+      names: structuredClone(s.names),
+      deeds: structuredClone(s.deeds),
+      auctions: structuredClone(s.auctions),
+      offers: structuredClone(s.offers),
+      balances: structuredClone(s.balances),
+      credits: structuredClone(s.credits),
+      nonces: { ...s.nonces },
+      receipts: { ...s.receipts },
+      requests: { ...s.requests },
+      bids: structuredClone(s.bids),
+      ...(s.primaryNames ? { primaryNames: { ...s.primaryNames } } : {}),
+    };
+  }
+  private execute(value: unknown, time: number, batch = false): Receipt {
     need(!this.stopped, "ENGINE_STOPPED");
     const packet = structuredClone(authenticate(value));
     const b = packet.body;
@@ -444,7 +503,7 @@ export class Engine {
     need(b.nonce < Number.MAX_SAFE_INTEGER, "NONCE_OVERFLOW");
     need(time >= this.state.time, "CLOCK_BACKWARD");
     need(this.state.sequence < Number.MAX_SAFE_INTEGER, "SEQUENCE_OVERFLOW");
-    let next = structuredClone(this.state);
+    let next = this.cloneState(this.state);
     next.time = time;
     let result: any = null,
       code = "OK",
@@ -470,14 +529,14 @@ export class Engine {
         ],
       );
       result = this.apply(next, b, id, time);
-      this.assertInvariants(next);
+      if (!batch) this.assertInvariants(next);
     } catch (e) {
       if (!(e instanceof Fault)) throw e;
       // Business rejections consume only replay bookkeeping. Economic state rolls back.
       code = e.code;
       result = null;
       status = "rejected";
-      next = structuredClone(this.state);
+      next = this.cloneState(this.state);
       next.time = time;
     }
     next.sequence++;
@@ -494,22 +553,31 @@ export class Engine {
     };
     next.receipts[id] = receipt;
     next.requests[requestKey] = id;
-    this.assertInvariants(next);
-    try {
-      this.storage?.append({
+    if (!batch) this.assertInvariants(next);
+    let committed: Commit | null = null;
+    if (this.storage) {
+      committed = {
         packet,
         time,
         sequence: next.sequence,
         stateHash: hash("local-state/v1", next),
-      });
-    } catch {
-      this.stopped = true;
-      throw new Fault("DURABILITY_UNKNOWN_RESTART_AND_QUERY");
+      };
+      try {
+        this.storage.append(committed);
+      } catch {
+        this.stopped = true;
+        throw new Fault("DURABILITY_UNKNOWN_RESTART_AND_QUERY");
+      }
     }
     const prev = this.state;
     this.state = next;
     if (status === "succeeded") {
       this.historyLog.push(this.deriveHistoryEntry(prev, next, b, receipt));
+    }
+    if (committed && this.storage?.onCommitted) {
+      try {
+        this.storage.onCommitted(committed);
+      } catch {}
     }
     return structuredClone(receipt);
   }

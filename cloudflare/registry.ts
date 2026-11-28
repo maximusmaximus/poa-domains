@@ -19,7 +19,7 @@ import { normalizeName } from "../src/names.js";
 import { provisionProtocolDomains, type ProvisionedProtocolDomain } from "../src/protocol-domains.js";
 import { buildTreasuryAutoHandover, provisionTreasuryAuctionDomains, treasuryAuctionReservePoa, TREASURY_CRYPTO_AI_AUCTION_NAMES } from "../src/treasury-auctions.js";
 import { BootableSystemClock, seedRegistry } from "../src/seed.js";
-import { SQLiteJournal } from "./sqlite-journal.js";
+import { clearSQLiteSnapshot, SQLiteJournal } from "./sqlite-journal.js";
 import { BackupKind, JournalRow, buildBackup, encryptSecrets, journalHeadOf, secretAad, verifyBackup } from "./backup-codec.js";
 import type { FeedbackChallengeRow, FeedbackConsumeInput, FeedbackConsumeResult } from "./feedback.js";
 import type { TermsAgreementRecord } from "./terms.js";
@@ -386,6 +386,7 @@ export class PoaRegistry extends DurableObject<Env> {
     if (escrow) replayEscrow(escrow.rows, escrow.policy, escrow.checkpoint);
     this.ctx.storage.transactionSync(() => {
       sql.exec("DELETE FROM journal"); sql.exec("DELETE FROM bootstrap");
+      clearSQLiteSnapshot(this.ctx.storage);
       sql.exec("DROP TABLE IF EXISTS escrow_covered_tx_cache");
       sql.exec("DROP TABLE IF EXISTS escrow_surplus_watermark");
       sql.exec("INSERT INTO bootstrap(id, value) VALUES (1, ?)", JSON.stringify(bootstrap));
