@@ -21,4 +21,6 @@ try{for(const host of ['poadomains.link','poadomains-registry.maxinfeld-artshow.
  // No signature is manufactured: malformed signed-tool inputs fail before dispatch.
  for(const name of ['simulate_intent','submit_intent']){const r=await rpc(host,'tools/call',{name,arguments:{}});assert.equal(r.error.code,-32602);}
  const after=await tool(host,'read_state');assert.equal(after.stateHash,snapshot.stateHash);
+ const sitemap=await mf.dispatchFetch('https://'+host+'/sitemap.xml');assert.equal(sitemap.status,200);const sitemapXml=await sitemap.text();for(const hidden of HIDDEN.names)assert.ok(!sitemapXml.includes('/d/'+encodeURIComponent(hidden)),hidden);
+ for(const hidden of HIDDEN.names){const md=await mf.dispatchFetch('https://'+host+'/d/'+encodeURIComponent(hidden),{headers:{accept:'text/markdown'}});assert.equal(md.status,200);const body=await md.text();assert.match(body,/PUBLIC_RECORD_WITHHELD/);for(const acc of HIDDEN.accounts)assert.ok(!body.includes(acc));}
  }assert.equal(outbound,0);console.log('PASS',calls,'both-host local DO/SQLite public-view HTTP MCP calls: all tools guarded, inventory/aliases/ancestry hidden, no signing or external I/O, unchanged hash');}finally{await mf.dispose();}

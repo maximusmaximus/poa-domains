@@ -73,7 +73,37 @@ try {
   check("content-hashed font is immutable with unchanged bytes", () => { assert.equal(hashedFont.status,200); assert.equal(hashedFont.headers.get("cache-control"),IMMUTABLE_FONT_CACHE); });
   assert.equal(createHash("sha256").update(new Uint8Array(await hashedFont.arrayBuffer())).digest("hex"), createHash("sha256").update(fontBytes).digest("hex"));
   const home = await fetch(base + "/"), html = await home.text();
-  check("real asset-first HTML has strict browser headers and no wildcard CORS", () => { for(const [key,value] of Object.entries(UI_SECURITY)) assert.equal(home.headers.get(key),value,key); assert.equal(home.headers.get("access-control-allow-origin"),null); });
+  check("real asset-first HTML has strict browser headers, RFC 8288 Link header, Vary: Accept, and no wildcard CORS", () => {
+    for(const [key,value] of Object.entries(UI_SECURITY)) assert.equal(home.headers.get(key),value,key);
+    assert.equal(home.headers.get("access-control-allow-origin"),null);
+    assert.match(home.headers.get("link") ?? "", /rel="api-catalog"/);
+    assert.equal(home.headers.get("vary"), "Accept");
+  });
+  const robotsRes = await fetch(base + "/robots.txt"), robotsText = await robotsRes.text();
+  check("robots.txt advertises Content-Signal and sitemap", () => {
+    assert.equal(robotsRes.status, 200);
+    assert.match(robotsText, /Content-Signal: search=yes, ai-input=yes, ai-train=no/);
+    assert.match(robotsText, /Sitemap: https:\/\/poadomains\.link\/sitemap\.xml/);
+  });
+  const sitemapRes = await fetch(base + "/sitemap.xml"), sitemapXml = await sitemapRes.text();
+  check("dynamic sitemap.xml lists core URLs and public domains", () => {
+    assert.equal(sitemapRes.status, 200);
+    assert.match(sitemapRes.headers.get("content-type") ?? "", /application\/xml/);
+    assert.ok(sitemapXml.includes("<loc>https://poadomains.link/</loc>"));
+    assert.ok(sitemapXml.includes("<loc>https://poadomains.link/d/nexus</loc>"));
+  });
+  const mdHome = await fetch(base + "/", { headers: { accept: "text/markdown, text/html;q=0.9" } }), mdHomeText = await mdHome.text();
+  const mdDomain = await fetch(base + "/d/nexus", { headers: { accept: "text/markdown" } }), mdDomainText = await mdDomain.text();
+  check("Accept: text/markdown negotiation serves Markdown with x-markdown-tokens on / and /d/<name>", () => {
+    assert.equal(mdHome.status, 200);
+    assert.match(mdHome.headers.get("content-type") ?? "", /text\/markdown/);
+    assert.equal(mdHome.headers.get("vary"), "Accept");
+    assert.ok(Number(mdHome.headers.get("x-markdown-tokens")) > 0);
+    assert.match(mdHomeText, /^# PoA Domains/m);
+    assert.equal(mdDomain.status, 200);
+    assert.match(mdDomain.headers.get("content-type") ?? "", /text\/markdown/);
+    assert.match(mdDomainText, /^# nexus — PoA Domain/m);
+  });
   check("home UI ids, ideas strip, footer links and reference disclosure", () => {
     assert.equal(home.status, 200);
     for (const id of ["searchInput","searchBtn","cartList","cartPrompt","copyCartPrompt","stats","names","auctions","offers","history","balances","handoff"]) assert.ok(html.includes(`id="${id}"`), id);

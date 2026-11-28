@@ -22,6 +22,7 @@ import {
   CONTRACT_TIME,
 } from "../../dist/test/fixtures/contract-engine.js";
 import { discoveryDocuments } from "../../dist/src/discovery.js";
+import { agentReadinessDocuments, AGENT_LINK_HEADER } from "../../dist/src/agent-readiness.js";
 import { API_LIMITS, API_SCHEMA_VERSION } from "../../dist/src/api-contract.js";
 
 const config = fixtureConfig(
@@ -88,7 +89,7 @@ try {
     ready,
     `Local contract workerd readiness failed; inspect ${logPath}`,
   );
-  const docs = discoveryDocuments();
+  const docs = { ...discoveryDocuments(), ...agentReadinessDocuments() };
   let count = 0;
   for (const [path, doc] of Object.entries(docs))
     for (const method of ["GET", "HEAD", "POST"]) {
@@ -104,13 +105,27 @@ try {
           assert.equal(text, doc.text);
           assert.match(
             r.headers.get("content-type"),
-            new RegExp(doc.type.split(";")[0]),
+            new RegExp(doc.type.split(";")[0].replace(/[+]/g, "\\+")),
           );
         } else if (method === "HEAD") assert.equal(text, "");
         else assert.equal(JSON.parse(text).code, "METHOD_NOT_ALLOWED");
         count++;
       }
     }
+  for (const mdPath of ["/", "/terms"]) {
+    for (const origin of [node.url, base]) {
+      const r = await fetch(origin + mdPath, {
+        headers: { accept: "text/markdown, text/html;q=0.9" },
+        signal: AbortSignal.timeout(8000),
+      });
+      assert.equal(r.status, 200, `markdown ${mdPath}`);
+      assert.match(r.headers.get("content-type"), /text\/markdown/);
+      assert.equal(r.headers.get("vary"), "Accept");
+      assert.equal(r.headers.get("link"), AGENT_LINK_HEADER);
+      assert.ok(Number(r.headers.get("x-markdown-tokens")) > 0);
+      count++;
+    }
+  }
   const cap = await (await fetch(node.url + "/v1/capabilities")).json();
   assert.equal(cap.schemaVersion, API_SCHEMA_VERSION);
   assert.deepEqual(cap.limits, API_LIMITS);

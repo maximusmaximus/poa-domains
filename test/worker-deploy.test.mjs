@@ -154,7 +154,7 @@ test("production host is allowlisted; discovery paths run Worker first; all erro
   assert.throws(() => endpoint("https://poadomains.grok.me")); assert.throws(() => endpoint("https://other.grok.me"));
   assert.throws(() => endpoint("http://poadomains.link")); assert.throws(() => endpoint("https://poadomains.link.attacker.invalid"));
   assert.throws(() => endpoint("https://unrelated.example")); assert.throws(() => endpoint("http://poadomains.link"));
-  for (const path of ["/mcp", "/.well-known/*", "/llms.txt", "/d/*", "/p/*", "/v1/*"])
+  for (const path of ["/", "/terms", "/robots.txt", "/sitemap.xml", "/auth.md", "/mcp", "/.well-known/*", "/llms.txt", "/d/*", "/p/*", "/v1/*"])
     assert.ok(config.assets.run_worker_first.includes(path));
   assert.equal(config.observability.logs.head_sampling_rate, 1);
   assert.ok(readFileSync("cloudflare/test/integration.mjs", "utf8").includes('"--local-upstream", "poadomains.link"'));

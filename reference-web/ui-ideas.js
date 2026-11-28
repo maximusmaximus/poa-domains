@@ -1,10 +1,10 @@
-import { publicNameUnavailable, inspectName } from "./shared.js?v=42cec6a4df83";
-import { ui } from "./ui-state.js?v=42cec6a4df83";
-import { createIdeaGenerator } from "./ideas-generator.js?v=42cec6a4df83";
-import { autoScroll, itemStep } from "./ui-motion.js?v=42cec6a4df83";
-import { add, el, variantOwner } from "./ui-core.js?v=42cec6a4df83";
-import { runSearch } from "./ui-search.js?v=42cec6a4df83";
-import { logSubmittedSearch } from "./ui-search-log.js?v=42cec6a4df83";
+import { publicNameUnavailable, inspectName } from "./shared.js?v=890ec03548c7";
+import { ui } from "./ui-state.js?v=890ec03548c7";
+import { createIdeaGenerator } from "./ideas-generator.js?v=890ec03548c7";
+import { autoScroll, itemStep } from "./ui-motion.js?v=890ec03548c7";
+import { add, el, variantOwner } from "./ui-core.js?v=890ec03548c7";
+import { runSearch } from "./ui-search.js?v=890ec03548c7";
+import { logSubmittedSearch } from "./ui-search-log.js?v=890ec03548c7";
 export function ideaAccepted(q){
  if(!ui.cap||!ui.latestState)return false;
  try{const n=inspectName(q,ui.cap.emojiManifest),entry=ui.latestState.names?.[n.canonical];return !publicNameUnavailable(n.canonical,ui.cap)&&n.isRoot&&!ui.reservedSet.has(n.canonical)&&!variantOwner(n.canonical)&&!entry?.activeId&&!entry?.auctionId&&!ui.cart.some(x=>x.name===n.canonical)&&!Object.values(ui.latestState.auctions??{}).some(a=>a.name===n.canonical&&a.status==="live");}catch{return false;}
