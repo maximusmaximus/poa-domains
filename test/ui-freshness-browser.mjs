@@ -27,12 +27,35 @@ try {
   await expect(p.locator('#searchResult')).toContainText('Loading registry data');
   await ready(p); await expect(p.locator('#searchResult')).toContainText('Available');
  },h=>h.stateDelay=1200);
- await scenario('initial 500 has a page-wide error, working tabs/escrow and retry recovery',async(h,p)=>{
+ await scenario('initial 500 has a page-wide error, under-construction banner/agent prompt, working tabs/escrow and retry recovery',async(h,p)=>{
   await p.goto(h.url); if(await p.locator('#termsAgreeBtn').isVisible())await p.locator('#termsAgreeBtn').click(); await expect(p.locator('#registryError')).toBeVisible();
+  await expect(p.locator('#maintenanceBanner')).toBeVisible();
+  await expect(p.locator('#maintenanceCard')).toBeVisible();
+  await expect(p.locator('#maintenanceCard')).toContainText("We're Under Construction");
+  await expect(p.locator('#maintenanceCard')).toContainText("What's Still Available");
+  await expect(p.locator('#maintCopyAllBtn')).toBeVisible();
+  assert.equal(await p.locator('.maint-cap-copy').count(),6);
+  await p.locator('#maintCopyAllBtn').click();
+  await expect(p.locator('#maintCopyStatus')).toContainText(/Copied|preview/i);
   await p.locator('#tabEscrow').click(); await expect(p.locator('#registryError')).toBeVisible();
   await expect(p.locator('#escrowPayments h2')).toHaveText('🪙 My POA');
   h.stateStatus=200; await p.locator('#registryRetry').click(); await ready(p);
   await expect(p.locator('#registryError')).toBeHidden(); await expect(p.locator('#registryAge')).toContainText('Registry data updated 0m ago');
+  await expect(p.locator('#maintenanceBanner')).toHaveCount(0);
+  await expect(p.locator('#maintenanceCard')).toHaveCount(0);
+ },h=>h.stateStatus=500);
+ await scenario('under-construction view auto-refreshes cleanly without message when site comes back online',async(h,p)=>{
+  await p.goto(h.url); if(await p.locator('#termsAgreeBtn').isVisible())await p.locator('#termsAgreeBtn').click();
+  await expect(p.locator('#maintenanceBanner')).toBeVisible();
+  await expect(p.locator('#maintenanceCard')).toBeVisible();
+  await expect(p.locator('#maintPill-registry')).toContainText('Recovering');
+  await expect(p.locator('#maintPill-agent')).toContainText('Online');
+  h.stateStatus=200;
+  await p.clock.fastForward(8500);
+  await ready(p);
+  await expect(p.locator('#maintenanceBanner')).toHaveCount(0);
+  await expect(p.locator('#maintenanceCard')).toHaveCount(0);
+  await expect(p.locator('#registryError')).toBeHidden();
  },h=>h.stateStatus=500);
  await scenario('q/tab links, history, fresh search and age on every mobile tab',async(h,p)=>{
   await p.goto(h.url+'/?q=alpha&tab=market'); await ready(p);
