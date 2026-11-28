@@ -1162,7 +1162,13 @@ test('read-only WebMCP bridge registers tools cleanly and executes availability,
   };
   const partialNames = webmcp.installWebMcp(mockContext);
   assert.equal(partialNames.length, 3);
-  const fullNames = webmcp.installWebMcp({ registerTool: (t) => registered.set(t.name, t) });
+  const addedItems = [];
+  const spyAddItem = (item) => {
+   if (item.name === 'brokenfixed') throw Error('invalid fixed listing');
+   addedItems.push(item);
+   ui.cart.push(item);
+  };
+  const fullNames = webmcp.installWebMcp({ registerTool: (t) => registered.set(t.name, t) }, { addItem: spyAddItem });
   assert.deepEqual(fullNames, [
    'check_domain_availability',
    'list_active_auctions',
@@ -1183,55 +1189,6 @@ test('read-only WebMCP bridge registers tools cleanly and executes availability,
   assert.equal((await registered.get('check_domain_availability').execute({ name: 'alpha' })).ok, false);
   assert.equal((await registered.get('list_active_auctions').execute()).ok, false);
   assert.equal((await registered.get('list_domains_for_sale').execute()).ok, false);
-
-  // Set up minimal DOM + storage so addToCart can update unsigned planning cart
-  const store = new Map();
-  globalThis.localStorage = {
-   getItem: (k) => (store.has(k) ? store.get(k) : null),
-   setItem: (k, v) => store.set(k, String(v)),
-   removeItem: (k) => store.delete(k),
-  };
-  const mk = () => ({
-   hidden: true,
-   disabled: false,
-   textContent: '',
-   dataset: {},
-   className: '',
-   children: [],
-   classList: { add: () => {}, remove: () => {}, toggle: () => {}, contains: () => false },
-   setAttribute: () => {},
-   removeAttribute: () => {},
-   getAttribute: () => null,
-   replaceChildren: () => {},
-   append: () => {},
-   closest: () => null,
-   contains: () => false,
-   querySelector: () => null,
-   querySelectorAll: () => [],
-   addEventListener: () => {},
-  });
-  const byId = new Map([
-   ['cartCount', mk()],
-   ['clearCart', mk()],
-   ['cartStatus', mk()],
-   ['cartList', mk()],
-   ['cartAnchor', mk()],
-   ['cartPrompt', mk()],
-   ['floatingCartBtn', mk()],
-   ['floatingCartBadge', mk()],
-   ['floatingCartList', mk()],
-   ['floatingCartClear', mk()],
-   ['floatingCartPanel', mk()],
-  ]);
-  globalThis.document = {
-   activeElement: null,
-   body: mk(),
-   getElementById: (id) => byId.get(id) ?? null,
-   createElement: () => mk(),
-   createTextNode: (t) => ({ textContent: t }),
-   querySelector: () => null,
-   querySelectorAll: () => [],
-  };
 
   // Load POA-only fixture state
   const eng = auditedEngine();
@@ -1305,7 +1262,7 @@ test('read-only WebMCP bridge registers tools cleanly and executes availability,
   assert.equal(salesRes.domains.length, 1);
   assert.equal(salesRes.subnameOffers.length, 1);
 
-  // Add available, listed, and auction domains to unsigned planning cart
+  // Add available, listed, and auction domains to unsigned planning cart (via spy, zero browser writes)
   assert.equal((await registered.get('add_domain_to_planning_cart').execute({ name: '' })).added, false);
   const addedNew = await registered.get('add_domain_to_planning_cart').execute({ name: 'freshwebmcp' });
   assert.equal(addedNew.added, true);
@@ -1314,11 +1271,10 @@ test('read-only WebMCP bridge registers tools cleanly and executes availability,
   assert.equal(addedBuy.added, true);
   const addedBid = await registered.get('add_domain_to_planning_cart').execute({ name: 'bidding' });
   assert.equal(addedBid.added, true);
-  assert.equal(ui.cart.length, 3);
+  assert.deepEqual(addedItems.map((x) => x.action), ['poaCheckout', 'poaBuy', 'poaBid']);
   const blockedOwned = await registered.get('add_domain_to_planning_cart').execute({ name: 'hub' });
   assert.equal(blockedOwned.added, false);
-  // Broken escrow item triggers addToCart catch path cleanly
-  ui.escrowMarket.push({ id: 'bad', name: 'brokenfixed', kind: 'fixed', status: 'OPEN', price: 'not-a-price', seller: ownerA, closes: 2_000_000 });
+  ui.escrowMarket.push({ id: 'bad', name: 'brokenfixed', kind: 'fixed', status: 'OPEN', price: '5.000000', seller: ownerA, closes: 2_000_000 });
   ui.latestState.names.brokenfixed = { name: 'brokenfixed', activeId: dListed };
   assert.equal((await registered.get('add_domain_to_planning_cart').execute({ name: 'brokenfixed' })).added, false);
 

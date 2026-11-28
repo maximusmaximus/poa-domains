@@ -1,6 +1,6 @@
-import { ui } from "./ui-state.js?v=890ec03548c7";
-import { activeSubdomainOffer, registeredSubdomainsOf } from "./ui-core.js?v=890ec03548c7";
-import { addToCart } from "./ui-cart.js?v=890ec03548c7";
+import { ui } from "./ui-state.js?v=c6e8c046b187";
+import { activeSubdomainOffer, registeredSubdomainsOf } from "./ui-core.js?v=c6e8c046b187";
+import { addToCart } from "./ui-cart.js?v=c6e8c046b187";
 import {
   activePoaFixedListings,
   findOpenPoaAuctionByName,
@@ -12,7 +12,7 @@ import {
   poaShort,
   publicNameUnavailable,
   rootAuctionPolicy,
-} from "./shared.js?v=890ec03548c7";
+} from "./shared.js?v=c6e8c046b187";
 
 function nowMs() {
   return ui.escrowMarketServerTime || Date.now();
@@ -176,7 +176,7 @@ export function listDomainsForSale() {
   return { ok: true, currency: "units", domains: offers, subnameOffers: [] };
 }
 
-export function addDomainToPlanningCart(rawName) {
+export function addDomainToPlanningCart(rawName, addItem = addToCart) {
   const check = checkDomainAvailability(rawName);
   if (!check.ok) return { ok: false, added: false, error: check.error };
   const name = check.name;
@@ -184,19 +184,19 @@ export function addDomainToPlanningCart(rawName) {
   try {
     if (check.status === "available" && check.isRoot) {
       if (poa) {
-        addToCart({ name, action: "poaCheckout" });
+        addItem({ name, action: "poaCheckout" });
       } else {
         const info = inspectName(name, ui.cap.emojiManifest);
         const { reserve } = rootAuctionPolicy(ui.cap, info);
-        addToCart({ name, action: "announceAuction+bid", amount: reserve });
+        addItem({ name, action: "announceAuction+bid", amount: reserve });
       }
     } else if (check.status === "listed" && check.market && poa) {
-      addToCart({ name, action: "poaBuy", auctionId: check.market.id });
+      addItem({ name, action: "poaBuy", auctionId: check.market.id });
     } else if (check.status === "auction" && check.market && poa) {
       const auction = findOpenPoaAuctionByName(ui.escrowMarket || [], name, nowMs());
-      addToCart({ name, action: "poaBid", auctionId: check.market.id, amount: poaMinimumNextBid(auction) });
+      addItem({ name, action: "poaBid", auctionId: check.market.id, amount: poaMinimumNextBid(auction) });
     } else if (!poa && check.status === "auction" && check.market) {
-      addToCart({ name, action: "bid", auctionId: check.market.id, amount: check.market.minNextBid });
+      addItem({ name, action: "bid", auctionId: check.market.id, amount: check.market.minNextBid });
     } else {
       return { ok: false, added: false, error: `Domain ${name} is ${check.status} and cannot be added to the planning cart.` };
     }
@@ -213,7 +213,8 @@ export function addDomainToPlanningCart(rawName) {
   };
 }
 
-export function webMcpToolDefinitions() {
+export function webMcpToolDefinitions(options = {}) {
+  const addItem = typeof options.addItem === "function" ? options.addItem : addToCart;
   return [
     {
       name: "check_domain_availability",
@@ -251,15 +252,18 @@ export function webMcpToolDefinitions() {
         required: ["name"],
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
-      execute: async ({ name } = {}) => addDomainToPlanningCart(name),
+      execute: async ({ name } = {}) => addDomainToPlanningCart(name, addItem),
     },
   ];
 }
 
-export function installWebMcp(target = globalThis.document?.modelContext ?? globalThis.navigator?.modelContext) {
+export function installWebMcp(
+  target = globalThis.document?.modelContext ?? globalThis.navigator?.modelContext,
+  options = {},
+) {
   if (!target || typeof target.registerTool !== "function") return [];
   const registered = [];
-  for (const tool of webMcpToolDefinitions()) {
+  for (const tool of webMcpToolDefinitions(options)) {
     try {
       target.registerTool(tool);
       registered.push(tool.name);

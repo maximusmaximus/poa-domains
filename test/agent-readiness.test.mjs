@@ -194,13 +194,17 @@ test("Markdown renderers and sitemap XML format home, terms, domains, owners, an
     metadata: [],
   };
   const retiredDeed = { id: "d".repeat(64), name: "old", owner: ownerA, parentId: null, version: 1, retired: true };
+  const retiredSub = { id: "e".repeat(64), name: "gone.nebula", owner: ownerA, parentId: deedRoot.id, version: 1, retired: true };
+  const otherSub = { id: "f".repeat(64), name: "sub.other", owner: ownerA, parentId: "9".repeat(64), version: 1, retired: false };
   const wrappedState = {
     state: {
       primaryNames: { [ownerA]: "nebula" },
       names: {
         nebula: { name: "nebula", activeId: deedRoot.id },
-        "shop.nebula": { name: "shop.nebula", activeId: deedSub.id },
+        "shop.nebula": { activeId: deedSub.id },
         "api.nebula": { name: "api.nebula", activeId: deedSub2.id },
+        "gone.nebula": { name: "gone.nebula", activeId: retiredSub.id },
+        "sub.other": { name: "sub.other", activeId: otherSub.id },
         old: { name: "old", activeId: retiredDeed.id },
         empty: { name: "empty", activeId: null },
       },
@@ -208,12 +212,14 @@ test("Markdown renderers and sitemap XML format home, terms, domains, owners, an
         [deedRoot.id]: deedRoot,
         [deedSub.id]: deedSub,
         [deedSub2.id]: deedSub2,
+        [retiredSub.id]: retiredSub,
+        [otherSub.id]: otherSub,
         [retiredDeed.id]: retiredDeed,
       },
     },
   };
   assert.deepEqual(extractPublicDomainNames(null), []);
-  assert.deepEqual(extractPublicDomainNames(wrappedState).sort(), ["api.nebula", "nebula", "shop.nebula"]);
+  assert.deepEqual(extractPublicDomainNames(wrappedState).sort(), ["api.nebula", "nebula", "shop.nebula", "sub.other"]);
 
   // Withheld domain never leaks owner or profile
   const withheldMd = buildDomainMarkdownFromState("secret", wrappedState, { status: 404, body: { code: "PUBLIC_RECORD_WITHHELD" } });
@@ -229,6 +235,7 @@ test("Markdown renderers and sitemap XML format home, terms, domains, owners, an
     market: [
       { name: "nebula", kind: "auction", status: "OPEN", price: "100.000000", high: { amount: "150.000000" }, seller: ownerA },
       { name: "shop.nebula", kind: "fixed", status: "OPEN", price: "25.000000", seller: ownerA },
+      { name: "api.nebula", kind: "auction", status: "OPEN", price: "40.000000", seller: ownerA },
     ],
     subnames: [
       { parent: "nebula", status: "OPEN", price: "10.000000", seller: ownerA },
@@ -240,7 +247,7 @@ test("Markdown renderers and sitemap XML format home, terms, domains, owners, an
   assert.match(rootMd, /Test profile bio/);
   assert.match(rootMd, /Subdomain registration open.*10\.000000 POA/);
   assert.match(rootMd, /\[`shop\.nebula`\].*For sale \(25\.000000 POA\)/);
-  assert.ok(rootMd.indexOf("shop.nebula") < rootMd.indexOf("api.nebula"), "listed subdomain sorted first");
+  assert.match(rootMd, /\[`api\.nebula`\].*POA Auction \(40\.000000 POA\)/);
 
   // Subdomain deed markdown
   const subMd = buildDomainMarkdownFromState("shop.nebula", wrappedState, { status: 200, body: { deed: deedSub } }, escrow);
@@ -252,8 +259,8 @@ test("Markdown renderers and sitemap XML format home, terms, domains, owners, an
   assert.match(buildOwnerMarkdownFromState(ownerA, null), /temporarily unavailable/);
   const ownerMdByPrincipal = buildOwnerMarkdownFromState(ownerA, wrappedState, null, escrow);
   assert.match(ownerMdByPrincipal, /# nebula \(/);
-  assert.match(ownerMdByPrincipal, /Public Held Domains \(3\)/);
-  assert.match(ownerMdByPrincipal, /Active POA Listings \(2\)/);
+  assert.match(ownerMdByPrincipal, /Public Held Domains \(4\)/);
+  assert.match(ownerMdByPrincipal, /Active POA Listings \(3\)/);
   const ownerMdByName = buildOwnerMarkdownFromState("shop.nebula", wrappedState, { status: 200, body: { deed: deedSub } }, escrow);
   assert.match(ownerMdByName, new RegExp(ownerA));
   const emptyOwnerMd = renderOwnerMarkdown({ query: "poa1empty", owner: "poa1empty", domains: [] });
