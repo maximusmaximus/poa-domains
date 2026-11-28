@@ -1959,19 +1959,14 @@ try {
   assert.notEqual(remixSig1, domainVisitSig, "clicking header must regenerate creative title icons");
   assert.equal(await pagePrimary.locator("#siteTitle .title-glyph").count(), 10);
 
-  // Explore hides registry snapshot banner inline and organizes it inside Explore's ℹ️ popover
+  // Explore removes redundant header & corner ℹ️ so stats sit flush at the top, and keeps snapshot banner hidden inline
   await pagePrimary.locator("#tabExplore").click();
   await expect(pagePrimary.locator("#explorerSection")).toBeVisible();
+  await expect(pagePrimary.locator("#explorerSection > h2")).toHaveClass(/visually-hidden/);
+  await expect(pagePrimary.locator("#help-explorerSection")).toHaveCount(0);
   await expect(pagePrimary.locator("#freshness")).toBeHidden();
   const exploreVisibleText = await pagePrimary.locator("#explorerSection").innerText();
   assert.ok(!/LIVE REGISTRY DATA|LOCAL REGISTRY DATA|Public view only/i.test(exploreVisibleText), "Explore must not display snapshot line inline");
-  await pagePrimary.locator("#help-explorerSection").click();
-  await expect(pagePrimary.locator("#info-explorerSection #freshness")).toBeVisible();
-  await expect(pagePrimary.locator("#info-explorerSection #freshness .info-meta-heading")).toContainText(/REGISTRY DATA/);
-  await expect(pagePrimary.locator("#info-explorerSection #freshness .info-meta-list")).toContainText("As of:");
-  await expect(pagePrimary.locator("#info-explorerSection #freshness .info-meta-list")).toContainText("Sequence:");
-  await expect(pagePrimary.locator("#info-explorerSection #freshness .info-meta-list")).toContainText("Finality:");
-  await pagePrimary.keyboard.press("Escape");
 
   // From another tab (Auctions), clicking header returns to Home Find tab and regenerates again
   await pagePrimary.locator("#tabAuctions").click();
@@ -3309,12 +3304,44 @@ try {
     await expect(pageNew.locator("#info-manage-subdomains-info")).toContainText("Automatic settlement: escrow pays seller + fee on-chain and commits title once funded or closed (zero seller handover step).");
     await pageNew.keyboard.press("Escape");
 
-    // 3) Top-right ℹ️ on Manage Domains & Escrow Payments includes exact Automatic Settlement sentence & multi-paragraph emoji formatting
-    await pageNew.locator("#help-manageDomains").click();
-    await expect(pageNew.locator("#info-manageDomains")).toBeVisible();
-    await expect(pageNew.locator("#info-manageDomains")).toContainText("Automatic settlement: escrow pays seller + fee on-chain and commits title once funded or closed (zero seller handover step).");
-    assert.ok((await pageNew.locator("#info-manageDomains p").count()) >= 3, "Multi-sentence info box should split into emoji paragraphs");
+    // 3) Flush headerless views: Manage domains, Auctions, For sale, and Explore hide redundant h2 & remove corner ℹ️; Escrow Payments keeps its ℹ️
+    for (const secId of ["manageDomains", "auctionsSection", "marketSection", "explorerSection"]) {
+      await expect(pageNew.locator(`#${secId} > h2`)).toHaveClass(/visually-hidden/);
+      await expect(pageNew.locator(`#help-${secId}`)).toHaveCount(0);
+    }
+    await pageNew.locator("#help-escrowPayments").click();
+    await expect(pageNew.locator("#info-escrowPayments")).toBeVisible();
+    await expect(pageNew.locator("#info-escrowPayments")).toContainText("Automatic settlement: escrow pays seller + fee on-chain and commits title once funded or closed (zero seller handover step).");
+    assert.ok((await pageNew.locator("#info-escrowPayments p").count()) >= 3, "Multi-sentence info box should split into emoji paragraphs");
     await pageNew.keyboard.press("Escape");
+
+    // 3b) Searchable subdomains (indented under root, partial word match, unavailable root with subdomains available) & Domain page #domainSubdomains
+    await pageNew.locator("#tabFind").click();
+    await pageNew.locator("#searchInput").fill("voyager");
+    await expect(pageNew.locator('#searchSuggestions [role="option"]').first()).toContainText("Subdomains 25 POA");
+    await expect(pageNew.locator('#searchSuggestions [data-indented="true"]', { hasText: "app.voyager" })).toBeVisible();
+    await expect(pageNew.locator('#searchSuggestions [data-indented="true"]', { hasText: "*.voyager" })).toContainText("Subdomains available · 25 POA");
+    await pageNew.locator("#searchBtn").click();
+    await expect(pageNew.locator("#searchResult")).toContainText("Unavailable");
+    await expect(pageNew.locator("#searchResult .sub-box")).toContainText("Subdomains available under voyager · 25 POA");
+    await expect(pageNew.locator('#searchResult .sub-box a[href="/d/app.voyager"]')).toBeVisible();
+    await pageNew.locator("#searchInput").fill("ap");
+    await expect(pageNew.locator('#searchSuggestions [role="option"]', { hasText: "app.voyager" })).toBeVisible();
+    await pageNew.locator("#searchInput").fill("");
+    await pageNew.keyboard.press("Escape");
+    await pageNew.goto(`${h.url}/d/voyager`);
+    await pageNew.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await expect(pageNew.locator("#domainSubdomains")).toBeVisible();
+    await expect(pageNew.locator("#domainSubdomains")).toContainText("Subdomains for sale · 25 POA");
+    await expect(pageNew.locator('#domainSubdomains a[href="/d/app.voyager"]')).toBeVisible();
+    await pageNew.locator('#domainSubdomains .sub-bar input').fill("docs");
+    await pageNew.locator('#domainSubdomains .sub-bar button').click();
+    await expect(pageNew.locator("#domainSubdomains pre.prompt-box")).toContainText("docs.voyager");
+    await pageNew.goto(h.url);
+    await pageNew.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await pageNew.locator("#tabEscrow").click();
+    await pageNew.locator("#manageOwner").fill(uxMain);
+    await expect(pageNew.locator("#manageOwner")).toHaveValue("voyager");
 
     // 4) Clicking Auctions auto-prefills Track your bids with the user's Main domain ("voyager"), shows 3h timer on Upcoming, and tracks Leading badge
     await pageNew.locator("#tabAuctions").click();
