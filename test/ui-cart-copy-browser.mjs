@@ -2502,6 +2502,21 @@ try {
       Math.max(...expandRights) - Math.min(...expandRights) <= 2,
       `Expand buttons should align flush-right across peer and own rows (${vp.name}): ${JSON.stringify(expandRights)}`,
     );
+    if (vp.width <= 600) {
+      const mobileLeftOffsets = await pageGeom.evaluate(() =>
+        [...document.querySelectorAll("#escrowMarket article.card.escrow-compact")]
+          .filter((c) => {
+            const act = c.querySelector(".escrow-card-actions");
+            return act && !act.hidden && act.getBoundingClientRect().width > 0;
+          })
+          .map((c) => Math.round(Math.abs(c.querySelector(".escrow-card-actions").getBoundingClientRect().left - c.querySelector("h3").getBoundingClientRect().left))),
+      );
+      assert.ok(mobileLeftOffsets.length >= 2, `Expected visible compact action rows on ${vp.name}`);
+      assert.ok(
+        mobileLeftOffsets.every((dx) => dx <= 2),
+        `Compact escrow action buttons should align flush-left with domain heading on mobile (${vp.name}): ${JSON.stringify(mobileLeftOffsets)}`,
+      );
+    }
 
     // Verify Completed / Expired / Issues tabs show only their respective items
     await pageGeom.locator('#escrowMarket .escrow-market-tab[data-escrow-market-tab="completed"]').click();
