@@ -1,5 +1,17 @@
 import { DOMAIN_FONT_FILE, IMMUTABLE_FONT_CACHE, UI_SECURITY } from "./ui-policy.js";
 import { discoveryDocument } from "./discovery.js";
+import {
+  AGENT_LINK_HEADER,
+  agentReadinessDocument,
+  buildDomainMarkdownFromState,
+  buildOwnerMarkdownFromState,
+  estimateMarkdownTokens,
+  extractPublicDomainNames,
+  prefersMarkdown,
+  renderHomeMarkdown,
+  renderSitemapXml,
+  renderTermsMarkdown,
+} from "./agent-readiness.js";
 import { correlationId, errorReply } from './errors.js';
 import { createServer, Server } from "node:http";
 import { readFileSync } from "node:fs";
@@ -25,7 +37,7 @@ const files: Record<string, [string, string]> = {
   "/XeroEmoji-COLRv1.woff2": ["XeroEmoji-COLRv1.woff2", "font/woff2"],
 };
 // Explicit module allowlist, never arbitrary filesystem paths.
-for (const name of ["ideas-generator.js", "ui-copy.js", "ui-help.js", "ui-maintenance.js", "ui-manage.js", "ui-motion.js", "ui-search-log.js", "ui-ticker.js", "agent-cart.js", "ui-a11y.js", "ui-cart.js", "ui-core.js", "ui-domain.js", "ui-handoff.js", "ui-ideas.js", "ui-poll.js", "ui-render.js", "ui-router.js", "ui-search.js", "ui-state.js"]) files["/"+name] = [name, "text/javascript; charset=utf-8"];
+for (const name of ["ideas-generator.js", "ui-copy.js", "ui-help.js", "ui-maintenance.js", "ui-manage.js", "ui-motion.js", "ui-search-log.js", "ui-ticker.js", "agent-cart.js", "ui-a11y.js", "ui-cart.js", "ui-core.js", "ui-domain.js", "ui-handoff.js", "ui-ideas.js", "ui-poll.js", "ui-render.js", "ui-router.js", "ui-search.js", "ui-state.js", "ui-webmcp.js"]) files["/"+name] = [name, "text/javascript; charset=utf-8"];
 export interface ReferenceServerOptions {
   host?: string;
   publicUrl?: string;
@@ -77,6 +89,18 @@ export async function startReferenceServer(
       const u = new URL(req.url ?? "/", "http://127.0.0.1");
       const discovery=discoveryDocument(u.pathname);
       if(discovery){if(req.method!=="GET"&&req.method!=="HEAD")return send(405,{code:"METHOD_NOT_ALLOWED"});res.setHeader("content-type",discovery.type);res.setHeader("access-control-allow-origin","*");return void res.end(req.method==="HEAD"?undefined:discovery.text);}
+      const readiness=agentReadinessDocument(u.pathname);
+      if(readiness){if(req.method!=="GET"&&req.method!=="HEAD")return send(405,{code:"METHOD_NOT_ALLOWED"});res.setHeader("content-type",readiness.type);res.setHeader("access-control-allow-origin","*");if(u.pathname==="/auth.md")res.setHeader("link",AGENT_LINK_HEADER);return void res.end(req.method==="HEAD"?undefined:readiness.text);}
+      if(u.pathname==="/sitemap.xml"){
+        if(req.method!=="GET"&&req.method!=="HEAD")return send(405,{code:"METHOD_NOT_ALLOWED"});
+        const stateReply=registryRoute(engine,{method:"GET",path:"/v1/state",query:{},requestId},options.routes);
+        const names=stateReply.status===200?extractPublicDomainNames(JSON.parse(stateReply.jsonText)):[];
+        const xml=renderSitemapXml(names);
+        res.setHeader("content-type","application/xml; charset=utf-8");
+        res.setHeader("cache-control","public, max-age=300");
+        res.setHeader("access-control-allow-origin","*");
+        return void res.end(req.method==="HEAD"?undefined:xml);
+      }
       if (req.method === "GET" && u.pathname === "/config.json") return send(200,{mode:"local-reference-only",publicApiBase:""});
       if ((req.method === "GET" || req.method === "HEAD") && u.pathname === "/v1/treasury") {
         res.setHeader("access-control-allow-origin", "*");
@@ -139,20 +163,59 @@ export async function startReferenceServer(
         }
         return send(503, { code: "ESCROW_DISABLED", accepted: false });
       }
-      if (req.method === "GET") {
+      if (req.method === "GET" || req.method === "HEAD") {
+        const deepMatch = /^\/(d|p)\/([^/]+)\/?$/.exec(u.pathname);
+        const negotiable = u.pathname === "/" || u.pathname === "/terms" || Boolean(deepMatch);
+        if (negotiable && prefersMarkdown(typeof req.headers.accept === "string" ? req.headers.accept : null)) {
+          let md: string;
+          if (u.pathname === "/") md = renderHomeMarkdown();
+          else if (u.pathname === "/terms") md = renderTermsMarkdown();
+          else {
+            let segment = deepMatch![2]!;
+            try { segment = decodeURIComponent(segment); } catch {}
+            let statePayload: any = null;
+            let nameLookup: { status?: number; body?: any } | null = null;
+            try {
+              const stateReply = registryRoute(engine, { method: "GET", path: "/v1/state", query: {}, requestId }, options.routes);
+              if (stateReply.status === 200) statePayload = JSON.parse(stateReply.jsonText);
+            } catch {}
+            try {
+              const nameReply = registryRoute(engine, { method: "GET", path: "/v1/names/" + encodeURIComponent(segment), query: {}, requestId }, options.routes);
+              nameLookup = { status: nameReply.status, body: JSON.parse(nameReply.jsonText) };
+            } catch {}
+            md = deepMatch![1] === "d"
+              ? buildDomainMarkdownFromState(segment, statePayload, nameLookup)
+              : buildOwnerMarkdownFromState(segment, statePayload, nameLookup);
+          }
+          res.setHeader("content-type", "text/markdown; charset=utf-8");
+          res.setHeader("vary", "Accept");
+          res.setHeader("x-markdown-tokens", String(estimateMarkdownTokens(md)));
+          res.setHeader("link", AGENT_LINK_HEADER);
+          res.setHeader("access-control-allow-origin", "*");
+          return void res.end(req.method === "HEAD" ? undefined : md);
+        }
         res.setHeader("access-control-allow-origin", "*");
-        const assetPath = /^\/(d|p)\/[^/]+\/?$/.test(u.pathname) ? "/" : u.pathname;
+        const assetPath = deepMatch ? "/" : u.pathname;
         if (files[assetPath]) {
           const [path, type] = files[assetPath]!;
           res.setHeader("content-type", type);
-          if (type.startsWith("text/html")) res.removeHeader("access-control-allow-origin");
+          if (type.startsWith("text/html")) {
+            res.removeHeader("access-control-allow-origin");
+            if (negotiable) {
+              res.setHeader("link", AGENT_LINK_HEADER);
+              res.setHeader("vary", "Accept");
+            }
+          }
           if (path === DOMAIN_FONT_FILE) res.setHeader("cache-control", IMMUTABLE_FONT_CACHE);
           return void res.end(
-            readFileSync(
-              new URL("../../reference-web/" + path, import.meta.url),
-            ),
+            req.method === "HEAD"
+              ? undefined
+              : readFileSync(
+                  new URL("../../reference-web/" + path, import.meta.url),
+                ),
           );
         }
+        if (req.method === "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
         const reply = registryRoute(engine, {method:"GET",path:u.pathname,query:Object.fromEntries(u.searchParams),requestId},options.routes);
         return send(reply.status,JSON.parse(reply.jsonText));
       }

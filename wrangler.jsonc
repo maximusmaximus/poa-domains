@@ -15,6 +15,11 @@
     "directory": "./reference-web",
     "binding": "ASSETS",
     "run_worker_first": [
+      "/",
+      "/terms",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/auth.md",
       "/healthz",
       "/v1/*",
       "/d/*",

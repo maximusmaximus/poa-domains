@@ -65,6 +65,7 @@ export function buildReferenceBundle(directory: string) {
     "ui-router.js",
     "ui-search.js",
     "ui-state.js",
+    "ui-webmcp.js",
     "shared.js",
     "agent-cart.js",
     "agent-cart-v2.schema.json",

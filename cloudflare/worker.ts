@@ -5,6 +5,7 @@ import { handleFeedbackCaptcha, handleFeedbackChallenge, handleFeedbackSubmit } 
 import { handleTermsAgree, handleTermsInfo, handleTermsStatus } from "./terms.js";
 import { UI_SECURITY, secureUiResponse } from "../src/ui-policy.js";
 import { discoveryDocument } from "../src/discovery.js";
+import { handleAgentReadinessStatic, handleNegotiablePage, readEscrowSnapshot } from "./agent-readiness-http.js";
 import {mcpHttp} from "./mcp-http.js";
 import { correlationId, errorReply, envelopeResponse } from '../src/errors.js';
 import { escrowHttp } from "./escrow-http.js";
@@ -140,6 +141,12 @@ const gateway = {
 
       const discovery=discoveryDocument(u.pathname);
       if(discovery){if(request.method!=="GET"&&request.method!=="HEAD")return fail(405,{code:"METHOD_NOT_ALLOWED"});return new Response(request.method==="HEAD"?null:discovery.text,{headers:{...SECURITY,"content-type":discovery.type,"access-control-allow-origin":"*"}});}
+      const readPublicState = async () => {
+        const reply = await env.REGISTRY.getByName(SINGLETON).handle({ method: "GET", path: "/v1/state", query: {}, requestId });
+        return reply.status === 200 ? JSON.parse(reply.jsonText) : null;
+      };
+      const agentStatic = await handleAgentReadinessStatic(request, u, { security: SECURITY, fail, readState: readPublicState });
+      if (agentStatic) return agentStatic;
       if(u.pathname === "/v1/search-log") return searchLog(request,env);
       if(u.pathname === "/v1/media/upload") return handleMediaUpload(request,env);
       // GET/HEAD /v1/media/domain/:name
@@ -195,18 +202,24 @@ const gateway = {
 
       if (u.pathname !== "/healthz" && !u.pathname.startsWith("/v1/")) {
         if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
-        // Deep links: return the SPA shell at 200 without following Assets redirects to "/".
-        if (/^\/(d|p)\/[^/]+\/?$/.test(u.pathname)) {
-          let shell = await env.ASSETS.fetch(new Request(new URL("/", u.origin), { method: "GET" }));
-          if (shell.status >= 300 && shell.status < 400) {
-            const loc = shell.headers.get("Location");
-            if (loc) shell = await env.ASSETS.fetch(new Request(new URL(loc, u.origin), { method: "GET" }));
-          }
-          const headers = new Headers(shell.headers);
-          headers.set("cache-control", "no-cache, no-store, must-revalidate");
-          return new Response(shell.body, { status: 200, headers });
-        }
-        return env.ASSETS.fetch(request);
+        const pageRes = await handleNegotiablePage(request, u, {
+          security: SECURITY,
+          fetchAsset: (req) => env.ASSETS.fetch(req),
+          readState: readPublicState,
+          readName: async (encoded) => {
+            const reply = await env.REGISTRY.getByName(SINGLETON).handle({ method: "GET", path: "/v1/names/" + encoded, query: {}, requestId });
+            return { status: reply.status, body: JSON.parse(reply.jsonText) };
+          },
+          readEscrow: (segment, kind) =>
+            readEscrowSnapshot(
+              String(env.POA_ESCROW_ENABLED) === "true",
+              u.origin,
+              segment,
+              kind,
+              (req) => escrowHttp(req, env, () => env.REGISTRY.getByName(SINGLETON)),
+            ),
+        });
+        return pageRes ?? env.ASSETS.fetch(request);
       }
       if (u.pathname.startsWith("/v1/escrow/")) {
         const part=u.pathname.slice("/v1/escrow/".length);

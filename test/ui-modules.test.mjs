@@ -1140,3 +1140,165 @@ test('maintenance under-construction UI builds full & scoped agent prompts, prob
   if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav); else delete globalThis.navigator;
  }
 });
+
+test('read-only WebMCP bridge registers tools cleanly and executes availability, auctions, for-sale, and unsigned cart flows', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const webmcp = await import(`../reference-web/ui-webmcp.js?v=${revision}`);
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const { auditedEngine, get } = await import('./fixtures/audited-engine.mjs');
+ const prevUi = { ...ui };
+ const prevDoc = globalThis.document;
+ const prevStorage = globalThis.localStorage;
+ try {
+  assert.deepEqual(webmcp.installWebMcp(), []);
+  assert.deepEqual(webmcp.installWebMcp(null), []);
+  const registered = new Map();
+  let throwOnce = true;
+  const mockContext = {
+   registerTool: (tool) => {
+    if (tool.name === 'list_domains_for_sale' && throwOnce) { throwOnce = false; throw Error('duplicate'); }
+    registered.set(tool.name, tool);
+   },
+  };
+  const partialNames = webmcp.installWebMcp(mockContext);
+  assert.equal(partialNames.length, 3);
+  const addedItems = [];
+  const spyAddItem = (item) => {
+   if (item.name === 'brokenfixed') throw Error('invalid fixed listing');
+   addedItems.push(item);
+   ui.cart.push(item);
+  };
+  const fullNames = webmcp.installWebMcp({ registerTool: (t) => registered.set(t.name, t) }, { addItem: spyAddItem });
+  assert.deepEqual(fullNames, [
+   'check_domain_availability',
+   'list_active_auctions',
+   'list_domains_for_sale',
+   'add_domain_to_planning_cart',
+  ]);
+  assert.equal(registered.get('check_domain_availability').annotations.readOnlyHint, true);
+  assert.equal(registered.get('list_active_auctions').annotations.readOnlyHint, true);
+  assert.equal(registered.get('list_domains_for_sale').annotations.readOnlyHint, true);
+  assert.equal(registered.get('add_domain_to_planning_cart').annotations.destructiveHint, false);
+
+  // Unloaded state & invalid input fail closed
+  ui.cap = null;
+  ui.latestState = null;
+  assert.equal((await registered.get('check_domain_availability').execute()).ok, false);
+  assert.equal((await registered.get('add_domain_to_planning_cart').execute()).added, false);
+  assert.equal((await registered.get('check_domain_availability').execute({ name: '' })).ok, false);
+  assert.equal((await registered.get('check_domain_availability').execute({ name: 'alpha' })).ok, false);
+  assert.equal((await registered.get('list_active_auctions').execute()).ok, false);
+  assert.equal((await registered.get('list_domains_for_sale').execute()).ok, false);
+
+  // Load POA-only fixture state
+  const eng = auditedEngine();
+  const poaCap = get(eng, '/v1/capabilities', { include: 'emoji' }).data;
+  const snap = get(eng, '/v1/state').data;
+  const ownerA = 'poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf';
+  const dRoot = '1'.repeat(64), dSub = '2'.repeat(64), dListed = '3'.repeat(64), dAuc = '4'.repeat(64);
+  ui.cap = poaCap;
+  ui.rawSnapshot = snap;
+  ui.latestState = {
+   ...snap.state,
+   names: {
+    ...snap.state.names,
+    hub: { name: 'hub', activeId: dRoot },
+    'app.hub': { name: 'app.hub', activeId: dSub },
+    forsale: { name: 'forsale', activeId: dListed },
+    bidding: { name: 'bidding', activeId: dAuc },
+   },
+   deeds: {
+    ...snap.state.deeds,
+    [dRoot]: { id: dRoot, name: 'hub', owner: ownerA, parentId: null, version: 1, retired: false },
+    [dSub]: { id: dSub, name: 'app.hub', owner: ownerA, parentId: dRoot, version: 1, retired: false },
+    [dListed]: { id: dListed, name: 'forsale', owner: ownerA, parentId: null, version: 1, retired: false },
+    [dAuc]: { id: dAuc, name: 'bidding', owner: ownerA, parentId: null, version: 1, retired: false },
+   },
+  };
+  ui.reservedSet = new Set(['reservedname']);
+  ui.escrowMarketServerTime = 1_000_000;
+  ui.escrowMarket = [
+   { id: 'a'.repeat(64), name: 'forsale', kind: 'fixed', status: 'OPEN', price: '42.000000', seller: ownerA, closes: 2_000_000 },
+   { id: 'b'.repeat(64), name: 'bidding', kind: 'auction', status: 'OPEN', price: '100.000000', seller: ownerA, closes: 2_000_000, high: null, awaitingFirstBid: false },
+   { id: 'c'.repeat(64), name: 'queuedauc', kind: 'auction', status: 'OPEN', price: '100.000000', seller: ownerA, closes: 0, high: null, awaitingFirstBid: true },
+  ];
+  ui.escrowSubnames = [
+   { id: 'd'.repeat(64), parent: 'hub', status: 'OPEN', price: '10.000000', seller: ownerA },
+  ];
+  ui.cart = [];
+
+  // Availability checks
+  const { HIDDEN } = await import('../dist/public-registry-view.mjs');
+  assert.equal((await registered.get('check_domain_availability').execute({ name: 'bad..name' })).ok, false);
+  const withheldCheck = await registered.get('check_domain_availability').execute({ name: HIDDEN.names[0] });
+  assert.equal(withheldCheck.withheld, true);
+  assert.equal(withheldCheck.status, 'unavailable');
+  assert.equal(withheldCheck.owner, undefined);
+  const avail = await registered.get('check_domain_availability').execute({ name: 'freshwebmcp' });
+  assert.equal(avail.status, 'available');
+  assert.equal(avail.pricePoa, '100');
+  const premAvail = await registered.get('check_domain_availability').execute({ name: '🚀' });
+  assert.equal(premAvail.pricePoa, '1000');
+  const owned = await registered.get('check_domain_availability').execute({ name: 'hub' });
+  assert.equal(owned.status, 'owned');
+  assert.equal(owned.subnameOffer.priceText, '10 POA');
+  assert.equal(owned.subdomains.length, 1);
+  assert.equal((await registered.get('check_domain_availability').execute({ name: 'forsale' })).status, 'listed');
+  assert.equal((await registered.get('check_domain_availability').execute({ name: 'bidding' })).status, 'auction');
+  assert.equal((await registered.get('check_domain_availability').execute({ name: 'reservedname' })).status, 'reserved');
+  const childOffer = await registered.get('check_domain_availability').execute({ name: 'shop.hub' });
+  assert.equal(childOffer.status, 'child-offer');
+  assert.equal(childOffer.available, true);
+  assert.equal((await registered.get('check_domain_availability').execute({ name: 'shop.missing' })).status, 'unminted-child');
+
+  // Auctions & for-sale lists in POA mode
+  const auctionsRes = await registered.get('list_active_auctions').execute();
+  assert.equal(auctionsRes.ok, true);
+  assert.equal(auctionsRes.currency, 'POA');
+  assert.equal(auctionsRes.current.length, 1);
+  assert.equal(auctionsRes.upcoming.length, 1);
+  const salesRes = await registered.get('list_domains_for_sale').execute();
+  assert.equal(salesRes.ok, true);
+  assert.equal(salesRes.domains.length, 1);
+  assert.equal(salesRes.subnameOffers.length, 1);
+
+  // Add available, listed, and auction domains to unsigned planning cart (via spy, zero browser writes)
+  assert.equal((await registered.get('add_domain_to_planning_cart').execute({ name: '' })).added, false);
+  const addedNew = await registered.get('add_domain_to_planning_cart').execute({ name: 'freshwebmcp' });
+  assert.equal(addedNew.added, true);
+  assert.equal(addedNew.unsignedPlanningOnly, true);
+  const addedBuy = await registered.get('add_domain_to_planning_cart').execute({ name: 'forsale' });
+  assert.equal(addedBuy.added, true);
+  const addedBid = await registered.get('add_domain_to_planning_cart').execute({ name: 'bidding' });
+  assert.equal(addedBid.added, true);
+  assert.deepEqual(addedItems.map((x) => x.action), ['poaCheckout', 'poaBuy', 'poaBid']);
+  const blockedOwned = await registered.get('add_domain_to_planning_cart').execute({ name: 'hub' });
+  assert.equal(blockedOwned.added, false);
+  ui.escrowMarket.push({ id: 'bad', name: 'brokenfixed', kind: 'fixed', status: 'OPEN', price: '5.000000', seller: ownerA, closes: 2_000_000 });
+  ui.latestState.names.brokenfixed = { name: 'brokenfixed', activeId: dListed };
+  assert.equal((await registered.get('add_domain_to_planning_cart').execute({ name: 'brokenfixed' })).added, false);
+
+  // Non-POA mode fallback branches
+  const regCap = capabilities(profileEngine());
+  const regState = auctionState();
+  ui.cap = regCap;
+  ui.latestState = { ...regState, offers: offerState().offers };
+  ui.cart = [];
+  const regAuctions = await registered.get('list_active_auctions').execute();
+  assert.equal(regAuctions.currency, 'units');
+  assert.ok(regAuctions.current.length >= 1);
+  const regSales = await registered.get('list_domains_for_sale').execute();
+  assert.equal(regSales.currency, 'units');
+  assert.ok(regSales.domains.length >= 1);
+  const regAddNew = await registered.get('add_domain_to_planning_cart').execute({ name: 'brandnewroot' });
+  assert.equal(regAddNew.added, true);
+  const liveName = Object.values(regState.auctions)[0].name;
+  const regAddBid = await registered.get('add_domain_to_planning_cart').execute({ name: liveName });
+  assert.equal(regAddBid.added, true);
+  assert.equal((await registered.get('add_domain_to_planning_cart').execute({ name: 'reservedname' })).added, false);
+ } finally {
+  Object.assign(ui, prevUi);
+  globalThis.document = prevDoc;
+  globalThis.localStorage = prevStorage;
+ }
+});
