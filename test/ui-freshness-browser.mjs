@@ -112,4 +112,50 @@ try {
   await expect(p.locator('#copyCartPrompt')).toBeDisabled(); await expect(p.locator('#searchResult #addToCartBtn')).toHaveCount(0);
   h.stateStatus=500; await poll(h,p); await expect(p.locator('#registryError')).toBeVisible(); await expect(p.locator('#searchResult')).toContainText('Owned');
  },h=>h.payload.state=offerState());
+ await scenario('domain names and tiles never wrap onto two lines on mobile across cart, floating cart, search, and domain pages',async(h,p)=>{
+  await p.goto(h.url); await ready(p);
+  for(const name of ['whale','animal','superlongdomainnameexample']){
+   await check(p,name); await p.locator('#addToCartBtn').click();
+  }
+  const assertSingleLine=async(scopeLabel)=>{
+   const res=await p.evaluate(()=>{
+    const broken=[];
+    for(const el of document.querySelectorAll('.domain-name,.domain-tile,.domain-tile-inline,.domain-heading')){
+     const rect=el.getBoundingClientRect();
+     if(rect.width===0||rect.height===0)continue;
+     if(el.classList.contains('domain-heading')){
+      const av=el.querySelector('.domain-header-avatar'),nm=el.querySelector('.domain-name');
+      if(av&&nm){
+       const ar=av.getBoundingClientRect(),nr=nm.getBoundingClientRect();
+       if(Math.abs((ar.top+ar.height/2)-(nr.top+nr.height/2))>10)broken.push({kind:'stacked',text:nm.textContent.trim()});
+      }
+     }else{
+      const r=document.createRange();r.selectNodeContents(el);
+      const lines=new Set([...r.getClientRects()].filter(x=>x.width>1&&x.height>1).map(x=>Math.round(x.top/4))).size;
+      if(lines>1)broken.push({kind:'wrapped',text:el.textContent.trim(),lines});
+     }
+    }
+    const cartOverlap=[];
+    for(const item of document.querySelectorAll('.cart-item')){
+     const hEl=item.querySelector(':scope > h3, :scope > h4'),info=item.querySelector(':scope > .module-info');
+     const nameEl=hEl?.querySelector('.domain-name');
+     if(nameEl&&info){
+      const nr=nameEl.getBoundingClientRect(),ir=info.getBoundingClientRect();
+      if(nr.width>0&&ir.width>0&&nr.right>ir.left+1)cartOverlap.push({text:nameEl.textContent.trim(),right:nr.right,infoLeft:ir.left});
+     }
+    }
+    return {overflow:document.documentElement.scrollWidth-window.innerWidth,broken,cartOverlap};
+   });
+   assert.equal(res.overflow,0,`${scopeLabel}: horizontal overflow`);
+   assert.deepEqual(res.broken,[],`${scopeLabel}: broken/stacked domains: ${JSON.stringify(res.broken)}`);
+   assert.deepEqual(res.cartOverlap,[],`${scopeLabel}: cart heading overlaps info button: ${JSON.stringify(res.cartOverlap)}`);
+  };
+  await assertSingleLine('cart-list');
+  await p.locator('#floatingCartBtn').click();
+  await expect(p.locator('#floatingCartPanel')).toBeVisible();
+  await assertSingleLine('floating-cart');
+  await p.locator('#floatingCartClose').click();
+  await p.goto(h.url+'/d/alpha'); await ready(p);
+  await assertSingleLine('domain-page');
+ },h=>h.payload.state=offerState());
 } finally { await browser.close(); }

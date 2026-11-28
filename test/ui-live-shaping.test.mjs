@@ -1079,3 +1079,13 @@ test("historyForTarget merges journal-derived history and escrow lifecycle witho
   assert.equal(historyForTarget(fallbackState, { name: "demo" }).length, 4);
   assert.equal(historyForTarget(fallbackState, { name: "a.demo" })[0].title, "Subdomain registered");
 });
+
+test("domain names and tiles enforce single-line rendering and cart items avoid double right padding", () => {
+  const css = readFileSync(new URL("../reference-web/style.css", import.meta.url), "utf8");
+  assert.match(css, /\.domain-name,\.domain-tile,\.domain-tile-inline,#escrowMarket article\.card>h3,#escrowDomain article\.card>h3\{white-space:nowrap;overflow-wrap:normal;word-break:normal\}/);
+  assert.match(css, /\.domain-heading\{display:flex;align-items:center;gap:\.5rem;flex-wrap:nowrap;min-width:0\}/);
+  assert.match(css, /\.domain-heading>\.domain-name\{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis\}/);
+  assert.match(css, /\.cart-item\{position:relative\}\.cart-item>:is\(h3,h4\),\.cart-item\.help-box\.has-close>:is\(h3,h4\)\{margin:0;min-height:2\.35rem;padding-right:5\.8rem\}/);
+  assert.doesNotMatch(css, /\.cart-item\{[^}]*padding-right:/);
+  assert.ok(Buffer.byteLength(css) < 65000, `style.css (${Buffer.byteLength(css)}B) must stay under 65000B budget`);
+});
