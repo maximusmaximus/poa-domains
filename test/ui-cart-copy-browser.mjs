@@ -386,7 +386,8 @@ try {
 
   await pageEscrow.goto(`${h.url}/d/alpha`);
   await pageEscrow.waitForFunction(() => document.body.dataset.registryStatus === "ready");
-  await expect(pageEscrow.locator("#escrowDomain")).toContainText(/not listed for POA payments|POA payments held/);
+  await expect(pageEscrow.locator("#escrowDomain > h3")).toHaveText("🪙 Escrow Sales & Auctions");
+  await expect(pageEscrow.locator("#escrowDomain")).toContainText(/Not currently listed for POA escrow|POA payments held/);
   const snapDomain = () => pageEscrow.evaluate(() => {
     window.scrollTo(0, 0);
     const pick = (sel) => {
@@ -3592,11 +3593,14 @@ try {
     await expect(pagePol.locator("#info-waitTime")).toContainText("Sales 35 min (6)");
     await pagePol.keyboard.press("Escape");
 
-    // 4) Footer button renamed to FAQ | DOCS
-    await expect(pagePol.getByRole("link", { name: "FAQ | DOCS", exact: true })).toHaveAttribute(
+    // 4) Footer Mirror link (with window icon) & icon-only GitHub link
+    await expect(pagePol.getByRole("link", { name: "Mirror", exact: true })).toHaveAttribute(
       "href",
       "https://maximusmaximus.github.io/poa-domains/",
     );
+    await expect(pagePol.getByRole("link", { name: "Mirror", exact: true }).locator("svg.window-mark")).toHaveCount(1);
+    await expect(pagePol.getByRole("link", { name: "poa-domains on GitHub", exact: true })).toHaveText("");
+    await expect(pagePol.getByRole("link", { name: "poa-domains on GitHub", exact: true }).locator("svg.github-mark")).toHaveCount(1);
 
     // 5) On desktop (1280px), corner cart scrim remains visible behind the floating cart button and extends past it
     await pagePol.setViewportSize({ width: 1280, height: 800 });

@@ -1,4 +1,4 @@
-import { decorateEmojiButton } from "./ui-copy.js?v=f26269d8db9c";
+import { decorateEmojiButton } from "./ui-copy.js?v=f612694d2267";
 // Native nonmodal popovers provide touch/keyboard dismissal and do not trap page focus.
 const watched=new WeakSet();
 export function decoratePoaFields(){
@@ -12,7 +12,7 @@ export function installHelp(){
  const descriptions={
   advancedHandoff:"🛠️ Build an unsigned public request — this does not sign or submit anything.\n🤖 Review current prices and permissions with your agent before approving a transaction.",
   searchResult:"🔎 This is the last name you checked, not the current unsubmitted text.\n📜 Owned names are permanent registry deeds with no renewal or expiry; transfer or resale only.\n⚠️ Availability is not guaranteed — re-check the name and price before signing.\n🛒 Cart actions are unsigned planning only; no POA is sent.",
-  escrowDomain:"🪙 These are separate live POA payment listings for this name — viewing them does not pay, buy or transfer it.\n⚡ Automatic settlement: escrow pays seller + fee on-chain and commits title once funded or closed (zero seller handover step).\n🚦 The escrow enabled, paused and held checks still apply; any signed payment needs your separate approval.",
+  escrowDomain:"🪙 Escrow Sales & Auctions shows live fixed-price POA listings, auctions, and completed escrow settlements for this domain — separate from the registry title record above.\n🛒 Buying or bidding prepares an unsigned agent request (or uses your credited escrow deposit); viewing this panel never pays, signs, or transfers anything.\n⚡ Automatic settlement: once funded or won at close, escrow pays the seller (97.5%) and Domains Treasury fee (2.5%) on-chain and commits title automatically — zero seller handover step.\n🚦 Live escrow enabled, paused, and held safety checks still apply; any signed payment needs your separate approval.",
   detailView:"📜 This panel shows recorded history and planning links.\n🛒 Adding a name to the cart sends no payment or signed action.",
   resourcesSection:"📚 These are live public API and agent documents, not permission to send transactions.\n🔗 The project and landing-page links are in the footer.",
   networkStatusBar:"📡 This checks upstream PoA read health — it is not a wallet balance or a guarantee that a transaction will succeed.\n⏸️ Escrow can separately hold payments when reads are stale.",

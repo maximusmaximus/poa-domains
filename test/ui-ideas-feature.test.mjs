@@ -128,5 +128,5 @@ test('separate-window Terms reuse the same eight documented live policy sections
  for(const section of ['📜 About','🔑 Ownership','💰 Payments &amp; fees','↩️ Refunds','🤖 Agents','🔒 Privacy &amp; search logs','⚠️ Risks','⚖️ Disputes'])assert.ok(terms.includes('<h2>'+section+'</h2>'));
  for(const truth of ['no renewals or expiry','original payer','no automatic refund','Query text is saved','not atomic','not guaranteed','no built-in arbitration'])assert.ok(terms.includes(truth),truth);
  assert.doesNotMatch(terms,/<script|<form|coming\s+soon|future\s+plans/i);assert.match(terms,/href="\.\/"/);
- assert.equal((footer.match(/class="github-mark"/g)??[]).length,2);assert.equal((footer.match(/aria-hidden="true" focusable="false"/g)??[]).length,2);assert.match(footer,/>FAQ \| DOCS<\/span>/);assert.doesNotMatch(footer,/GitHub Pages/);
+ assert.equal((footer.match(/class="github-mark"/g)??[]).length,1);assert.equal((footer.match(/class="window-mark"/g)??[]).length,1);assert.equal((footer.match(/aria-hidden="true" focusable="false"/g)??[]).length,2);assert.match(footer,/aria-label="poa-domains on GitHub"/);assert.doesNotMatch(footer,/>poa-domains on GitHub<\/span>/);assert.match(footer,/>Mirror<\/span>/);assert.doesNotMatch(footer,/GitHub Pages|FAQ \| DOCS/);
 });

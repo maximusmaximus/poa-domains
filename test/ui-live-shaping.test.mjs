@@ -878,11 +878,13 @@ test("spinning logo emoji intro markup and CSS animation invariants", () => {
   assert.match(css, /\.site-intro\{display:none\}/);
 });
 
-test("footer FAQ | DOCS link, Wait Time info button slot, mobile cart corner scrim, and FAQ pricing/fees", () => {
+test("footer Mirror link & icon-only GitHub link, Wait Time info button slot, mobile cart corner scrim, and FAQ pricing/fees", () => {
   const html = readFileSync(new URL("../reference-web/index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../reference-web/style.css", import.meta.url), "utf8");
   const webHtml = readFileSync(new URL("../web/index.html", import.meta.url), "utf8");
-  assert.match(html, /<span>FAQ \| DOCS<\/span>/);
+  assert.match(html, /class="window-mark"[\s\S]*?<span>Mirror<\/span>/);
+  assert.match(html, /aria-label="poa-domains on GitHub"[^>]*><svg class="github-mark"/);
+  assert.doesNotMatch(html, />poa-domains on GitHub<\/span>/);
   assert.match(html, /id="waitTimeInfoSlot"/);
   assert.match(html, /id="waitTimeSr"/);
   assert.match(html, /id="footerCreditDivider" class="footer-divider"/);

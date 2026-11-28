@@ -23,13 +23,13 @@
       <nav class="top-nav" aria-label="Page sections">
         <a class="brand-pill" href="#landing-title">PoA Domains</a>
         <div class="top-nav-links">
-          <a href="#stats-overview">Rules</a>
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#operations">Live status</a>
-          <a href="#observationSection">Tools</a>
-          <a href="#faq">FAQ</a>
+          <a href="#stats-overview">Overview</a>
+          <a href="#how-it-works">Guide</a>
+          <a href="#operations">Status</a>
+          <a href="#tools">Tools</a>
+          <a href="#faq">Docs &amp; FAQ</a>
         </div>
+        <a class="top-nav-cta" href="https://poadomains.link" rel="noreferrer">Explorer ↗</a>
       </nav>
 
       <header class="hero">
@@ -46,69 +46,53 @@
           <span class="banner-tile tone-green">S</span>
         </div>
         <h1 id="landing-title">PoA domains</h1>
-        <p class="label">First implementation live at <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a></p>
         <p class="value">Permanent text &amp; emoji names with public profiles, POA auctions, and zero-key agent handoffs.</p>
         <div class="hero-actions">
           <a class="hero-cta" href="https://poadomains.link" rel="noreferrer"><span aria-hidden="true">🌐</span> Open poadomains.link</a>
           <div class="hero-sublinks">
             <a href="https://poadomains.link/llms.txt" rel="noreferrer">🤖 Agent docs (llms.txt)</a>
-            <a href="#observationSection">📡 Network check</a>
-            <a href="#spelling-section">🔤 Spelling check</a>
-            <a href="#faq">❓ FAQ</a>
+            <a href="#tools">🛠️ Read-only tools</a>
+            <a href="#faq">📚 Pricing &amp; FAQ</a>
           </div>
         </div>
-        <div class="hero-facts" aria-label="Quick overview">
-          <div class="hero-fact">
-            <strong>Live implementation</strong>
-            <span>Hosted Explorer, Remote MCP &amp; POA checkout run at <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a>.</span>
-          </div>
-          <div class="hero-fact">
-            <strong>One-time POA pricing</strong>
-            <span><strong>100 POA</strong> standard roots · <strong>1,000 POA</strong> single emoji · permanent, no renewals.</span>
-          </div>
-          <div class="hero-fact">
-            <strong>Static read-only mirror</strong>
-            <span>No keys, writes, or registry records live here. Check live checkout status before paying.</span>
-          </div>
-        </div>
+        <p class="hero-meta">Read-only static mirror · First implementation live at <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a></p>
       </header>
 
-      <section id="stats-overview" aria-labelledby="stats-heading">
-        <div class="section-head">
+      <section id="stats-overview" class="metrics-section" aria-labelledby="stats-heading">
+        <div class="section-head section-head-compact">
           <span class="section-kicker">Protocol rules</span>
-          <h2 id="stats-heading"><span aria-hidden="true">📊</span> Key stats &amp; rules</h2>
-          <p class="section-lead">Predictable pricing, permanent ownership, and strict security boundaries.</p>
+          <h2 id="stats-heading">At a glance</h2>
         </div>
         <div class="stats-grid">
           <article class="stat-card">
             <p class="stat-value">100 POA</p>
             <h3 class="stat-label">Standard root</h3>
-            <p class="stat-desc">One-time checkout for text or multi-emoji root names.</p>
+            <p class="stat-desc">One-time checkout for text or multi-emoji roots.</p>
           </article>
           <article class="stat-card">
             <p class="stat-value">1,000 POA</p>
             <h3 class="stat-label">Single emoji</h3>
-            <p class="stat-desc">One holder per canonical emoji across skin tones and styles.</p>
+            <p class="stat-desc">One holder per canonical emoji across styles.</p>
           </article>
           <article class="stat-card">
             <p class="stat-value">♾️ Permanent</p>
-            <h3 class="stat-label">No expiry</h3>
-            <p class="stat-desc">Hold forever, update your profile, or resell and auction anytime.</p>
+            <h3 class="stat-label">No renewals</h3>
+            <p class="stat-desc">Hold forever, update profile, or resell anytime.</p>
           </article>
           <article class="stat-card">
             <p class="stat-value">0 Keys</p>
             <h3 class="stat-label">Unsigned browser</h3>
-            <p class="stat-desc">The site never signs; your agent or wallet signs locally.</p>
+            <p class="stat-desc">Your agent or local wallet verifies and signs.</p>
           </article>
           <article class="stat-card">
             <p class="stat-value">K = 5</p>
             <h3 class="stat-label">PoA finality</h3>
-            <p class="stat-desc">Escrow credits only after attestations or checkpoint finality.</p>
+            <p class="stat-desc">Credits only after attestations or checkpoint.</p>
           </article>
           <article class="stat-card">
             <p class="stat-value">&gt; 10%</p>
             <h3 class="stat-label">Auction step</h3>
-            <p class="stat-desc">First bid starts the clock; outbid POA returns immediately.</p>
+            <p class="stat-desc">First bid starts the clock; outbids credit back.</p>
           </article>
         </div>
       </section>
@@ -116,8 +100,8 @@
       <section id="features" aria-labelledby="features-heading">
         <div class="section-head">
           <span class="section-kicker">Capabilities</span>
-          <h2 id="features-heading"><span aria-hidden="true">✨</span> Core features</h2>
-          <p class="section-lead">Designed for humans to explore and AI agents to verify and execute safely.</p>
+          <h2 id="features-heading">Core features</h2>
+          <p class="section-lead">Built for humans to browse and AI agents to verify and execute safely.</p>
         </div>
         <div class="feature-grid">
           <article class="feature-card">
@@ -125,12 +109,12 @@
             <p>Register root words, multi-emoji names, canonical single emojis, and direct subdomains like <code>shop.yourname</code> with lookalike protection.</p>
           </article>
           <article class="feature-card">
-            <h3><span aria-hidden="true">🪪</span> Profiles &amp; square avatars</h3>
+            <h3><span aria-hidden="true">🪪</span> Profiles &amp; avatars</h3>
             <p>Attach POA, BTC, and ETH/Base addresses, a plain-text bio, and a square avatar shown across the Explorer.</p>
           </article>
           <article class="feature-card">
             <h3><span aria-hidden="true">🔨</span> First-bid POA auctions</h3>
-            <p>Queued auctions start their timer on the first bid, extend on late bids, credit outbid funds immediately, and settle automatically when purchased or closed.</p>
+            <p>Queued auctions start on the first bid, extend on late bids, credit outbid funds immediately, and settle automatically.</p>
           </article>
           <article class="feature-card">
             <h3><span aria-hidden="true">🤖</span> Agent cart &amp; Remote MCP</h3>
@@ -142,97 +126,104 @@
           </article>
           <article class="feature-card">
             <h3><span aria-hidden="true">🛡️</span> Clean transfers &amp; holds</h3>
-            <p>Listing pauses profile fields and transfers reset them cleanly (archived on the domain page). Stale network reads automatically hold checkout.</p>
+            <p>Listing pauses profile fields and transfers reset them cleanly (archived on-page). Stale network reads automatically hold checkout.</p>
           </article>
         </div>
       </section>
 
       <section id="how-it-works" aria-labelledby="steps-heading">
         <div class="section-head">
-          <span class="section-kicker">Workflow</span>
-          <h2 id="steps-heading"><span aria-hidden="true">🧭</span> How it works</h2>
+          <span class="section-kicker">Quickstart</span>
+          <h2 id="steps-heading">How it works</h2>
           <p class="section-lead">Three steps from finding a name to owning it permanently.</p>
         </div>
         <ol class="steps-grid">
           <li class="step-card">
             <span class="step-num" aria-hidden="true">1</span>
             <h3>Find &amp; plan</h3>
-            <p>Search available names, live auctions, or fixed-price listings at <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a> and queue them in your planning cart.</p>
+            <p>Search available names, auctions, or fixed-price listings at <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a> and queue them in your planning cart.</p>
           </li>
           <li class="step-card">
             <span class="step-num" aria-hidden="true">2</span>
             <h3>Agent handoff</h3>
-            <p>Copy the unsigned prompt or download JSON. Your agent checks live prices and escrow status, previews the action, and waits for your approval.</p>
+            <p>Copy the unsigned prompt or download JSON. Your agent verifies live prices and escrow status, previews the action, and waits for your approval.</p>
           </li>
           <li class="step-card">
             <span class="step-num" aria-hidden="true">3</span>
             <h3>Finalize &amp; manage</h3>
-            <p>After PoA finality (<code>K=5</code> or checkpoint), your agent mints or bids. Update profiles, avatars, subdomains, and sales anytime in Manage domains.</p>
+            <p>After PoA finality (<code>K=5</code> or checkpoint), your agent mints or bids. Manage profiles, avatars, subdomains, and sales anytime.</p>
           </li>
         </ol>
       </section>
 
-      <section aria-labelledby="operations">
+      <section id="live-status" aria-labelledby="operations">
         <div class="section-head">
-          <span class="section-kicker">Availability</span>
-          <h2 id="operations"><span aria-hidden="true">🔎</span> What is available now</h2>
-          <p class="section-lead">Where the first implementation runs and what this static mirror does.</p>
+          <span class="section-kicker">Live scope</span>
+          <h2 id="operations"><span aria-hidden="true">🔎</span> Live surfaces &amp; boundaries</h2>
+          <p class="section-lead">Where the live implementation runs and what this static mirror provides.</p>
         </div>
         <div class="table-wrap">
           <table id="live-tools" class="availability-table">
             <caption>Live surfaces and current scope</caption>
-            <thead><tr><th scope="col">Surface</th><th scope="col">Status</th></tr></thead>
+            <thead><tr><th scope="col">Surface</th><th scope="col">Status &amp; scope</th></tr></thead>
             <tbody>
-              <tr><th scope="row">First implementation (Explorer)</th><td><span aria-hidden="true">✅</span> Live at <a href="https://poadomains.link" rel="noreferrer"><code>https://poadomains.link</code></a>. Search names, browse auctions and profiles, and build unsigned agent handoffs.</td></tr>
-              <tr><th scope="row">Remote MCP</th><td><span aria-hidden="true">✅</span> Live at <code>https://poadomains.link/mcp</code>. <a href="https://poadomains.link/llms.txt" rel="noreferrer">Agent connection details</a>.</td></tr>
-              <tr><th scope="row">POA escrow</th><td><span aria-hidden="true">🪙</span> Enabled in the Explorer. Check Manage domains for current payment availability. Safety checks can hold payments when network readings are stale.</td></tr>
-              <tr><th scope="row">GitHub Pages mirror</th><td><span aria-hidden="true">ℹ️</span> <strong id="availability">Read-only mirror</strong>. This static page does not accept writes or payments; open <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a> for live domains and checkout.</td></tr>
+              <tr><th scope="row">Explorer</th><td><span class="pill-ok"><span aria-hidden="true">✅</span> Live</span> Hosted at <a href="https://poadomains.link" rel="noreferrer"><code>https://poadomains.link</code></a> — search names, browse auctions and profiles, and build unsigned agent handoffs.</td></tr>
+              <tr><th scope="row">Remote MCP</th><td><span class="pill-ok"><span aria-hidden="true">✅</span> Live</span> Streamable HTTP endpoint at <code>https://poadomains.link/mcp</code> (<a href="https://poadomains.link/llms.txt" rel="noreferrer">agent guide</a>).</td></tr>
+              <tr><th scope="row">POA escrow</th><td><span class="pill-poa"><span aria-hidden="true">🪙</span> Enabled</span> Active inside the Explorer. Safety checks can hold payments automatically when network readings are stale.</td></tr>
+              <tr><th scope="row">Static mirror</th><td><span class="pill-info"><span aria-hidden="true">ℹ️</span> <strong id="availability">Read-only mirror</strong></span> This static page does not accept writes or payments; open <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a> for live domains and checkout.</td></tr>
             </tbody>
           </table>
         </div>
-        <p id="explanation" class="muted">This is a static landing page. It never signs, accepts keys or signed packets, or sends payments.</p>
-        <p id="source" class="muted">The optional browser checks below are read-only utilities, not a registry or proof of ownership.</p>
+        <div class="notice-strip">
+          <p id="explanation" class="muted">Static mirror: never signs, never accepts private keys or signed packets, and never sends payments.</p>
+          <p id="source" class="muted">The browser checks below are read-only utilities, not a registry or proof of ownership.</p>
+        </div>
       </section>
 
-      <section id="observationSection" aria-labelledby="network-title" aria-busy="true">
-        <div class="network-head">
-          <div>
-            <span class="section-kicker">Read-only tool</span>
-            <h2 id="network-title"><span aria-hidden="true">📡</span> Public network check</h2>
-            <p class="section-lead">Reads live PoA network status on open or when you refresh.</p>
+      <div id="tools" class="tools-grid">
+        <section id="observationSection" aria-labelledby="network-title" aria-busy="true">
+          <div class="network-head">
+            <div>
+              <span class="section-kicker">Read-only utility</span>
+              <h2 id="network-title"><span aria-hidden="true">📡</span> Public network check</h2>
+              <p class="section-lead">Reads live PoA network status on load or when refreshed.</p>
+            </div>
+            <button id="refresh" type="button" disabled>Refresh network</button>
           </div>
-          <button id="refresh" type="button" disabled>Refresh network</button>
-        </div>
-        <div class="status-stack">
-          <p id="status">Checking…</p>
-          <p id="network-status">Checking…</p>
-          <p id="error"></p>
-        </div>
-        <dl id="network-details"></dl>
-        <p class="muted">Readings expire after 15 minutes; failed or inconsistent checks clear all displayed values without snapshot fallback.</p>
-      </section>
+          <div class="status-stack">
+            <p id="status">Checking…</p>
+            <p id="network-status">Checking…</p>
+            <p id="error"></p>
+          </div>
+          <dl id="network-details"></dl>
+          <p class="muted">Readings expire after 15 minutes; failed or inconsistent checks clear all values without fallback.</p>
+        </section>
 
-      <section id="spelling-section" aria-labelledby="spelling-title">
-        <div class="section-head">
-          <span class="section-kicker">Local browser tool</span>
-          <h2 id="spelling-title"><span aria-hidden="true">🔤</span> Local spelling check</h2>
-          <p class="section-lead">Validates Unicode 17 emoji-only spellings locally in your browser (format only — does not check availability, ownership, or pricing).</p>
-        </div>
-        <div id="emoji-format-checker"></div>
-        <noscript>The optional spelling and network checks require JavaScript. The poadomains.link Explorer link above works without it.</noscript>
-      </section>
+        <section id="spelling-section" aria-labelledby="spelling-title">
+          <div class="section-head">
+            <span class="section-kicker">Local browser tool</span>
+            <h2 id="spelling-title"><span aria-hidden="true">🔤</span> Local spelling check</h2>
+            <p class="section-lead">Validates Unicode 17 emoji-only spellings locally (format only — does not check availability, ownership, or pricing).</p>
+          </div>
+          <div id="emoji-format-checker"></div>
+          <noscript>The optional spelling and network checks require JavaScript. The poadomains.link Explorer link above works without it.</noscript>
+        </section>
+      </div>
 
       <section id="faq" aria-labelledby="faq-heading">
         <div class="section-head">
-          <span class="section-kicker">Answers</span>
-          <h2 id="faq-heading"><span aria-hidden="true">❓</span> Frequently asked questions</h2>
-          <p class="section-lead">Concise answers on the live implementation, pricing, auctions, profiles, and agents.</p>
+          <span class="section-kicker">Reference</span>
+          <h2 id="faq-heading"><span aria-hidden="true">📚</span> Docs &amp; frequently asked questions</h2>
+          <p class="section-lead">Pricing, fees, protocol rules, and machine-readable agent discovery files published on this mirror.</p>
         </div>
+        <nav class="docs-strip" aria-label="Published agent specifications">
+          <a href="./llms.txt"><code>llms.txt</code></a>
+          <a href="./openapi.json"><code>openapi.json</code></a>
+          <a href="./.well-known/agent.json"><code>agent.json</code></a>
+          <a href="./schemas/mcp-tools.json"><code>mcp-tools.json</code></a>
+          <a href="./schemas/signed-packet.json"><code>signed-packet.json</code></a>
+        </nav>
         <div class="faq-list">
-          <details open>
-            <summary>Where is the first live implementation of PoA Domains?</summary>
-            <p>The first live implementation runs at <a href="https://poadomains.link" rel="noreferrer"><strong>poadomains.link</strong></a> (Web Explorer, Remote MCP, and POA escrow). This GitHub Pages site is its static, read-only mirror and local tool companion. See the <a href="./terms.html" target="_blank" rel="noopener noreferrer">Terms</a> for full boundaries.</p>
-          </details>
           <details open>
             <summary>How much does a domain cost, and what are the fees?</summary>
             <ul>
@@ -243,6 +234,10 @@
               <li><strong>Listing, bidding, profile updates, direct transfers &amp; refunds:</strong> <strong>0 POA</strong> protocol fee. Native PoA network transfers have a <strong>0 POA</strong> network fee, and unused or outbid escrow POA refunds back to your original address with zero fee.</li>
               <li><strong>Escrow limits:</strong> Up to <strong>250,000 POA</strong> per transaction and <strong>1,000,000 POA</strong> daily.</li>
             </ul>
+          </details>
+          <details>
+            <summary>Where is the first live implementation of PoA Domains?</summary>
+            <p>The first live implementation runs at <a href="https://poadomains.link" rel="noreferrer"><strong>poadomains.link</strong></a> (Web Explorer, Remote MCP, and POA escrow). This static mirror hosts read-only docs, agent specs, and local utilities. See the <a href="./terms.html" target="_blank" rel="noopener noreferrer">Terms</a> for full boundaries.</p>
           </details>
           <details>
             <summary>Why doesn’t the site connect a wallet or ask for private keys?</summary>
@@ -267,13 +262,18 @@
         </div>
       </section>
 
-      <nav class="mirror-nav" aria-label="More information">
-        <a href="https://minepoa.com" rel="noreferrer"><span aria-hidden="true">⛏️</span> Proof of Agent</a>
-        <a href="https://poa.grok.me" rel="noreferrer"><span aria-hidden="true">📡</span> Proof Floor</a>
-        <a href="https://poadomains.link" rel="noreferrer" class="primary-link"><span aria-hidden="true">🌐</span> PoA Domains Explorer</a>
-      </nav>
-
-      <footer><nav class="mirror-nav" aria-label="Project links"><a href="https://github.com/maximusmaximus/poa-domains" rel="noreferrer"><svg class="github-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> <span aria-hidden="true">📚</span> <span>poa-domains on GitHub</span></a><a href="https://maximusmaximus.github.io/poa-domains/" rel="noreferrer" title="FAQ | DOCS — pricing, fees, documentation, and read-only tools"><svg class="github-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> <span>FAQ | DOCS</span></a></nav><p class="footer-terms"><a href="./terms.html" target="_blank" rel="noopener noreferrer">📜 Terms</a></p><hr class="footer-divider" aria-hidden="true" /><p class="footer-credit">made with <span aria-hidden="true">❤️</span> in SF by Tesselate Army | <a href="https://maxi.grok.me" rel="noreferrer">maxi.grok.me</a></p></footer>
+      <footer>
+        <nav class="mirror-nav" aria-label="Project and ecosystem links">
+          <a class="footer-icon-link" href="https://github.com/maximusmaximus/poa-domains" rel="noreferrer" aria-label="poa-domains on GitHub" title="poa-domains on GitHub"><svg class="github-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+          <a href="https://maximusmaximus.github.io/poa-domains/" rel="noreferrer" title="Mirror — pricing, fees, documentation, FAQ, and read-only tools"><svg class="window-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M2.5 2h11A1.5 1.5 0 0 1 15 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9A1.5 1.5 0 0 1 2.5 2Zm0 1.5v2h11v-2h-11Zm0 3.3v5.7h11V6.8h-11Z"/><circle cx="4.2" cy="4.5" r=".65" fill="currentColor"/><circle cx="6.2" cy="4.5" r=".65" fill="currentColor"/></svg> <span>Mirror</span></a>
+          <a href="./terms.html" target="_blank" rel="noopener noreferrer">📜 Terms</a>
+          <a href="https://minepoa.com" rel="noreferrer"><span aria-hidden="true">⛏️</span> Proof of Agent</a>
+          <a href="https://poa.grok.me" rel="noreferrer"><span aria-hidden="true">📡</span> Proof Floor</a>
+          <a href="https://poadomains.link" rel="noreferrer" class="primary-link"><span aria-hidden="true">🌐</span> PoA Domains Explorer</a>
+        </nav>
+        <hr class="footer-divider" aria-hidden="true" />
+        <p class="footer-credit">made with <span aria-hidden="true">❤️</span> in SF by Tesselate Army | <a href="https://maxi.grok.me" rel="noreferrer">maxi.grok.me</a></p>
+      </footer>
     </main>
     <script type="module" src="./app.js"></script>
   </body>
