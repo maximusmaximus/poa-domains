@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PoA domains</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=0081e220915f" />
+    <link rel="stylesheet" href="/style.css?v=52b8d35706de" />
   </head>
   <body>
     <a class="skip-link" href="#homeMain">⏭️ Skip to content</a>
@@ -130,7 +130,7 @@
       </section>
 
       <section id="auctionsSection" data-section="auctions" role="tabpanel" aria-labelledby="tabAuctions" tabindex="0" hidden>
-        <h2>🏷️ Auctions</h2>
+        <h2 class="visually-hidden">🏷️ Auctions</h2>
         <p data-info-description class="howto">🗂️ Past · Current · Upcoming. ⏱️ Queued inventory auctions start their 3h timer when the first bid is placed. 📜 Tap a name for history.</p>
         <p id="auctionsStartNote" class="escrow-balance-note" role="note">⏱️ An auction starts with the first bid.</p>
         <div id="auctionsBidderBar" class="auctions-bidder-bar" hidden>
@@ -150,15 +150,13 @@
       </section>
 
       <section id="marketSection" data-section="market" role="tabpanel" aria-labelledby="tabMarket" tabindex="0" hidden>
-        <h2>💰 For sale</h2>
+        <h2 class="visually-hidden">💰 For sale</h2>
         <p data-info-description class="howto">Names for sale. Open a name to buy or manage.</p>
         <div id="marketplace" class="cards"></div>
       </section>
 
       <section id="explorerSection" data-section="explore" role="tabpanel" aria-labelledby="tabExplore" tabindex="0" hidden>
-        <div class="explore-head">
-          <h2>🧭 Explore</h2>
-        </div>
+        <h2 class="visually-hidden">🧭 Explore</h2>
         <div id="freshness" class="info-meta-block" data-info-description></div>
         <div id="stats" class="stats"></div>
         <div class="explore-tabs" role="tablist" aria-label="Explore sections">
@@ -276,7 +274,7 @@
 
       <section id="escrowSection" data-section="escrow" role="tabpanel" aria-labelledby="tabEscrow" tabindex="0" hidden>
         <div id="manageDomains" class="manage-domains">
-          <h2>🌱 Manage domains and subdomains</h2>
+          <h2 class="visually-hidden">🌱 Manage domains and subdomains</h2>
           <p data-info-description>👀 View a public owner address. 🔒 This is not a wallet connection or proof that you own it.</p>
           <div id="manageOwnerLabelRow" class="field-label-row"><label for="manageOwner">Public owner address</label></div><div class="search-bar"><span class="input-clear-wrap"><input id="manageOwner" autocomplete="off" placeholder="poa1… address or domain name" /><button type="button" id="manageOwnerClear" class="field-clear-btn" aria-label="Clear public owner address" title="Clear" hidden>✕</button></span><button id="manageLookup" type="button">View names</button></div>
           <div id="manageOwnerNotice" class="muted has-info" role="status" aria-live="polite" hidden></div>
@@ -331,6 +329,7 @@
         <p id="domainOwner" class="muted"></p>
         <div id="domainProfile" class="card domain-profile" hidden></div>
         <div id="domainListing" class="card" hidden></div>
+        <div id="domainSubdomains" class="card domain-subdomains" hidden></div>
         <div id="domainActions" class="button-row"></div>
         <div id="domainOwnerTools" class="owner-tools" hidden>
           <div id="poaSellTools" hidden><h3>🏷️ Sell or auction</h3><p data-info-description class="howto">🪙 List or auction your name in 🪙 My POA. ⏸️ Listing or auctioning pauses profile fields and drops them on transfer (archived on this page). 🤖 Your agent signs; nothing submits here.</p><div id="poaSellActions" class="button-row"><button type="button" id="poaSellBtn">🏷️ Sell</button><button type="button" id="poaAuctionBtn" class="secondary">🔨 Auction</button></div>
@@ -547,6 +546,6 @@
       </details>
     </div>
 
-    <script type="module" src="/app.js?v=f612694d2267"></script>
+    <script type="module" src="/app.js?v=42cec6a4df83"></script>
   </body>
 </html>
