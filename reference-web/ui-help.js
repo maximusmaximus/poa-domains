@@ -1,4 +1,4 @@
-import { decorateEmojiButton } from "./ui-copy.js?v=ada8c39c703f";
+import { decorateEmojiButton } from "./ui-copy.js?v=8246f30c5166";
 // Native nonmodal popovers provide touch/keyboard dismissal and do not trap page focus.
 const watched=new WeakSet();
 export function decoratePoaFields(){

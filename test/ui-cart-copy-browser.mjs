@@ -3432,6 +3432,7 @@ try {
       metadata: [],
     };
     h.payload.state.names.ai = { name: "ai", key: "ai", activeId: "tile-d-ai", auctionId: null };
+    h.payload.state.names.seed = { name: "seed", key: "seed", activeId: "tile-d-ai", auctionId: null };
     h.payload.state.primaryNames = { ...prevPrimary, [tileOwner]: "ai" };
     h.escrowCap = { ...(prevEscrowCap || {}), enabled: true, held: false };
     h.escrowMarket = {

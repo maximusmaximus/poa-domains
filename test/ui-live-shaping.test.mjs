@@ -895,7 +895,7 @@ test("footer FAQ | DOCS link, Wait Time info button slot, mobile cart corner scr
   assert.match(webHtml, /1,000 POA/);
 });
 
-test("safeObject accepts large /v1/state history arrays (>256) while parsePublicJSON keeps strict 256-element cap", () => {
+test("safeObject accepts large /v1/state history arrays (>256) and domain/request dictionary keys (seed, secret, constructor) while keeping strict secret & 256-cap checks", () => {
   const largeHistory = Array.from({ length: 600 }, (_, i) => ({
     sequence: i + 1,
     time: 1795800000 + i,
@@ -911,9 +911,32 @@ test("safeObject accepts large /v1/state history arrays (>256) while parsePublic
     asset: "POA",
     isPoaMicros: true,
   }));
-  assert.doesNotThrow(() => safeObject({ state: { sequence: 600 }, history: largeHistory }));
+  const dictPayload = {
+    state: {
+      sequence: 600,
+      names: {
+        seed: { name: "seed", activeId: "d1" },
+        secret: { name: "secret", activeId: "d2" },
+        password: { name: "password", activeId: "d3" },
+        mnemonic: { name: "mnemonic", activeId: "d4" },
+        authorization: { name: "authorization", activeId: "d5" },
+        constructor: { name: "constructor", activeId: "d6" },
+        prototype: { name: "prototype", activeId: "d7" },
+      },
+      requests: { seed: "intent-1", secret: "intent-2" },
+    },
+    history: largeHistory,
+  };
+  assert.doesNotThrow(() => safeObject(dictPayload));
   assert.throws(() => safeObject({ privateKey: "nope" }), /Secret or unsafe field/);
+  assert.throws(() => safeObject({ state: { names: { seed: { privateKey: "leaked" } } } }), /Secret or unsafe field/);
+  assert.throws(() => parsePublicJSON('{"names":{"seed":"x"}}'), /Secret or unsafe field/);
   assert.throws(() => parsePublicJSON("[" + "0,".repeat(256) + "0]"), /Size/);
+  const seedOwner = "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso";
+  const seedState = { names: { seed: { activeId: "d1" } }, deeds: { d1: { id: "d1", name: "seed", owner: seedOwner } }, primaryNames: {} };
+  assert.equal(validateAccountOrDomainInput(seedState, "seed").ok, true);
+  assert.equal(validateAccountOrDomainInput(seedState, "seed").owner, seedOwner);
+  assert.equal(validateAccountOrDomainInput(seedState, "seed phrase twelve words").ok, false);
 });
 
 test("historyForTarget merges journal-derived history and escrow lifecycle without bogus receipt labels", () => {

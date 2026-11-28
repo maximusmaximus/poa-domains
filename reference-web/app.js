@@ -1,17 +1,17 @@
-import { installHelp } from "./ui-help.js?v=ada8c39c703f";
-import { wireBidderInput, wireManagement } from "./ui-manage.js?v=ada8c39c703f";
-import { bindTabKeys } from "./ui-a11y.js?v=ada8c39c703f";
-import { applySiteTitle, closeDetail, initSiteIntro, renderAuctions, renderWaitTimeFooter, setAuctionTab, wireExploreTabs } from "./ui-render.js?v=ada8c39c703f";
-import { ui } from "./ui-state.js?v=ada8c39c703f";
-import { canonical, digest, dismissNetworkBanner, instructions, isPoaAddress, loadBidderAddress, loadCart, loadKnownOwner, loadTabSeen, makeBody, parsePublicJSON, recheckCartItem, resolveOwnerInput, saveBidderAddress, shouldHoldTransactions } from "./shared.js?v=ada8c39c703f";
-import { activeUserAddress, navigateHome, notifyOwnerChanged, openAdvanced, openPoa, restoreViewFromURL, setSectionTab, syncEscrowPayerAddress } from "./ui-router.js?v=ada8c39c703f";
-import { el, endpointBase } from "./ui-core.js?v=ada8c39c703f";
-import { clearHandoff, copyDomainListingPrompt, copySubnameListing, isTermsGateOpen, setFeedbackModalOpen, wireFeedbackModal, wireTermsGate } from "./ui-handoff.js?v=ada8c39c703f";
-import { loadRegistry, pageStatus, refreshRegistry, renderNetworkStatus, updateFreshness } from "./ui-poll.js?v=ada8c39c703f";
-import { submitSearchQuery, wireSearchAutocomplete } from "./ui-search.js?v=ada8c39c703f";
-import { renderIdeas, updateIdeaContext } from "./ui-ideas.js?v=ada8c39c703f";
-import { copyText, flashCopied, selectElementText } from "./ui-copy.js?v=ada8c39c703f";
-import { cartCopyBlocked, cartPauseState, downloadCartJSON, clearAllCart, persistCart, renderCart, renderCurrentCartHandoff, setFloatingCartOpen } from "./ui-cart.js?v=ada8c39c703f";
+import { installHelp } from "./ui-help.js?v=8246f30c5166";
+import { wireBidderInput, wireManagement } from "./ui-manage.js?v=8246f30c5166";
+import { bindTabKeys } from "./ui-a11y.js?v=8246f30c5166";
+import { applySiteTitle, closeDetail, initSiteIntro, renderAuctions, renderWaitTimeFooter, setAuctionTab, wireExploreTabs } from "./ui-render.js?v=8246f30c5166";
+import { ui } from "./ui-state.js?v=8246f30c5166";
+import { canonical, digest, dismissNetworkBanner, instructions, isPoaAddress, loadBidderAddress, loadCart, loadKnownOwner, loadTabSeen, makeBody, parsePublicJSON, recheckCartItem, resolveOwnerInput, saveBidderAddress, shouldHoldTransactions } from "./shared.js?v=8246f30c5166";
+import { activeUserAddress, navigateHome, notifyOwnerChanged, openAdvanced, openPoa, restoreViewFromURL, setSectionTab, syncEscrowPayerAddress } from "./ui-router.js?v=8246f30c5166";
+import { el, endpointBase } from "./ui-core.js?v=8246f30c5166";
+import { clearHandoff, copyDomainListingPrompt, copySubnameListing, isTermsGateOpen, setFeedbackModalOpen, wireFeedbackModal, wireTermsGate } from "./ui-handoff.js?v=8246f30c5166";
+import { loadRegistry, pageStatus, refreshRegistry, renderNetworkStatus, updateFreshness } from "./ui-poll.js?v=8246f30c5166";
+import { submitSearchQuery, wireSearchAutocomplete } from "./ui-search.js?v=8246f30c5166";
+import { renderIdeas, updateIdeaContext } from "./ui-ideas.js?v=8246f30c5166";
+import { copyText, flashCopied, selectElementText } from "./ui-copy.js?v=8246f30c5166";
+import { cartCopyBlocked, cartPauseState, downloadCartJSON, clearAllCart, persistCart, renderCart, renderCurrentCartHandoff, setFloatingCartOpen } from "./ui-cart.js?v=8246f30c5166";
 try {
  ui.statusPanelDismissed = false; // New page visits show status; closing lasts for this page only.
  applySiteTitle();
