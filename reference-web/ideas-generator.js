@@ -1,4 +1,4 @@
-import { IDEA_WORDS, IDEA_EMOJI, inspectName } from "./shared.js?v=9478ab2f50d4";
+import { IDEA_WORDS, IDEA_EMOJI, inspectName } from "./shared.js?v=b5427e5f8ba1";
 
 // Massive curated list of obvious everyday, tech, AI, crypto, finance, nature, creative & short root words.
 const CURATED_WORD_BANK = (

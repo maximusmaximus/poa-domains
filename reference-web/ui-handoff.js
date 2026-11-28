@@ -1,8 +1,8 @@
-import { copyText } from "./ui-copy.js?v=9478ab2f50d4";
-import { trapDialog } from "./ui-a11y.js?v=9478ab2f50d4";
-import { ui } from "./ui-state.js?v=9478ab2f50d4";
-import { el, endpointBase, ownershipView } from "./ui-core.js?v=9478ab2f50d4";
-import { buildAgentTermsPrompt, buildListingPrompt, buildSubnameListingPrompt, hasAgreedToTerms, isPoaAddress, parsePublicJSON, resolveDomainView, resolveOwnerInput, saveTermsAgreement, shouldHoldTransactions } from "./shared.js?v=9478ab2f50d4";
+import { copyText } from "./ui-copy.js?v=b5427e5f8ba1";
+import { trapDialog } from "./ui-a11y.js?v=b5427e5f8ba1";
+import { ui } from "./ui-state.js?v=b5427e5f8ba1";
+import { el, endpointBase, ownershipView } from "./ui-core.js?v=b5427e5f8ba1";
+import { buildAgentTermsPrompt, buildListingPrompt, buildSubnameListingPrompt, hasAgreedToTerms, isPoaAddress, parsePublicJSON, resolveDomainView, resolveOwnerInput, saveTermsAgreement, shouldHoldTransactions } from "./shared.js?v=b5427e5f8ba1";
 export function clearHandoff() {
  ui.generation++;
  if (el("handoffCopyStatus")) el("handoffCopyStatus").textContent = "";

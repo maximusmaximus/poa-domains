@@ -213,7 +213,8 @@ try {
     await page.keyboard.press("Tab");
     await expect(page.locator("#floatingCartClose")).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(page.locator("#floatingCartBtn")).toBeFocused();
+    await expect(page.locator("#floatingCartBtn")).toBeHidden();
+    await expect(page.locator("#tabEscrow")).toBeFocused();
     assert.equal(await page.locator("#homeMain").getAttribute("inert"), null);
     // Component setup may focus a tab: actual selection uses only APG keyboard keys.
     await page.locator("#tabFind").focus();

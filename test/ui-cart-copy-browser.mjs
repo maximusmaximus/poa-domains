@@ -3485,7 +3485,16 @@ try {
     await pagePol.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     if (await pagePol.locator("#termsAgreeBtn").isVisible()) await pagePol.locator("#termsAgreeBtn").click();
 
-    // 1) Mobile black-to-transparent corner gradient scrim behind floating cart button
+    // 1) Empty cart hides both floating cart button and corner scrim; adding first item reveals them with glowing pulse
+    await expect(pagePol.locator("#floatingCartBtn")).toBeHidden();
+    assert.equal(await pagePol.evaluate(() => getComputedStyle(document.querySelector(".floating-cart-scrim")).display), "none");
+    await pagePol.evaluate(async () => {
+      const q = new URL(document.querySelector('script[src*="app.js"]').src).search;
+      const { addToCart } = await import("/ui-cart.js" + q);
+      addToCart({ name: "scrimtest", action: "poaCheckout" });
+    });
+    await expect(pagePol.locator("#floatingCartBtn")).toBeVisible();
+    await expect(pagePol.locator("#floatingCartBtn")).toHaveClass(/cart-glow/);
     const scrimInfo = await pagePol.evaluate(() => {
       const scrim = document.querySelector(".floating-cart-scrim");
       const btn = document.getElementById("floatingCartBtn");
@@ -3592,19 +3601,34 @@ try {
       isPoaMicros: true,
     }));
     try {
+      await pagePol.evaluate(() => localStorage.clear());
       await pagePol.goto(h.url);
       await pagePol.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      if (await pagePol.locator("#termsAgreeBtn").isVisible()) await pagePol.locator("#termsAgreeBtn").click();
       await expect(pagePol.locator("#registryError")).toBeHidden();
+      // Cart icon stays hidden when cart is empty, even after searching a taken domain
       await expect(pagePol.locator("#floatingCartBtn")).toBeHidden();
       await pagePol.locator("#searchInput").fill("ai");
       await pagePol.locator("#searchBtn").click();
+      await expect(pagePol.locator("#floatingCartBtn")).toBeHidden();
+      // First time an item is added to cart: icon appears immediately and pulses glowing color
+      await pagePol.locator("#searchInput").fill("firstglowdomain");
+      await pagePol.locator("#searchBtn").click();
       await expect(pagePol.locator("#floatingCartBtn")).toBeVisible();
+      await expect(pagePol.locator("#floatingCartBtn")).toHaveClass(/cart-glow/);
       assert.equal(await pagePol.evaluate(() => getComputedStyle(document.querySelector(".floating-cart-scrim")).display), "block");
       await pagePol.locator("#floatingCartBtn").click();
       await expect(pagePol.locator("#floatingCartPanel")).toBeVisible();
       await pagePol.locator("#floatingCartClose").click();
       await expect(pagePol.locator("#floatingCartPanel")).toBeHidden();
       await expect(pagePol.locator("#floatingCartBtn")).toBeVisible();
+      // Clearing cart hides the icon again; adding another item shows icon without re-triggering first-time glow
+      await pagePol.locator("#clearCart").click();
+      await expect(pagePol.locator("#floatingCartBtn")).toBeHidden();
+      await pagePol.locator("#searchInput").fill("secondnodoubleglow");
+      await pagePol.locator("#searchBtn").click();
+      await expect(pagePol.locator("#floatingCartBtn")).toBeVisible();
+      await expect(pagePol.locator("#floatingCartBtn")).not.toHaveClass(/cart-glow/);
     } finally {
       h.payload.history = prevHist;
     }
