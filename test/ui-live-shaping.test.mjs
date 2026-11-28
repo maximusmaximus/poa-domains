@@ -1087,5 +1087,7 @@ test("domain names and tiles enforce single-line rendering and cart items avoid 
   assert.match(css, /\.domain-heading>\.domain-name\{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis\}/);
   assert.match(css, /\.cart-item\{position:relative\}\.cart-item>:is\(h3,h4\),\.cart-item\.help-box\.has-close>:is\(h3,h4\)\{margin:0;min-height:2\.35rem;padding-right:5\.8rem\}/);
   assert.doesNotMatch(css, /\.cart-item\{[^}]*padding-right:/);
+  assert.match(css, /\.floating-cart-btn\.cart-glow\{animation:cart-glow 1s ease-out 3\}@keyframes cart-glow\{/);
+  assert.match(readFileSync(new URL("../reference-web/index.html", import.meta.url), "utf8"), /id="floatingCartBtn"[\s\S]*?\bhidden\b/);
   assert.ok(Buffer.byteLength(css) < 65000, `style.css (${Buffer.byteLength(css)}B) must stay under 65000B budget`);
 });
