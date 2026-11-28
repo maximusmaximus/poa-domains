@@ -902,3 +902,241 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav); else delete globalThis.navigator;
  }
 });
+
+test('maintenance under-construction UI builds full & scoped agent prompts, probes services, and auto-recovers cleanly', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const maintMod = await import(`../reference-web/ui-maintenance.js?v=${revision}`);
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const prevUi = { ...ui };
+ const prevDoc = globalThis.document;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+ const prevFetch = globalThis.fetch;
+
+ const byId = new Map();
+ const makeNode = (tag) => {
+  const classes = new Set();
+  const attrs = new Map();
+  const listeners = new Map();
+  const node = {
+   tagName: String(tag).toUpperCase(),
+   _id: '',
+   get id() { return node._id; },
+   set id(v) { node._id = String(v); if (v) byId.set(node._id, node); },
+   textContent: '',
+   title: '',
+   href: '',
+   rel: '',
+   target: '',
+   type: '',
+   tabIndex: 0,
+   dataset: {},
+   children: [],
+   parentNode: null,
+   get className() { return [...classes].join(' '); },
+   set className(v) { classes.clear(); for (const c of String(v).split(/\s+/).filter(Boolean)) classes.add(c); },
+   classList: {
+    add: (...cs) => cs.forEach((c) => classes.add(c)),
+    remove: (...cs) => cs.forEach((c) => classes.delete(c)),
+    contains: (c) => classes.has(c),
+   },
+   setAttribute: (k, v) => attrs.set(k, String(v)),
+   getAttribute: (k) => attrs.get(k) ?? null,
+   replaceWith: (other) => {
+    if (!node.parentNode) return;
+    const idx = node.parentNode.children.indexOf(node);
+    if (idx >= 0) {
+     other.parentNode = node.parentNode;
+     node.parentNode.children[idx] = other;
+    }
+   },
+   append: (...xs) => {
+    for (const x of xs) {
+     if (x && typeof x === 'object') x.parentNode = node;
+     node.children.push(x);
+    }
+   },
+   prepend: (...xs) => {
+    for (const x of [...xs].reverse()) {
+     if (x && typeof x === 'object') x.parentNode = node;
+     node.children.unshift(x);
+    }
+   },
+   before: (...xs) => {
+    if (!node.parentNode) return;
+    const idx = node.parentNode.children.indexOf(node);
+    for (const x of xs) if (x && typeof x === 'object') x.parentNode = node.parentNode;
+    node.parentNode.children.splice(Math.max(0, idx), 0, ...xs);
+   },
+   remove: () => {
+    if (node._id && byId.get(node._id) === node) byId.delete(node._id);
+    if (node.parentNode) node.parentNode.children = node.parentNode.children.filter((c) => c !== node);
+    node.removed = true;
+   },
+   querySelector: (sel) => {
+    const stack = [...node.children];
+    while (stack.length) {
+     const cur = stack.shift();
+     if (!cur || typeof cur !== 'object') continue;
+     if (sel === 'svg' && cur.tagName === 'SVG') return cur;
+     if (sel.startsWith('[data-copy-scope="') && cur.dataset?.copyScope === sel.slice(18, -2)) return cur;
+     stack.push(...(cur.children ?? []));
+    }
+    return null;
+   },
+   addEventListener: (ev, fn) => { listeners.set(ev, [...(listeners.get(ev) ?? []), fn]); },
+   click: async () => { for (const fn of listeners.get('click') ?? []) await fn({ preventDefault() {}, stopPropagation() {} }); },
+   scrollIntoView: () => {},
+  };
+  return node;
+ };
+
+ try {
+  // Prompt builder covers all scopes & live service statuses
+  assert.equal(maintMod.AGENT_CAPABILITIES.length, 6);
+  assert.equal(maintMod.extractAppRevision('<script src="/app.js?v=abcdef123456"></script>'), 'abcdef123456');
+  assert.equal(maintMod.extractAppRevision('no script'), '');
+  const fullPrompt = maintMod.buildMaintenanceAgentPrompt('https://poadomains.link/', {
+   registry: { label: '🔴 Recovering' },
+   agent: { label: '🟢 Online' },
+   escrow: { label: '🟡 Withdrawals Open' },
+   network: { label: '🟢 Online' },
+   terms: { label: '🟢 Online' },
+  }, 'all');
+  assert.match(fullPrompt, /https:\/\/poadomains\.link\/mcp/);
+  assert.match(fullPrompt, /\/\.well-known\/agent\.json/);
+  assert.match(fullPrompt, /\/v1\/escrow\/capabilities/);
+  assert.match(fullPrompt, /Withdrawals Open/);
+  assert.match(fullPrompt, /issueFromTreasury/);
+  assert.match(fullPrompt, /setPrimaryName/);
+  assert.match(fullPrompt, /agree_terms/);
+  assert.match(fullPrompt, /Never ask for, expose, or transmit private keys/);
+  for (const cap of maintMod.AGENT_CAPABILITIES) {
+   const scoped = maintMod.buildMaintenanceAgentPrompt('https://poadomains.link', {}, cap.id);
+   assert.ok(scoped.length > 200 && scoped.length < fullPrompt.length, cap.id);
+  }
+
+  // Mount in Node DOM, copy prompts, probe multiple service states, and recover (both in-place & reload)
+  const head = makeNode('head');
+  const body = makeNode('body');
+  const homeMain = makeNode('main');
+  homeMain.id = 'homeMain';
+  const tabEscrow = makeNode('button');
+  tabEscrow.id = 'tabEscrow';
+  let escrowTabClicks = 0;
+  tabEscrow.addEventListener('click', () => { escrowTabClicks++; });
+  const scriptEl = makeNode('script');
+  scriptEl.setAttribute('src', `/app.js?v=${revision}`);
+  body.append(homeMain, tabEscrow, scriptEl);
+
+  const copied = [];
+  let reloaded = 0;
+  Object.defineProperty(globalThis, 'location', {
+   value: { origin: 'https://poadomains.link', reload: () => { reloaded++; } },
+   configurable: true,
+  });
+  Object.defineProperty(globalThis, 'navigator', {
+   value: { clipboard: { writeText: async (v) => copied.push(v) } },
+   configurable: true,
+  });
+  globalThis.document = {
+   head,
+   body,
+   hidden: false,
+   getElementById: (id) => byId.get(id) ?? null,
+   querySelector: (sel) => (sel.includes('app.js') ? scriptEl : sel === 'main' ? homeMain : null),
+   createElement: (tag) => makeNode(tag),
+   createElementNS: (_ns, tag) => makeNode(tag),
+   addEventListener: () => {},
+   removeEventListener: () => {},
+  };
+  ui.base = 'https://poadomains.link';
+  ui.cap = null;
+
+  let probeMode = 'online';
+  let deployedRev = revision;
+  globalThis.fetch = async (url) => {
+   const path = new URL(url).pathname;
+   const okJson = (data) => ({ ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) });
+   if (path === '/') return { ok: true, status: 200, text: async () => `<script src="/app.js?v=${deployedRev}"></script>` };
+   if (path === '/v1/state') return { ok: deployedRev !== revision, status: deployedRev !== revision ? 200 : 500, text: async () => '{}' };
+   if (probeMode === 'online') {
+    if (path === '/v1/capabilities') return okJson({ livePoA: false });
+    if (path === '/.well-known/agent.json') return okJson({ schema: 'poa-domains.api.v1' });
+    if (path === '/v1/escrow/capabilities') return okJson({ enabled: true, paused: false, held: false });
+    if (path === '/v1/network-status') return okJson({ level: 'online', message: 'Healthy' });
+    if (path === '/v1/terms') return okJson({ termsVersion: '2026-11-24.v1' });
+   } else if (probeMode === 'held') {
+    if (path === '/v1/capabilities') return { ok: false, status: 503 };
+    if (path === '/.well-known/agent.json') return okJson({ schema: 'poa-domains.api.v1' });
+    if (path === '/v1/escrow/capabilities') return okJson({ enabled: true, paused: false, held: true, holdReason: 'Maintenance window' });
+    if (path === '/v1/network-status') return okJson({ level: 'degraded', message: 'Slow' });
+    if (path === '/v1/terms') return { ok: false, status: 503 };
+   } else {
+    if (path === '/v1/escrow/capabilities') return okJson({ enabled: false });
+    if (path === '/v1/network-status') return okJson({ level: 'down', message: 'Down' });
+    return { ok: false, status: 503 };
+   }
+   return { ok: false, status: 404 };
+  };
+
+  assert.equal(maintMod.currentAppRevision(), revision);
+  let retryCalls = 0;
+  assert.equal(maintMod.syncMaintenanceView({ active: true, onRetry: async () => { retryCalls++; } }), true);
+  assert.equal(body.dataset.maintenance, 'on');
+  assert.ok(byId.get('maintenanceBanner'));
+  assert.ok(byId.get('maintenanceCard'));
+  assert.ok(byId.get('maintenanceCssLink')?.href.includes('maintenance.css'));
+
+  await maintMod.probeMaintenanceServices();
+  assert.equal(byId.get('maintPill-agent').textContent, '🟢 Online');
+  assert.equal(byId.get('maintPill-escrow').textContent, '🟢 Online');
+  assert.equal(byId.get('maintPill-terms').textContent, '🟢 Online');
+
+  probeMode = 'held';
+  await maintMod.probeMaintenanceServices();
+  assert.equal(byId.get('maintPill-agent').textContent, '🟡 Discovery Online');
+  assert.equal(byId.get('maintPill-escrow').textContent, '🟡 Withdrawals Open');
+  assert.equal(byId.get('maintPill-network').textContent, '🟡 Slow');
+
+  probeMode = 'down';
+  await maintMod.probeMaintenanceServices();
+  assert.equal(byId.get('maintPill-agent').textContent, '🔴 Recovering');
+  assert.equal(byId.get('maintPill-escrow').textContent, '🟡 Offline');
+  assert.equal(byId.get('maintPill-network').textContent, '🔴 Down · Held');
+
+  // Master & scoped copy buttons copy prompts cleanly
+  await byId.get('maintCopyAllBtn').click();
+  assert.ok(copied.at(-1).includes('EVERYTHING YOU CAN DO ON THIS SITE'));
+  assert.ok(byId.get('maintCopyStatus').textContent.includes('Copied full agent prompt'));
+  const escrowCapBtn = byId.get('maintenanceCard').querySelector('[data-copy-scope="escrow"]');
+  assert.ok(escrowCapBtn);
+  await escrowCapBtn.click();
+  assert.ok(copied.at(-1).includes('TASK — ESCROW BALANCE'));
+
+  // Same bundle recovery calls onRetry
+  await maintMod.checkMaintenanceRecovery();
+  assert.equal(retryCalls, 1);
+  assert.equal(reloaded, 0);
+
+  // Newer deployed app.js + healthy /v1/state triggers location.reload()
+  deployedRev = 'ffffffffffff';
+  const didReload = await maintMod.checkMaintenanceRecovery();
+  assert.equal(didReload, true);
+  assert.equal(reloaded, 1);
+
+  // Deactivate removes banner, card, and data-maintenance cleanly
+  assert.equal(maintMod.syncMaintenanceView({ active: false }), false);
+  assert.equal(body.dataset.maintenance, undefined);
+  assert.equal(byId.get('maintenanceBanner'), undefined);
+  assert.equal(byId.get('maintenanceCard'), undefined);
+  assert.equal(escrowTabClicks, 0);
+ } finally {
+  maintMod.syncMaintenanceView({ active: false });
+  Object.assign(ui, prevUi);
+  globalThis.document = prevDoc;
+  globalThis.fetch = prevFetch;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc); else delete globalThis.location;
+  if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav); else delete globalThis.navigator;
+ }
+});
