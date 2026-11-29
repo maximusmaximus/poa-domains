@@ -4067,6 +4067,60 @@ try {
         await pageLst.locator("#manageTabListed").click();
         await expect(pageLst.locator('#manageListedSaleList article[data-listed-domain="myroot"]')).toBeVisible();
         await expect(pageLst.locator('#manageListedSaleList article[data-listed-domain="mine.myroot"]')).toBeVisible();
+
+        // Dot-subdomain dynamic search preview: typing "<label>." previews all open subdomain-enabled domains
+        // with availability & price, supports rapid inline + Cart adding, dynamic prefix filtering, and Check card preview.
+        await pageLst.locator("#tabFind").click();
+        await pageLst.locator("#searchInput").click();
+        await pageLst.locator("#searchInput").fill("hero.");
+        await expect(pageLst.locator("#searchSuggestions")).toBeVisible();
+        const optOther = pageLst.locator('#searchSuggestions [role="option"][data-dot-preview="true"]', { hasText: "hero.otherroot" });
+        await expect(optOther).toContainText("Available · 120 POA");
+        await expect(optOther).toHaveAttribute("data-can-add-to-cart", "true");
+        await auditUiGeometry(pageLst, `${vp.name}:dot-subdomain-dropdown`);
+
+        // Clicking inline + Cart pill adds poaSubBuy to Cart while keeping dropdown open and flips pill to In cart
+        await optOther.locator('[data-quick-cart="1"]').click();
+        await expect(pageLst.locator("#cartCount")).toHaveText("1");
+        await expect(pageLst.locator("#searchSuggestions")).toBeVisible();
+        await expect(optOther).toContainText("In cart");
+        await expect(pageLst.locator("#cartList")).toContainText("hero.otherroot");
+        await expect(pageLst.locator("#cartPrompt")).toContainText("buy-sub");
+
+        // Typing prefix after period narrows list cleanly without bogus exact row & sets ghost completion
+        await pageLst.locator("#searchInput").fill("hero.ot");
+        await expect(pageLst.locator('#searchSuggestions [role="option"]')).toHaveCount(1);
+        await expect(pageLst.locator("#searchAutofill")).toHaveText("hero.otherroot ⇥");
+
+        // Clicking a dot-preview row directly adds poaSubBuy to Cart and shows its search card with In cart + Copy agent request
+        await pageLst.locator("#searchInput").fill("nova2.");
+        await pageLst.locator('#searchSuggestions [role="option"]', { hasText: "nova2.otherroot" }).locator(".search-suggestion-name").click();
+        await expect(pageLst.locator("#cartCount")).toHaveText("2");
+        await expect(pageLst.locator("#searchResult")).toContainText("120 POA");
+        await expect(pageLst.locator('#searchResult button[data-search-sub-cart="nova2.otherroot"]')).toContainText("In cart");
+        await expect(pageLst.locator("#copySubnameRequestBtn")).toBeVisible();
+
+        // Existing resale subdomain shows For sale + price in dot preview ("trade.")
+        await pageLst.locator("#searchInput").fill("trade.");
+        const optTradeResale = pageLst.locator('#searchSuggestions [role="option"]', { hasText: "trade.otherroot" });
+        await expect(optTradeResale).toContainText("For sale · 250 POA");
+        await expect(optTradeResale).toHaveAttribute("data-can-add-to-cart", "true");
+
+        // Submitting trailing dot via Check renders Subdomain Preview card with Add to cart buttons (NOT Invalid name)
+        await pageLst.locator("#searchInput").fill("spark.");
+        await pageLst.locator("#searchBtn").click();
+        await expect(pageLst.locator("#searchResult .sub-preview")).toBeVisible();
+        await expect(pageLst.locator("#searchResult")).not.toContainText("Invalid name");
+        const sparkBtn = pageLst.locator('#searchResult button[data-search-sub-cart="spark.otherroot"]');
+        await expect(sparkBtn).toContainText("Add to cart");
+        await sparkBtn.click();
+        await expect(sparkBtn).toContainText("In cart");
+        await expect(pageLst.locator("#cartCount")).toHaveText("3");
+        await auditUiGeometry(pageLst, `${vp.name}:dot-subdomain-card`);
+        await pageLst.locator("#clearCart").click();
+        await expect(sparkBtn).toContainText("Add to cart");
+
+        await pageLst.locator("#tabEscrow").click();
         await pageLst.locator("#manageOwnerClear").click();
         await pageLst.locator("#tabMarket").click();
         await expect(pageLst.locator("#marketTabDomains")).toContainText("Domains (4)");
