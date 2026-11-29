@@ -1302,3 +1302,90 @@ test('read-only WebMCP bridge registers tools cleanly and executes availability,
   globalThis.localStorage = prevStorage;
  }
 });
+
+test('intro POA emoji variations pick per letter without immediate repeats and wire animationiteration swaps', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const renderMod = await import(`../reference-web/ui-render.js?v=${revision}`);
+ const { INTRO_POA_VARIATIONS, pickIntroPoaEmoji, applySiteTitle } = renderMod;
+
+ // Pool integrity for P, O, A
+ for (const k of ['p', 'o', 'a']) {
+  assert.ok(Array.isArray(INTRO_POA_VARIATIONS[k]) && INTRO_POA_VARIATIONS[k].length >= 5, `letter ${k} needs multiple emoji variations`);
+  assert.equal(new Set(INTRO_POA_VARIATIONS[k]).size, INTRO_POA_VARIATIONS[k].length);
+  const first = pickIntroPoaEmoji(k, '', () => 0);
+  assert.equal(first, INTRO_POA_VARIATIONS[k][0]);
+  const next = pickIntroPoaEmoji(k.toUpperCase(), first, () => 0);
+  assert.notEqual(next, first, `letter ${k} variation must not repeat previous emoji`);
+  assert.ok(INTRO_POA_VARIATIONS[k].includes(next));
+ }
+ // Fallback branches: unknown/empty letter, non-function random, NaN/0 rng
+ assert.ok(INTRO_POA_VARIATIONS.p.includes(pickIntroPoaEmoji('', '', null)));
+ assert.ok(INTRO_POA_VARIATIONS.p.includes(pickIntroPoaEmoji('z', INTRO_POA_VARIATIONS.p[0], () => Number.NaN)));
+
+ // applySiteTitle paints #siteIntroRing + #siteIntroPoa, wires animationiteration once, and swaps on iteration
+ const prevDoc = globalThis.document;
+ const prevStorage = globalThis.localStorage;
+ try {
+  const makeNode = (tag, opts = {}) => {
+   const listeners = new Map();
+   return {
+    tagName: tag.toUpperCase(),
+    id: opts.id || '',
+    className: opts.className || '',
+    dataset: { ...(opts.dataset || {}) },
+    attrs: {},
+    children: [],
+    parentNode: null,
+    textContent: opts.textContent || '',
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    replaceChildren(...kids) { this.children = [...kids]; },
+    append(...kids) { for (const k of kids) { if (k && typeof k === 'object') k.parentNode = this; this.children.push(k); } },
+    addEventListener(type, fn) { if (!listeners.has(type)) listeners.set(type, []); listeners.get(type).push(fn); },
+    querySelectorAll(sel) { return sel === '.intro-poa' ? this.children : []; },
+    listeners,
+   };
+  };
+  const header = makeNode('header');
+  const h1 = makeNode('h1', { id: 'siteTitle' });
+  header.append(h1);
+  const intro = makeNode('div', { id: 'siteIntro' });
+  const ring = makeNode('div', { id: 'siteIntroRing' });
+  const poaBox = makeNode('div', { id: 'siteIntroPoa' });
+  const poaSpans = ['p', 'o', 'a'].map((letter) => makeNode('span', { className: 'intro-poa', dataset: { letter } }));
+  poaBox.append(...poaSpans);
+  const byId = new Map([['siteTitle', h1], ['siteIntro', intro], ['siteIntroRing', ring], ['siteIntroPoa', poaBox]]);
+  globalThis.localStorage = { getItem: () => '', setItem: () => {} };
+  globalThis.document = {
+   title: '',
+   getElementById: (id) => byId.get(id) ?? null,
+   createElement: (tag) => makeNode(tag),
+  };
+
+  applySiteTitle({ creative: true, random: () => 0.1 });
+  assert.equal(ring.children.length, 10);
+  const initial = poaSpans.map((s) => s.textContent);
+  for (let i = 0; i < 3; i++) {
+   const letter = ['p', 'o', 'a'][i];
+   assert.ok(INTRO_POA_VARIATIONS[letter].includes(initial[i]));
+   assert.equal(poaSpans[i].dataset.poaWired, '1');
+   assert.equal(poaSpans[i].listeners.get('animationiteration')?.length, 1);
+  }
+  // Second call while still spinning refreshes picks without double-binding listeners
+  applySiteTitle({ creative: true, random: () => 0.7 });
+  for (const s of poaSpans) assert.equal(s.listeners.get('animationiteration')?.length, 1);
+  // Firing animationiteration swaps each letter to a different variation
+  for (let i = 0; i < 3; i++) {
+   const before = poaSpans[i].textContent;
+   poaSpans[i].listeners.get('animationiteration')[0]();
+   assert.notEqual(poaSpans[i].textContent, before);
+   assert.ok(INTRO_POA_VARIATIONS[['p', 'o', 'a'][i]].includes(poaSpans[i].textContent));
+  }
+  // Gracefully handles missing #siteIntroPoa container
+  byId.delete('siteIntroPoa');
+  applySiteTitle({ creative: false, random: () => 0.2 });
+  assert.equal(ring.children.length, 10);
+ } finally {
+  globalThis.document = prevDoc;
+  globalThis.localStorage = prevStorage;
+ }
+});
