@@ -2733,3 +2733,111 @@ test("minimum 100 POA listing/auction/subname enforcement: rejects < 100 POA, ac
  invariant(e.state());
  replay(journal.rows,policy);
 });
+
+test("subnames: direct root transfer lets new owner cancel stale listing, auto-closes on new list-sub/list/open/seed, and supports closeStaleSubListings",async()=>{
+ const issueRoot=(eng:Engine,buyer:number,name:string)=>{
+  const body={domain:"poa-domains.local.intent.v1",revision:eng.config.revision,chainId:CHAIN,genesisHash:eng.config.genesisHash,registryId:eng.registryId,policyHash:eng.policyHash,normalizationHash:eng.config.normalizationHash,
+   signer:who(buyer),coSigners:[],requestId:"issue-"+name,nonce:eng.nextNonce(who(buyer)),notBefore:0,deadline:2000000000,maxTotal:"0",maxNetworkFee:"0",action:"issueFromTreasury",
+   params:{name,asset:"POA",price:poaNewNamePriceMicros("standard"),expectedDeedId:null,expectedVersion:0,metadata:buildMetadataWitness(name)}};
+  assert.equal(eng.submitEscrowIssue(signBody(body,[key(buyer)])).status,"succeeded");
+ };
+ const directTransfer=(eng:Engine,from:number,to:number,name:string,reqId:string)=>{
+  const s0=eng.snapshot(),d=s0.deeds[s0.names[name]!.activeId!]!;
+  const body={domain:"poa-domains.local.intent.v1",revision:eng.config.revision,chainId:CHAIN,genesisHash:eng.config.genesisHash,registryId:eng.registryId,policyHash:eng.policyHash,normalizationHash:eng.config.normalizationHash,
+   signer:who(from),coSigners:[],requestId:reqId,nonce:eng.nextNonce(who(from)),notBefore:0,deadline:2000000000,maxTotal:"0",maxNetworkFee:"0",action:"transfer",params:{name,expectedDeedId:d.id,expectedVersion:d.version,recipient:who(to)}};
+  assert.equal(eng.submit(signBody(body,[key(from)])).status,"succeeded");
+ };
+
+ // 1) New owner explicitly cancels stale listing (even while paused); unrelated third party still refused.
+ {
+  const f=subFixture();
+  const {listing}=await f.e.command(command(who(2),"l1","list-sub",{parent:"parent",price:"100.000000"})) as any;
+  assert.equal(f.e.isSubListingLive(f.e.state().subListings![listing]!),true);
+  assert.deepEqual(f.e.closeStaleSubListings("parent"),[],"live listing is never closed");
+  await assert.rejects(f.e.command(command(who(4),"c-pre","cancel-sub",{listing})),/ESCROW_CANCEL_NOT_ALLOWED/);
+  directTransfer(f.engine,2,4,"parent","xfer-cancel-1");
+  assert.equal(f.e.isSubListingLive(f.e.state().subListings![listing]!),false);
+  await assert.rejects(f.e.command(command(who(3),"c-third","cancel-sub",{listing})),/ESCROW_CANCEL_NOT_ALLOWED/,"non-owner third party cannot cancel stale listing");
+  await f.e.pause(true);
+  await f.e.command(command(who(4),"c-newowner","cancel-sub",{listing}));
+  assert.equal(f.e.state().subListings![listing]!.status,"CANCELLED");
+  invariant(f.e.state());replay(f.journal.rows,policy);
+ }
+
+ // 2) New owner opens their own list-sub directly without waiting on previous owner; sold history preserved.
+ {
+  const f=subFixture();await fund(f as any,3,"300.000000");
+  const {listing:oldId}=await f.e.command(command(who(2),"l-old","list-sub",{parent:"parent",price:"100.000000"})) as any;
+  await f.e.command(command(who(3),"buy-1","buy-sub",{listing:oldId,name:"first.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"first.parent","100000000",{},"buy-1")}));
+  directTransfer(f.engine,2,4,"parent","xfer-relist-1");
+  const {listing:newId}=await f.e.command(command(who(4),"l-new","list-sub",{parent:"parent",price:"150.000000"})) as any;
+  assert.notEqual(newId,oldId);
+  assert.equal(f.e.state().subListings![oldId]!.status,"CANCELLED");
+  assert.deepEqual(f.e.state().subListings![oldId]!.sold.map(x=>x.name),["first.parent"],"sold history preserved");
+  assert.equal(f.e.state().subListings![newId]!.status,"OPEN");
+  assert.equal(f.e.state().subListings![newId]!.seller,who(4));
+  // Duplicate live list-sub by the new owner is still blocked.
+  await assert.rejects(f.e.command(command(who(4),"l-dup","list-sub",{parent:"parent",price:"160.000000"})),/ESCROW_SUB_LISTED/);
+  // Buyer can now purchase under the new owner's listing.
+  await f.e.command(command(who(3),"buy-2","buy-sub",{listing:newId,name:"second.parent",amount:"150.000000",registration:subRegistration(f.engine,3,"second.parent","150000000",{},"buy-2")}));
+  assert.equal(owner(f.engine,"second.parent"),who(3));
+  invariant(f.e.state());replay(f.journal.rows,policy);
+ }
+
+ // 3) New owner lists (fixed) or opens (auction) the root directly without waiting on previous owner; live subname listing still blocks.
+ {
+  const f=subFixture();
+  issueRoot(f.engine,2,"parent2");
+  const {listing:sub1}=await f.e.command(command(who(2),"ls1","list-sub",{parent:"parent",price:"100.000000"})) as any;
+  const {listing:sub2}=await f.e.command(command(who(2),"ls2","list-sub",{parent:"parent2",price:"100.000000"})) as any;
+  // Live subname sale still blocks list & open.
+  await assert.rejects(f.e.command(command(who(2),"blk-l","list",{name:"parent",price:"100.000000"})),/ESCROW_ENCUMBERED_TITLE/);
+  await assert.rejects(f.e.command(command(who(2),"blk-o","open",{name:"parent2",reserve:"100.000000"})),/ESCROW_ENCUMBERED_TITLE/);
+  // After direct transfers to who(4), stale subname listings auto-close and list/open succeed.
+  directTransfer(f.engine,2,4,"parent","xfer-list-1");
+  directTransfer(f.engine,2,4,"parent2","xfer-open-1");
+  const fixedRes=await f.e.command(command(who(4),"ok-l","list",{name:"parent",price:"120.000000"})) as any;
+  const aucRes=await f.e.command(command(who(4),"ok-o","open",{name:"parent2",reserve:"120.000000"})) as any;
+  assert.equal(f.e.state().subListings![sub1]!.status,"CANCELLED");
+  assert.equal(f.e.state().subListings![sub2]!.status,"CANCELLED");
+  assert.equal(f.e.state().auctions[fixedRes.auction]!.status,"OPEN");
+  assert.equal(f.e.state().auctions[aucRes.auction]!.status,"OPEN");
+  invariant(f.e.state());replay(f.journal.rows,policy);
+ }
+
+ // 4) Transfer out and back increments ownerVersion: old listing becomes stale even for same seller; closeStaleSubListings & seedInventoryAuctions handle stale vs live cleanly.
+ {
+  const f=subFixture();
+  issueRoot(f.engine,2,"other");
+  issueRoot(f.engine,2,"seedroot");
+  const {listing:lParent}=await f.e.command(command(who(2),"ls-p","list-sub",{parent:"parent",price:"100.000000"})) as any;
+  const {listing:lOther}=await f.e.command(command(who(2),"ls-o","list-sub",{parent:"other",price:"100.000000"})) as any;
+  const {listing:lSeed}=await f.e.command(command(who(2),"ls-s","list-sub",{parent:"seedroot",price:"100.000000"})) as any;
+  // Transfer parent to who(4) and back to who(2): same seller, newer ownerVersion => stale!
+  directTransfer(f.engine,2,4,"parent","xfer-rt-1");
+  directTransfer(f.engine,4,2,"parent","xfer-rt-2");
+  assert.equal(f.e.isSubListingLive(f.e.state().subListings![lParent]!),false);
+  // closeStaleSubListings("other") leaves non-matching parent untouched.
+  assert.deepEqual(f.e.closeStaleSubListings("other"),[]);
+  assert.equal(f.e.state().subListings![lParent]!.status,"OPEN");
+  // closeStaleSubListings("parent") closes only parent's stale listing and preserves live other.
+  assert.deepEqual(f.e.closeStaleSubListings("parent"),[lParent]);
+  assert.equal(f.e.state().subListings![lParent]!.status,"CANCELLED");
+  assert.equal(f.e.state().subListings![lOther]!.status,"OPEN");
+  // Repeat call is a zero-journal no-op.
+  const seqAfterClose=f.e.state().sequence;
+  assert.deepEqual(f.e.closeStaleSubListings(),[]);
+  assert.equal(f.e.state().sequence,seqAfterClose);
+  // seedInventoryAuctions skips live subListing on seedroot, then auto-closes stale subListing after transfer to who(4).
+  assert.deepEqual(f.e.seedInventoryAuctions(who(2),[{name:"seedroot",reserve:"100.000000"}],"seed-live"),[]);
+  directTransfer(f.engine,2,4,"seedroot","xfer-seed-1");
+  const seeded=f.e.seedInventoryAuctions(who(4),[{name:"seedroot",reserve:"100.000000"}],"seed-after-xfer");
+  assert.equal(seeded.length,1);
+  assert.equal(f.e.state().subListings![lSeed]!.status,"CANCELLED");
+  // closeStaleSubListings() with no parent closes any remaining stale listing across all parents.
+  directTransfer(f.engine,2,4,"other","xfer-other-1");
+  assert.deepEqual(f.e.closeStaleSubListings(),[lOther]);
+  assert.equal(f.e.state().subListings![lOther]!.status,"CANCELLED");
+  invariant(f.e.state());replay(f.journal.rows,policy);
+ }
+});

@@ -1,5 +1,5 @@
 /** Sanitized public views and payer-authenticated commands. Never exports a journal or signing material. */
-import { Escrow, EscrowArchiveStore, State } from "./escrow.js";
+import { Escrow, EscrowArchiveStore, State, SubListing } from "./escrow.js";
 import { verifyCommand, address, decimal, micros } from "./escrow-codec.js";
 import { exact, need, parseJSON } from "../src/core.js";
 const PUBLIC_ACTIONS=new Set(["intent","detect","withdraw","open","list","bid","buy","cancel","expire","settle","repair-title","issue","list-sub","cancel-sub","buy-sub","view"]);
@@ -175,9 +175,11 @@ export function marketView(s: State, name?: string, autoSettleDefault = false, m
     };
   });
 }
-export function subnameView(s: State, parent?: string) {
+export function subnameView(s: State, parent?: string, isLive?: (listing: SubListing) => boolean) {
   return Object.values(s.subListings??{}).filter(l=>parent===undefined||l.parent===parent).slice(-100).map(l=>({
-    id:l.id,parent:l.parent,seller:l.seller,price:decimal(BigInt(l.price)),status:l.status,createdAt:l.createdAt,
+    id:l.id,parent:l.parent,seller:l.seller,price:decimal(BigInt(l.price)),
+    status:l.status==="OPEN"&&isLive&&!isLive(l)?"CANCELLED":l.status,
+    createdAt:l.createdAt,
     sold:l.sold.slice(-100).map(x=>({name:x.name,buyer:x.buyer,at:x.at})),
   }));
 }

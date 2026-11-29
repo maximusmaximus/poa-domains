@@ -5,7 +5,7 @@ import { sign } from 'node:crypto';
 import { canonical } from '../../src/core.js';
 import { base58 } from '../../src/native-crypto.js';
 import { Escrow, invariant } from '../escrow.js';
-import { publicCommand, accountView, marketView, waitTimeTelemetry } from '../escrow-public.js';
+import { publicCommand, accountView, marketView, subnameView, waitTimeTelemetry } from '../escrow-public.js';
 import { escrowHttp } from '../escrow-http.js';
 import { MemoryJournal, MockNetwork, policy, signer, who, key, command, depositBody } from './escrow-fixture.js';
 const packet=(actor:number,action:string,params:Record<string,unknown>,id='public-1',changes={})=>{const c={...command(who(actor),id,action,params),expires:1800001800,...changes};return JSON.stringify({command:c,signature:base58(sign(null,Buffer.from(canonical(c)),key(actor)))});};
@@ -255,4 +255,18 @@ test('escrow capacity telemetry exposes sanitized aggregate counters without lea
  const raw=JSON.stringify(cap);
  assert.ok(!raw.includes('poa1'));
  assert.ok(!raw.includes(who(3)));
+});
+
+test('subnameView marks stale OPEN listings as CANCELLED when root moved while preserving sold history, and isSubListingLive defaults true without subTerms',()=>{
+ const e=fixture();
+ const sample={id:'sub1',parent:'root',parentDeedId:'d1',ownerVersion:1,seller:who(2),price:'100000000',status:'OPEN' as const,createdAt:100,sold:[{name:'a.root',buyer:who(3),at:101,payments:['p1']}]};
+ assert.equal(e.escrow.isSubListingLive(sample),true,'TitleStore without subTerms treats listing as live');
+ const st={...e.escrow.state(),subListings:{sub1:sample,sub2:{...sample,id:'sub2',parent:'other',status:'CANCELLED' as const}}};
+ assert.equal(subnameView(st,'root')[0]!.status,'OPEN');
+ assert.equal(subnameView(st,'root',()=>true)[0]!.status,'OPEN');
+ const staleView=subnameView(st,'root',()=>false);
+ assert.equal(staleView.length,1);
+ assert.equal(staleView[0]!.status,'CANCELLED');
+ assert.deepEqual(staleView[0]!.sold,[{name:'a.root',buyer:who(3),at:101}]);
+ assert.equal(subnameView(st,undefined,()=>false).every(x=>x.status==='CANCELLED'),true);
 });

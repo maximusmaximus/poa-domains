@@ -524,7 +524,7 @@ export class PoaRegistry extends DurableObject<Env> {
       }
       return base;
     }
-    if(path==="subnames")return {items:subnameView(escrow.state(),query.parent),serverTime:Date.now()};
+    if(path==="subnames")return {items:subnameView(escrow.state(),query.parent,(l)=>escrow.isSubListingLive(l)),serverTime:Date.now()};
     need(false,"ESCROW_ROUTE");
   }
   async escrowCommand(packet:string,endpoint:string):Promise<unknown>{
@@ -635,12 +635,24 @@ export class PoaRegistry extends DurableObject<Env> {
   handle(call: RegistryCall): RegistryReply {
     const e = this.engine;
     try {
-      return publicRegistryRoute(e, call, {
+      const reply = publicRegistryRoute(e, call, {
         health: { livePoA: false, principals: this.principals },
         capabilities: { publicExplorerUrl: this.env.PUBLIC_EXPLORER_URL, escrow: {enabled:String(this.env.POA_ESCROW_ENABLED)==="true",capabilities:"/v1/escrow/capabilities"} },
         // Scope title/nonce reservation to domains currently in escrow (and settling seller nonces).
         beforeSubmit: (packet) => need(!this.escrowTitleLocked(packet), "ESCROW_TITLE_RESERVED"),
       });
+      if (call.method === "POST" && call.path === "/v1/intents" && reply.status === 200 && String(this.env.POA_ESCROW_ENABLED) === "true") {
+        try {
+          const parsed = JSON.parse(reply.jsonText) as { status?: string; result?: { deedId?: string } };
+          if (parsed.status === "succeeded" && typeof parsed.result?.deedId === "string") {
+            const deedName = e.snapshot().deeds[parsed.result.deedId]?.name;
+            if (deedName) this.escrow().closeStaleSubListings(deedName);
+          }
+        } catch {
+          /* Never abort an already-committed registry intent if escrow auto-cleanup is unavailable */
+        }
+      }
+      return reply;
     } catch (error) {
       if (error instanceof Fault) {
         if (error.code === "DURABILITY_UNKNOWN_RESTART_AND_QUERY") {
