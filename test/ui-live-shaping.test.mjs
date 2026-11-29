@@ -28,6 +28,9 @@ import {
   titleCodePointsOk,
   TITLE_SAFE_CODEPOINTS,
   domainPath,
+  filterAndSortRegisteredNames,
+  filterAndSortActivity,
+  buildActivityPollUrl,
   parseDomainPath,
   parseOwnerPath,
   resolveDomainView,
@@ -1170,4 +1173,68 @@ test("filterAndSortListings handles domain/subdomain categories, price ranges, s
   assert.match(prompt, /\[SUBDOMAIN BUY\] shop\.ai: 120\.000000 POA/);
   assert.match(prompt, /issueSubname/);
   assert.match(prompt, /buy-sub/);
+});
+
+test("filterAndSortRegisteredNames, filterAndSortActivity, and buildActivityPollUrl handle Explore Names & Activity sorting and polling", () => {
+  const names = [
+    { name: "ai", isSubdomain: false, parent: "", label: "ai", isEmoji: false, tokenCount: 2, hasProfile: true, subCount: 2, owner: "poa1A", ownerLabel: "alice", ownerSort: "alice", createdSeq: 10 },
+    { name: "bot.ai", isSubdomain: true, parent: "ai", label: "bot", isEmoji: false, tokenCount: 6, hasProfile: false, subCount: 0, owner: "poa1B", ownerLabel: "bob", ownerSort: "bob", createdSeq: 40 },
+    { name: "app.ai", isSubdomain: true, parent: "ai", label: "app", isEmoji: false, tokenCount: 6, hasProfile: true, subCount: 0, owner: "poa1A", ownerLabel: "alice", ownerSort: "alice", createdSeq: 30 },
+    { name: "🚀", isSubdomain: false, parent: "", label: "🚀", isEmoji: true, tokenCount: 1, hasProfile: false, subCount: 0, owner: "poa1C", ownerLabel: "carol", ownerSort: "carol", createdSeq: 50 },
+    { name: "zebra", isSubdomain: false, parent: "", label: "zebra", isEmoji: false, tokenCount: 5, hasProfile: false, subCount: 0, owner: "poa1A", ownerLabel: "alice", ownerSort: "alice", createdSeq: 20 },
+  ];
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "newest" }).map((x) => x.name), ["🚀", "bot.ai", "app.ai", "zebra", "ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "oldest" }).map((x) => x.name), ["ai", "zebra", "app.ai", "bot.ai", "🚀"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "name-asc" }).map((x) => x.name), ["🚀", "ai", "app.ai", "bot.ai", "zebra"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "name-desc" }).map((x) => x.name), ["zebra", "bot.ai", "app.ai", "ai", "🚀"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "length-asc" }).map((x) => x.name), ["🚀", "ai", "zebra", "app.ai", "bot.ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "subdomains-desc" }).map((x) => x.name), ["ai", "🚀", "zebra", "app.ai", "bot.ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "parent-asc" }).map((x) => x.name), ["🚀", "ai", "app.ai", "bot.ai", "zebra"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { sort: "owner-asc" }).map((x) => x.name), ["ai", "app.ai", "zebra", "bot.ai", "🚀"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { type: "domains" }).map((x) => x.name), ["🚀", "zebra", "ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { type: "subdomains" }).map((x) => x.name), ["bot.ai", "app.ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { type: "emoji" }).map((x) => x.name), ["🚀"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { type: "profiles" }).map((x) => x.name), ["app.ai", "ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { query: ".ai" }).map((x) => x.name), ["bot.ai", "app.ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(names, { query: "bob" }).map((x) => x.name), ["bot.ai"]);
+  assert.deepEqual(filterAndSortRegisteredNames(null), []);
+  const sparseNames = [
+    null,
+    { name: "b", isSubdomain: false },
+    { name: "a", isSubdomain: false },
+    { isSubdomain: true, owner: "poa1Z" },
+  ];
+  assert.equal(filterAndSortRegisteredNames(sparseNames, { sort: "oldest" }).length, 3);
+  assert.equal(filterAndSortRegisteredNames(sparseNames, { sort: "length-asc" }).length, 3);
+  assert.equal(filterAndSortRegisteredNames(sparseNames, { sort: "subdomains-desc" }).length, 3);
+  assert.equal(filterAndSortRegisteredNames(sparseNames, { sort: "parent-asc" }).length, 3);
+  assert.equal(filterAndSortRegisteredNames(sparseNames, { sort: "owner-asc" }).length, 3);
+  assert.equal(filterAndSortRegisteredNames(sparseNames, { sort: "newest", query: "missing" }).length, 0);
+
+  const acts = [
+    { id: "1", category: "domain", name: "zebra", verb: "Registered", amount: "", actor: "poa1A", atMs: 1000, sequence: 1 },
+    { id: "2", category: "market", name: "alpha", verb: "Sold", amount: "500 POA", actor: "poa1B", recipient: "poa1R", atMs: 3000, sequence: 0 },
+    { id: "3", category: "market", name: "beta", verb: "Listed", amount: "150 POA", actor: "poa1A", atMs: 2000, sequence: 0 },
+    { id: "4", category: "other", name: "", verb: "Rejected", amount: "", actor: "poa1C", atMs: 4000, sequence: 4 },
+    { id: "5", name: "gamma", verb: "Transfer", amount: "150 POA", actor: "poa1A", recipient: "poa1R", atMs: 2000, sequence: 0 },
+  ];
+  assert.deepEqual(filterAndSortActivity(acts, { sort: "newest" }).map((x) => x.id), ["4", "2", "5", "3", "1"]);
+  assert.deepEqual(filterAndSortActivity(acts, { sort: "oldest" }).map((x) => x.id), ["1", "3", "5", "2", "4"]);
+  assert.deepEqual(filterAndSortActivity(acts, { sort: "amount-desc" }).map((x) => x.id), ["2", "5", "3", "4", "1"]);
+  assert.deepEqual(filterAndSortActivity(acts, { sort: "amount-asc" }).map((x) => x.id), ["5", "3", "2", "4", "1"]);
+  assert.deepEqual(filterAndSortActivity(acts, { sort: "name-asc" }).map((x) => x.id), ["2", "3", "5", "1", "4"]);
+  assert.deepEqual(filterAndSortActivity(acts, { category: "market", query: "sold" }).map((x) => x.id), ["2"]);
+  assert.deepEqual(
+    filterAndSortActivity(acts, { query: "receiver", resolveLabel: (p) => (p === "poa1R" ? "receiver" : "sender") }).map((x) => x.id),
+    ["2", "5"],
+  );
+  assert.deepEqual(filterAndSortActivity(null), []);
+  assert.equal(filterAndSortActivity([null, {}, { id: "x", amount: "999999999999999999999999999999 POA" }], { sort: "amount-desc" }).length, 2);
+
+  assert.equal(buildActivityPollUrl(""), "https://poadomains.link/v1/activity");
+  assert.equal(buildActivityPollUrl("https://poadomains.link"), "https://poadomains.link/v1/activity");
+  assert.equal(
+    buildActivityPollUrl("https://poadomains.link/", { category: "market", sort: "amount-desc", query: "ai" }),
+    "https://poadomains.link/v1/activity?category=market&sort=amount-desc&q=ai",
+  );
 });

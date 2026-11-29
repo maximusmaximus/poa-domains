@@ -28,7 +28,7 @@
     </div>
 
     <div id="recentActions" class="ticker-shell">
-    <div id="liveTicker" class="live-ticker" role="region" aria-label="Recent registry actions" title="Recent actions — click an item to open its domain or account, or scroll to view the last 500 actions in Explore" tabindex="0">
+    <div id="liveTicker" class="live-ticker" role="region" aria-label="Recent registry actions" title="Recent activity — click an item to open its domain or account, or scroll to view Activity in Explore" tabindex="0">
       <div id="liveTickerTrack" class="live-ticker-track">
         <span class="ticker-empty muted">No recent registry actions</span>
       </div>
@@ -198,7 +198,7 @@
         <div class="explore-tabs" role="tablist" aria-label="Explore sections">
           <button type="button" class="explore-tab is-active" role="tab" aria-selected="true" data-explore-tab="names" id="exploreTabNames" aria-controls="explorePanelNames" tabindex="0">🏷️ Names</button>
           <button type="button" class="explore-tab" role="tab" aria-selected="false" data-explore-tab="leaderboard" id="exploreTabLeaderboard" aria-controls="explorePanelLeaderboard" tabindex="-1">🏆 Leaderboard</button>
-          <button type="button" class="explore-tab" role="tab" aria-selected="false" data-explore-tab="actions" id="exploreTabActions" aria-controls="explorePanelActions" tabindex="-1">⚡ Last 500 Actions</button>
+          <button type="button" class="explore-tab" role="tab" aria-selected="false" data-explore-tab="actions" id="exploreTabActions" aria-controls="explorePanelActions" tabindex="-1">⚡ Activity</button>
           <button type="button" class="explore-tab" role="tab" aria-selected="false" data-explore-tab="offers" id="exploreTabOffers" aria-controls="explorePanelOffers" tabindex="-1">🤝 Offers</button>
           <button type="button" class="explore-tab" role="tab" aria-selected="false" data-explore-tab="history" id="exploreTabHistory" aria-controls="explorePanelHistory" tabindex="-1">📜 History</button>
           <button type="button" class="explore-tab" role="tab" aria-selected="false" data-explore-tab="balances" id="exploreTabBalances" aria-controls="explorePanelBalances" tabindex="-1">💰 Balances</button>
@@ -206,7 +206,36 @@
           <button type="button" class="explore-tab" role="tab" aria-selected="false" data-explore-tab="raw" id="exploreTabRaw" aria-controls="explorePanelRaw" tabindex="-1">🧾 Raw State</button>
         </div>
         <div id="explorePanelNames" class="explore-panel" data-explore-panel="names" role="tabpanel" aria-labelledby="exploreTabNames">
-          <h3>🏷️ Registered Names</h3>
+          <div class="explore-panel-head">
+            <h3>🏷️ Registered Names</h3>
+            <span id="exploreNamesCount" class="badge" role="status" aria-live="polite"></span>
+          </div>
+          <div id="exploreNamesControls" class="market-controls">
+            <div class="sub-bar">
+              <span class="input-clear-wrap">
+                <input id="exploreNamesFilter" type="text" autocomplete="off" placeholder="Filter by name, .parent, or owner…" aria-label="Filter registered names by name, parent, or owner" />
+                <button type="button" id="exploreNamesClear" class="field-clear-btn" aria-label="Clear registered names filter" title="Clear" hidden>✕</button>
+              </span>
+              <select id="exploreNamesSort" aria-label="Sort registered names">
+                <option value="newest">🕐 Newest registered</option>
+                <option value="oldest">🕰️ Oldest registered</option>
+                <option value="name-asc">🔤 Name: A–Z</option>
+                <option value="name-desc">🔤 Name: Z–A</option>
+                <option value="length-asc">⚡ Shortest first</option>
+                <option value="subdomains-desc">🌿 Most subdomains</option>
+                <option value="parent-asc">🌲 By parent (.domain)</option>
+                <option value="owner-asc">👤 By owner</option>
+              </select>
+              <button type="button" id="exploreNamesReset" class="secondary small" hidden>↺ Reset</button>
+            </div>
+            <div id="exploreNamesTypeFilters" class="actions-filters" role="group" aria-label="Filter registered names by type">
+              <button type="button" class="action-filter is-active" data-names-type="all" aria-pressed="true">✨ All</button>
+              <button type="button" class="action-filter" data-names-type="domains" aria-pressed="false">🌐 Domains</button>
+              <button type="button" class="action-filter" data-names-type="subdomains" aria-pressed="false">🌿 Subdomains</button>
+              <button type="button" class="action-filter" data-names-type="emoji" aria-pressed="false">🎨 Emoji</button>
+              <button type="button" class="action-filter" data-names-type="profiles" aria-pressed="false">🪪 Profiles</button>
+            </div>
+          </div>
           <div id="names" class="cards"></div>
         </div>
         <div id="explorePanelLeaderboard" class="explore-panel" data-explore-panel="leaderboard" role="tabpanel" aria-labelledby="exploreTabLeaderboard" hidden>
@@ -221,14 +250,34 @@
         </div>
         <div id="explorePanelActions" class="explore-panel" data-explore-panel="actions" role="tabpanel" aria-labelledby="exploreTabActions" hidden>
           <div class="explore-panel-head">
-            <h3>⚡ Last 500 Actions</h3>
-            <span id="exploreActionsCount" class="badge"></span>
+            <h3>⚡ Activity</h3>
+            <div class="button-row">
+              <button type="button" id="exploreActivityCopyLink" class="secondary small" aria-label="Copy agent polling link for Activity" title="Copy JSON polling URL for agents">🔗 Copy poll link</button>
+              <span id="exploreActivityInfoSlot"></span>
+              <span id="exploreActionsCount" class="badge" role="status" aria-live="polite"></span>
+            </div>
           </div>
-          <div id="exploreActionsFilters" class="actions-filters" role="group" aria-label="Filter actions">
-            <button type="button" class="action-filter is-active" data-action-filter="all" aria-pressed="true">✨ All</button>
-            <button type="button" class="action-filter" data-action-filter="domain" aria-pressed="false">🏷️ Domains &amp; Profiles</button>
-            <button type="button" class="action-filter" data-action-filter="market" aria-pressed="false">💰 Sales &amp; Auctions</button>
-            <button type="button" class="action-filter" data-action-filter="other" aria-pressed="false">🧾 Other</button>
+          <div id="exploreActionsControls" class="market-controls">
+            <div class="sub-bar">
+              <span class="input-clear-wrap">
+                <input id="exploreActionsSearch" type="text" autocomplete="off" placeholder="Filter by domain, action, or account…" aria-label="Filter activity by domain, action, or account" />
+                <button type="button" id="exploreActionsClear" class="field-clear-btn" aria-label="Clear activity filter" title="Clear" hidden>✕</button>
+              </span>
+              <select id="exploreActionsSort" aria-label="Sort activity">
+                <option value="newest">🕐 Newest first</option>
+                <option value="oldest">🕰️ Oldest first</option>
+                <option value="amount-desc">💰 Highest POA</option>
+                <option value="amount-asc">💰 Lowest POA</option>
+                <option value="name-asc">🔤 Domain: A–Z</option>
+              </select>
+              <button type="button" id="exploreActionsReset" class="secondary small" hidden>↺ Reset</button>
+            </div>
+            <div id="exploreActionsFilters" class="actions-filters" role="group" aria-label="Filter activity">
+              <button type="button" class="action-filter is-active" data-action-filter="all" aria-pressed="true">✨ All</button>
+              <button type="button" class="action-filter" data-action-filter="domain" aria-pressed="false">🏷️ Domains &amp; Profiles</button>
+              <button type="button" class="action-filter" data-action-filter="market" aria-pressed="false">💰 Sales &amp; Auctions</button>
+              <button type="button" class="action-filter" data-action-filter="other" aria-pressed="false">🧾 Other</button>
+            </div>
           </div>
           <div id="exploreActions" class="actions-feed"></div>
         </div>
@@ -582,6 +631,6 @@
       </details>
     </div>
 
-    <script type="module" src="/app.js?v=63ccafc3c7ec"></script>
+    <script type="module" src="/app.js?v=ddc404afed6d"></script>
   </body>
 </html>

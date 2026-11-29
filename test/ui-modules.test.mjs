@@ -197,6 +197,7 @@ test('router domain avatars, escrow payer autofill, management plans, and addres
   const node = {
    tagName: tag.toUpperCase(),
    children: [],
+   get childNodes() { return node.children; },
    dataset: {},
    textContent: '',
    value: '',
@@ -561,6 +562,7 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    alt: '',
    dataset: {},
    children: [],
+   get childNodes() { return node.children; },
    parentNode: null,
    get className() { return [...classes].join(' '); },
    set className(v) { classes.clear(); for (const c of String(v).split(/\s+/).filter(Boolean)) classes.add(c); },
@@ -643,6 +645,9 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    getElementById: (id) => byId.get(id) ?? null,
    createElement: (tag) => makeNode(tag),
    createElementNS: (_ns, tag) => makeNode(tag),
+   createDocumentFragment: () => makeNode('#fragment'),
+   createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+   querySelector: () => null,
    querySelectorAll: () => [],
   };
 
@@ -656,6 +661,8 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    'manageNames', 'managePromptPanel', 'managePrompt', 'managePromptMeta',
    'copyManagePrompt', 'downloadManageJSON', 'clearManagePrompt', 'managePromptStatus',
    'managedDomainsBadge', 'managedDomainsSr', 'listingsCountBadge', 'listingsCountSr', 'escrowPayer', 'siteTitle',
+   'names', 'exploreNamesCount', 'exploreNamesControls', 'exploreNamesFilter', 'exploreNamesClear', 'exploreNamesSort', 'exploreNamesReset',
+   'exploreActions', 'exploreActionsCount', 'exploreActionsSearch', 'exploreActionsClear', 'exploreActionsSort', 'exploreActionsReset', 'exploreActivityCopyLink', 'exploreActivityInfoSlot',
   ]) {
    const n = makeNode(id.includes('Input') || id === 'manageOwner' || id === 'escrowPayer' ? 'input' : id.includes('Btn') || id.includes('Lookup') ? 'button' : 'div');
    n.id = id;
@@ -910,6 +917,101 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   assert.equal(byId.get('listingsCountBadge').textContent, '245');
   assert.equal(byId.get('listingsCountBadge').title, '245 listings (156 domains + 89 subdomains)');
   assert.equal(byId.get('listingsCountSr').textContent, ' (245)');
+
+  // Explore -> Names sorting/filtering and Explore -> Activity sorting, filtering, and agent poll copy link
+  const nameTypePills = ['all', 'domains', 'subdomains', 'emoji', 'profiles'].map((t) => {
+   const b = makeNode('button');
+   b.setAttribute('data-names-type', t);
+   return b;
+  });
+  const actionFilterPills = ['all', 'domain', 'market', 'other'].map((f) => {
+   const b = makeNode('button');
+   b.classList.add('action-filter');
+   b.setAttribute('data-action-filter', f);
+   return b;
+  });
+  globalThis.document.querySelectorAll = (sel) => {
+   if (sel === '#exploreNamesTypeFilters [data-names-type]') return nameTypePills;
+   if (sel === '.action-filter[data-action-filter]') return actionFilterPills;
+   return [];
+  };
+  const d4 = 'd'.repeat(64);
+  ui.latestState.names['app.nebula'] = { name: 'app.nebula', activeId: d4, auctionId: null };
+  ui.latestState.deeds[d4] = {
+   id: d4, name: 'app.nebula', parentId: d1, owner: ownerB, version: 1, ownerVersion: 1, generation: 1, retired: false,
+   rights: { kind: 'lease' }, rightsHash, records: [], metadata: [],
+  };
+  ui.latestHistory = [
+   { sequence: 1, deedId: d1, name: 'nebula' },
+   { sequence: 2, deedId: d4, name: 'app.nebula' },
+  ];
+
+  renderMod.wireExploreTabs();
+  renderMod.setExploreNamesSort('name-asc');
+  renderMod.setExploreNamesSort('bogus');
+  await nameTypePills[1].click(); // domains
+  assert.equal(byId.get('exploreNamesCount').textContent, 'Showing 3 of 4');
+  assert.ok(collectText(byId.get('names')).includes('1 subdomain'));
+  await nameTypePills[2].click(); // subdomains
+  assert.ok(collectText(byId.get('names')).includes('Protected child of'));
+  assert.ok(collectText(byId.get('names')).includes('Legacy lease'));
+  await nameTypePills[3].click(); // emoji (0 matches)
+  assert.ok(collectText(byId.get('names')).includes('No registered names match'));
+  const emptyNamesReset = findAll(byId.get('names'), (n) => n.tagName === 'BUTTON')[0];
+  await emptyNamesReset.click();
+  assert.equal(ui.exploreNamesType, 'all');
+  byId.get('exploreNamesFilter').value = 'nebula';
+  byId.get('exploreNamesFilter').dispatchEvent({ type: 'input' });
+  assert.equal(byId.get('exploreNamesCount').textContent, 'Showing 3 of 4');
+  await byId.get('exploreNamesClear').click();
+  assert.equal(byId.get('exploreNamesFilter').value, '');
+  byId.get('exploreNamesSort').value = 'parent-asc';
+  byId.get('exploreNamesSort').dispatchEvent({ type: 'change' });
+  assert.equal(ui.exploreNamesSort, 'parent-asc');
+  await byId.get('exploreNamesReset').click();
+  assert.equal(ui.exploreNamesSort, 'newest');
+  assert.equal(byId.get('exploreNamesCount').textContent, '4 names');
+  renderMod.setExploreNamesType('bogus');
+  assert.equal(ui.exploreNamesType, 'all');
+  ui.demo = true;
+  renderMod.renderExploreNames({ sequence: 0, names: {}, deeds: {}, receipts: {} });
+  assert.ok(collectText(byId.get('names')).includes('No owned names'));
+  ui.demo = false;
+  renderMod.renderExploreNames(ui.latestState);
+
+  ui.latestState.receipts = {
+   r1: { intentId: '1'.repeat(64), sequence: 5, time: 1700001000, status: 'succeeded', signer: ownerA, result: { deedId: d1, name: 'nebula', owner: ownerA } },
+   r2: { intentId: '2'.repeat(64), sequence: 6, time: 1700002000, status: 'succeeded', signer: ownerB, requestId: 'direct-x', result: { deedId: d1, owner: ownerA } },
+  };
+  ui.escrowMarket = [
+   { id: 's1', name: 'comet', seller: ownerA, kind: 'fixed', price: '50.000000', status: 'OPEN', createdAt: 1700003000000, closes: 1700009000000, history: [] },
+  ];
+  renderMod.renderExploreActions(ui.latestState, ui.escrowMarket);
+  assert.equal(byId.get('exploreActivityCopyLink').dataset.copyUrl, 'https://poadomains.link/v1/activity');
+  await actionFilterPills[2].click(); // market
+  byId.get('exploreActionsSort').value = 'amount-desc';
+  byId.get('exploreActionsSort').dispatchEvent({ type: 'change' });
+  assert.equal(byId.get('exploreActivityCopyLink').dataset.copyUrl, 'https://poadomains.link/v1/activity?category=market&sort=amount-desc');
+  await byId.get('exploreActivityCopyLink').click();
+  assert.equal(copied.at(-1), 'https://poadomains.link/v1/activity?category=market&sort=amount-desc');
+  byId.get('exploreActionsSearch').value = 'comet';
+  byId.get('exploreActionsSearch').dispatchEvent({ type: 'input' });
+  assert.ok(byId.get('exploreActivityCopyLink').dataset.copyUrl.includes('q=comet'));
+  await byId.get('exploreActionsClear').click();
+  assert.equal(byId.get('exploreActionsSearch').value, '');
+  renderMod.setExploreActionSort('amount-asc');
+  renderMod.setExploreActionSort('name-asc');
+  renderMod.setExploreActionSort('oldest');
+  renderMod.setExploreActionSort('bogus');
+  await actionFilterPills[3].click(); // other (0 matches)
+  assert.ok(collectText(byId.get('exploreActions')).includes('No activity matches'));
+  const emptyActReset = findAll(byId.get('exploreActions'), (n) => n.tagName === 'BUTTON')[0];
+  await emptyActReset.click();
+  assert.equal(ui.exploreActionFilter, 'all');
+  renderMod.setExploreActionFilter('bogus');
+  assert.equal(ui.exploreActionFilter, 'all');
+  renderMod.renderExploreActions({ sequence: 0, names: {}, deeds: {}, offers: {}, auctions: {}, bids: {}, receipts: {} }, []);
+  assert.ok(collectText(byId.get('exploreActions')).includes('No recorded activity yet.'));
  } finally {
   Object.assign(ui, prevUi);
   globalThis.document = prevDoc;
@@ -948,6 +1050,7 @@ test('maintenance under-construction UI builds full & scoped agent prompts, prob
    tabIndex: 0,
    dataset: {},
    children: [],
+   get childNodes() { return node.children; },
    parentNode: null,
    get className() { return [...classes].join(' '); },
    set className(v) { classes.clear(); for (const c of String(v).split(/\s+/).filter(Boolean)) classes.add(c); },
@@ -1351,6 +1454,7 @@ test('intro POA emoji variations pick per letter without immediate repeats and w
     dataset: { ...(opts.dataset || {}) },
     attrs: {},
     children: [],
+   get childNodes() { return node.children; },
     parentNode: null,
     textContent: opts.textContent || '',
     setAttribute(k, v) { this.attrs[k] = String(v); },

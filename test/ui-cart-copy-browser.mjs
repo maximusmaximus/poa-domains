@@ -2898,22 +2898,60 @@ try {
     await acctChip.click();
     await expect(pageTicker.locator("#ownerMain")).toBeVisible();
     assert.ok(new URL(pageTicker.url()).pathname.startsWith("/p/"), `Expected /p/ route for account chip, got ${pageTicker.url()}`);
-    // Return home and verify pressing Enter on #liveTicker opens Explore -> Last 500 Actions nicely grouped by day with filters
+    // Return home and verify pressing Enter on #liveTicker opens Explore -> Activity nicely grouped by day with poll link, sort, and filters
     await pageTicker.locator("header").click();
     await expect(pageTicker.locator("#homeMain")).toBeVisible();
     await pageTicker.locator("#liveTicker").focus();
     await pageTicker.keyboard.press("Enter");
     await expect(pageTicker.locator("#tabExplore")).toHaveAttribute("aria-selected", "true");
     await expect(pageTicker.locator("#exploreTabActions")).toHaveAttribute("aria-selected", "true");
+    await expect(pageTicker.locator("#exploreTabActions")).toContainText("Activity");
+    await expect(pageTicker.locator("#explorePanelActions h3")).toHaveText("⚡ Activity");
     await expect(pageTicker.locator("#explorePanelActions")).toBeVisible();
     const totalActionsShown = await pageTicker.locator("#exploreActions .action-row").count();
-    assert.ok(totalActionsShown > 100 && totalActionsShown <= 500, `Expected >100 actions (up to 500) in Explore Last 500 Actions, got ${totalActionsShown}`);
+    assert.ok(totalActionsShown > 100 && totalActionsShown <= 500, `Expected >100 actions (up to 500) in Explore Activity, got ${totalActionsShown}`);
     assert.ok((await pageTicker.locator("#exploreActions .actions-day-group").count()) >= 1);
+
+    // Agent poll copy link starts at clean /v1/activity, reflects filters/sort, copies to clipboard, and returns valid live JSON when polled
+    const basePollUrl = await pageTicker.locator("#exploreActivityCopyLink").getAttribute("data-copy-url");
+    assert.equal(basePollUrl, `${h.url}/v1/activity`);
     await pageTicker.locator('#exploreActionsFilters button[data-action-filter="market"]').click();
     await expect(pageTicker.locator('#exploreActionsFilters button[data-action-filter="market"]')).toHaveAttribute("aria-pressed", "true");
     assert.ok((await pageTicker.locator("#exploreActions .action-row").count()) >= 1);
-    await pageTicker.locator('#exploreActionsFilters button[data-action-filter="all"]').click();
+    await pageTicker.locator("#exploreActionsSort").selectOption("amount-desc");
+    await expect(pageTicker.locator("#exploreActions .actions-day-group")).toHaveCount(0);
+    assert.ok((await pageTicker.locator("#exploreActions .action-row").count()) >= 1);
+    const filteredPollUrl = await pageTicker.locator("#exploreActivityCopyLink").getAttribute("data-copy-url");
+    assert.equal(filteredPollUrl, `${h.url}/v1/activity?category=market&sort=amount-desc`);
+    const polledResp = await fetch(filteredPollUrl);
+    assert.equal(polledResp.status, 200);
+    const polledJson = await polledResp.json();
+    assert.equal(polledJson.schema, "poa-domains.activity.v1");
+    assert.equal(polledJson.filters.category, "market");
+    assert.equal(polledJson.filters.sort, "amount-desc");
+    assert.ok(polledJson.items.length >= 1 && polledJson.items.every((it) => it.category === "market"));
+    await pageTicker.locator("#exploreActionsSort").selectOption("oldest");
+    assert.ok((await pageTicker.locator("#exploreActions .actions-day-group").count()) >= 1);
+    await pageTicker.locator("#exploreActionsReset").click();
+    await expect(pageTicker.locator("#exploreActionsReset")).toBeHidden();
     assert.equal(await pageTicker.locator("#exploreActions .action-row").count(), totalActionsShown);
+
+    // Explore -> Names sorting and type filtering for existing domains and subdomains
+    await pageTicker.locator("#exploreTabNames").click();
+    await expect(pageTicker.locator("#explorePanelNames")).toBeVisible();
+    await expect(pageTicker.locator("#exploreNamesSort")).toHaveValue("newest");
+    const allNamesTotal = await pageTicker.locator("#names article.card").count();
+    assert.ok(allNamesTotal >= 1);
+    await pageTicker.locator("#exploreNamesSort").selectOption("name-asc");
+    const namesAsc = await pageTicker.locator("#names article.card").evaluateAll((els) => els.map((e) => e.dataset.registeredName));
+    await pageTicker.locator("#exploreNamesSort").selectOption("name-desc");
+    const namesDesc = await pageTicker.locator("#names article.card").evaluateAll((els) => els.map((e) => e.dataset.registeredName));
+    assert.deepEqual(namesDesc, [...namesAsc].reverse());
+    await pageTicker.locator('#exploreNamesTypeFilters button[data-names-type="domains"]').click();
+    await expect(pageTicker.locator('#exploreNamesTypeFilters button[data-names-type="domains"]')).toHaveAttribute("aria-pressed", "true");
+    await pageTicker.locator("#exploreNamesReset").click();
+    await expect(pageTicker.locator("#exploreNamesReset")).toBeHidden();
+    assert.equal(await pageTicker.locator("#names article.card").count(), allNamesTotal);
     // All 7 Explore tabs cleanly separate each section and include emojis on tabs & headings
     const explorePairs = [
       ["#exploreTabNames", "#explorePanelNames"],
@@ -4135,6 +4173,32 @@ try {
         await expect(pageLst.locator("#listingsCountBadge")).toBeVisible();
         await expect(pageLst.locator("#listingsCountBadge")).toHaveText("8");
         await expect(pageLst.locator("#listingsCountSr")).toHaveText(" (8)");
+
+        // Explore -> Names sorting (domains, subdomains, emoji, most subdomains, by parent) + Activity controls geometry audit
+        await pageLst.locator("#tabExplore").click();
+        await pageLst.locator("#exploreTabNames").click();
+        await expect(pageLst.locator("#explorePanelNames")).toBeVisible();
+        await expect(pageLst.locator('#exploreNamesTypeFilters button[data-names-type="subdomains"]')).toContainText("Subdomains (2)");
+        await pageLst.locator('#exploreNamesTypeFilters button[data-names-type="subdomains"]').click();
+        await expect(pageLst.locator("#names article.card")).toHaveCount(2);
+        await pageLst.locator("#exploreNamesSort").selectOption("parent-asc");
+        assert.deepEqual(
+          await pageLst.locator("#names article.card").evaluateAll((els) => els.map((e) => e.dataset.registeredName)),
+          ["mine.myroot", "trade.otherroot"],
+        );
+        await pageLst.locator('#exploreNamesTypeFilters button[data-names-type="emoji"]').click();
+        await expect(pageLst.locator("#names article.card")).toHaveCount(1);
+        await expect(pageLst.locator("#names article.card").first()).toHaveAttribute("data-registered-name", "💎");
+        await pageLst.locator("#exploreNamesReset").click();
+        await pageLst.locator("#exploreNamesSort").selectOption("subdomains-desc");
+        const topTwoBySubs = await pageLst.locator("#names article.card").evaluateAll((els) => els.slice(0, 2).map((e) => e.dataset.registeredName));
+        assert.deepEqual(topTwoBySubs.sort(), ["myroot", "otherroot"]);
+        await auditUiGeometry(pageLst, `${vp.name}:explore-names`);
+
+        await pageLst.locator("#exploreTabActions").click();
+        await expect(pageLst.locator("#explorePanelActions h3")).toHaveText("⚡ Activity");
+        await expect(pageLst.locator("#exploreActivityCopyLink")).toBeVisible();
+        await auditUiGeometry(pageLst, `${vp.name}:explore-activity`);
 
         assert.deepEqual(lstErrors, []);
         await ctxLst.close();

@@ -9,7 +9,7 @@ import {uiHarness} from './fixtures/ui-harness.mjs';
 import {UI_SECURITY,DOMAIN_FONT_FILE,IMMUTABLE_FONT_CACHE} from '../dist/src/ui-policy.js';
 const h=await uiHarness(),report=[];
 let fontServes=0;
-const probe='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Font budget probe</title><link rel="stylesheet" href="/style.css"></head><body><h1 class="site-title">✅ 🪙 → ✕</h1><button>Updated 2m ago · 123 POA → ✕</button><a href="/p/public123">public123</a><select id="marketPriceFilter"><option>Any price</option></select><select id="marketSort"><option>Price</option></select><label>Action <select id="action"><option>announceAuction</option></select></label><p class="domain-name" id="probeName">→ ✕</p><section id="escrowSection" class="escrow-screen"><article class="card" id="escrowAccount"><h3>↩️ My escrow &amp; refunds</h3></article><article class="card escrow-deposit" id="escrowDeposit"><h3>📥 Deposit: pending</h3></article><div id="escrowMarket"><article class="card"><h3 id="probeMarketName">→ ✕</h3></article></div></section><section id="escrowDomain" class="escrow-screen"><article class="card"><h3 id="probeDomainName">→ ✕</h3></article></section></body></html>';
+const probe='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Font budget probe</title><link rel="stylesheet" href="/style.css"></head><body><h1 class="site-title">✅ 🪙 → ✕</h1><button>Updated 2m ago · 123 POA → ✕</button><a href="/p/public123">public123</a><select id="marketPriceFilter"><option>Any price</option></select><select id="marketSort"><option>Price</option></select><select id="exploreNamesSort"><option>Newest</option></select><select id="exploreActionsSort"><option>Newest</option></select><label>Action <select id="action"><option>announceAuction</option></select></label><p class="domain-name" id="probeName">→ ✕</p><section id="escrowSection" class="escrow-screen"><article class="card" id="escrowAccount"><h3>↩️ My escrow &amp; refunds</h3></article><article class="card escrow-deposit" id="escrowDeposit"><h3>📥 Deposit: pending</h3></article><div id="escrowMarket"><article class="card"><h3 id="probeMarketName">→ ✕</h3></article></div></section><section id="escrowDomain" class="escrow-screen"><article class="card"><h3 id="probeDomainName">→ ✕</h3></article></section></body></html>';
 const front=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1');
@@ -59,7 +59,7 @@ try{
    const nativeSelect=await page.evaluate(()=>window.__policyViolations);
    // WebKit emits this for a native SELECT even in the no-script probe above.
    // Match that precise baseline, not a general style/CSP exception.
-   assert.deepEqual(nativeSelect,name==='webkit'?['marketPriceFilter','marketSort','action'].map(id=>({directive:'style-src-attr',blocked:'inline',target:'SELECT',id})):[]);
+   assert.deepEqual(nativeSelect,name==='webkit'?['marketPriceFilter','marketSort','exploreNamesSort','exploreActionsSort','action'].map(id=>({directive:'style-src-attr',blocked:'inline',target:'SELECT',id})):[]);
    await context.close();
    const appContext=await browser.newContext({...(name==='chromium'?{permissions:['clipboard-read','clipboard-write']}:{})}),app=await appContext.newPage(),appErrors=[],appRequests=[];
    app.on('pageerror',e=>appErrors.push(e.message));app.on('request',r=>appRequests.push({url:r.url(),method:r.method()}));
