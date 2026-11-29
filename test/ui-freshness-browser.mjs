@@ -59,6 +59,11 @@ try {
  },h=>h.stateStatus=500);
  await scenario('q/tab links, history, fresh search and age on every mobile tab',async(h,p)=>{
   await p.goto(h.url+'/?q=alpha&tab=market'); await ready(p);
+  assert.match(p.url(),/q=alpha&tab=listings/);
+  await expect(p.locator('#tabMarket')).toHaveAttribute('aria-selected','true'); await expect(p.locator('#searchInput')).toHaveValue('alpha');
+  await p.locator('#tabEscrow').click(); assert.match(p.url(),/tab=manage/);
+  await p.locator('#tabMarket').click(); assert.match(p.url(),/tab=listings/);
+  await p.goto(h.url+'/?q=alpha&tab=listings'); await ready(p);
   await expect(p.locator('#tabMarket')).toHaveAttribute('aria-selected','true'); await expect(p.locator('#searchInput')).toHaveValue('alpha');
   await p.locator('#tabFind').click(); await expect(p.locator('#searchResult')).toContainText('Available');
   await check(p,'bravo'); await p.locator('#tabExplore').click(); assert.match(p.url(),/q=bravo&tab=explore/);

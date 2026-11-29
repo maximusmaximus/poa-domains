@@ -3005,8 +3005,9 @@ try {
     const ratioH = hoverBox.height / baseBox.height;
     assert.ok(ratioW > 1.18 && ratioW < 1.22 && ratioH > 1.18 && ratioH < 1.22, `Expected 20% larger hover scale, got ${ratioW.toFixed(3)}x${ratioH.toFixed(3)}`);
     // Manage Domains profile preview for 🔥 also displays F when no profile image is attached
-    await pageEmojiIcon.goto(`${h.url}/?tab=escrow`);
+    await pageEmojiIcon.goto(`${h.url}/?tab=manage`);
     await pageEmojiIcon.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    assert.equal(new URL(pageEmojiIcon.url()).search, "?tab=manage");
     await pageEmojiIcon.locator("#manageOwner").fill(peerOwner);
     await pageEmojiIcon.locator("#manageLookup").click();
     const fireCard = pageEmojiIcon.locator('#manageNames article[data-domain-name="🔥"]');
@@ -3279,6 +3280,7 @@ try {
     await pageNew.route("https://**", (r) => r.abort());
     await pageNew.goto(`${h.url}/?tab=escrow`);
     await pageNew.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    assert.equal(new URL(pageNew.url()).search, "?tab=manage");
     await pageNew.locator("#termsAgreeBtn").click();
 
     // 1) Pasting a POA pub key with a Main domain auto-loads the Main domain into #manageOwner and shows inside-right ✕
@@ -3931,6 +3933,7 @@ try {
 
         await expect(pageLst.locator("#tabMarket")).toContainText("Listings");
         await pageLst.locator("#tabMarket").click();
+        assert.equal(new URL(pageLst.url()).search, "?tab=listings");
         await expect(pageLst.locator("#marketTabDomains")).toHaveAttribute("aria-selected", "true");
         await expect(pageLst.locator("#marketTabDomains")).toHaveClass(/is-active/);
         await expect(pageLst.locator("#marketTabSubdomains")).toHaveAttribute("aria-selected", "false");
@@ -4026,6 +4029,7 @@ try {
         // User's own listed domains & subdomains live neatly in Manage > Currently Listed; clearing address shows all 4/4 in Listings again
         await pageLst.getByRole("button", { name: /Go home/i }).click();
         await pageLst.locator("#tabEscrow").click();
+        assert.equal(new URL(pageLst.url()).search, "?tab=manage");
         await pageLst.locator("#manageTabListed").click();
         await expect(pageLst.locator('#manageListedSaleList article[data-listed-domain="myroot"]')).toBeVisible();
         await expect(pageLst.locator('#manageListedSaleList article[data-listed-domain="mine.myroot"]')).toBeVisible();

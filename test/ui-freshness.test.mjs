@@ -15,6 +15,14 @@ test('data age uses minutes/hours, including initial state and clock skew, never
 });
 test('shareable queries and tabs are bounded, encoded and whitelisted',()=>{
  for(const tab of ['find','auctions','market','explore','escrow','handoff']) assert.deepEqual(readViewQuery(viewPath('/', '🚀 a',tab).split('?')[1]),{query:'🚀 a',tab});
+ assert.equal(viewPath('/','','market'),'/?tab=listings');
+ assert.equal(viewPath('/','','listings'),'/?tab=listings');
+ assert.equal(viewPath('/','','escrow'),'/?tab=manage');
+ assert.equal(viewPath('/','','manage'),'/?tab=manage');
+ assert.deepEqual(readViewQuery('?tab=listings'),{query:'',tab:'market'});
+ assert.deepEqual(readViewQuery('?tab=Listings'),{query:'',tab:'market'});
+ assert.deepEqual(readViewQuery('?tab=manage'),{query:'',tab:'escrow'});
+ assert.deepEqual(readViewQuery('?tab=Manage'),{query:'',tab:'escrow'});
  assert.deepEqual(readViewQuery('?tab=advanced'),{query:'',tab:'handoff'});
  assert.deepEqual(readViewQuery('?q=alpha&tab=not-real'),{query:'alpha',tab:'find'}); assert.equal(readViewQuery('?q='+ 'a'.repeat(3000)).query.length,2048);
  assert.equal(viewPath('/d/alpha','','nope'),'/d/alpha');
