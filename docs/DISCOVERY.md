@@ -38,6 +38,28 @@ poll the **intentId** receipt. An absent receipt is UNKNOWN. Resend only the exa
 original signed packet; do not silently create another request or raise caps.
 Never send private keys.
 
+## Agent-readiness discovery and low-token lookups
+
+`src/agent-readiness.ts` (served by the Worker) publishes `/robots.txt` with
+`Content-Signal: search=yes, ai-input=yes, ai-train=no`, a dynamic `/sitemap.xml`,
+RFC 8288 `Link:` headers with `Vary: Accept`, `/.well-known/api-catalog` (RFC 9727),
+`/.well-known/mcp/server-card.json` (also `/.well-known/mcp.json`),
+`/.well-known/agent-skills/index.json` with SHA-256-digested `SKILL.md` files, and
+`/auth.md` (no registration or OAuth: public reads need no auth; writes use locally
+signed Ed25519 packets). Agents should start from:
+
+- MCP server card: https://poadomains.link/.well-known/mcp/server-card.json
+- Agent skills index: https://poadomains.link/.well-known/agent-skills/index.json
+- Low-token lookups: `GET /d/<name>` or `/p/<owner>` with `Accept: text/markdown`
+  (the `x-markdown-tokens` header estimates size). `PUBLIC_RECORD_WITHHELD` names
+  stay redacted (and reserved) in Markdown, the sitemap, and WebMCP.
+
+DNS (DNSSEC-signed): `_index._agents` and `_mcp._agents` SVCB records point at
+`poadomains.link` (DNS-AID), and `_agent` / `_mcp._agents` TXT records carry
+`v=aid1; uri=https://poadomains.link/mcp; proto=mcp`. x402, MPP, UCP, ACP and
+`/.well-known/oauth-protected-resource` are intentionally not published: checkout
+is native POA escrow with local Ed25519 signing.
+
 ## Static copies and verification
 
 After `npm run build`, run `node scripts/discovery-artifacts.mjs --write` to
@@ -46,11 +68,18 @@ without `--write` fails on drift and runs in both CI unit legs. Publication is
 pure: no fetch, credentials, environment policy, registry or DO access.
 
 The network-independent Pages build copies only the verified generated public text (it does not import Engine/auth/MCP into the production guard), and mirrors the five public documents via its
-exact allowlist (including only `.well-known/` and `schemas/` nested paths).
+exact allowlist (including only `.well-known/`, `.well-known/mcp/`, `.well-known/agent-skills/` and `schemas/` nested paths).
 They point **out** to the Worker, never activate a Pages API or signing UI.
 Unused `network.json` and `networkFile` are removed. The browser's current,
 read-only native observations and the Worker's live minepoa calls are unchanged.
 Symlinks, unexpected files/directories and byte-budget violations still fail closed.
+The same command also regenerates the read-only Pages mirror copies under `web/`
+(`auth.md`, `.well-known/api-catalog`, `.well-known/mcp/server-card.json`,
+`.well-known/agent-skills/index.json`) from `pagesMirrorAgentReadinessDocuments()`.
+Their URLs are absolute `https://poadomains.link` links (the skills index points at
+the Worker's `SKILL.md` files with unchanged digests), the mirror `auth.md` states
+that Pages serves no API, MCP or write endpoints, and the Pages robots.txt carries
+the same Content-Signal line.
 
 Tests validate the pinned official OpenAPI 3.1 meta-schema, compile every embedded
 contract, check route/method parity and shared MCP schema equality, reject invalid

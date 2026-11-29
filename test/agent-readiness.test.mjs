@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
   AGENT_LINK_HEADER,
   AGENT_READINESS_PATHS,
@@ -13,6 +14,8 @@ import {
   estimateMarkdownTokens,
   extractPublicDomainNames,
   mcpServerCardDocument,
+  PAGES_MIRROR_DOC_PATHS,
+  pagesMirrorAgentReadinessDocuments,
   prefersMarkdown,
   renderDomainMarkdown,
   renderHomeMarkdown,
@@ -515,3 +518,31 @@ test("Cloudflare Worker agent-readiness HTTP adapter covers static docs, sitemap
   assert.equal(await dHtmlHead.text(), "");
 });
 
+
+
+test("auth.md carries an auth.md H1 and Pages mirror copies stay read-only with absolute Worker URLs", () => {
+  const worker = agentReadinessDocuments();
+  assert.match(worker["/auth.md"].text.split("\n")[0], /^# auth\.md\b/);
+  const mirror = pagesMirrorAgentReadinessDocuments();
+  assert.deepEqual(Object.keys(mirror).sort(), [...PAGES_MIRROR_DOC_PATHS].sort());
+  for (const [path, doc] of Object.entries(mirror)) {
+    assert.equal(readFileSync("web" + path, "utf8"), doc.text, "Pages mirror drift: " + path);
+    assert.doesNotMatch(doc.text, /oauth-protected-resource|authorization_endpoint|token_endpoint|x402|BEGIN [A-Z ]*PRIVATE KEY|maximusmaximus\.github\.io\/poa-domains\/(mcp|v1)/i);
+  }
+  assert.match(mirror["/auth.md"].text, /^# auth\.md[^\n]*\n\n> Read-only mirror of https:\/\/poadomains\.link\/auth\.md/);
+  assert.match(mirror["/auth.md"].text, /serves no API, MCP, or write endpoints/);
+  assert.equal(mirror["/.well-known/api-catalog"].text, worker["/.well-known/api-catalog"].text);
+  assert.equal(mirror["/.well-known/mcp/server-card.json"].text, worker["/.well-known/mcp/server-card.json"].text);
+  const index = JSON.parse(mirror["/.well-known/agent-skills/index.json"].text);
+  const live = agentSkillsIndexDocument();
+  assert.equal(index.skills.length, live.skills.length);
+  for (const [i, skill] of index.skills.entries()) {
+    assert.equal(skill.url, "https://poadomains.link" + live.skills[i].url);
+    assert.equal(skill.digest, live.skills[i].digest);
+    const body = worker[live.skills[i].url].text;
+    assert.equal(skill.digest, "sha256:" + createHash("sha256").update(body, "utf8").digest("hex"));
+  }
+  const lookup = worker["/.well-known/agent-skills/poa-domain-lookup/SKILL.md"].text;
+  for (const ref of ["https://poadomains.link/.well-known/mcp/server-card.json", "https://poadomains.link/.well-known/agent-skills/index.json", "Accept: text/markdown"])
+    assert.ok(lookup.includes(ref), ref);
+});

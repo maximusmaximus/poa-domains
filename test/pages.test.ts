@@ -70,7 +70,7 @@ test("production Pages allowlist publishes external Worker discovery but no fixt
     assert.match(html, /href="\.\/terms.html" target="_blank" rel="noopener noreferrer"/);
     for(const file of ["terms.html","terms.css"])assert.equal(readFileSync(join(dir,file),"utf8"),readFileSync(join("reference-web",file),"utf8"));
     assert.equal(footer, "made with ❤️ in SF by Tesselate Army | maxi.grok.me");
-    assert.equal(readFileSync(join(dir, "robots.txt"), "utf8"), "User-agent: *\nAllow: /poa-domains/\nSitemap: https://maximusmaximus.github.io/poa-domains/sitemap.xml\n");
+    assert.equal(readFileSync(join(dir, "robots.txt"), "utf8"), "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /poa-domains/\nSitemap: https://maximusmaximus.github.io/poa-domains/sitemap.xml\n");
     assert.match(readFileSync(join(dir, "sitemap.xml"), "utf8"), /<loc>https:\/\/maximusmaximus.github.io\/poa-domains\/<\/loc>/);
     assert.doesNotMatch(app, /timeZone:\s*["']/);
     writeFileSync(join(dir, "unexpected.txt"), "not-a-generated-file");
@@ -116,7 +116,7 @@ test("Pages deployment archive retains exactly the tested public discovery files
       offset+=512+Math.ceil(size/512)*512;
     }
     assert.deepEqual(regular.sort(),[...PUBLIC_FILES].map(file=>"./"+file).sort());
-    assert.deepEqual(directories.sort(),["./","./.well-known/","./schemas/"].sort());
+    assert.deepEqual(directories.sort(),["./","./.well-known/","./.well-known/agent-skills/","./.well-known/mcp/","./schemas/"].sort());
     for(const file of [".well-known/agent.json",".nojekyll"])assert.equal(execFileSync("tar",["--extract","--to-stdout","--file",archive,"--","./"+file],{encoding:"utf8"}),readFileSync(join(dir,file),"utf8"));
     mkdirSync(join(dir,"demo"));
     assert.throws(()=>execFileSync(process.execPath,["scripts/pages-archive.mjs",dir,join(work,"empty-private.tar")],{stdio:"pipe"}));

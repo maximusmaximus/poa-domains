@@ -29,6 +29,11 @@ The static HTML carries description, Open Graph metadata and a self-canonical
 URL. The allowlisted sitemap and robots file are published under /poa-domains/.
 A project-site robots.txt is not the origin-root robots.txt; it cannot set
 host-wide crawler rules. The sitemap URL can be submitted separately.
+The mirror robots.txt carries the same `Content-Signal: search=yes, ai-input=yes,
+ai-train=no` line as the Worker. The Pages mirror also publishes read-only copies
+of `auth.md`, `.well-known/api-catalog`, `.well-known/mcp/server-card.json` and
+`.well-known/agent-skills/index.json`; every URL in them points at
+https://poadomains.link, and Pages never serves the API, MCP or writes.
 
 Tests cover metadata, exact footer, current copy, initial loading, semantic
 visitor-local times, transient failures and explicit incident recovery, keeping

@@ -31,7 +31,7 @@ export const ROBOTS_TXT = [
 ].join("\n");
 
 export const AUTH_MD = [
-  "# PoA Domains — Agent Authentication Guide",
+  "# auth.md — PoA Domains Agent Authentication Guide",
   "",
   "> All public read, discovery, resolution, quote, profile, market, and Terms endpoints require **no authentication**.",
   "> State-changing registry intents, POA escrow commands, and Terms attestations use **local Ed25519 signatures** — never OAuth cookies, API keys, or server-held private keys.",
@@ -89,7 +89,13 @@ const HOSTED_SKILLS: readonly HostedSkill[] = Object.freeze([
       "1. Check registry identity and limits: `GET " + API_ORIGIN + "/v1/capabilities`.",
       "2. Resolve a domain or check availability: `GET " + API_ORIGIN + "/v1/resolve?name=<name>` and `GET " + API_ORIGIN + "/v1/names/<name>`.",
       "3. Check live POA escrow availability, sales, and auctions: `GET " + API_ORIGIN + "/v1/escrow/capabilities`, `GET " + API_ORIGIN + "/v1/escrow/market`, `GET " + API_ORIGIN + "/v1/escrow/domain?name=<name>`, and `GET " + API_ORIGIN + "/v1/escrow/subnames?parent=<root>`.",
-      "4. Request Markdown summaries directly on `/`, `/terms`, `/d/<name>`, or `/p/<owner>` with `Accept: text/markdown`.",
+      "4. Request Markdown summaries directly on `/`, `/terms`, `/d/<name>`, or `/p/<owner>` with `Accept: text/markdown` (low-token lookups; the `x-markdown-tokens` response header estimates size).",
+      "",
+      "## Discovery",
+      "",
+      "- MCP server card: `" + API_ORIGIN + "/.well-known/mcp/server-card.json`.",
+      "- Agent skills index (SHA-256 digests): `" + API_ORIGIN + "/.well-known/agent-skills/index.json`.",
+      "- API catalog (RFC 9727): `" + API_ORIGIN + "/.well-known/api-catalog`.",
       "",
       "## Critical Rules",
       "",
@@ -309,6 +315,40 @@ export function agentReadinessDocuments(): Record<string, AgentReadinessDoc> {
     };
   }
   return docs;
+}
+
+/** Read-only GitHub Pages mirror copies of the static discovery documents.
+ * Every URL points at the Worker origin; the mirror never serves the API, MCP, or writes. */
+export const PAGES_MIRROR_ORIGIN = "https://maximusmaximus.github.io/poa-domains";
+export const PAGES_MIRROR_DOC_PATHS = Object.freeze([
+  "/auth.md",
+  "/.well-known/api-catalog",
+  "/.well-known/mcp/server-card.json",
+  "/.well-known/agent-skills/index.json",
+]);
+
+export function pagesMirrorAgentReadinessDocuments(): Record<string, AgentReadinessDoc> {
+  const worker = agentReadinessDocuments();
+  const note =
+    "> Read-only mirror of " + API_ORIGIN + "/auth.md published on " + PAGES_MIRROR_ORIGIN +
+    "/. This GitHub Pages mirror serves no API, MCP, or write endpoints; every endpoint below is on `" + API_ORIGIN + "`.";
+  const [heading, ...rest] = AUTH_MD.split("\n");
+  const skills = agentSkillsIndexDocument();
+  const out: Record<string, AgentReadinessDoc> = {
+    "/auth.md": { type: worker["/auth.md"]!.type, text: [heading, "", note, ...rest].join("\n") },
+    "/.well-known/api-catalog": worker["/.well-known/api-catalog"]!,
+    "/.well-known/mcp/server-card.json": worker["/.well-known/mcp/server-card.json"]!,
+    "/.well-known/agent-skills/index.json": {
+      type: worker["/.well-known/agent-skills/index.json"]!.type,
+      text:
+        JSON.stringify(
+          { ...skills, skills: skills.skills.map((skill) => ({ ...skill, url: API_ORIGIN + skill.url })) },
+          null,
+          2,
+        ) + "\n",
+    },
+  };
+  return out;
 }
 
 const AGENT_DOCS = new Map(Object.entries(agentReadinessDocuments()));

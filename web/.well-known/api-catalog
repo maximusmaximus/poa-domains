@@ -1,0 +1,58 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://poadomains.link/v1",
+      "service-desc": [
+        {
+          "href": "https://poadomains.link/openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://poadomains.link/llms.txt",
+          "type": "text/plain"
+        },
+        {
+          "href": "https://poadomains.link/auth.md",
+          "type": "text/markdown"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://poadomains.link/healthz",
+          "type": "application/json"
+        },
+        {
+          "href": "https://poadomains.link/v1/network-status",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://poadomains.link/mcp",
+      "service-desc": [
+        {
+          "href": "https://poadomains.link/schemas/mcp-tools.json",
+          "type": "application/schema+json"
+        }
+      ],
+      "service-meta": [
+        {
+          "href": "https://poadomains.link/.well-known/mcp/server-card.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://poadomains.link/llms.txt",
+          "type": "text/plain"
+        },
+        {
+          "href": "https://poadomains.link/auth.md",
+          "type": "text/markdown"
+        }
+      ]
+    }
+  ]
+}

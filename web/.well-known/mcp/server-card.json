@@ -1,0 +1,140 @@
+{
+  "serverInfo": {
+    "name": "poa-domains",
+    "title": "PoA Domains Registry",
+    "version": "poa-domains.api.v1",
+    "description": "Application registry and POA escrow MCP server for permanent names, public profiles, and subdomains. Native-chain naming is not enabled (livePoA:false)."
+  },
+  "protocolVersion": "2025-11-25",
+  "endpoint": "https://poadomains.link/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "/mcp",
+    "url": "https://poadomains.link/mcp",
+    "stateless": true,
+    "method": "POST",
+    "accept": "application/json, text/event-stream"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://poadomains.link/mcp",
+      "supportedProtocolVersions": [
+        "2025-11-25"
+      ]
+    }
+  ],
+  "authentication": {
+    "required": false,
+    "read": "none",
+    "write": "ed25519-signed-packet",
+    "documentation": "https://poadomains.link/auth.md",
+    "schemes": [
+      {
+        "type": "none",
+        "scope": "Public discovery, resolution, profile, market, quote, and Terms read tools."
+      },
+      {
+        "type": "ed25519-signed-packet",
+        "scope": "Locally signed Ed25519 packets for registry writes, POA escrow commands, and Terms attestations. Never send private keys or custodial secrets.",
+        "schema": "https://poadomains.link/schemas/signed-packet.json"
+      }
+    ]
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "limits": {
+    "maxBodyBytes": 65536,
+    "rateLimitPerMinutePerIp": 60
+  },
+  "documentationUrl": "https://poadomains.link/llms.txt",
+  "schemas": {
+    "mcpTools": "https://poadomains.link/schemas/mcp-tools.json",
+    "signedPacket": "https://poadomains.link/schemas/signed-packet.json",
+    "openApi": "https://poadomains.link/openapi.json",
+    "agentCard": "https://poadomains.link/.well-known/agent.json"
+  },
+  "tools": [
+    {
+      "name": "read_state",
+      "description": "Read committed registry state, not chain finality."
+    },
+    {
+      "name": "read_capabilities",
+      "description": "Read policies, identity and typed enabled action schemas. Large emoji tables are opt-in."
+    },
+    {
+      "name": "resolve_domain",
+      "description": "Resolve a canonical domain and report ownership-class conflicts."
+    },
+    {
+      "name": "build_metadata_witness",
+      "description": "Build a public metadata witness, never a signed packet or key."
+    },
+    {
+      "name": "get_domain_profile",
+      "description": "Read the current public versioned domain profile (poa-domains.profile.v1) for a name, including POA/BTC/ETH addresses, bio, avatar image, CID and deed versions."
+    },
+    {
+      "name": "get_owner_profile",
+      "description": "Read an owner's default/main domain address (primaryName), main-domain public profile fields (POA/BTC/ETH, bio, avatar), and all active domains held by that public key. Accepts either a principal (poa1… / ed25519:…) or a registered domain name."
+    },
+    {
+      "name": "build_profile_witness",
+      "description": "Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys."
+    },
+    {
+      "name": "quote_domain",
+      "description": "Read the POA price (poaPrice) and availability for a name, or the exact params template for a title action. This is not authorization."
+    },
+    {
+      "name": "simulate_intent",
+      "description": "Preview exactly one complete signed packet; never commits, reserves a nonce or accepts funds."
+    },
+    {
+      "name": "submit_intent",
+      "description": "Submit only an already approved complete signed packet. No keys or signing. Resending the exact same packet is safe."
+    },
+    {
+      "name": "get_receipt",
+      "description": "Look up the original intent ID. Unknown is not success: keep and resend only the exact original signed packet."
+    },
+    {
+      "name": "get_nonce",
+      "description": "Read a signer's current nonce; never reserve it or replace a packet after an unknown outcome."
+    },
+    {
+      "name": "get_terms",
+      "description": "Read the current Terms & Privacy version, SHA-256 hash, one-sentence disclosure, key warning, and signing template; pass optional actor to check signed agreement status."
+    },
+    {
+      "name": "agree_terms",
+      "description": "Submit a locally signed Ed25519 Terms agreement attestation { statement, signature } for an agent/user principal. Never accepts private keys or signs server-side."
+    },
+    {
+      "name": "get_escrow_capabilities",
+      "description": "Read live POA escrow & auction readiness (enabled, paused, held, holdReason, instantSettlement zero-handover flag, escrow address, per-tx/daily limits, new-name checkout, subname sales, freshness, serverTime)."
+    },
+    {
+      "name": "list_poa_auctions",
+      "description": "List live, queued (first-bid start), closed POA auctions and fixed-price POA listings, with reserve, high bid, strict >10% minimumNextBid, closes, window, quiet, awaitingFirstBid, autoSettle (zero-handover automatic settlement) and history. Optional filters: name, status, kind, phase."
+    },
+    {
+      "name": "get_escrow_intent",
+      "description": "Check deposit intent status (waiting, seen, or final after PoA finality) by intent ID and optional txid."
+    },
+    {
+      "name": "submit_escrow_command",
+      "description": "Submit one locally signed POA escrow command { command, signature } (view, intent, detect, open, list, bid, buy, cancel, expire, withdraw, issue, list-sub, buy-sub, cancel-sub, plus legacy settle/repair-title). Fixed-price buy and closed won auctions settle automatically (zero seller handover step: escrow pays seller+fee on-chain to finality and commits title transfer automatically). Never accepts private keys; outbid POA credits back immediately to available escrow balance for instant re-bidding or withdrawal back only to the original wallet."
+    }
+  ]
+}
