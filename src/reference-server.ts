@@ -20,6 +20,7 @@ import { Fault, need } from "./core.js";
 import { registryRoute, RegistryRouteOptions } from "./registry-routes.js";
 import { principal } from "./auth.js";
 import { buildTermsInfo, TERMS_HASH, TERMS_VERSION, verifyTermsAgreement } from "./terms.js";
+import { buildActivityFeed, parseActivityQuery } from "./activity.js";
 import { parseMcpJSON } from "./mcp-json.js";
 const files: Record<string, [string, string]> = {
   "/icon.svg": ["icon.svg", "image/svg+xml"],
@@ -106,6 +107,16 @@ export async function startReferenceServer(
         res.setHeader("access-control-allow-origin", "*");
         if (req.method === "HEAD") { res.statusCode = 200; return void res.end(); }
         return send(200, { total: null, escrow: null, treasury: null, poascanHomeUrl: "https://poascan.io/", checkedAt: Date.now(), stale: false });
+      }
+      if (u.pathname === "/v1/activity") {
+        if (req.method !== "GET" && req.method !== "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
+        const opts = parseActivityQuery(Object.fromEntries(u.searchParams.entries()));
+        res.setHeader("access-control-allow-origin", "*");
+        if (req.method === "HEAD") { res.statusCode = 200; return void res.end(); }
+        const stateReply = registryRoute(engine, { method: "GET", path: "/v1/state", query: {}, requestId }, options.routes);
+        const statePayload = stateReply.status === 200 ? JSON.parse(stateReply.jsonText) : null;
+        const origin = options.publicUrl || (req.headers.host ? `http://${req.headers.host}` : u.origin);
+        return send(200, buildActivityFeed(statePayload, [], { ...opts, origin }));
       }
       if ((req.method === "GET" || req.method === "HEAD") && u.pathname === "/v1/terms") {
         need(u.search === "", "QUERY_NOT_ALLOWED");

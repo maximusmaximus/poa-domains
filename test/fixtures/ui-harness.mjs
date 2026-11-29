@@ -8,6 +8,7 @@ import { ManualClock } from "../../dist/src/clock.js";
 import { capabilities } from "../../dist/src/interface.js";
 import { principal } from "../../dist/src/auth.js";
 import { buildTermsInfo, TERMS_HASH, TERMS_VERSION, verifyTermsAgreement } from "../../dist/src/terms.js";
+import { buildActivityFeed, parseActivityQuery } from "../../dist/src/activity.js";
 import { parseMcpJSON } from "../../dist/src/mcp-json.js";
 export const SIGNER = "ed25519:" + "1".repeat(64);
 export function profileEngine(profile = "fixture") {
@@ -61,6 +62,16 @@ export async function uiHarness(profile = "fixture", options = {}) {
     }
     if (u.pathname === "/v1/network-status") return json(h.networkStatus??{ level: "online", hold: false, message: "🟢 Local test network", livePoA: false });
     if (u.pathname === "/v1/treasury") return json(h.treasury ?? { total: null, escrow: null, treasury: null, poascanHomeUrl: "https://poascan.io/", checkedAt: Date.now(), stale: false });
+    if (u.pathname === "/v1/activity") {
+      try {
+        const opts = parseActivityQuery(Object.fromEntries(u.searchParams.entries()));
+        if (req.method === "HEAD") { res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); return res.end(); }
+        const marketItems = Array.isArray(h.escrowMarket?.items) ? h.escrowMarket.items : [];
+        return json(buildActivityFeed(h.payload, marketItems, { ...opts, origin: h.url }));
+      } catch (err) {
+        return json({ code: err?.message ?? "QUERY_NOT_ALLOWED" }, 400);
+      }
+    }
     if (u.pathname === "/v1/terms") return json(buildTermsInfo({ baseUrl: h.url }));
     if (u.pathname === "/v1/terms/status") {
       try {

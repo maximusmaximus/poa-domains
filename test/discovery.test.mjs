@@ -99,6 +99,8 @@ test("all actual registry, gateway and discovery API methods appear exactly once
     ["HEAD", "/v1/network-status"],
     ["GET", "/v1/treasury"],
     ["HEAD", "/v1/treasury"],
+    ["GET", "/v1/activity"],
+    ["HEAD", "/v1/activity"],
     ["GET", "/v1/terms"],
     ["HEAD", "/v1/terms"],
     ["GET", "/v1/terms/status"],

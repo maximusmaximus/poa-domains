@@ -1,6 +1,7 @@
 import { searchLog } from "./search-log.js";
 import { backupCommittedProfile, handleDomainAvatarGet, handleMediaGet, handleMediaUpload } from "./profiles-storage.js";
 import { handleTreasuryRequest } from "./treasury.js";
+import { buildActivityFeed, parseActivityQuery } from "../src/activity.js";
 import { handleFeedbackCaptcha, handleFeedbackChallenge, handleFeedbackSubmit } from "./feedback.js";
 import { handleTermsAgree, handleTermsInfo, handleTermsStatus } from "./terms.js";
 import { UI_SECURITY, secureUiResponse } from "../src/ui-policy.js";
@@ -164,6 +165,25 @@ const gateway = {
       if(u.pathname === "/v1/treasury") {
         const stub = env.REGISTRY.getByName(SINGLETON);
         return handleTreasuryRequest(request, env, () => stub.treasuryAddresses());
+      }
+      if(u.pathname === "/v1/activity") {
+        if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
+        const opts = parseActivityQuery(Object.fromEntries(u.searchParams.entries()));
+        if (request.method === "HEAD") {
+          return new Response(null, { status: 200, headers: { ...SECURITY, "content-type": "application/json", "access-control-allow-origin": "*" } });
+        }
+        const statePayload = await readPublicState();
+        let marketItems: unknown[] = [];
+        if (String(env.POA_ESCROW_ENABLED) === "true") {
+          try {
+            const mRes = await escrowHttp(new Request(new URL("/v1/escrow/market", u.origin), { method: "GET" }), env, () => env.REGISTRY.getByName(SINGLETON));
+            if (mRes.status === 200) {
+              const mJson = await mRes.json() as { items?: unknown[] };
+              if (Array.isArray(mJson?.items)) marketItems = mJson.items;
+            }
+          } catch {}
+        }
+        return json(200, buildActivityFeed(statePayload, marketItems, { ...opts, origin: u.origin }), true);
       }
       if(u.pathname === "/v1/terms" || u.pathname === "/v1/terms/status" || u.pathname === "/v1/terms/agree") {
         if (u.pathname === "/v1/terms") return handleTermsInfo(request, env);

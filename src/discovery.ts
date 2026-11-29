@@ -34,6 +34,8 @@ export const GATEWAY_ROUTES = Object.freeze([
   ["HEAD", "/v1/network-status"],
   ["GET", "/v1/treasury"],
   ["HEAD", "/v1/treasury"],
+  ["GET", "/v1/activity"],
+  ["HEAD", "/v1/activity"],
   ["GET", "/v1/terms"],
   ["HEAD", "/v1/terms"],
   ["GET", "/v1/terms/status"],
@@ -314,6 +316,19 @@ export function openApiDocument(): any {
     if (path === "/v1/treasury") {
       operation.description = "Read-only Domains Treasury balance (escrow + treasury on PoA mainnet) with POAScan links.";
     }
+    if (path === "/v1/activity") {
+      operation.description = "Pollable Activity feed of up to 500 merged public registry and POA escrow events with nextPollUrl.";
+      if (verb === "get") {
+        operation.parameters.push(
+          parameter("category", "query", { type: "string", enum: ["all", "domain", "market", "other"] }),
+          parameter("sort", "query", { type: "string", enum: ["newest", "oldest", "amount-desc", "amount-asc", "name-asc"] }),
+          parameter("q", "query", { type: "string", maxLength: 128 }),
+          parameter("limit", "query", { type: "integer", minimum: 1, maximum: 500 }),
+          parameter("sinceMs", "query", { type: "integer", minimum: 0 }),
+          parameter("sinceSequence", "query", { type: "integer", minimum: 0 }),
+        );
+      }
+    }
     if (path === "/v1/terms") {
       operation.description = "Read current Terms & Privacy version, SHA-256 hash, one-sentence summary, key warning, and canonical statement template for agent signing.";
     }
@@ -511,6 +526,7 @@ export function openApiDocument(): any {
       operation.responses = {
         "200": { description: "Same headers as GET; no response body" },
       };
+    if (!operation.parameters.length) delete operation.parameters;
     (paths[template] ??= {})[verb] = operation;
   }
   return {
@@ -678,7 +694,9 @@ export function discoveryDocuments(): Record<
         API_ORIGIN +
         "/mcp): stateless Streamable HTTP, protocol 2025-11-25. POST only; Accept: application/json, text/event-stream. No browser Origin.\n- [REST OpenAPI](" +
         API_ORIGIN +
-        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/quote and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Capabilities](" +
+        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/activity, /v1/quote and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Live Activity Poll Feed](" +
+        API_ORIGIN +
+        "/v1/activity): poll latest public registrations, transfers, profiles, listings, bids and sales as JSON (`category`, `sort`, `q`, `limit`, `sinceMs`, `sinceSequence`, and `nextPollUrl` for incremental polling).\n- [Capabilities](" +
         API_ORIGIN +
         "/v1/capabilities): identity, policies, surface, schemaVersion and limits; ?include=emoji opts into large tables.\n- [Agent card](" +
         API_ORIGIN +
