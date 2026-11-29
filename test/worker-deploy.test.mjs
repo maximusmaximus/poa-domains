@@ -623,3 +623,48 @@ test("staging Worker config, deploy script and workflow stay isolated and strict
   assert.equal(liveRes.ok, true);
   assert.equal(calls.length, 2);
 });
+
+test("deploy-changes skips backend registry deploy strictly on UI/web/docs-only commits and fails safe otherwise", async () => {
+  const { isUiOnlyPath, requiresBackendDeploy, evaluateDeployChanges } = await import("../scripts/deploy-changes.mjs");
+  for (const p of [
+    "reference-web/style.css",
+    "reference-web/ui-search.js",
+    "cloudflare/web-worker.ts",
+    "wrangler.web.jsonc",
+    "scripts/web-deploy.mjs",
+    ".github/workflows/deploy-web.yml",
+    "test/web-worker.test.mjs",
+    "docs/worker-deploy.md",
+    "README.md",
+  ]) {
+    assert.equal(isUiOnlyPath(p), true, p);
+  }
+  for (const p of [
+    "",
+    "cloudflare/worker.ts",
+    "cloudflare/registry.ts",
+    "cloudflare/escrow.ts",
+    "src/engine.ts",
+    "wrangler.jsonc",
+    "scripts/worker-deploy.mjs",
+    "web/network-schema.js",
+    "package.json",
+  ]) {
+    assert.equal(isUiOnlyPath(p), false, p);
+  }
+  assert.equal(requiresBackendDeploy({ files: ["reference-web/style.css", "wrangler.web.jsonc"] }), false);
+  assert.equal(requiresBackendDeploy({ files: ["reference-web/style.css", "cloudflare/escrow.ts"] }), true);
+  assert.equal(requiresBackendDeploy({ files: [] }), true, "empty list fails safe");
+  assert.equal(requiresBackendDeploy({ files: ["reference-web/style.css"], env: { POA_ESCROW_REPIN_ENGINE_SHA256: "a".repeat(64) } }), true);
+
+  const uiOut = evaluateDeployChanges({ run: () => ({ status: 0, stdout: "reference-web/index.html\nreference-web/style.css\n" }), env: {} });
+  assert.equal(uiOut.backendChanged, false);
+  const gitErrOut = evaluateDeployChanges({ run: () => ({ status: 1, stdout: "" }), env: {} });
+  assert.equal(gitErrOut.backendChanged, true);
+
+  const w = parse(readFileSync(".github/workflows/deploy-worker.yml", "utf8"));
+  const changesStep = w.jobs.deploy.steps.find(s => s.id === "changes");
+  assert.ok(changesStep?.run?.includes("scripts/deploy-changes.mjs"));
+  const deployStep = w.jobs.deploy.steps.find(s => s.run === "node scripts/worker-deploy.mjs --deploy");
+  assert.equal(deployStep.if, "steps.changes.outputs.backend_changed == 'true'");
+});

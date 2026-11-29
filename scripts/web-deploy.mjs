@@ -68,58 +68,63 @@ export async function assertWebGitHub(env, fetchImpl) {
   assertProductionEnvironment(await response.json());
 }
 
-export async function smokeCheckWeb(baseUrl = WEB_URL, fetchImpl = fetch, delayMs = 2000, attempts = 6) {
+export async function smokeCheckWeb(baseUrl = WEB_URL, fetchImpl = fetch, delayMs = 2000, attempts = 8) {
   const origin = String(baseUrl).replace(/\/+$/, "");
-  const read = async (path, accept = "application/json") => {
-    for (let i = 1; ; i++) {
-      try {
-        const res = await fetchImpl(`${origin}${path}`, {
-          method: "GET",
-          redirect: "error",
-          signal: AbortSignal.timeout(15000),
-          headers: { Accept: accept },
-        });
-        if (res.ok) return res;
-        if (i >= attempts) fail(`WEB_SMOKE_HTTP_${res.status}:${path}`);
-      } catch (e) {
-        if (e instanceof Error && e.message.startsWith("WEB_SMOKE_")) throw e;
-        if (i >= attempts) fail(`WEB_SMOKE_UNAVAILABLE:${path}`);
-      }
+  const readOnce = async (path, accept = "application/json") => {
+    let res;
+    try {
+      res = await fetchImpl(`${origin}${path}`, {
+        method: "GET",
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: accept },
+      });
+    } catch {
+      fail(`WEB_SMOKE_UNAVAILABLE:${path}`);
+    }
+    if (!res.ok) fail(`WEB_SMOKE_HTTP_${res.status}:${path}`);
+    return res;
+  };
+  for (let i = 1; ; i++) {
+    try {
+      const [htmlRes, termsRes, deepRes, robotsRes, llmsRes, healthRes, stateRes, capRes] = await Promise.all([
+        readOnce("/", "text/html"),
+        readOnce("/terms", "text/html"),
+        readOnce("/d/maxi", "text/html"),
+        readOnce("/robots.txt", "text/plain"),
+        readOnce("/llms.txt", "text/plain"),
+        readOnce("/healthz"),
+        readOnce("/v1/state"),
+        readOnce("/v1/escrow/capabilities"),
+      ]);
+      const [html, terms, deep, robots, llms, health, state, caps] = await Promise.all([
+        htmlRes.text(),
+        termsRes.text(),
+        deepRes.text(),
+        robotsRes.text(),
+        llmsRes.text(),
+        healthRes.json(),
+        stateRes.json(),
+        capRes.json(),
+      ]);
+      if (!/<title>.*PoA/i.test(html) || !/<title>.*PoA/i.test(deep)) fail("WEB_HTML_INVALID");
+      if (!terms.includes("PoA") || !robots.includes("User-agent") || !llms.includes("poadomains")) fail("WEB_DISCOVERY_INVALID");
+      if (health?.status !== "ok" || health?.processAlive !== true) fail("WEB_HEALTH_INVALID");
+      if (!state?.stateHash || !state?.state) fail("WEB_STATE_INVALID");
+      if (caps?.freshness?.code === "ESCROW_PROTOCOL_CHANGED") fail("ESCROW_PROTOCOL_CHANGED");
+      return {
+        ok: true,
+        url: origin,
+        sequence: health.sequence ?? null,
+        escrowEnabled: Boolean(caps?.enabled),
+        styleTag: html.match(/\/style\.css\?v=[0-9a-f]+/)?.[0] ?? null,
+      };
+    } catch (error) {
+      if (error instanceof Error && error.message === "ESCROW_PROTOCOL_CHANGED") throw error;
+      if (i >= attempts) throw error;
       if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs));
     }
-  };
-  const [htmlRes, termsRes, deepRes, robotsRes, llmsRes, healthRes, stateRes, capRes] = await Promise.all([
-    read("/", "text/html"),
-    read("/terms", "text/html"),
-    read("/d/maxi", "text/html"),
-    read("/robots.txt", "text/plain"),
-    read("/llms.txt", "text/plain"),
-    read("/healthz"),
-    read("/v1/state"),
-    read("/v1/escrow/capabilities"),
-  ]);
-  const [html, terms, deep, robots, llms, health, state, caps] = await Promise.all([
-    htmlRes.text(),
-    termsRes.text(),
-    deepRes.text(),
-    robotsRes.text(),
-    llmsRes.text(),
-    healthRes.json(),
-    stateRes.json(),
-    capRes.json(),
-  ]);
-  if (!/<title>.*PoA/i.test(html) || !/<title>.*PoA/i.test(deep)) fail("WEB_HTML_INVALID");
-  if (!terms.includes("PoA") || !robots.includes("User-agent") || !llms.includes("poadomains")) fail("WEB_DISCOVERY_INVALID");
-  if (health?.status !== "ok" || health?.processAlive !== true) fail("WEB_HEALTH_INVALID");
-  if (!state?.stateHash || !state?.state) fail("WEB_STATE_INVALID");
-  if (caps?.freshness?.code === "ESCROW_PROTOCOL_CHANGED") fail("ESCROW_PROTOCOL_CHANGED");
-  return {
-    ok: true,
-    url: origin,
-    sequence: health.sequence ?? null,
-    escrowEnabled: Boolean(caps?.enabled),
-    styleTag: html.match(/\/style\.css\?v=[0-9a-f]+/)?.[0] ?? null,
-  };
+  }
 }
 
 export async function runWebDeploy({
