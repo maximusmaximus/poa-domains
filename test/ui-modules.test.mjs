@@ -197,6 +197,7 @@ test('router domain avatars, escrow payer autofill, management plans, and addres
   const node = {
    tagName: tag.toUpperCase(),
    children: [],
+   get childNodes() { return node.children; },
    dataset: {},
    textContent: '',
    value: '',
@@ -561,6 +562,7 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    alt: '',
    dataset: {},
    children: [],
+   get childNodes() { return node.children; },
    parentNode: null,
    get className() { return [...classes].join(' '); },
    set className(v) { classes.clear(); for (const c of String(v).split(/\s+/).filter(Boolean)) classes.add(c); },
@@ -643,6 +645,9 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    getElementById: (id) => byId.get(id) ?? null,
    createElement: (tag) => makeNode(tag),
    createElementNS: (_ns, tag) => makeNode(tag),
+   createDocumentFragment: () => makeNode('#fragment'),
+   createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+   querySelector: () => null,
    querySelectorAll: () => [],
   };
 
@@ -656,6 +661,8 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    'manageNames', 'managePromptPanel', 'managePrompt', 'managePromptMeta',
    'copyManagePrompt', 'downloadManageJSON', 'clearManagePrompt', 'managePromptStatus',
    'managedDomainsBadge', 'managedDomainsSr', 'listingsCountBadge', 'listingsCountSr', 'escrowPayer', 'siteTitle',
+   'names', 'exploreNamesCount', 'exploreNamesControls', 'exploreNamesFilter', 'exploreNamesClear', 'exploreNamesSort', 'exploreNamesReset',
+   'exploreActions', 'exploreActionsCount', 'exploreActionsSearch', 'exploreActionsClear', 'exploreActionsSort', 'exploreActionsReset', 'exploreActivityCopyLink', 'exploreActivityInfoSlot',
   ]) {
    const n = makeNode(id.includes('Input') || id === 'manageOwner' || id === 'escrowPayer' ? 'input' : id.includes('Btn') || id.includes('Lookup') ? 'button' : 'div');
    n.id = id;
@@ -910,6 +917,33 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   assert.equal(byId.get('listingsCountBadge').textContent, '245');
   assert.equal(byId.get('listingsCountBadge').title, '245 listings (156 domains + 89 subdomains)');
   assert.equal(byId.get('listingsCountSr').textContent, ' (245)');
+
+  // Explore -> Names sorting/filtering and Explore -> Activity sorting, filtering, and agent poll copy link
+  renderMod.wireExploreTabs();
+  renderMod.setExploreNamesSort('name-asc');
+  renderMod.setExploreNamesType('domains');
+  assert.equal(byId.get('exploreNamesCount').textContent, 'Showing 3 of 3');
+  renderMod.setExploreNamesType('subdomains');
+  assert.ok(collectText(byId.get('names')).includes('No registered names match'));
+  renderMod.setExploreNamesType('all');
+  renderMod.setExploreNamesSort('newest');
+  assert.equal(byId.get('exploreNamesCount').textContent, '3 names');
+
+  ui.latestState.receipts = {
+   r1: { intentId: '1'.repeat(64), sequence: 5, time: 1700001000, status: 'succeeded', signer: ownerA, result: { deedId: d1, name: 'nebula', owner: ownerA } },
+  };
+  renderMod.renderExploreActions(ui.latestState, ui.escrowMarket);
+  assert.equal(byId.get('exploreActivityCopyLink').dataset.copyUrl, 'https://poadomains.link/v1/activity');
+  renderMod.setExploreActionFilter('market');
+  renderMod.setExploreActionSort('amount-desc');
+  assert.equal(byId.get('exploreActivityCopyLink').dataset.copyUrl, 'https://poadomains.link/v1/activity?category=market&sort=amount-desc');
+  await byId.get('exploreActivityCopyLink').click();
+  assert.equal(copied.at(-1), 'https://poadomains.link/v1/activity?category=market&sort=amount-desc');
+  renderMod.setExploreActionSort('oldest');
+  renderMod.setExploreActionFilter('other');
+  assert.ok(collectText(byId.get('exploreActions')).includes('No activity matches'));
+  renderMod.setExploreActionFilter('all');
+  renderMod.setExploreActionSort('newest');
  } finally {
   Object.assign(ui, prevUi);
   globalThis.document = prevDoc;
@@ -948,6 +982,7 @@ test('maintenance under-construction UI builds full & scoped agent prompts, prob
    tabIndex: 0,
    dataset: {},
    children: [],
+   get childNodes() { return node.children; },
    parentNode: null,
    get className() { return [...classes].join(' '); },
    set className(v) { classes.clear(); for (const c of String(v).split(/\s+/).filter(Boolean)) classes.add(c); },
@@ -1351,6 +1386,7 @@ test('intro POA emoji variations pick per letter without immediate repeats and w
     dataset: { ...(opts.dataset || {}) },
     attrs: {},
     children: [],
+   get childNodes() { return node.children; },
     parentNode: null,
     textContent: opts.textContent || '',
     setAttribute(k, v) { this.attrs[k] = String(v); },

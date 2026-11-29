@@ -67,6 +67,15 @@ export interface ActivityFeedResponse {
 
 const ALLOWED_KEYS = new Set(["category", "sort", "q", "limit", "sinceMs", "sinceSequence"]);
 
+function str(v: unknown): string {
+  return typeof v === "string" ? v : "";
+}
+
+function num(v: unknown): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function parseUint(raw: string): number {
   need(/^[0-9]{1,16}$/.test(raw), "QUERY_NOT_ALLOWED");
   const n = Number(raw);
@@ -80,7 +89,7 @@ export function parseActivityQuery(query: Record<string, string> = {}): Activity
   need((ACTIVITY_CATEGORIES as readonly string[]).includes(category), "QUERY_NOT_ALLOWED");
   const sort = (query.sort ?? "newest") as ActivitySort;
   need((ACTIVITY_SORTS as readonly string[]).includes(sort), "QUERY_NOT_ALLOWED");
-  const q = String(query.q ?? "").trim();
+  const q = str(query.q).trim();
   need(q.length <= 128, "QUERY_NOT_ALLOWED");
   let limit = DEFAULT_ACTIVITY_LIMIT;
   if (query.limit !== undefined) {
@@ -93,110 +102,90 @@ export function parseActivityQuery(query: Record<string, string> = {}): Activity
 }
 
 function toMs(v: unknown): number {
-  const n = Number(v);
-  if (!Number.isFinite(n) || n <= 0) return 0;
+  const n = num(v);
+  if (n <= 0) return 0;
   return n < 1e12 ? Math.trunc(n * 1000) : Math.trunc(n);
 }
 
-function poaShort(raw: unknown): string {
-  const s = String(raw ?? "").trim();
-  if (!/^[0-9]+(?:\.[0-9]+)?$/.test(s)) return s;
+function parsePoa(raw: unknown): { exact: string | null; short: string; micros: bigint } {
+  const s = str(raw).trim();
+  if (!/^[0-9]+(?:\.[0-9]{1,6})?$/.test(s)) return { exact: null, short: "", micros: 0n };
   const [whole, frac = ""] = s.split(".");
+  const padded = frac.padEnd(6, "0");
   const trimmed = frac.replace(/0+$/, "");
-  return trimmed ? `${whole}.${trimmed}` : whole!;
-}
-
-function poaToMicros(raw: unknown): bigint {
-  const s = String(raw ?? "").trim();
-  if (!/^[0-9]+(?:\.[0-9]{1,6})?$/.test(s)) return 0n;
-  const [whole, frac = ""] = s.split(".");
-  return BigInt(whole!) * 1_000_000n + BigInt(frac.padEnd(6, "0"));
-}
-
-function normalizeExactPoa(raw: unknown): string | null {
-  const s = String(raw ?? "").trim();
-  if (!/^[0-9]+(?:\.[0-9]{1,6})?$/.test(s)) return null;
-  const [whole, frac = ""] = s.split(".");
-  return `${whole}.${frac.padEnd(6, "0")}`;
+  return {
+    exact: `${whole}.${padded}`,
+    short: trimmed ? `${whole}.${trimmed}` : whole!,
+    micros: BigInt(whole!) * 1_000_000n + BigInt(padded),
+  };
 }
 
 function primaryNameFor(state: any, owner: string): string | null {
-  if (!owner || !state?.primaryNames) return null;
-  const name = state.primaryNames[owner];
-  if (typeof name !== "string" || !name) return null;
-  const activeId = state?.names?.[name]?.activeId;
-  const deed = activeId ? state?.deeds?.[activeId] : null;
-  if (!deed || deed.retired || deed.owner !== owner) return null;
-  return name;
+  if (!owner || !state.primaryNames) return null;
+  const name = str(state.primaryNames[owner]);
+  if (!name) return null;
+  const activeId = state.names?.[name]?.activeId;
+  const deed = activeId ? state.deeds?.[activeId] : null;
+  return deed && !deed.retired && deed.owner === owner ? name : null;
 }
 
-function categoryOf(kind: string): "domain" | "market" | "other" {
-  if (!kind) return "other";
-  return /^escrow-|auction|offer|bid/.test(kind) ? "market" : "domain";
-}
-
-function receiptMeta(receipt: any, state: any, fallbackName = "", hist: any = null) {
-  const res = receipt?.result;
-  const reqId = String(receipt?.requestId ?? "");
-  const name = String(hist?.name || fallbackName || "");
-  if (receipt?.status === "succeeded" && res && typeof res === "object") {
+function receiptMeta(receipt: any, state: any, fallbackName: string, hist: any) {
+  const res = receipt.result;
+  const reqId = str(receipt.requestId);
+  const signer = str(receipt.signer);
+  const name = str(hist?.name) || fallbackName;
+  if (receipt.status === "succeeded" && res && typeof res === "object") {
     if (typeof res.primaryName === "string" && res.primaryName) {
       return {
         icon: "⭐",
         verb: "Main domain",
         name: res.primaryName,
-        actor: String(res.signer || receipt.signer || ""),
+        actor: str(res.signer) || signer,
         recipient: "",
         detail: hist?.replacedPrimary ? `Replaced ${hist.replacedPrimary}` : "",
       };
     }
-    if (Object.prototype.hasOwnProperty.call(res, "primaryName") && res.primaryName === null) {
-      return { icon: "⭐", verb: "Main domain cleared", name, actor: String(receipt.signer || ""), recipient: "", detail: "" };
+    if (res.primaryName === null) {
+      return { icon: "⭐", verb: "Main domain cleared", name, actor: signer, recipient: "", detail: "" };
     }
     if (res.metadataVersion != null) {
-      const fields = Array.isArray(hist?.profileFields) && hist.profileFields.length ? hist.profileFields.join(", ") : "";
+      const fields = Array.isArray(hist?.profileFields) ? hist.profileFields.join(", ") : "";
       return {
         icon: "🪪",
         verb: "Profile updated",
         name,
-        actor: String(receipt.signer || ""),
+        actor: signer,
         recipient: "",
         detail: fields ? `Updated ${fields} (v${res.metadataVersion})` : `v${res.metadataVersion}`,
       };
     }
     if (res.recordsVersion != null) {
       const count = typeof hist?.recordsCount === "number" ? hist.recordsCount : null;
-      return {
-        icon: "🗂️",
-        verb: "Records updated",
-        name,
-        actor: String(receipt.signer || ""),
-        recipient: "",
-        detail:
-          count === 0
-            ? `Cleared (v${res.recordsVersion})`
-            : count !== null
-              ? `${count} ${count === 1 ? "record" : "records"} (v${res.recordsVersion})`
-              : `v${res.recordsVersion}`,
-      };
+      const detail =
+        count === 0
+          ? `Cleared (v${res.recordsVersion})`
+          : count !== null
+            ? `${count} ${count === 1 ? "record" : "records"} (v${res.recordsVersion})`
+            : `v${res.recordsVersion}`;
+      return { icon: "🗂️", verb: "Records updated", name, actor: signer, recipient: "", detail };
     }
     if (res.offerId) {
-      return { icon: "🤝", verb: "Offer published", name, actor: String(receipt.signer || ""), recipient: "", detail: "" };
+      return { icon: "🤝", verb: "Offer published", name, actor: signer, recipient: "", detail: "" };
     }
     if (res.deedId) {
-      const deed = state?.deeds?.[res.deedId];
-      const dName = String(res.name ?? deed?.name ?? name ?? "");
-      const owner = String(res.owner || deed?.owner || "");
+      const deed = state.deeds?.[res.deedId];
+      const dName = str(res.name) || str(deed?.name) || name;
+      const owner = str(res.owner) || str(deed?.owner);
       if (reqId.startsWith("treasury-inventory-")) {
-        return { icon: "🏛️", verb: "Treasury minted", name: dName, actor: owner || String(receipt.signer || ""), recipient: "", detail: "" };
+        return { icon: "🏛️", verb: "Treasury minted", name: dName, actor: owner || signer, recipient: "", detail: "" };
       }
       if (reqId.startsWith("protocol-domain-")) {
-        return { icon: "🏛️", verb: "Protocol minted", name: dName, actor: owner || String(receipt.signer || ""), recipient: "", detail: "" };
+        return { icon: "🏛️", verb: "Protocol minted", name: dName, actor: owner || signer, recipient: "", detail: "" };
       }
       const seller =
         hist?.action === "escrowSettle"
-          ? String(hist.actor || res.seller || receipt.signer || "")
-          : String(res.seller || receipt.signer || "");
+          ? str(hist.actor) || str(res.seller) || signer
+          : str(res.seller) || signer;
       if (seller && owner && seller !== owner) {
         const isHandover =
           /^(?:treasury-(?:settle|repair)-|escrow-settle-)/.test(reqId) ||
@@ -204,23 +193,22 @@ function receiptMeta(receipt: any, state: any, fallbackName = "", hist: any = nu
           hist?.action === "escrowSettle";
         return { icon: "🤝", verb: isHandover ? "Handover" : "Transferred", name: dName, actor: seller, recipient: owner, detail: "" };
       }
-      if (res.name && (deed?.parentId || String(res.name).includes("."))) {
-        return { icon: "🌱", verb: "Child purchase", name: dName, actor: owner || String(receipt.signer || ""), recipient: "", detail: "" };
-      }
-      return { icon: "🎉", verb: "Registered", name: dName, actor: owner || String(receipt.signer || ""), recipient: "", detail: "" };
+      const isChild = Boolean(res.name && (deed?.parentId || String(res.name).includes(".")));
+      return {
+        icon: isChild ? "🌱" : "🎉",
+        verb: isChild ? "Child purchase" : "Registered",
+        name: dName,
+        actor: owner || signer,
+        recipient: "",
+        detail: "",
+      };
     }
     if (res.auctionId) {
-      return { icon: "🔨", verb: "Auction announced", name, actor: String(receipt.signer || ""), recipient: "", detail: "" };
+      return { icon: "🔨", verb: "Auction announced", name, actor: signer, recipient: "", detail: "" };
     }
   }
-  return {
-    icon: receipt?.status === "rejected" ? "⚠️" : "🧾",
-    verb: receipt?.status === "rejected" ? "Rejected" : "Registry action",
-    name,
-    actor: String(receipt?.signer || ""),
-    recipient: "",
-    detail: "",
-  };
+  const rejected = receipt.status === "rejected";
+  return { icon: rejected ? "⚠️" : "🧾", verb: rejected ? "Rejected" : "Registry action", name, actor: signer, recipient: "", detail: "" };
 }
 
 interface InternalItem extends ActivityItem {
@@ -232,12 +220,12 @@ export function buildActivityFeed(
   escrowMarketItems: readonly any[] = [],
   options: Partial<ActivityQueryOptions> & { origin?: string; serverTimeMs?: number } = {},
 ): ActivityFeedResponse {
-  const origin = String(options.origin || API_ORIGIN).replace(/\/+$/, "");
+  const origin = (str(options.origin) || API_ORIGIN).replace(/\/+$/, "");
   const serverTimeMs = Number.isSafeInteger(options.serverTimeMs) ? Number(options.serverTimeMs) : Date.now();
   const category: ActivityCategory = options.category ?? "all";
   const sort: ActivitySort = options.sort ?? "newest";
-  const q = String(options.q ?? "").trim();
-  const limit = Math.min(MAX_ACTIVITY_ITEMS, Math.max(1, Number(options.limit ?? DEFAULT_ACTIVITY_LIMIT) || DEFAULT_ACTIVITY_LIMIT));
+  const q = str(options.q).trim();
+  const limit = Math.min(MAX_ACTIVITY_ITEMS, Math.max(1, num(options.limit) || DEFAULT_ACTIVITY_LIMIT));
   const sinceMs = options.sinceMs ?? null;
   const sinceSequence = options.sinceSequence ?? null;
 
@@ -245,85 +233,76 @@ export function buildActivityFeed(
   const history = Array.isArray(statePayload?.history) ? statePayload.history : [];
   const histBySeq = new Map<number, any>();
   for (const h of history) {
-    if (h && Number(h.sequence) > 0) histBySeq.set(Number(h.sequence), h);
+    const sq = num(h?.sequence);
+    if (sq > 0) histBySeq.set(sq, h);
   }
-  const receiptsById = new Map<string, any>();
   const timeBySeq = new Map<number, number>();
-  for (const r of Object.values(state?.receipts ?? {}) as any[]) {
-    if (!r) continue;
-    receiptsById.set("receipt:" + (r.intentId ?? r.sequence), r);
-    if (r.sequence != null && Number(r.time) > 0) timeBySeq.set(Number(r.sequence), Number(r.time));
+  const receipts = Object.values(state.receipts ?? {}) as any[];
+  for (const r of receipts) {
+    if (r && r.sequence != null && num(r.time) > 0) timeBySeq.set(num(r.sequence), num(r.time));
   }
 
   const makeUrl = (name: string, actor: string): string | null => {
     if (name) return `${origin}/d/${encodeURIComponent(name)}`;
-    if (actor) {
-      const p = primaryNameFor(state, actor) ?? actor;
-      return `${origin}/p/${encodeURIComponent(p)}`;
-    }
+    if (actor) return `${origin}/p/${encodeURIComponent(primaryNameFor(state, actor) ?? actor)}`;
     return null;
   };
 
   const rawItems: InternalItem[] = [];
   const pushItem = (item: Omit<InternalItem, "actorPrimary" | "recipientPrimary" | "atIso" | "url">) => {
-    const actorPrimary = item.actor ? primaryNameFor(state, item.actor) : null;
-    const recipientPrimary = item.recipient ? primaryNameFor(state, item.recipient) : null;
     rawItems.push({
       ...item,
-      actorPrimary,
-      recipientPrimary,
+      actorPrimary: primaryNameFor(state, item.actor),
+      recipientPrimary: primaryNameFor(state, item.recipient),
       atIso: item.atMs > 0 ? new Date(item.atMs).toISOString() : null,
       url: makeUrl(item.name, item.actor || item.recipient),
     });
   };
 
-  // Registry auctions
-  const nowSec = Number(state?.time ?? 0);
-  for (const a of Object.values(state?.auctions ?? {}) as any[]) {
+  const nowSec = num(state.time);
+  for (const a of Object.values(state.auctions ?? {}) as any[]) {
     if (!a) continue;
-    const openAt = Number(a.openAt ?? 0);
-    const closeAt = a.high ? Math.max(openAt + Number(a.window ?? 0), Number(a.high.at ?? 0) + Number(a.quiet ?? 0)) : openAt + Number(a.window ?? 0);
-    const seq = Number(a.sequence ?? 0);
+    const openAt = num(a.openAt);
+    const closeAt = a.high ? Math.max(openAt + num(a.window), num(a.high.at) + num(a.quiet)) : openAt + num(a.window);
+    const seq = num(a.sequence);
+    const aName = str(a.name);
     if (a.status !== "live") {
-      const atMs = toMs(openAt || timeBySeq.get(seq) || 0);
       pushItem({
         id: `auction:${a.id}:final`,
         kind: "auction-final",
         category: "market",
         verb: "Auction closed",
         icon: "🔨",
-        name: String(a.name ?? ""),
-        actor: String(a.seller ?? ""),
+        name: aName,
+        actor: str(a.seller),
         recipient: "",
         amount: "",
         amountPoa: null,
         sequence: seq,
-        atMs,
-        detail: String(a.status ?? ""),
-        label: `${a.name} · ${a.status}`,
+        atMs: toMs(openAt || timeBySeq.get(seq)),
+        detail: str(a.status),
+        label: `${aName} · ${a.status}`,
         _micros: 0n,
       });
     } else if (nowSec > 0 && nowSec < openAt) {
-      const atMs = toMs(timeBySeq.get(seq) ?? 0);
       pushItem({
         id: `auction:${a.id}:upcoming`,
         kind: "auction-upcoming",
         category: "market",
         verb: "Auction scheduled",
         icon: "🔨",
-        name: String(a.name ?? ""),
-        actor: String(a.seller ?? ""),
+        name: aName,
+        actor: str(a.seller),
         recipient: "",
         amount: "",
         amountPoa: null,
         sequence: seq,
-        atMs,
+        atMs: toMs(timeBySeq.get(seq)),
         detail: "",
-        label: `${a.name} · scheduled`,
+        label: `${aName} · scheduled`,
         _micros: 0n,
       });
     } else {
-      const atMs = toMs(a.high?.at ?? openAt ?? timeBySeq.get(seq) ?? 0);
       const isLive = !(nowSec > 0 && nowSec >= closeAt);
       pushItem({
         id: `auction:${a.id}:live`,
@@ -331,25 +310,24 @@ export function buildActivityFeed(
         category: "market",
         verb: isLive ? "Auction live" : "Auction closed",
         icon: "🔨",
-        name: String(a.name ?? ""),
-        actor: String(a.high?.payer || a.seller || ""),
+        name: aName,
+        actor: str(a.high?.payer) || str(a.seller),
         recipient: "",
         amount: "",
         amountPoa: null,
         sequence: seq,
-        atMs,
+        atMs: toMs(a.high?.at ?? (openAt || timeBySeq.get(seq))),
         detail: "",
-        label: `${a.name} · ${a.high ? `high ${a.high.amount}` : `reserve ${a.reserve}`}`,
+        label: `${aName} · ${a.high ? `high ${a.high.amount}` : `reserve ${a.reserve}`}`,
         _micros: 0n,
       });
     }
   }
 
-  // Registry bids
-  for (const b of Object.values(state?.bids ?? {}) as any[]) {
+  for (const b of Object.values(state.bids ?? {}) as any[]) {
     if (!b) continue;
-    const name = String(state?.auctions?.[b.auctionId]?.name ?? "");
-    const seq = Number(b.sequence ?? 0);
+    const name = str(state.auctions?.[b.auctionId]?.name);
+    const seq = num(b.sequence);
     pushItem({
       id: `bid:${b.id ?? seq}`,
       kind: "bid",
@@ -357,24 +335,23 @@ export function buildActivityFeed(
       verb: "Bid",
       icon: "🏷️",
       name,
-      actor: String(b.payer ?? ""),
+      actor: str(b.payer),
       recipient: "",
       amount: "",
       amountPoa: null,
       sequence: seq,
-      atMs: toMs(b.at ?? timeBySeq.get(seq) ?? 0),
-      detail: String(b.status ?? ""),
-      label: `${name || String(b.auctionId ?? "").slice(0, 12)} · bid ${b.amount} · ${b.status}`,
+      atMs: toMs(b.at ?? timeBySeq.get(seq)),
+      detail: str(b.status),
+      label: `${name || str(b.auctionId).slice(0, 12)} · bid ${b.amount} · ${b.status}`,
       _micros: 0n,
     });
   }
 
-  // Registry offers
-  for (const o of Object.values(state?.offers ?? {}) as any[]) {
+  for (const o of Object.values(state.offers ?? {}) as any[]) {
     if (!o) continue;
-    const targetName = String(state?.deeds?.[o.parentId]?.name ?? "");
-    const seq = Number(o.sequence ?? 0);
-    const active = !o.cancelled && Number(o.uses ?? 0) < Number(o.maxUses ?? 0) && (nowSec <= 0 || nowSec < Number(o.validUntil ?? 0));
+    const targetName = str(state.deeds?.[o.parentId]?.name);
+    const seq = num(o.sequence);
+    const active = !o.cancelled && num(o.uses) < num(o.maxUses) && (nowSec <= 0 || nowSec < num(o.validUntil));
     pushItem({
       id: `offer:${o.id}`,
       kind: active ? "offer-active" : "offer",
@@ -382,50 +359,38 @@ export function buildActivityFeed(
       verb: "Offer",
       icon: "🤝",
       name: targetName,
-      actor: String(o.owner ?? ""),
+      actor: str(o.owner),
       recipient: "",
       amount: "",
       amountPoa: null,
       sequence: seq,
-      atMs: toMs(timeBySeq.get(seq) ?? 0),
+      atMs: toMs(timeBySeq.get(seq)),
       detail: `${o.kind} · ${active ? "active" : "closed"}`,
-      label: `${targetName || String(o.parentId ?? "").slice(0, 12)} · ${o.kind} offer`,
+      label: `${targetName || str(o.parentId).slice(0, 12)} · ${o.kind} offer`,
       _micros: 0n,
     });
   }
 
-  // Registry receipts
-  for (const [id, r] of receiptsById) {
-    const seq = Number(r.sequence ?? 0);
-    const hist = seq > 0 ? histBySeq.get(seq) : null;
-    const fallbackName = String(
-      hist?.name ??
-        r.result?.name ??
-        (typeof r.result?.primaryName === "string" ? r.result.primaryName : "") ??
-        (r.result?.deedId && state?.deeds?.[r.result.deedId]?.name) ??
-        "",
-    );
+  for (const r of receipts) {
+    if (!r) continue;
+    const seq = num(r.sequence);
+    const hist = histBySeq.get(seq) ?? null;
+    const res = r.result;
+    const fallbackName =
+      str(hist?.name) ||
+      str(res?.name) ||
+      str(res?.primaryName) ||
+      (res?.deedId ? str(state.deeds?.[res.deedId]?.name) : "");
     const meta = receiptMeta(r, state, fallbackName, hist);
-    const kind = r.result?.offerId
-      ? "offer"
-      : r.result?.auctionId
-        ? "auction"
-        : r.status === "rejected"
-          ? "rejected"
-          : "receipt";
+    const kind = res?.offerId ? "offer" : res?.auctionId ? "auction" : r.status === "rejected" ? "rejected" : "receipt";
     const cat =
       kind === "offer" || kind === "auction"
         ? "market"
-        : r.result &&
-            (r.result.primaryName !== undefined ||
-              r.result.metadataVersion != null ||
-              r.result.recordsVersion != null ||
-              r.result.deedId)
+        : res && (res.primaryName !== undefined || res.metadataVersion != null || res.recordsVersion != null || res.deedId)
           ? "domain"
           : "other";
-    const label = [meta.icon, meta.verb, meta.name].filter(Boolean).join(" · ");
     pushItem({
-      id,
+      id: `receipt:${r.intentId ?? seq}`,
       kind,
       category: cat,
       verb: meta.verb,
@@ -436,14 +401,13 @@ export function buildActivityFeed(
       amount: "",
       amountPoa: null,
       sequence: seq,
-      atMs: toMs(r.time ?? hist?.time ?? 0),
+      atMs: toMs(r.time ?? hist?.time),
       detail: meta.detail,
-      label,
+      label: [meta.icon, meta.verb, meta.name].filter(Boolean).join(" · "),
       _micros: 0n,
     });
   }
 
-  // POA escrow market activity
   const pushEscrow = (
     id: string,
     kind: string,
@@ -454,75 +418,68 @@ export function buildActivityFeed(
     rawAmount: unknown,
     actor: unknown,
   ) => {
-    const exact = normalizeExactPoa(rawAmount);
-    const short = poaShort(rawAmount);
-    const amount = short ? `${short} POA` : "";
+    const p = parsePoa(rawAmount);
+    const amount = p.short ? `${p.short} POA` : "";
     pushItem({
       id,
       kind,
-      category: categoryOf(kind),
+      category: "market",
       verb,
       icon,
       name,
-      actor: String(actor ?? ""),
+      actor: str(actor),
       recipient: "",
       amount,
-      amountPoa: exact,
+      amountPoa: p.exact,
       sequence: 0,
       atMs: toMs(at),
       detail: "",
       label: `${icon} ${verb} · ${name}${amount ? ` · ${amount}` : ""}`,
-      _micros: poaToMicros(rawAmount),
+      _micros: p.micros,
     });
   };
 
-  for (const e of Array.isArray(escrowMarketItems) ? escrowMarketItems : []) {
+  for (const e of escrowMarketItems) {
     if (!e || !e.name) continue;
-    const eName = String(e.name);
+    const eName = str(e.name);
+    const histArr = Array.isArray(e.history) ? e.history : [];
     if (e.kind === "fixed") {
       if (e.status === "COMPLETE" && e.high) {
-        const at = Number(e.history?.at?.(-1)?.at || e.closes || e.createdAt || 0);
+        const at = num(histArr.at(-1)?.at || e.closes || e.createdAt);
         pushEscrow(`escrow-sold:${e.id}`, "escrow-sold", eName, at, "✅", "Sold", e.high.amount, e.high.payer || e.seller);
       } else if (e.status === "OPEN") {
-        const firstHistAt = Array.isArray(e.history) ? e.history.find((t: any) => t && t.at)?.at : 0;
-        const at = Number(firstHistAt || e.createdAt || 0);
+        const at = num(histArr.find((t: any) => t?.at)?.at || e.createdAt);
         if (at > 0) pushEscrow(`escrow-listed:${e.id}`, "escrow-listed", eName, at, "🏷️", "Listed", e.price, e.seller);
       }
       continue;
     }
-    const awaiting = e.status === "OPEN" && !e.high && (!e.closes || Number(e.closes) === 0);
-    if (awaiting) continue;
     if (e.status === "OPEN" && e.high) {
-      const histArr = Array.isArray(e.history) ? e.history : [];
       const firstBid =
-        histArr.find((s: any) => s && s.amount && /first bid|started/i.test(String(s.event ?? ""))) ??
-        histArr.find((s: any) => s && s.amount);
-      const startAt = Number(e.startedAt || firstBid?.at || e.createdAt || 0);
+        histArr.find((s: any) => s?.amount && /first bid|started/i.test(str(s.event))) ??
+        histArr.find((s: any) => s?.amount);
+      const startAt = num(e.startedAt || firstBid?.at || e.createdAt);
       const startAmt = firstBid?.amount || e.high.amount;
-      const latestBid = [...histArr].reverse().find((s: any) => s && s.amount);
-      const latestAt = Number(latestBid?.at || startAt);
+      const latestBid = [...histArr].reverse().find((s: any) => s?.amount);
+      const latestAt = num(latestBid?.at || startAt);
       if (latestBid && startAmt !== e.high.amount) {
         pushEscrow(`escrow-bid:${e.id}:${e.high.amount}`, "escrow-bid", eName, latestAt, "🏷️", "High bid", e.high.amount, e.high.payer);
       }
       pushEscrow(`escrow-started:${e.id}`, "escrow-auction-started", eName, startAt, "🔥", "Auction started", startAmt, firstBid?.payer || e.high.payer || e.seller);
     } else if (e.status === "COMPLETE" && e.high) {
-      const at = Number(e.history?.at?.(-1)?.at || e.closes || e.createdAt || 0);
+      const at = num(histArr.at(-1)?.at || e.closes || e.createdAt);
       pushEscrow(`escrow-complete:${e.id}`, "escrow-auction-complete", eName, at, "✅", "Auction won", e.high.amount, e.high.payer);
     }
   }
 
-  // Canonical newest-first cap at MAX_ACTIVITY_ITEMS (500)
   const newestCmp = (a: InternalItem, b: InternalItem) =>
     b.atMs - a.atMs || b.sequence - a.sequence || b.id.localeCompare(a.id);
   rawItems.sort(newestCmp);
   const capped = rawItems.slice(0, MAX_ACTIVITY_ITEMS);
 
-  // Track latest watermark across the full capped feed for incremental nextPollUrl
   let latestMs = sinceMs ?? 0;
   for (const it of capped) if (it.atMs > latestMs) latestMs = it.atMs;
-  const headSeq = Number(state?.sequence ?? 0);
+  const headSeq = num(state.sequence);
 
-  // Filter
   const qLower = q.toLowerCase();
   const filtered = capped.filter((it) => {
     if (sinceMs !== null && sinceSequence !== null) {
@@ -540,32 +497,23 @@ export function buildActivityFeed(
     return true;
   });
 
-  // Sort
   const sorted = [...filtered];
   if (sort === "oldest") {
     sorted.sort((a, b) => a.atMs - b.atMs || a.sequence - b.sequence || a.id.localeCompare(b.id));
-  } else if (sort === "amount-desc") {
+  } else if (sort === "amount-desc" || sort === "amount-asc") {
+    const desc = sort === "amount-desc";
     sorted.sort((a, b) => {
-      const aHas = a._micros > 0n ? 1 : 0;
-      const bHas = b._micros > 0n ? 1 : 0;
-      if (aHas !== bHas) return bHas - aHas;
-      if (a._micros !== b._micros) return b._micros > a._micros ? 1 : -1;
-      return newestCmp(a, b);
-    });
-  } else if (sort === "amount-asc") {
-    sorted.sort((a, b) => {
-      const aHas = a._micros > 0n ? 1 : 0;
-      const bHas = b._micros > 0n ? 1 : 0;
-      if (aHas !== bHas) return bHas - aHas;
-      if (a._micros !== b._micros) return a._micros < b._micros ? -1 : 1;
+      const ah = a._micros > 0n ? 1 : 0;
+      const bh = b._micros > 0n ? 1 : 0;
+      if (ah !== bh) return bh - ah;
+      if (a._micros !== b._micros) return (desc ? b._micros > a._micros : a._micros > b._micros) ? 1 : -1;
       return newestCmp(a, b);
     });
   } else if (sort === "name-asc") {
     sorted.sort((a, b) => {
-      const aHas = a.name ? 1 : 0;
-      const bHas = b.name ? 1 : 0;
-      if (aHas !== bHas) return bHas - aHas;
-      return a.name.localeCompare(b.name) || newestCmp(a, b);
+      const ah = a.name ? 1 : 0;
+      const bh = b.name ? 1 : 0;
+      return bh - ah || a.name.localeCompare(b.name) || newestCmp(a, b);
     });
   }
 
@@ -580,27 +528,19 @@ export function buildActivityFeed(
   if (headSeq > 0) nextParams.set("sinceSequence", String(headSeq));
   const nextQs = nextParams.toString();
 
+  const obsTime = num(statePayload?.observedServerTime ?? state.time);
   return {
     schema: ACTIVITY_SCHEMA,
     endpoint: `${origin}/v1/activity`,
     sequence: headSeq,
     stateHash: typeof statePayload?.stateHash === "string" ? statePayload.stateHash : null,
-    observedServerTime: Number.isFinite(Number(statePayload?.observedServerTime ?? state?.time))
-      ? Number(statePayload?.observedServerTime ?? state?.time)
-      : null,
+    observedServerTime: obsTime > 0 ? obsTime : null,
     serverTimeMs,
     pollAfterMs: ACTIVITY_POLL_AFTER_MS,
     total: capped.length,
     matched: filtered.length,
     returned: items.length,
-    filters: {
-      category,
-      sort,
-      q: q || null,
-      sinceMs,
-      sinceSequence,
-      limit,
-    },
+    filters: { category, sort, q: q || null, sinceMs, sinceSequence, limit },
     nextPollUrl: `${origin}/v1/activity${nextQs ? `?${nextQs}` : ""}`,
     items,
   };
