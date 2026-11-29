@@ -613,6 +613,7 @@ try {
   // (c) Settled cart items identify owner, prefill Manage domains, and drive the live
   //     Manage domains inventory badge (increases on acquisition, decreases on sale/transfer).
   await expect(pageUx.locator("#managedDomainsBadge")).toBeHidden();
+  await expect(pageUx.locator("#listingsCountBadge")).toBeHidden();
   const buyerOwner = "poa1Buyer9mN3pQ7rS2tU5vW8xY4zA6bC1dE3fG5hJ7kL9mN";
   const otherOwner = "poa1Other2aB4cD6eF8gH1jK3mN5pQ7rS9tU2vW4xY6zA8b";
   const agentDeedId = "d".repeat(64);
@@ -684,6 +685,7 @@ try {
   await pageUx.reload();
   await pageUx.waitForFunction(() => document.body.dataset.registryStatus === "ready");
   await expect(pageUx.locator("#managedDomainsBadge")).toBeHidden();
+  await expect(pageUx.locator("#listingsCountBadge")).toBeHidden();
 
   delete h.payload.state.names.solar;
   delete h.payload.state.deeds[solarDeedId];
@@ -3967,6 +3969,9 @@ try {
         await pageLst.waitForFunction(() => document.body.dataset.registryStatus === "ready");
 
         await expect(pageLst.locator("#tabMarket")).toContainText("Listings");
+        await expect(pageLst.locator("#listingsCountBadge")).toBeVisible();
+        await expect(pageLst.locator("#listingsCountBadge")).toHaveText("5");
+        await expect(pageLst.locator("#listingsCountSr")).toHaveText(" (5)");
         await pageLst.locator("#tabMarket").click();
         assert.equal(new URL(pageLst.url()).search, "?tab=listings");
         await expect(pageLst.locator("#marketTabDomains")).toHaveAttribute("aria-selected", "true");
@@ -3975,6 +3980,7 @@ try {
         // With user's current address captured, own listed domains & subdomains are excluded from Listings (they live in Manage > Currently Listed)
         await expect(pageLst.locator("#marketTabDomains")).toContainText("Domains (3)");
         await expect(pageLst.locator("#marketTabSubdomains")).toContainText("Subdomains (2)");
+        await expect(pageLst.locator("#listingsCountBadge")).toHaveText("5");
         await expect(pageLst.locator("#marketHideOwnBtn")).toHaveCount(0);
         await expect(pageLst.locator("#marketSection").getByRole("button", { name: /My POA/i })).toHaveCount(0);
 
@@ -4126,6 +4132,9 @@ try {
         await pageLst.locator("#tabMarket").click();
         await expect(pageLst.locator("#marketTabDomains")).toContainText("Domains (4)");
         await expect(pageLst.locator("#marketTabSubdomains")).toContainText("Subdomains (4)");
+        await expect(pageLst.locator("#listingsCountBadge")).toBeVisible();
+        await expect(pageLst.locator("#listingsCountBadge")).toHaveText("8");
+        await expect(pageLst.locator("#listingsCountSr")).toHaveText(" (8)");
 
         assert.deepEqual(lstErrors, []);
         await ctxLst.close();
