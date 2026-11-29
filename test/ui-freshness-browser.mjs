@@ -163,4 +163,33 @@ try {
   await p.goto(h.url+'/d/alpha'); await ready(p);
   await assertSingleLine('domain-page');
  },h=>h.payload.state=offerState());
+ await scenario('invalid name warning auto-dismisses after 20s and ideas planning-cart status updates on input edit',async(h,p)=>{
+  await p.goto(h.url); await ready(p);
+  // 1) Invalid >32-char name warning stays visible across a 12s poll, auto-dismisses at 20s, and stays dismissed across subsequent polls
+  await check(p,'a'.repeat(35));
+  await expect(p.locator('#searchResult')).toContainText('⚠️ Invalid name. Keep each part to 32 letters, numbers or emoji or fewer.');
+  await poll(h,p);
+  await expect(p.locator('#searchResult')).toContainText('⚠️ Invalid name.');
+  await p.clock.fastForward(8500);
+  await expect(p.locator('#searchResult')).toBeHidden();
+  await poll(h,p);
+  await expect(p.locator('#searchResult')).toBeHidden();
+
+  // 2) Clicking an idea sets "added to your planning cart..." in #ideasStatus; editing #searchInput changes it immediately
+  const firstIdea=p.locator('#ideasStrip a.idea').first();
+  await expect(firstIdea).toBeVisible();
+  await firstIdea.click();
+  await expect(p.locator('#ideasStatus')).toContainText('added to your planning cart. No payment or registration was sent.');
+  await p.locator('#searchInput').fill('customeditedname');
+  await expect(p.locator('#ideasStatus')).not.toContainText('added to your planning cart');
+  await expect(p.locator('#ideasStatus')).toContainText('Input changed');
+  // Clearing #searchInput clears and hides #ideasStatus
+  await p.locator('#searchInput').fill('');
+  await expect(p.locator('#ideasStatus')).toBeHidden();
+  // Re-picking an idea and then submitting Check clears #ideasStatus
+  await p.locator('#ideasStrip a.idea').first().click();
+  await expect(p.locator('#ideasStatus')).toContainText('added to your planning cart. No payment or registration was sent.');
+  await check(p,'freshcheckedname');
+  await expect(p.locator('#ideasStatus')).toBeHidden();
+ });
 } finally { await browser.close(); }
