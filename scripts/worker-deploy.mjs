@@ -26,6 +26,7 @@ export function parseConfig(source) {
 export function productionConfig(config) {
   assert.equal(config.name, WORKER); assert.equal(config.account_id, ACCOUNT);
   assert.equal(config.main, "cloudflare/worker.ts"); assert.equal(config.env, undefined);
+  assert.equal(config.routes, undefined, "poadomains.link Custom Domain is owned by poadomains-web");
   assert.deepEqual(config.durable_objects.bindings, [{ name: "REGISTRY", class_name: "PoaRegistry" }]);
   assert.deepEqual(config.migrations, [{ tag: "v1-sqlite", new_sqlite_classes: ["PoaRegistry"] }]);
   assert.equal(config.vars.POA_ESCROW_ENABLED, "false");

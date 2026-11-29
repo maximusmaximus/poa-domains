@@ -49,7 +49,7 @@ test("deploy plan omits every escrow override, preserves server bindings and nev
   assert.equal(config.vars.POA_ESCROW_ENABLED, "false"); assert.equal(config.vars.POA_ESCROW_NETWORK_WRITES, "false");
   assert.equal(config.vars.POA_ESCROW_NEW_NAMES, "false");
   assert.deepEqual(plan.durable_objects, config.durable_objects); assert.deepEqual(plan.migrations, config.migrations);
-  assert.deepEqual(plan.routes, [{ pattern: "poadomains.link", custom_domain: true }], "only the poadomains.link Custom Domain is bound");
+  assert.equal(plan.routes, undefined, "poadomains.link Custom Domain is owned by poadomains-web, not poadomains-registry");
   for (const flag of [true, false]) {
     const args = wranglerArgs("plan.json", flag);
     assert.ok(args.includes("--strict")); assert.ok(args.includes("--keep-vars"));
