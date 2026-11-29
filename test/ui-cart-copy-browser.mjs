@@ -1643,14 +1643,23 @@ try {
   await expect(pageFields.locator(`#domainListing article[data-sale-id="${agentFixedId}"] .self-bid-popover`)).toContainText(
     "You can't buy your own domain. Update your public key or domain name in the Public owner address field to buy with another account.",
   );
-  // Switching to a different account (non-seller) restores the "Open My POA to buy" button!
+  // Switching to a different account (non-seller) restores the "Add to cart" button (with NO "My POA" button)!
   await pageFields.evaluate((other) => {
     localStorage.setItem("poadomains.knownOwner.v1", other);
     localStorage.setItem("poadomains.lastPoaAddress.v1", other);
   }, newOwner);
   await pageFields.reload();
   await pageFields.waitForFunction(() => document.body.dataset.registryStatus === "ready");
-  await expect(pageFields.locator("#domainListing").getByRole("button", { name: /Open My POA to buy/ })).toBeVisible();
+  await expect(pageFields.locator("#domainListing").getByRole("button", { name: /My POA/i })).toHaveCount(0);
+  const domBuyBtn = pageFields.locator('#domainListing button[data-domain-buy-cart="agent"]');
+  await expect(domBuyBtn).toBeVisible();
+  await expect(domBuyBtn).toContainText("Add to cart");
+  await domBuyBtn.click();
+  await expect(domBuyBtn).toContainText("In cart");
+  await pageFields.locator("#floatingCartBtn").click();
+  await pageFields.locator("#floatingCartClear").click();
+  await pageFields.locator("#floatingCartClose").click();
+  await expect(domBuyBtn).toContainText("Add to cart");
 
   // 10d. After transfer to new holder: clean slate in #domainProfile, past completed auction in #domainListing,
   //      and all previous holder's dropped fields & records preserved in #domainPreviousFields!
@@ -2563,15 +2572,11 @@ try {
     await starEscrowCard.getByRole("button", { name: "🏷️ Bid", exact: true }).click();
     await expect(pageGeom.locator("#escrowPrompt")).toContainText('"action": "intent"');
 
-    // Also verify For sale tab shows 🚫 popup icon next to own fixed-price listing "orbit"!
+    // Also verify Listings excludes mainOwner's own fixed-price listing "orbit" when their address is captured (it lives in Manage > Currently Listed)
     await pageGeom.locator("#tabMarket").click();
-    const orbitMarketCard = pageGeom.locator("#marketplace article.card", { has: pageGeom.locator("h4", { hasText: "orbit" }) });
-    await expect(orbitMarketCard.locator(".self-bid-btn")).toBeVisible();
-    await orbitMarketCard.locator(".self-bid-btn").click();
-    await expect(orbitMarketCard.locator(".self-bid-popover")).toContainText(
-      "You can't buy your own domain. Update your public key or domain name in the Public owner address field to buy with another account.",
-    );
-    await orbitMarketCard.locator(".self-bid-popover .info-close").click();
+    await expect(pageGeom.locator("#marketplace article.card", { has: pageGeom.locator("h4", { hasText: "orbit" }) })).toHaveCount(0);
+    await expect(pageGeom.locator("#marketplace article.card", { has: pageGeom.locator("h4", { hasText: "vault" }) })).toBeVisible();
+    await expect(pageGeom.locator("#marketSection").getByRole("button", { name: /My POA/i })).toHaveCount(0);
 
     // Also verify Auctions tab blocks self-bidding on mainOwner's own "nebula" via 🚫 popup icon and links back to Public owner address!
     await pageGeom.locator("#tabAuctions").click();
@@ -3910,18 +3915,16 @@ try {
         await expect(pageLst.locator("#marketTabDomains")).toHaveAttribute("aria-selected", "true");
         await expect(pageLst.locator("#marketTabDomains")).toHaveClass(/is-active/);
         await expect(pageLst.locator("#marketTabSubdomains")).toHaveAttribute("aria-selected", "false");
-        await expect(pageLst.locator("#marketTabDomains")).toContainText("Domains (4)");
-        await expect(pageLst.locator("#marketTabSubdomains")).toContainText("Subdomains (4)");
+        // With user's current address captured, own listed domains & subdomains are excluded from Listings (they live in Manage > Currently Listed)
+        await expect(pageLst.locator("#marketTabDomains")).toContainText("Domains (3)");
+        await expect(pageLst.locator("#marketTabSubdomains")).toContainText("Subdomains (2)");
+        await expect(pageLst.locator("#marketHideOwnBtn")).toHaveCount(0);
+        await expect(pageLst.locator("#marketSection").getByRole("button", { name: /My POA/i })).toHaveCount(0);
 
-        // Default sort is Price: Low -> High: nebula (200), myroot (300), nova (1200), 💎 (5000)
+        // Default sort is Price: Low -> High: nebula (200), nova (1200), 💎 (5000); own listing myroot is excluded
         const orderAsc = await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName));
-        assert.deepEqual(orderAsc, ["nebula", "myroot", "nova", "💎"]);
-
-        // Own domain listing shows 🚫 popover + 👤 Your listing and has NO Add to cart button
-        const myDomCard = pageLst.locator('#marketplace article.card[data-listing-name="myroot"]');
-        await expect(myDomCard.locator(".self-bid-btn")).toBeVisible();
-        await expect(myDomCard).toContainText("Your listing");
-        await expect(myDomCard.locator("button[data-market-add-cart]")).toHaveCount(0);
+        assert.deepEqual(orderAsc, ["nebula", "nova", "💎"]);
+        await expect(pageLst.locator('#marketplace article.card[data-listing-name="myroot"]')).toHaveCount(0);
 
         // Other domain listing has 🛒 Add to cart; clicking adds to cart & flips to ✅ In cart
         const nebCard = pageLst.locator('#marketplace article.card[data-listing-name="nebula"]');
@@ -3934,12 +3937,12 @@ try {
         await pageLst.locator("#marketSort").selectOption("price-desc");
         assert.deepEqual(
           await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName)),
-          ["💎", "nova", "myroot", "nebula"],
+          ["💎", "nova", "nebula"],
         );
         await pageLst.locator("#marketSort").selectOption("newest");
         assert.deepEqual(
           await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName)),
-          ["nova", "nebula", "💎", "myroot"],
+          ["nova", "nebula", "💎"],
         );
         await pageLst.locator('#marketCategoryFilters button[data-market-category="premium"]').click();
         assert.deepEqual(
@@ -3947,32 +3950,22 @@ try {
           ["💎"],
         );
         await pageLst.locator("#marketResetFilters").click();
-        await pageLst.locator("#marketHideOwnBtn").click();
-        assert.equal(await pageLst.locator('#marketplace article.card[data-listing-name="myroot"]').count(), 0);
-        await pageLst.locator("#marketResetFilters").click();
         await pageLst.locator("#marketFilterInput").fill("nova");
         assert.deepEqual(
           await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName)),
           ["nova"],
         );
         await pageLst.locator("#marketFilterClear").click();
-        await expect(pageLst.locator("#marketplace article.card")).toHaveCount(4);
+        await expect(pageLst.locator("#marketplace article.card")).toHaveCount(3);
         await auditUiGeometry(pageLst, `${vp.name}:listings-domains`);
 
-        // Switch to Subdomains tab: shows both resales and open *.parent offers
+        // Switch to Subdomains tab: shows other sellers' resales & *.parent offers only (user's own mine.myroot & *.myroot are excluded)
         await pageLst.locator("#marketTabSubdomains").click();
         await expect(pageLst.locator("#marketPanelSubdomains")).toBeVisible();
-        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(4);
-
-        // Own subdomain resale & own *.parent offer both show 🚫 + 👤 and have NO cart buttons
-        const mySubCard = pageLst.locator('#marketplaceSubdomains article.card[data-listing-name="mine.myroot"]');
-        await expect(mySubCard.locator(".self-bid-btn")).toBeVisible();
-        await expect(mySubCard).toContainText("Your listing");
-        await expect(mySubCard.locator("button[data-market-add-cart]")).toHaveCount(0);
-        const myOfferCard = pageLst.locator('#marketplaceSubdomains article.card[data-subname-offer-parent="myroot"]');
-        await expect(myOfferCard.locator(".self-bid-btn")).toBeVisible();
-        await expect(myOfferCard).toContainText("Your offer");
-        await expect(myOfferCard.locator("button[data-market-sub-add]")).toHaveCount(0);
+        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(2);
+        await expect(pageLst.locator('#marketplaceSubdomains article.card[data-listing-name="mine.myroot"]')).toHaveCount(0);
+        await expect(pageLst.locator('#marketplaceSubdomains article.card[data-subname-offer-parent="myroot"]')).toHaveCount(0);
+        await expect(pageLst.locator("#marketSection").getByRole("button", { name: /My POA/i })).toHaveCount(0);
 
         // Other subdomain resale has 🛒 Add to cart
         const otherSubCard = pageLst.locator('#marketplaceSubdomains article.card[data-listing-name="trade.otherroot"]');
@@ -3998,11 +3991,29 @@ try {
 
         // Subdomain category filters (Resale vs Mint New)
         await pageLst.locator('#marketCategoryFilters button[data-market-category="resale"]').click();
-        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(2);
+        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(1);
         await pageLst.locator('#marketCategoryFilters button[data-market-category="mint"]').click();
-        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(2);
+        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(1);
         await pageLst.locator("#marketResetFilters").click();
         await auditUiGeometry(pageLst, `${vp.name}:listings-subdomains`);
+
+        // Clicking a listed domain opens its domain page with Cart button and NO "My POA" button
+        await pageLst.locator("#marketTabDomains").click();
+        await pageLst.locator('#marketplace article.card[data-listing-name="nova"] h4 a').click();
+        await expect(pageLst.locator("#domainMain")).toBeVisible();
+        await expect(pageLst.locator("#domainListing").getByRole("button", { name: /My POA/i })).toHaveCount(0);
+        await expect(pageLst.locator('#domainListing button[data-domain-buy-cart="nova"]')).toContainText("Add to cart");
+
+        // User's own listed domains & subdomains live neatly in Manage > Currently Listed; clearing address shows all 4/4 in Listings again
+        await pageLst.getByRole("button", { name: /Go home/i }).click();
+        await pageLst.locator("#tabEscrow").click();
+        await pageLst.locator("#manageTabListed").click();
+        await expect(pageLst.locator('#manageListedSaleList article[data-listed-domain="myroot"]')).toBeVisible();
+        await expect(pageLst.locator('#manageListedSaleList article[data-listed-domain="mine.myroot"]')).toBeVisible();
+        await pageLst.locator("#manageOwnerClear").click();
+        await pageLst.locator("#tabMarket").click();
+        await expect(pageLst.locator("#marketTabDomains")).toContainText("Domains (4)");
+        await expect(pageLst.locator("#marketTabSubdomains")).toContainText("Subdomains (4)");
 
         assert.deepEqual(lstErrors, []);
         await ctxLst.close();
