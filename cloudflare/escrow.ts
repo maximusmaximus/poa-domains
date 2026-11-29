@@ -622,6 +622,51 @@ export class Escrow {
   }
   private canAutoSettle(): boolean { return Boolean(this.titles.validateAutoSettle && this.titles.commitAutoSettle); }
   instantSettlement(): boolean { return this.canAutoSettle(); }
+  /** True iff an OPEN subname listing still matches the live permanent root deed and ownerVersion. */
+  isSubListingLive(l: SubListing): boolean {
+    if (!this.titles.subTerms) return true;
+    try {
+      const t = this.titles.subTerms(l.parent, l.seller);
+      return t.parentDeedId === l.parentDeedId && t.ownerVersion === l.ownerVersion;
+    } catch {
+      return false;
+    }
+  }
+  private canCancelSubListing(l: SubListing, actor: string): boolean {
+    if (l.seller === actor) return true;
+    if (this.isSubListingLive(l)) return false;
+    try {
+      this.titles.subTerms!(l.parent, actor);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  private closeStaleSubListingsInState(s: State, parent?: string): string[] {
+    const closed: string[] = [];
+    for (const l of Object.values(s.subListings ?? {})) {
+      if (l.status !== "OPEN") continue;
+      if (parent !== undefined && l.parent !== parent) continue;
+      if (!this.isSubListingLive(l)) {
+        l.status = "CANCELLED";
+        closed.push(l.id);
+      }
+    }
+    return closed;
+  }
+  /** Close any OPEN subname listings whose root domain changed hands or ownerVersion (moves zero POA). */
+  closeStaleSubListings(parent?: string): string[] {
+    const s0 = this.state();
+    const staleIds = Object.values(s0.subListings ?? {})
+      .filter((l) => l.status === "OPEN" && (parent === undefined || l.parent === parent) && !this.isSubListingLive(l))
+      .map((l) => l.id);
+    if (!staleIds.length) return [];
+    let closed: string[] = [];
+    this.journal.append("cancel-sub-stale", { parent: parent ?? null, listings: staleIds }, (next) => {
+      closed = this.closeStaleSubListingsInState(next, parent);
+    });
+    return closed;
+  }
   state(): State { return this.journal.load(); }
   private journalWindow(s: State): { checkpointSequence: number; retained: number; admissionLimit: number; hardLimit: number; compacting: boolean } {
     const info = this.journal.capacityInfo?.();
@@ -705,7 +750,7 @@ export class Escrow {
       const id = digest([tag, seller, name]);
       if (s0.auctions[id]) continue;
       if (Object.values(s0.auctions).some((a) => a.name === name && a.status !== "CANCELLED")) continue;
-      if (Object.values(s0.subListings ?? {}).some((l) => l.parent === name && l.status === "OPEN")) continue;
+      if (Object.values(s0.subListings ?? {}).some((l) => l.parent === name && l.status === "OPEN" && this.isSubListingLive(l))) continue;
       let terms: { reserve: string; window: number; quiet: number; deedId?: string; ownerVersion?: number };
       try { terms = this.titles.terms(name, seller); } catch { continue; }
       const rMicros = micros(item.reserve);
@@ -724,6 +769,7 @@ export class Escrow {
       for (const item of eligible) {
         if (s.auctions[item.id]) continue;
         if (Object.values(s.auctions).some((a) => a.name === item.name && a.status !== "CANCELLED")) continue;
+        this.closeStaleSubListingsInState(s, item.name);
         if (Object.values(s.subListings ?? {}).some((l) => l.parent === item.name && l.status === "OPEN")) continue;
         s.auctions[item.id] = {
           id: item.id,
@@ -1357,6 +1403,7 @@ export class Escrow {
           const fixed=c.action==="list";exact(p,fixed?["name","price"]:["name","reserve"]); const reserve=String(fixed?p.price:p.reserve);const name=text(p.name,256), terms=this.titles.terms(name,c.actor);
           need(micros(reserve)>=micros(terms.reserve) && micros(reserve)<=micros(this.policy.perTx),"ESCROW_RESERVE");
           need(!Object.values(s.auctions).some(a=>a.name===name&&(a.status==="OPEN"||a.status==="SETTLING")),"ESCROW_TITLE_RESERVED");
+          this.closeStaleSubListingsInState(s,name);
           need(!Object.values(s.subListings??{}).some(l=>l.parent===name&&l.status==="OPEN"),"ESCROW_ENCUMBERED_TITLE");
           const id=digest([rk,c]), pin={...(terms.deedId?{deedId:terms.deedId}:{}),...(terms.ownerVersion!==undefined?{ownerVersion:terms.ownerVersion}:{}),...(this.canAutoSettle()?{autoSettle:true}:{})};
           s.auctions[id]=fixed
@@ -1483,6 +1530,7 @@ export class Escrow {
           exact(p,["parent","price"]);const parent=text(p.parent,256),t=this.titles.subTerms!(parent,c.actor);
           if(t.minPrice)need(micros(p.price)>=micros(t.minPrice),"ESCROW_RESERVE");
           need(!Object.values(s.auctions).some(a=>a.name===parent&&(a.status==="OPEN"||a.status==="SETTLING")),"ESCROW_TITLE_RESERVED");
+          this.closeStaleSubListingsInState(s,parent);
           const listings=(s.subListings??={});
           need(!Object.values(listings).some(l=>l.parent===parent&&l.status==="OPEN"),"ESCROW_SUB_LISTED");
           const id=digest([rk,c]);
@@ -1491,7 +1539,7 @@ export class Escrow {
         }
         case "cancel-sub": {
           exact(p,["listing"]);const l=s.subListings?.[text(p.listing,64)];
-          need(l&&l.status==="OPEN","ESCROW_SUB_CLOSED");need(l.seller===c.actor,"ESCROW_CANCEL_NOT_ALLOWED");
+          need(l&&l.status==="OPEN","ESCROW_SUB_CLOSED");need(this.canCancelSubListing(l,c.actor),"ESCROW_CANCEL_NOT_ALLOWED");
           l.status="CANCELLED";break;
         }
         case "buy-sub": {
