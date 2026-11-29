@@ -2174,6 +2174,14 @@ try {
       if (document.documentElement.scrollWidth > innerWidth + 1) {
         problems.push(`OVERFLOW scrollWidth=${document.documentElement.scrollWidth} innerWidth=${innerWidth}`);
       }
+
+      // I. Never underline any domain (neither on the domain element nor on any wrapping domain link)
+      for (const node of [...document.querySelectorAll('.domain-name, .domain-tile, .domain-tile-inline, .owner-primary-link, .ticker-chip, .idea, a[href*="/d/"]')].filter(vis)) {
+        const line = getComputedStyle(node).textDecorationLine;
+        if (line && line !== "none") {
+          problems.push(`DOMAIN_UNDERLINED line=${line}: ${tag(node)}`);
+        }
+      }
       return problems;
     });
     assert.deepEqual(issues, [], `UI geometry issues on ${label}: ${JSON.stringify(issues, null, 2)}`);
@@ -2647,6 +2655,17 @@ try {
     assert.equal(await pageGeom.locator("#footerCreditDomain a.owner-primary-link .domain-name").innerText(), "MAXI");
     await expect(pageGeom.locator("#footerCreditDomain .domain-header-avatar-xs")).toHaveText("M");
     await expect(pageGeom.locator('.footer-credit a[href*="maxi.grok.me"]')).toHaveCount(0);
+    // Never underline domains in footer credit — at rest OR on hover (while address links keep underline)
+    for (const sel of ["#footerCreditOwner a.owner-primary-link", "#footerCreditDomain a.owner-primary-link"]) {
+      const link = pageGeom.locator(sel);
+      await link.hover();
+      const dec = await link.evaluate((a) => ({
+        a: getComputedStyle(a).textDecorationLine,
+        span: getComputedStyle(a.querySelector(".domain-name")).textDecorationLine,
+      }));
+      assert.equal(dec.a, "none", `Hovered domain link ${sel} must never be underlined`);
+      assert.equal(dec.span, "none", `Hovered domain tile ${sel} must never be underlined`);
+    }
     await auditUiGeometry(pageGeom, `${vp.name}:domain-page-with-escrow`);
 
     // 8) Owner Profile page (/p/nebula)
