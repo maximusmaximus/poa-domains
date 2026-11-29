@@ -3446,6 +3446,7 @@ try {
     await pageNew.goto(`${h.url}/d/voyager`);
     await pageNew.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await expect(pageNew.locator("#domainSubdomains")).toBeVisible();
+    await expect(pageNew.locator("#domainSubdomains > h3")).toHaveCount(0);
     await expect(pageNew.locator("#domainSubdomains")).toContainText("Subdomains for sale · 25 POA");
     await expect(pageNew.locator('#domainSubdomains a[href="/d/app.voyager"]')).toBeVisible();
     await pageNew.locator('#domainSubdomains .sub-bar input').fill("docs");
