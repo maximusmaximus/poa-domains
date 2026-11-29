@@ -3847,6 +3847,176 @@ try {
     h.escrowCap = prevEscrowCap;
   }
 
+  // 13) Listings tab: renamed to "Listings", Domains & Subdomains tabs, Cart buttons restored, own-listing emoji guard (🚫 + 👤), filters & sorting across desktop (1280) and mobile (390)
+  {
+    const prevDeeds = { ...h.payload.state.deeds };
+    const prevNames = { ...h.payload.state.names };
+    const prevPrimary = { ...(h.payload.state.primaryNames || {}) };
+    const prevMarket = h.escrowMarket;
+    const prevSubs = h.escrowSubnames;
+    const prevEscrowCap = h.escrowCap;
+    const me = "poa1" + "1".repeat(31) + "a";
+    const other = "poa1" + "1".repeat(31) + "b";
+    const nowMs = Date.now();
+    h.payload.state.deeds["lst-d1"] = { id: "lst-d1", name: "myroot", owner: me, parentId: null, retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
+    h.payload.state.deeds["lst-d2"] = { id: "lst-d2", name: "nebula", owner: other, parentId: null, retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
+    h.payload.state.deeds["lst-d3"] = { id: "lst-d3", name: "nova", owner: other, parentId: null, retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
+    h.payload.state.deeds["lst-d4"] = { id: "lst-d4", name: "💎", owner: other, parentId: null, retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
+    h.payload.state.deeds["lst-d5"] = { id: "lst-d5", name: "otherroot", owner: other, parentId: null, retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
+    h.payload.state.deeds["lst-s1"] = { id: "lst-s1", name: "mine.myroot", owner: me, parentId: "lst-d1", retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
+    h.payload.state.deeds["lst-s2"] = { id: "lst-s2", name: "trade.otherroot", owner: other, parentId: "lst-d5", retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
+    for (const d of ["lst-d1", "lst-d2", "lst-d3", "lst-d4", "lst-d5", "lst-s1", "lst-s2"]) {
+      const rec = h.payload.state.deeds[d];
+      h.payload.state.names[rec.name] = { name: rec.name, key: rec.name, activeId: rec.id, auctionId: null };
+    }
+    h.payload.state.primaryNames = { ...prevPrimary, [me]: "myroot", [other]: "otherroot" };
+    h.escrowCap = { ...(prevEscrowCap || {}), enabled: true, held: false };
+    h.escrowMarket = {
+      serverTime: nowMs,
+      items: [
+        { id: "1".repeat(64), kind: "fixed", name: "myroot", seller: me, status: "OPEN", price: "300.000000", closes: 0, createdAt: nowMs - 4000, high: null, bidders: [], history: [] },
+        { id: "2".repeat(64), kind: "fixed", name: "nebula", seller: other, status: "OPEN", price: "200.000000", closes: 0, createdAt: nowMs - 2000, high: null, bidders: [], history: [] },
+        { id: "3".repeat(64), kind: "fixed", name: "nova", seller: other, status: "OPEN", price: "1200.000000", closes: 0, createdAt: nowMs - 1000, high: null, bidders: [], history: [] },
+        { id: "4".repeat(64), kind: "fixed", name: "💎", seller: other, status: "OPEN", price: "5000.000000", closes: 0, createdAt: nowMs - 3000, high: null, bidders: [], history: [] },
+        { id: "5".repeat(64), kind: "fixed", name: "mine.myroot", seller: me, status: "OPEN", price: "150.000000", closes: 0, createdAt: nowMs - 1500, high: null, bidders: [], history: [] },
+        { id: "6".repeat(64), kind: "fixed", name: "trade.otherroot", seller: other, status: "OPEN", price: "250.000000", closes: 0, createdAt: nowMs - 500, high: null, bidders: [], history: [] },
+      ],
+    };
+    h.escrowSubnames = {
+      serverTime: nowMs,
+      items: [
+        { id: "a".repeat(64), parent: "myroot", seller: me, price: "100.000000", status: "OPEN", createdAt: nowMs - 2500, sold: [] },
+        { id: "b".repeat(64), parent: "otherroot", seller: other, price: "120.000000", status: "OPEN", createdAt: nowMs - 100, sold: [{ name: "trade.otherroot", buyer: other, at: nowMs - 600 }] },
+      ],
+    };
+
+    try {
+      for (const vp of [{ name: "desktop-1280", width: 1280, height: 900 }, { name: "mobile-390", width: 390, height: 844 }]) {
+        const ctxLst = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+        const pageLst = await ctxLst.newPage();
+        const lstErrors = [];
+        pageLst.on("pageerror", (e) => lstErrors.push(e.message));
+        await pageLst.route("https://**", (r) => r.abort());
+        await pageLst.goto(h.url);
+        await pageLst.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+        if (await pageLst.locator("#termsAgreeBtn").isVisible()) await pageLst.locator("#termsAgreeBtn").click();
+        // Identify user as "me" via localStorage knownOwner and reload
+        await pageLst.evaluate((addr) => localStorage.setItem("poadomains.knownOwner.v1", addr), me);
+        await pageLst.reload();
+        await pageLst.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+
+        await expect(pageLst.locator("#tabMarket")).toContainText("Listings");
+        await pageLst.locator("#tabMarket").click();
+        await expect(pageLst.locator("#marketTabDomains")).toHaveAttribute("aria-selected", "true");
+        await expect(pageLst.locator("#marketTabDomains")).toHaveClass(/is-active/);
+        await expect(pageLst.locator("#marketTabSubdomains")).toHaveAttribute("aria-selected", "false");
+        await expect(pageLst.locator("#marketTabDomains")).toContainText("Domains (4)");
+        await expect(pageLst.locator("#marketTabSubdomains")).toContainText("Subdomains (4)");
+
+        // Default sort is Price: Low -> High: nebula (200), myroot (300), nova (1200), 💎 (5000)
+        const orderAsc = await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName));
+        assert.deepEqual(orderAsc, ["nebula", "myroot", "nova", "💎"]);
+
+        // Own domain listing shows 🚫 popover + 👤 Your listing and has NO Add to cart button
+        const myDomCard = pageLst.locator('#marketplace article.card[data-listing-name="myroot"]');
+        await expect(myDomCard.locator(".self-bid-btn")).toBeVisible();
+        await expect(myDomCard).toContainText("Your listing");
+        await expect(myDomCard.locator("button[data-market-add-cart]")).toHaveCount(0);
+
+        // Other domain listing has 🛒 Add to cart; clicking adds to cart & flips to ✅ In cart
+        const nebCard = pageLst.locator('#marketplace article.card[data-listing-name="nebula"]');
+        await expect(nebCard.locator('button[data-market-add-cart="nebula"]')).toContainText("Add to cart");
+        await nebCard.locator('button[data-market-add-cart="nebula"]').click();
+        await expect(nebCard.locator('button[data-market-add-cart="nebula"]')).toContainText("In cart");
+        await expect(pageLst.locator("#floatingCartBadge")).toHaveText("1");
+
+        // Sorting & filtering on Domains tab
+        await pageLst.locator("#marketSort").selectOption("price-desc");
+        assert.deepEqual(
+          await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName)),
+          ["💎", "nova", "myroot", "nebula"],
+        );
+        await pageLst.locator("#marketSort").selectOption("newest");
+        assert.deepEqual(
+          await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName)),
+          ["nova", "nebula", "💎", "myroot"],
+        );
+        await pageLst.locator('#marketCategoryFilters button[data-market-category="premium"]').click();
+        assert.deepEqual(
+          await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName)),
+          ["💎"],
+        );
+        await pageLst.locator("#marketResetFilters").click();
+        await pageLst.locator("#marketHideOwnBtn").click();
+        assert.equal(await pageLst.locator('#marketplace article.card[data-listing-name="myroot"]').count(), 0);
+        await pageLst.locator("#marketResetFilters").click();
+        await pageLst.locator("#marketFilterInput").fill("nova");
+        assert.deepEqual(
+          await pageLst.locator("#marketplace article.card").evaluateAll((els) => els.map((el) => el.dataset.listingName)),
+          ["nova"],
+        );
+        await pageLst.locator("#marketFilterClear").click();
+        await expect(pageLst.locator("#marketplace article.card")).toHaveCount(4);
+        await auditUiGeometry(pageLst, `${vp.name}:listings-domains`);
+
+        // Switch to Subdomains tab: shows both resales and open *.parent offers
+        await pageLst.locator("#marketTabSubdomains").click();
+        await expect(pageLst.locator("#marketPanelSubdomains")).toBeVisible();
+        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(4);
+
+        // Own subdomain resale & own *.parent offer both show 🚫 + 👤 and have NO cart buttons
+        const mySubCard = pageLst.locator('#marketplaceSubdomains article.card[data-listing-name="mine.myroot"]');
+        await expect(mySubCard.locator(".self-bid-btn")).toBeVisible();
+        await expect(mySubCard).toContainText("Your listing");
+        await expect(mySubCard.locator("button[data-market-add-cart]")).toHaveCount(0);
+        const myOfferCard = pageLst.locator('#marketplaceSubdomains article.card[data-subname-offer-parent="myroot"]');
+        await expect(myOfferCard.locator(".self-bid-btn")).toBeVisible();
+        await expect(myOfferCard).toContainText("Your offer");
+        await expect(myOfferCard.locator("button[data-market-sub-add]")).toHaveCount(0);
+
+        // Other subdomain resale has 🛒 Add to cart
+        const otherSubCard = pageLst.locator('#marketplaceSubdomains article.card[data-listing-name="trade.otherroot"]');
+        await otherSubCard.locator('button[data-market-add-cart="trade.otherroot"]').click();
+        await expect(otherSubCard.locator('button[data-market-add-cart="trade.otherroot"]')).toContainText("In cart");
+
+        // Other *.parent mint offer lets user enter a label and add poaSubBuy directly to Cart
+        const otherOfferCard = pageLst.locator('#marketplaceSubdomains article.card[data-subname-offer-parent="otherroot"]');
+        await otherOfferCard.locator("input").fill("shop");
+        await otherOfferCard.locator('button[data-market-sub-add="otherroot"]').click();
+        await expect(otherOfferCard).toContainText("In cart: shop.otherroot");
+        await expect(pageLst.locator("#floatingCartBadge")).toHaveText("3");
+        await pageLst.locator("#floatingCartBtn").click();
+        await expect(pageLst.locator("#floatingCartList")).toContainText("nebula");
+        await expect(pageLst.locator("#floatingCartList")).toContainText("trade.otherroot");
+        await expect(pageLst.locator("#floatingCartList")).toContainText("shop.otherroot");
+        await expect(pageLst.locator("#floatingCartPrompt")).toContainText("buy-sub");
+        await expect(pageLst.locator("#floatingCartPrompt")).toContainText("issueSubname");
+        await pageLst.locator("#floatingCartClear").click();
+        await pageLst.locator("#floatingCartClose").click();
+        // Clearing cart resets In cart -> Add to cart
+        await expect(otherSubCard.locator('button[data-market-add-cart="trade.otherroot"]')).toContainText("Add to cart");
+
+        // Subdomain category filters (Resale vs Mint New)
+        await pageLst.locator('#marketCategoryFilters button[data-market-category="resale"]').click();
+        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(2);
+        await pageLst.locator('#marketCategoryFilters button[data-market-category="mint"]').click();
+        await expect(pageLst.locator("#marketplaceSubdomains article.card")).toHaveCount(2);
+        await pageLst.locator("#marketResetFilters").click();
+        await auditUiGeometry(pageLst, `${vp.name}:listings-subdomains`);
+
+        assert.deepEqual(lstErrors, []);
+        await ctxLst.close();
+      }
+    } finally {
+      h.payload.state.deeds = prevDeeds;
+      h.payload.state.names = prevNames;
+      h.payload.state.primaryNames = prevPrimary;
+      h.escrowMarket = prevMarket;
+      h.escrowSubnames = prevSubs;
+      h.escrowCap = prevEscrowCap;
+    }
+  }
+
   console.log("PASS Cart copy regression + full-site UI spacing & alignment audit across desktop (1280) and mobile (390)");
 } finally {
   await h.close();

@@ -347,7 +347,7 @@ test("home HTML: skip link first, one-row tabs, ideas strip, footer links, no to
   assert.ok(!html.includes("quick-pills"));
   assert.ok(html.includes('id="ideasStrip"'));
   assert.equal((html.match(/class="section-tab[ "]/g) ?? []).length, 5);
-  assert.match(html, /id="tabMarket"[\s\S]*?<span class="tab-label">Listed<\/span>/);
+  assert.match(html, /id="tabMarket"[\s\S]*?<span class="tab-label">Listings<\/span>/);
   assert.match(html, /id="tabEscrow"[\s\S]*?<span class="tab-icon" aria-hidden="true">⚙️<\/span>[\s\S]*?<span class="tab-label">Manage<\/span>/);
   assert.match(html, /data-tab="escrow"/);
   assert.match(html, /id="escrowSection" data-section="escrow"/);
@@ -1107,4 +1107,67 @@ test("domain names and tiles enforce single-line rendering and cart items avoid 
   assert.match(css, /\.floating-cart-btn\.cart-glow\{animation:cart-glow 1s ease-out 3\}@keyframes cart-glow\{/);
   assert.match(readFileSync(new URL("../reference-web/index.html", import.meta.url), "utf8"), /id="floatingCartBtn"[\s\S]*?\bhidden\b/);
   assert.ok(Buffer.byteLength(css) < 65000, `style.css (${Buffer.byteLength(css)}B) must stay under 65000B budget`);
+});
+
+test("filterAndSortListings handles domain/subdomain categories, price ranges, search, hideOwn, and all sort orders", async () => {
+  const { filterAndSortListings, buildCartItem, buildPoaCheckoutHandoff, renderPoaCheckoutHandoff } = await import("../reference-web/shared.js");
+  const domains = [
+    { kind: "domain", name: "zebra", priceMicros: 300000000n, seller: "poa1SellerA", sellerLabel: "alice", createdAt: 100, isOwn: false, isEmoji: false, isSingleEmoji: false, tokenCount: 5 },
+    { kind: "domain", name: "ai", priceMicros: 1200000000n, seller: "poa1SellerB", sellerLabel: "bob", createdAt: 300, isOwn: true, isEmoji: false, isSingleEmoji: false, tokenCount: 2 },
+    { kind: "domain", name: "💎", priceMicros: 5000000000n, seller: "poa1SellerC", sellerLabel: "carol", createdAt: 200, isOwn: false, isEmoji: true, isSingleEmoji: true, tokenCount: 1 },
+    { kind: "domain", name: "moon🚀", priceMicros: 450000000n, seller: "poa1SellerA", sellerLabel: "alice", createdAt: 250, isOwn: false, isEmoji: true, isSingleEmoji: false, tokenCount: 5 },
+  ];
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", sort: "price-asc" }).map(x => x.name), ["zebra", "moon🚀", "ai", "💎"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", sort: "price-desc" }).map(x => x.name), ["💎", "ai", "moon🚀", "zebra"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", sort: "newest" }).map(x => x.name), ["ai", "moon🚀", "💎", "zebra"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", sort: "name-asc" }).map(x => x.name), ["💎", "ai", "moon🚀", "zebra"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", sort: "name-desc" }).map(x => x.name), ["zebra", "moon🚀", "ai", "💎"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", sort: "length-asc" }).map(x => x.name), ["💎", "ai", "zebra", "moon🚀"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", category: "text" }).map(x => x.name), ["zebra", "ai"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", category: "emoji" }).map(x => x.name), ["moon🚀", "💎"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", category: "premium" }).map(x => x.name), ["💎"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", category: "short" }).map(x => x.name), ["ai", "💎"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", priceRange: "under-500" }).map(x => x.name), ["zebra", "moon🚀"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", priceRange: "500-2000" }).map(x => x.name), ["ai"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", priceRange: "2000-plus" }).map(x => x.name), ["💎"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", hideOwn: true }).map(x => x.name), ["zebra", "moon🚀", "💎"]);
+  assert.deepEqual(filterAndSortListings(domains, { tab: "domains", query: "alice" }).map(x => x.name), ["zebra", "moon🚀"]);
+
+  const subs = [
+    { kind: "sub-resale", name: "trade.ai", parent: "ai", priceMicros: 250000000n, seller: "poa1SellerA", sellerLabel: "", createdAt: 200, isOwn: false, isEmoji: false, isSingleEmoji: false, tokenCount: 5 },
+    { kind: "sub-offer", name: "*.ai", parent: "ai", priceMicros: 150000000n, seller: "poa1SellerB", sellerLabel: "", createdAt: 100, isOwn: true, isEmoji: false, isSingleEmoji: false, tokenCount: 2 },
+  ];
+  assert.deepEqual(filterAndSortListings(subs, { tab: "subdomains", category: "resale" }).map(x => x.name), ["trade.ai"]);
+  assert.deepEqual(filterAndSortListings(subs, { tab: "subdomains", category: "mint" }).map(x => x.name), ["*.ai"]);
+  assert.deepEqual(filterAndSortListings(subs, { tab: "subdomains", hideOwn: true }).map(x => x.name), ["trade.ai"]);
+
+  // poaSubBuy cart item + checkout handoff + self-buy guard
+  const seller = "poa1" + "1".repeat(31) + "a";
+  const buyer = "poa1" + "1".repeat(31) + "b";
+  const subListingId = "f".repeat(64);
+  const cap = {
+    chainId: "poa-mainnet-1", revision: "1", genesisHash: "0".repeat(64), registryId: "1".repeat(64),
+    policyHash: "2".repeat(64), normalizationHash: "3".repeat(64),
+    poaOnly: { status: "on", newNames: { standard: "100.000000", premium: "1000.000000" } },
+    emojiManifest: { sequences: {} },
+  };
+  const state = {
+    sequence: 5, time: 1795900000,
+    names: { ai: { name: "ai", activeId: "d1" } },
+    deeds: { d1: { id: "d1", name: "ai", owner: seller, ownerVersion: 1, retired: false, parentId: null, rights: { kind: "permanent" } } },
+    auctions: {}, bids: {}, offers: {},
+  };
+  const subOffers = [{ id: subListingId, parent: "ai", seller, price: "120.000000", status: "OPEN", createdAt: 1000, sold: [] }];
+  assert.throws(() => buildCartItem({ name: "shop.ai", action: "poaSubBuy", listingId: subListingId }, cap, state, [], seller, 1000, subOffers), /can't buy your own/i);
+  const subItem = buildCartItem({ name: "shop.ai", action: "poaSubBuy", listingId: subListingId }, cap, state, [], buyer, 1000, subOffers);
+  assert.equal(subItem.action, "poaSubBuy");
+  assert.equal(subItem.amount, "120.000000");
+  const handoff = buildPoaCheckoutHandoff([subItem], cap, "https://poadomains.link", { state, stateHash: "4".repeat(64) }, 1000);
+  assert.equal(handoff.totalPrice, "120.000000");
+  assert.equal(handoff.escrow.subnames, "https://poadomains.link/v1/escrow/subnames");
+  assert.equal(handoff.items[0].kind, "subnameBuy");
+  const prompt = renderPoaCheckoutHandoff(handoff);
+  assert.match(prompt, /\[SUBDOMAIN BUY\] shop\.ai: 120\.000000 POA/);
+  assert.match(prompt, /issueSubname/);
+  assert.match(prompt, /buy-sub/);
 });
