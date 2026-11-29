@@ -192,4 +192,18 @@ try {
   await check(p,'freshcheckedname');
   await expect(p.locator('#ideasStatus')).toBeHidden();
  });
+ await scenario('single transient 503 during Worker/DO cutover retries silently without surfacing registry error',async(h,p)=>{
+  await p.goto(h.url); await ready(p);
+  let blipped=false;
+  await p.route('**/v1/state',async route=>{
+   if(!blipped){blipped=true;return route.fulfill({status:503,contentType:'application/json',body:'{"code":"TEMP_RESTART"}'});}
+   return route.continue();
+  });
+  h.payload.state.sequence++;
+  await p.clock.fastForward(12000);
+  await p.clock.fastForward(1000);
+  await expect(p.locator('#registryError')).toBeHidden();
+  assert.equal(blipped,true);
+  await expect(p.locator('#freshness')).toContainText(String(h.payload.state.sequence));
+ });
 } finally { await browser.close(); }

@@ -1,0 +1,60 @@
+name: worker-emergency-rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_id:
+        description: "Optional Cloudflare Worker version UUID (blank = previous deployed version)"
+        required: false
+        default: ""
+      reason:
+        description: "Short reason recorded on the rollback deployment"
+        required: false
+        default: "Emergency production rollback"
+      dry_run:
+        description: "Verify target version & escrow bindings without rolling back"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main' && vars.WORKER_DEPLOY_ENABLED == 'true'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: worker-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify target version escrow policy and execute instant Cloudflare rollback
+        run: node scripts/worker-rollback.mjs ${{ inputs.dry_run && '--dry-run' || '--rollback' }}
+        env:
+          WORKER_DEPLOY_ENABLED: ${{ vars.WORKER_DEPLOY_ENABLED }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ROLLBACK_VERSION_ID: ${{ inputs.version_id }}
+          ROLLBACK_REASON: ${{ inputs.reason }}
+          POA_ESCROW_ENABLED: ${{ vars.POA_ESCROW_ENABLED }}
+          POA_ESCROW_NETWORK_WRITES: ${{ vars.POA_ESCROW_NETWORK_WRITES }}
+          POA_ESCROW_NEW_NAMES: ${{ vars.POA_ESCROW_NEW_NAMES }}
+          POA_ESCROW_SUBNAMES: ${{ vars.POA_ESCROW_SUBNAMES }}
+          POA_ESCROW_ADDRESS: ${{ vars.POA_ESCROW_ADDRESS }}
+          POA_ESCROW_PER_TX: ${{ vars.POA_ESCROW_PER_TX }}
+          POA_ESCROW_DAILY: ${{ vars.POA_ESCROW_DAILY }}
+          POA_ESCROW_ENGINE_SHA256: ${{ vars.POA_ESCROW_ENGINE_SHA256 }}
+          POA_ESCROW_PARAMS_SHA256: ${{ vars.POA_ESCROW_PARAMS_SHA256 }}

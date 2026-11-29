@@ -472,3 +472,85 @@ test("compat self-verified evidence, automatic pin sync from wrangler.jsonc, and
     await assert.rejects(assertLiveEscrowFresh("https://poadomains.link", async () => { throw new Error("down"); }, 0), /ESCROW_CAPABILITIES_UNAVAILABLE/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("emergency rollback workflow and script enforce production gate, escrow policy verification, and sanitized env", async () => {
+  const { assertRollbackGitHub, selectRollbackTarget, rollbackArgs, runRollback } = await import("../scripts/worker-rollback.mjs");
+  const prevVersion = "11111111-2222-3333-4444-555555555555";
+  const w = parse(readFileSync(".github/workflows/rollback-worker.yml", "utf8"));
+  assert.ok("workflow_dispatch" in w.on);
+  assert.equal(w.jobs.rollback.environment, "production");
+  assert.equal(w.jobs.rollback.concurrency.group, "worker-production");
+  assert.equal(w.jobs.rollback.concurrency["cancel-in-progress"], false);
+  assert.match(w.jobs.rollback.if, /refs\/heads\/main/);
+  assert.match(w.jobs.rollback.if, /WORKER_DEPLOY_ENABLED == 'true'/);
+  const step = w.jobs.rollback.steps.find(s => s.run?.includes("scripts/worker-rollback.mjs"));
+  assert.ok(step);
+  assert.equal(step.env.POA_ESCROW_KEY, undefined);
+  for (const key of POLICY) assert.equal(step.env[key], "${{ vars." + key + " }}");
+
+  const deps = [
+    { id: "d2", versions: [{ version_id: version, percentage: 100 }] },
+    { id: "d1", versions: [{ version_id: prevVersion, percentage: 100 }] },
+  ];
+  assert.deepEqual(selectRollbackTarget(deps), { activeId: version, targetId: prevVersion });
+  assert.deepEqual(selectRollbackTarget(deps, prevVersion), { activeId: version, targetId: prevVersion });
+  assert.throws(() => selectRollbackTarget([]), /NO_LIVE_DEPLOYMENTS/);
+  assert.throws(() => selectRollbackTarget([{ id: "d2", versions: [{ version_id: version, percentage: 50 }] }]), /AMBIGUOUS_LIVE_VERSION/);
+  assert.throws(() => selectRollbackTarget(deps, "not-a-uuid"), /INVALID_ROLLBACK_VERSION_ID/);
+  assert.throws(() => selectRollbackTarget(deps, version), /ROLLBACK_ALREADY_ACTIVE/);
+  assert.throws(() => selectRollbackTarget([deps[0]]), /NO_PRIOR_VERSION_AVAILABLE/);
+
+  const args = rollbackArgs(prevVersion, "Revert bad UI\nnow");
+  assert.ok(args.includes("rollback") && args.includes(prevVersion) && args.includes("--yes"));
+  assert.equal(args[args.indexOf("--message") + 1], "Revert bad UI now");
+  assert.throws(() => rollbackArgs("bad"), /INVALID_ROLLBACK_VERSION_ID/);
+
+  const rbEnv = { ...env, GITHUB_EVENT_NAME: "workflow_dispatch", DEPLOY_POSTCHECK_DELAY_MS: "0" };
+  await assert.rejects(assertRollbackGitHub({ ...rbEnv, GITHUB_EVENT_NAME: "push" }, async () => assert.fail("no call")), /ROLLBACK_REQUIRES_PRODUCTION_DISPATCH/);
+
+  const rbProvider = (overrides = {}) => provider({
+    "/deployments": { success: true, result: { deployments: deps } },
+    [`/versions/${prevVersion}`]: { success: true, result: { id: prevVersion, resources: { bindings } } },
+    ...overrides,
+  });
+
+  // Dry-run validates target version & bindings without running wrangler
+  const dry = await runRollback({ dryRun: true, env: rbEnv, fetchImpl: rbProvider().fetchImpl, run: () => assert.fail("no spawn on dry-run") });
+  assert.equal(dry.dryRun, true);
+  assert.equal(dry.targetId, prevVersion);
+
+  // Refuses rollback target with altered/missing escrow bindings
+  await assert.rejects(runRollback({
+    dryRun: true,
+    env: rbEnv,
+    fetchImpl: rbProvider({ [`/versions/${prevVersion}`]: { success: true, result: { id: prevVersion, resources: { bindings: [] } } } }).fetchImpl,
+  }), /LIVE_POLICY_MISMATCH/);
+
+  // Live rollback strips secrets/escrow vars from wrangler child env and post-checks live snapshot + escrow freshness
+  let spawned = 0;
+  let rolled = false;
+  const liveFetch = async (url, opts) => {
+    const base = rbProvider({
+      "/deployments": { success: true, result: { deployments: rolled ? [deps[1]] : deps } },
+    });
+    return base.fetchImpl(url, opts);
+  };
+  const liveOut = await runRollback({
+    dryRun: false,
+    env: { ...rbEnv, ROLLBACK_REASON: "Quick revert" },
+    fetchImpl: liveFetch,
+    run: (_exe, runArgs, opts) => {
+      spawned++;
+      assert.ok(runArgs.includes(prevVersion));
+      assert.ok(Object.keys(opts.env).every(k => !k.startsWith("POA_ESCROW_")));
+      assert.equal(opts.env.GITHUB_TOKEN, undefined);
+      rolled = true;
+      return { status: 0 };
+    },
+  });
+  assert.equal(spawned, 1);
+  assert.equal(liveOut.targetId, prevVersion);
+
+  // Wrangler failure fails closed
+  await assert.rejects(runRollback({ dryRun: false, env: rbEnv, fetchImpl: rbProvider().fetchImpl, run: () => ({ status: 1 }) }), /WRANGLER_ROLLBACK_FAILED/);
+});
