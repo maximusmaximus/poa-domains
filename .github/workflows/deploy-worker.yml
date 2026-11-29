@@ -52,13 +52,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Classify whether backend registry Worker changed
+        id: changes
+        run: node scripts/deploy-changes.mjs --github-output
+        env:
+          POA_ESCROW_REPIN_ENGINE_SHA256: ${{ vars.POA_ESCROW_REPIN_ENGINE_SHA256 }}
+          POA_ESCROW_REPIN_PARAMS_SHA256: ${{ vars.POA_ESCROW_REPIN_PARAMS_SHA256 }}
+      - name: Skip backend deploy for UI/web-only change (0 ms DO restart)
+        if: steps.changes.outputs.backend_changed != 'true'
+        run: echo "UI/web-only change detected — skipping poadomains-registry deploy (poadomains-web handles rollout with 0 ms DO restart)."
       - name: Verify Max gate, green current main and unchanged live escrow; dry-run then deploy
+        if: steps.changes.outputs.backend_changed == 'true'
         run: node scripts/worker-deploy.mjs --deploy
         env:
           WORKER_DEPLOY_ENABLED: ${{ vars.WORKER_DEPLOY_ENABLED }}

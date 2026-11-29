@@ -227,6 +227,15 @@ test("poadomains-web config, deploy script and workflow enforce stateless invari
   assert.equal(smoke.escrowEnabled, true);
   assert.equal(smoke.styleTag, "/style.css?v=1234abcd");
 
+  // Retries transient edge propagation placeholder body cleanly
+  let propTries = 0;
+  const retrySmoke = await smokeCheckWeb(WEB_URL, async (u) => {
+    if (u.endsWith("/terms") && ++propTries === 1) return { ok: true, status: 200, text: async () => "propagating..." };
+    return okFetch(u);
+  }, 0, 3);
+  assert.equal(retrySmoke.ok, true);
+  assert.equal(propTries, 2);
+
   await assert.rejects(
     smokeCheckWeb(WEB_URL, async (u) => u.endsWith("/v1/escrow/capabilities")
       ? { ok: true, status: 200, json: async () => ({ enabled: true, freshness: { code: "ESCROW_PROTOCOL_CHANGED" } }) }
