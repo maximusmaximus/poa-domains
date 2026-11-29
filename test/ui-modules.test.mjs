@@ -1389,3 +1389,120 @@ test('intro POA emoji variations pick per letter without immediate repeats and w
   globalThis.localStorage = prevStorage;
  }
 });
+
+test('dot-subdomain search preview dynamically ranks open subdomain offers, prices, availability, and prefix filters', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const { parseDotSubdomainQuery, buildDotSubdomainSuggestions } = await import(`../reference-web/ui-search.js?v=${revision}`);
+ const prevDoc = globalThis.document;
+ const prevCap = ui.cap;
+ const prevState = ui.latestState;
+ const prevMarket = ui.escrowMarket;
+ const prevSubs = ui.escrowSubnames;
+ const prevCart = ui.cart;
+ const prevOwner = ui.knownOwner;
+ const prevCleared = ui.ownerCleared;
+ const prevRes = ui.reservedSet;
+ try {
+  globalThis.document = { getElementById: () => null };
+  const seller = 'poa1Seller2aB4cD6eF8gH1jK3mN5pQ7rS9tU2vW4xY6zA8b';
+  const buyer = 'poa1Buyer9mN3pQ7rS2tU5vW8xY4zA6bC1dE3fG5hJ7kL9mN';
+  const manifest = { sequences: { '🚀': '🚀' }, aliases: [{ canonical: '🚀', sequence: '🚀' }] };
+
+  // Parser checks
+  assert.deepEqual(parseDotSubdomainQuery('alice.', manifest), { label: 'alice', parentPrefix: '', trailingDot: true, stripped: 'alice.' });
+  assert.deepEqual(parseDotSubdomainQuery('ALICE.MO', manifest), { label: 'alice', parentPrefix: 'mo', trailingDot: false, stripped: 'ALICE.MO' });
+  assert.deepEqual(parseDotSubdomainQuery('poa:🚀.', manifest), { label: '🚀', parentPrefix: '', trailingDot: true, stripped: '🚀.' });
+  for (const bad of ['', 'alice', '.', '.ai', 'a.b.c', 'bad!.', 'a'.repeat(33) + '.']) {
+   assert.equal(parseDotSubdomainQuery(bad, manifest), null, bad);
+  }
+
+  const mkDeed = (name, ch, owner = seller, parentId = null) => ({
+   id: ch.repeat(64), name, parentId, generation: 1, owner, version: 1, ownerVersion: 1,
+   rights: { kind: 'permanent' }, rightsHash: 'f'.repeat(64), records: [], metadata: [],
+  });
+  const dDao = mkDeed('dao', '1');
+  const dAgents = mkDeed('agents', '2');
+  const dMoon = mkDeed('moon', '3');
+  const dAi = mkDeed('ai', '4');
+  const dMine = mkDeed('myroot', '5', buyer);
+  const dTaken = mkDeed('chat.ai', '6', seller, dAi.id);
+  const dResale = mkDeed('chat.agents', '7', seller, dAgents.id);
+
+  ui.cap = {
+   emojiManifest: manifest,
+   poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } },
+   escrow: { enabled: true, subnameSales: true },
+   assets: { POA: { standardReserve: '100', premiumReserve: '1000' } },
+   increment: { kind: 'eosStrict10' },
+  };
+  ui.reservedSet = new Set();
+  ui.knownOwner = buyer;
+  ui.ownerCleared = false;
+  ui.cart = [];
+  ui.latestState = {
+   time: 1000,
+   sequence: 10,
+   names: Object.fromEntries([dDao, dAgents, dMoon, dAi, dMine, dTaken, dResale].map(d => [d.name, { name: d.name, activeId: d.id, auctionId: null, generation: 1, version: 1 }])),
+   deeds: Object.fromEntries([dDao, dAgents, dMoon, dAi, dMine, dTaken, dResale].map(d => [d.id, d])),
+   offers: {},
+   auctions: {},
+  };
+  ui.escrowMarketServerTime = 1000;
+  ui.escrowMarket = [
+   { id: 'a'.repeat(64), name: 'chat.agents', kind: 'fixed', seller, status: 'OPEN', price: '150.000000', closes: 0, history: [] },
+  ];
+  ui.escrowSubnames = [
+   { id: '1'.repeat(64), parent: 'dao', seller, price: '100.000000', status: 'OPEN' },
+   { id: '2'.repeat(64), parent: 'agents', seller, price: '100.000000', status: 'OPEN' },
+   { id: '3'.repeat(64), parent: 'moon', seller, price: '200.000000', status: 'OPEN' },
+   { id: '4'.repeat(64), parent: 'ai', seller, price: '400.000000', status: 'OPEN' },
+   { id: '5'.repeat(64), parent: 'myroot', seller: buyer, price: '100.000000', status: 'OPEN' },
+  ];
+
+  // Trailing dot previews ALL open subdomain-offer domains ordered: buyable cheapest-first, then own, then taken
+  const all = buildDotSubdomainSuggestions('chat.');
+  assert.deepEqual(all.items.map(x => [x.name, x.status, x.canAddToCart]), [
+   ['chat.dao', 'subname-available', true],
+   ['chat.agents', 'for-sale', true],
+   ['chat.moon', 'subname-available', true],
+   ['chat.myroot', 'own-subname', false],
+   ['chat.ai', 'taken', false],
+  ]);
+  assert.equal(all.completion, '');
+
+  // In-cart item stays buyable/visible and shows in-cart status
+  ui.cart = [{ name: 'chat.dao', action: 'poaSubBuy', amount: '100.000000', params: { listingId: '1'.repeat(64) } }];
+  const withCart = buildDotSubdomainSuggestions('chat.');
+  assert.equal(withCart.items[0].status, 'in-cart');
+  assert.equal(withCart.items[0].inCart, true);
+
+  // Typing parent prefix after dot narrows dynamically without bogus unregistered exact row and sets ghost completion
+  const filtered = buildDotSubdomainSuggestions('chat.m');
+  assert.deepEqual(filtered.items.map(x => x.name), ['chat.moon', 'chat.myroot']);
+  assert.equal(filtered.completion, 'chat.moon');
+
+  // Non-POA registry child offers also preview with label restriction enforcement
+  ui.cap = { ...ui.cap, poaOnly: { status: 'off' } };
+  ui.cart = [];
+  ui.latestState.offers = {
+   o1: { id: 'o1', kind: 'child', parentId: dDao.id, owner: seller, price: '100', asset: 'POA', cancelled: false, uses: 0, maxUses: 10, validUntil: 9999, labels: null },
+   o2: { id: 'o2', kind: 'child', parentId: dMoon.id, owner: seller, price: '250', asset: 'POA', cancelled: false, uses: 0, maxUses: 10, validUntil: 9999, labels: ['other'] },
+  };
+  const regDot = buildDotSubdomainSuggestions('alpha.');
+  assert.deepEqual(regDot.items.map(x => [x.name, x.status, x.canAddToCart]), [
+   ['alpha.dao', 'available', true],
+   ['alpha.moon', 'unavailable', false],
+  ]);
+ } finally {
+  globalThis.document = prevDoc;
+  ui.cap = prevCap;
+  ui.latestState = prevState;
+  ui.escrowMarket = prevMarket;
+  ui.escrowSubnames = prevSubs;
+  ui.cart = prevCart;
+  ui.knownOwner = prevOwner;
+  ui.ownerCleared = prevCleared;
+  ui.reservedSet = prevRes;
+ }
+});
