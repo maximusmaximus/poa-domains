@@ -71,7 +71,7 @@ try {
   await p.goBack(); await expect(p.locator('#searchInput')).toHaveValue('alpha');
   h.payload.state=auctionState(); await poll(h,p); await expect(p.locator('#searchResult')).toContainText('In auction now');
   h.stateStatus=500; await p.clock.fastForward(120000); await expect(p.locator('#registryError')).toBeVisible();
-  assert.equal(await p.locator('.tab-age').count(),0); assert.equal(await p.locator('.tab-dot').count(),5); assert.equal(await p.locator('#siteFooter').count(),1);
+  assert.equal(await p.locator('.tab-age').count(),0); assert.equal(await p.locator('.tab-dot').count(),0); assert.equal(await p.locator('#siteFooter').count(),1);
   await expect(p.locator('#registryAge')).toContainText('updated 2m ago');
   assert.ok(!/xero\s*emoji/i.test(await p.locator('body').innerText()));
  });
@@ -80,7 +80,7 @@ try {
   const amount=p.getByLabel('Bid or price amount in registry units for alpha',{exact:true}); await amount.fill('2000');
   const a=h.payload.state.auctions['a'.repeat(64)]; a.version=2; a.high.amount='1500'; h.payload.state.sequence++;
   await poll(h,p); await expect(p.locator('#searchResult')).toContainText('1651'); await expect(amount).toHaveValue('2000');
-  await expect(p.locator('#copyCartPrompt')).toBeDisabled(); await expect(p.locator('#cartList')).toContainText('outbid'); await expect(p.locator('#tabAuctions .tab-dot')).toBeVisible();
+  await expect(p.locator('#copyCartPrompt')).toBeDisabled(); await expect(p.locator('#cartList')).toContainText('outbid'); await expect(p.locator('#tabAuctions')).toHaveClass(/has-new/);
   await p.reload(); await ready(p); await expect(p.locator('#copyCartPrompt')).toBeDisabled();
   await p.getByRole('button',{name:'Review changed item'}).click(); await expect(p.locator('#copyCartPrompt')).toBeEnabled();
   assert.match(await p.locator('#cartPrompt').innerText(),/"expectedVersion":\s*2/);

@@ -18,8 +18,7 @@ for(const [name,launcher]of [['chromium',chromium],['firefox',firefox],['webkit'
  const text=await page.locator('body').innerText();for(const n of [...HIDDEN.names,...HIDDEN.accounts,...HIDDEN.auctions,...HIDDEN.offers,...HIDDEN.receipts])assert.ok(!text.includes(n),n);
  assert.ok(!await page.locator('#recentActions a.domain-link').count());assert.ok(await page.locator('#recentActions').innerText());
  await page.evaluate(()=>document.fonts.ready);
- await expect(page.locator('.section-tab .tab-dot:not([hidden])')).toHaveCount(5);
- await expect(page.locator('#tabEscrow .tab-dot')).toHaveAttribute('title',/Registry snapshot ready; POA payments are checked separately/);
+ await expect(page.locator('.section-tab .tab-dot')).toHaveCount(0);
  await expect(page.locator('#tabHandoff')).toHaveCount(0);
  await expect(page.locator('#siteFooter #advancedLink')).toHaveText('Advanced');
  await expect(page.locator('#siteTitle .title-glyph')).toHaveCount(10);
