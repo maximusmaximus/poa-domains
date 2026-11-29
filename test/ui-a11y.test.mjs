@@ -38,7 +38,7 @@ test("every main, auction and explore tab has a unique explicit panel, labelled 
   assert.ok(html.includes('id="searchHelp"'));
   assert.ok(html.includes('id="searchLabel"'));
   assert.ok(html.includes('id="siteFooter"'));
-  assert.ok(html.includes('class="tab-dot"'));
+  assert.ok(!html.includes('class="tab-dot"'));
 });
 test("APG arrows wrap, Home/End jump, modifier keys and ordinary Tab retain native behavior", () => {
   let listener;

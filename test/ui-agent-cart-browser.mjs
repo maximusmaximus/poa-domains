@@ -175,7 +175,7 @@ try {
   await page.locator("#tabEscrow").click();
   await expect(page.locator("#escrowPayments h2")).toHaveText("🪙 My POA");
   assert.equal(await page.locator("#siteFooter").count(), 1);
-  assert.equal(await page.locator(".tab-dot").count(), 5);
+  assert.equal(await page.locator(".tab-dot").count(), 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(h.writes, []);
   console.log(

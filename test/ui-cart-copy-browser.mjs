@@ -630,6 +630,21 @@ try {
   await pageUx.waitForFunction(() => document.body.dataset.registryStatus === "ready");
   await expect(pageUx.locator("#managedDomainsBadge")).toBeVisible();
   await expect(pageUx.locator("#managedDomainsBadge")).toHaveText("🌱1");
+  const manageBadgeGeom = await pageUx.evaluate(() => {
+    const tab = document.getElementById("tabEscrow").getBoundingClientRect();
+    const badge = document.getElementById("managedDomainsBadge").getBoundingClientRect();
+    const fontSize = parseFloat(getComputedStyle(document.getElementById("managedDomainsBadge")).fontSize);
+    return {
+      dots: document.querySelectorAll(".tab-dot").length,
+      inRightHalf: (badge.left + badge.right) / 2 > (tab.left + tab.right) / 2,
+      inTopHalf: (badge.top + badge.bottom) / 2 < (tab.top + tab.bottom) / 2,
+      insideTab: badge.left >= tab.left - 1 && badge.right <= tab.right + 1 && badge.top >= tab.top - 1 && badge.bottom <= tab.bottom + 1,
+      fontSize,
+      height: badge.height,
+    };
+  });
+  assert.equal(manageBadgeGeom.dots, 0);
+  assert.ok(manageBadgeGeom.inRightHalf && manageBadgeGeom.inTopHalf && manageBadgeGeom.insideTab && manageBadgeGeom.fontSize >= 12 && manageBadgeGeom.height >= 20, JSON.stringify(manageBadgeGeom));
 
   // Full settlement (both cart items settled) -> badge ticks up to 🌱2 and shows all-registered banner
   h.payload.state.names.lunar = { name: "lunar", generation: 1, activeId: lunarDeedId, auctionId: null, version: 1 };
@@ -1256,6 +1271,25 @@ try {
   // Top auction icon shows 1 live auction (NOT the queued unbid item "vault")
   await expect(pageAuc.locator("#liveAuctionsBadge")).toBeVisible();
   await expect(pageAuc.locator("#liveAuctionsBadge")).toHaveText("🔥1");
+  for (const [vw, minFont, minH] of [[1280, 12, 20], [390, 10, 16]]) {
+    await pageAuc.setViewportSize({ width: vw, height: 860 });
+    const g = await pageAuc.evaluate(() => {
+      const tab = document.getElementById("tabAuctions").getBoundingClientRect();
+      const badge = document.getElementById("liveAuctionsBadge").getBoundingClientRect();
+      const fontSize = parseFloat(getComputedStyle(document.getElementById("liveAuctionsBadge")).fontSize);
+      return {
+        dots: document.querySelectorAll(".tab-dot").length,
+        inRightHalf: (badge.left + badge.right) / 2 > (tab.left + tab.right) / 2,
+        inTopHalf: (badge.top + badge.bottom) / 2 < (tab.top + tab.bottom) / 2,
+        insideTab: badge.left >= tab.left - 1 && badge.right <= tab.right + 1 && badge.top >= tab.top - 1 && badge.bottom <= tab.bottom + 1,
+        fontSize,
+        height: badge.height,
+      };
+    });
+    assert.equal(g.dots, 0);
+    assert.ok(g.inRightHalf && g.inTopHalf && g.insideTab && g.fontSize >= minFont && g.height >= minH, `vw=${vw} ` + JSON.stringify(g));
+  }
+  await pageAuc.setViewportSize({ width: 1280, height: 860 });
   // Top scroll bar announces "comet" started and does NOT announce queued "vault"
   const tickerInitial = await pageAuc.locator("#liveTickerTrack").innerText();
   assert.ok(tickerInitial.includes("Auction started") && tickerInitial.includes("COMET"), tickerInitial);
