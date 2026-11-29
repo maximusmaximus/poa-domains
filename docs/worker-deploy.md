@@ -139,7 +139,7 @@ variables** (these are not secrets or deployment overrides):
 | `POA_ESCROW_ADDRESS` | `poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf` |
 | `POA_ESCROW_PER_TX` | `250000.000000` |
 | `POA_ESCROW_DAILY` | `1000000.000000` |
-| `POA_ESCROW_ENGINE_SHA256` | `d515ed564dc2a42d0060900c7a7ac50e2723a9b38a00dce67139cdff5bbe5247` |
+| `POA_ESCROW_ENGINE_SHA256` | `b113edbe92d5485d677dcce2b75eebc5a039fee72f6f56d39cc9bb9d06fb4d1f` |
 | `POA_ESCROW_PARAMS_SHA256` | `34ed5d1ec7d828a16e17d9359da20aab035a9ec4b03a57ba1c35e360a93a38f4` |
 
 Re-read live policy at approval time; do not replay this observation over a later

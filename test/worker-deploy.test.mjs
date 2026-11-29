@@ -310,6 +310,12 @@ test("repin (Max t108s1102): validated, advertised + client-hash verified, write
     const noClient16 = async u => { if (u === NETWORK_CLIENT) throw new DOMException("slow", "TimeoutError"); return adv16(u); };
     assert.equal(await assertAdvertised(next16, noClient16), "client-hash-from-reviewed-evidence");
     await assert.rejects(assertAdvertised(next16, adv16), /REPIN_CLIENT_HASH_MISMATCH/, "served bytes must still hash to the pin"); }
+  { // Nov 28 2026 repin evidence: engine b113edbe, params 34ed5d1e (v0.140-w1129).
+    const E17 = "b113edbe92d5485d677dcce2b75eebc5a039fee72f6f56d39cc9bb9d06fb4d1f", P17 = "34ed5d1ec7d828a16e17d9359da20aab035a9ec4b03a57ba1c35e360a93a38f4";
+    const next17 = { POA_ESCROW_ENGINE_SHA256: E17, POA_ESCROW_PARAMS_SHA256: P17 }, adv17 = network({ chain_id: "poa-mainnet-1", engine_sha256: E17, params_sha256: P17 });
+    const noClient17 = async u => { if (u === NETWORK_CLIENT) throw new DOMException("slow", "TimeoutError"); return adv17(u); };
+    assert.equal(await assertAdvertised(next17, noClient17), "client-hash-from-reviewed-evidence");
+    await assert.rejects(assertAdvertised(next17, adv17), /REPIN_CLIENT_HASH_MISMATCH/, "served bytes must still hash to the pin"); }
   await assert.rejects(assertAdvertised(pins, network({ chain_id: "poa-mainnet-1", engine_sha256: engine, params_sha256: "c".repeat(64) })), /REPIN_NOT_ADVERTISED/);
   await assert.rejects(assertAdvertised(pins, network({ chain_id: "poa-mainnet-1", engine_sha256: engine, params_sha256: params }, new TextEncoder().encode("truncated"))), /REPIN_CLIENT_HASH_MISMATCH/);
   // Full deploy: precheck old pins, deploy plan carries ONLY the two new pin vars, post-check sees new pins.
