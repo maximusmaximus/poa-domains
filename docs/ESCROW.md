@@ -10,7 +10,8 @@ It is a bounded, single-custodian implementation, not native naming escrow.
   grants are never escrow assets. Only verified incoming transfers credit funds.
 - The supported market path is fixed-price resale or auction of an existing, unencumbered permanent deed.
   No new-name issuance, leases, renewals, or new dispute rules are introduced.
-  The seller chooses a positive reserve; existing premium/standard auction durations,
+  The seller chooses a price or reserve of at least `100.000000 POA` (`POA_MIN_LISTING_PRICE`;
+  also enforced on subdomain `list-sub` listings); existing premium/standard auction durations,
   quiet windows, strict >10% bid increment, no highest-bidder self-raise, and registry
   fee basis points are retained. Escrow API amounts are six-decimal POA strings;
   internal accounting uses integer micros, not floating point.
@@ -115,15 +116,18 @@ Command parameter schemas (all fields required; no extras):
 |---|---|
 | `intent` | `amount` (returns unique intent, exact memo, public recipient, and required `payer` sender address; on-chain funding must come from `payer`) |
 | `detect` | `intent`, `txid` (requires `body.from === intent.payer`, exact recipient, amount, and memo) |
-| `list` | `name`, `price` (fixed-price escrow listing; pins deed for automatic settlement) |
+| `list` | `name`, `price` (fixed-price escrow listing, minimum `100.000000 POA`; pins deed for automatic settlement) |
 | `buy` | `auction`, `amount` (exact fixed price; debits credited funds and immediately queues automatic settlement) |
 | `view` | no parameters (public signed account read only) |
-| `open` | `name`, `reserve` (first-bid auction; pins deed for automatic settlement on close) |
+| `open` | `name`, `reserve` (first-bid auction, minimum `100.000000 POA`; pins deed for automatic settlement on close) |
 | `bid` | `auction`, `amount` |
 | `cancel` / `expire` | `auction` (post-close won auto-settle auctions cannot be snipe-cancelled or expired while ready to settle) |
 | `withdraw` | `amount` (original payer only; no redirect) |
 | `settle` / `repair-title` | `auction`, `transfer` (legacy seller-signed transfer or rare `TITLE_PENDING` repair; not needed when `instantSettlement: true`) |
 | `issue` | `name`, `amount`, `registration` (buyer-signed `issueFromTreasury`; on when `POA_ESCROW_NEW_NAMES=approved-v1`; see NEW-NAME-CHECKOUT.md) |
+| `list-sub` | `parent`, `price` (fixed POA price for new subdomains under an unlocked root deed, minimum `100.000000 POA`; on when `POA_ESCROW_SUBNAMES=approved-v1`) |
+| `buy-sub` | `listing`, `name`, `amount`, `registration` (buyer-signed `issueSubname`; debits credited POA, pays parent holder 97.5% + treasury 2.5%, mints permanent subdomain) |
+| `cancel-sub` | `listing` (cancels the parent holder's open subdomain price listing; existing minted subdomains stay permanent) |
 
 Outbid/cancel/expiry create original-payer refund obligations. Pausing or a network
 hold does not erase liabilities. Expiry without executable seller consent refunds

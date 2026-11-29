@@ -504,7 +504,7 @@ HTTP 400; retryable: false. Escrow refund duplicate. Check the documented inputs
 
 ## ESCROW_RESERVE
 
-HTTP 400; retryable: false. Escrow reserve. Check the documented inputs and current state.
+HTTP 400; retryable: false. Listing price or auction reserve must be at least 100.000000 POA and within the per-transaction escrow limit. No POA was moved.
 
 ## ESCROW_REVIEW
 

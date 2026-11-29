@@ -3292,15 +3292,32 @@ try {
     await voyagerStatusBtn.click();
     await expect(voyagerCard.locator("h4 .info-popover")).toBeVisible();
     await expect(voyagerCard.locator("h4 .info-popover")).toContainText("Available to use");
+    await expect(voyagerCard.locator("h4 .info-popover")).toContainText("minimum 100 POA");
     await pageNew.keyboard.press("Escape");
     await beaconStatusBtn.click();
     await expect(beaconCard.locator("h4 .info-popover")).toBeVisible();
     await expect(beaconCard.locator("h4 .info-popover")).toContainText("Paused while listed or locked");
     await pageNew.keyboard.press("Escape");
+    // Subdomain POA price field clamps grandfathered <100 POA to 100, validates >=100 POA, and exposes ℹ️ help
+    const voyagerSubPrice = voyagerCard.locator('input[id^="sub-poa-price-"]');
+    await expect(voyagerSubPrice).toHaveValue("100");
+    await voyagerCard.locator('button[id^="help-sub-poa-price-info-"]').click();
+    await expect(voyagerCard.locator('div[id^="info-sub-poa-price-info-"]')).toBeVisible();
+    await expect(voyagerCard.locator('div[id^="info-sub-poa-price-info-"]')).toContainText("Minimum 100 POA");
+    await pageNew.keyboard.press("Escape");
+    await voyagerSubPrice.fill("50");
+    await expect(voyagerSubPrice).toHaveAttribute("aria-invalid", "true");
+    await expect(voyagerCard.locator('p[role="alert"]')).toContainText("Minimum listing or auction price is 100 POA");
+    await pageNew.locator('#manageSubdomainListingTools button[data-subname-list-btn="voyager"]').click();
+    await expect(voyagerSubPrice).toHaveAttribute("aria-invalid", "true");
+    await voyagerSubPrice.fill("125");
+    await expect(voyagerSubPrice).not.toHaveAttribute("aria-invalid", "true");
     await pageNew.locator('#manageSubdomainListingTools button[data-subname-list-btn="voyager"]').click();
     await expect(pageNew.locator("#managePrompt")).toContainText("list-sub");
+    await expect(pageNew.locator("#managePrompt")).toContainText('"125.000000"');
     await pageNew.locator("#help-manage-subdomains-info").click();
     await expect(pageNew.locator("#info-manage-subdomains-info")).toBeVisible();
+    await expect(pageNew.locator("#info-manage-subdomains-info")).toContainText("minimum 100 POA");
     await expect(pageNew.locator("#info-manage-subdomains-info")).toContainText("Automatic settlement: escrow pays seller + fee on-chain and commits title once funded or closed (zero seller handover step).");
     await pageNew.keyboard.press("Escape");
 
@@ -3311,9 +3328,46 @@ try {
     }
     await pageNew.locator("#help-escrowPayments").click();
     await expect(pageNew.locator("#info-escrowPayments")).toBeVisible();
+    await expect(pageNew.locator("#info-escrowPayments")).toContainText("Minimum 100 POA");
     await expect(pageNew.locator("#info-escrowPayments")).toContainText("Automatic settlement: escrow pays seller + fee on-chain and commits title once funded or closed (zero seller handover step).");
     assert.ok((await pageNew.locator("#info-escrowPayments p").count()) >= 3, "Multi-sentence info box should split into emoji paragraphs");
     await pageNew.keyboard.press("Escape");
+    // My POA #escrowAmount 100 POA minimum validation (list/open blocked <100; Add POA still allows <100) + ℹ️ popovers
+    await pageNew.locator("#help-escrow-amount-field").click();
+    await expect(pageNew.locator("#info-escrow-amount-field")).toBeVisible();
+    await expect(pageNew.locator("#info-escrow-amount-field")).toContainText("Minimum 100 POA");
+    await pageNew.keyboard.press("Escape");
+    await pageNew.locator("#help-escrow-step-1").click();
+    await expect(pageNew.locator("#info-escrow-step-1")).toBeVisible();
+    await expect(pageNew.locator("#info-escrow-step-1")).toContainText("Minimum 100 POA");
+    await pageNew.keyboard.press("Escape");
+    await pageNew.locator("#escrowName").fill("voyager");
+    await pageNew.locator("#escrowAmount").fill("50");
+    await pageNew.getByRole("button", { name: "🏷️ List my name", exact: true }).click();
+    await expect(pageNew.locator("#escrowAmount")).toHaveAttribute("aria-invalid", "true");
+    await expect(pageNew.locator("#escrowMessage")).toContainText("Minimum listing or auction price is 100 POA");
+    await expect(pageNew.locator("#escrowPrompt")).toHaveText("");
+    await pageNew.getByRole("button", { name: "⏱️ Open my POA auction", exact: true }).click();
+    await expect(pageNew.locator("#escrowAmount")).toHaveAttribute("aria-invalid", "true");
+    await expect(pageNew.locator("#escrowPrompt")).toHaveText("");
+    // Deposits (<100 POA) remain allowed and clear aria-invalid
+    await pageNew.locator("#escrowIntentPrompt").click();
+    await expect(pageNew.locator("#escrowAmount")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(pageNew.locator("#escrowPrompt")).toContainText('"action": "intent"');
+    await expect(pageNew.locator("#escrowPrompt")).toContainText('"amount": "50.000000"');
+    // Valid >=100 POA listing succeeds, lowering below 100 live-clears prompt, raising >=100 live-recovers
+    await pageNew.locator("#escrowAmount").fill("100");
+    await pageNew.getByRole("button", { name: "🏷️ List my name", exact: true }).click();
+    await expect(pageNew.locator("#escrowAmount")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(pageNew.locator("#escrowPrompt")).toContainText('"action": "list"');
+    await expect(pageNew.locator("#escrowPrompt")).toContainText('"price": "100.000000"');
+    await pageNew.locator("#escrowAmount").fill("99.99");
+    await expect(pageNew.locator("#escrowAmount")).toHaveAttribute("aria-invalid", "true");
+    await expect(pageNew.locator("#escrowPrompt")).toHaveText("");
+    await pageNew.locator("#escrowAmount").fill("150");
+    await expect(pageNew.locator("#escrowAmount")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(pageNew.locator("#escrowPrompt")).toContainText('"price": "150.000000"');
+    await pageNew.locator("#clearEscrowPrompt").click();
 
     // 3b) Searchable subdomains (indented under root, partial word match, unavailable root with subdomains available) & Domain page #domainSubdomains
     await pageNew.locator("#tabFind").click();
@@ -3337,6 +3391,30 @@ try {
     await pageNew.locator('#domainSubdomains .sub-bar input').fill("docs");
     await pageNew.locator('#domainSubdomains .sub-bar button').click();
     await expect(pageNew.locator("#domainSubdomains pre.prompt-box")).toContainText("docs.voyager");
+    // Domain page owner tools: Sell/Auction & Subname price 100 POA minimum validation + ℹ️ popovers
+    await expect(pageNew.locator("#subnamePriceInput")).toHaveAttribute("placeholder", "100");
+    await pageNew.locator("#help-domain-subname-price-info").click();
+    await expect(pageNew.locator("#info-domain-subname-price-info")).toBeVisible();
+    await expect(pageNew.locator("#info-domain-subname-price-info")).toContainText("Minimum 100 POA");
+    await pageNew.keyboard.press("Escape");
+    await pageNew.locator("#help-domain-sale-warn").click();
+    await expect(pageNew.locator("#info-domain-sale-warn")).toBeVisible();
+    await expect(pageNew.locator("#info-domain-sale-warn")).toContainText("Minimum 100 POA");
+    await pageNew.keyboard.press("Escape");
+    await pageNew.locator("#help-domainOwnerTools").click();
+    await expect(pageNew.locator("#info-domainOwnerTools")).toBeVisible();
+    await expect(pageNew.locator("#info-domainOwnerTools")).toContainText("Minimum 100 POA");
+    await pageNew.keyboard.press("Escape");
+    await pageNew.locator("#subnamePriceInput").fill("25");
+    await expect(pageNew.locator("#subnamePriceInput")).toHaveAttribute("aria-invalid", "true");
+    await expect(pageNew.locator("#subnamePromptStatus")).toContainText("Minimum listing or auction price is 100 POA");
+    await pageNew.locator("#poaSubnameBtn").click();
+    await expect(pageNew.locator("#subnamePromptBox")).toBeHidden();
+    await pageNew.locator("#subnamePriceInput").fill("100");
+    await expect(pageNew.locator("#subnamePriceInput")).not.toHaveAttribute("aria-invalid", "true");
+    await pageNew.locator("#poaSubnameBtn").click();
+    await expect(pageNew.locator("#subnamePromptBox")).toBeVisible();
+    await expect(pageNew.locator("#subnamePromptBox")).toContainText('price:"100.000000"');
     await pageNew.goto(h.url);
     await pageNew.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await pageNew.locator("#tabEscrow").click();

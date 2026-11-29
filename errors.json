@@ -742,7 +742,7 @@
     {
       "code": "ESCROW_RESERVE",
       "httpStatus": 400,
-      "message": "Escrow reserve. Check the documented inputs and current state.",
+      "message": "Listing price or auction reserve must be at least 100.000000 POA and within the per-transaction escrow limit. No POA was moved.",
       "retryable": false
     },
     {

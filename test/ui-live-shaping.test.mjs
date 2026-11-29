@@ -902,6 +902,14 @@ test("footer Mirror link & icon-only GitHub link, Wait Time info button slot, mo
   assert.match(webHtml, /2\.5% \(250 bps\)/);
   assert.match(webHtml, /100 POA/);
   assert.match(webHtml, /1,000 POA/);
+  assert.match(webHtml, /Minimum <strong>100 POA<\/strong> listing price or auction reserve/);
+  assert.match(webHtml, /minimum <strong>100 POA<\/strong>/);
+  const escrowDoc = readFileSync(new URL("../docs/ESCROW.md", import.meta.url), "utf8");
+  const readmeDoc = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(escrowDoc, /100\.000000 POA/);
+  assert.match(escrowDoc, /list-sub/);
+  assert.match(readmeDoc, /100 POA` minimum/);
+  assert.match(html, /Minimum 100 POA to sell or auction a domain or subdomain/);
 });
 
 test("safeObject accepts large /v1/state history arrays (>256) and domain/request dictionary keys (seed, secret, constructor) while keeping strict secret & 256-cap checks", () => {

@@ -895,55 +895,56 @@ function subFixture(on=true){
 const owner=(e:Engine,name:string)=>{const s=e.snapshot(),id=s.names[name]?.activeId;return id?s.deeds[id]!.owner:null;};
 test("subnames OFF: list and buy are refused before any state, network or title read",async()=>{
  const f=subFixture(false);await f.e.pause(false);const before=f.e.state();
- await assert.rejects(f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"5.000000"})),/ESCROW_SUBNAMES_OFF/);
- await assert.rejects(f.e.command(command(who(3),"b","buy-sub",{listing:"0".repeat(64),name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,3,"shop.parent","5000000")})),/ESCROW_SUBNAMES_OFF/);
+ await assert.rejects(f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"100.000000"})),/ESCROW_SUBNAMES_OFF/);
+ await assert.rejects(f.e.command(command(who(3),"b","buy-sub",{listing:"0".repeat(64),name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000")})),/ESCROW_SUBNAMES_OFF/);
  assert.deepEqual(f.e.state(),before);
 });
 test("subnames: only the parent holder lists; buyer pays the exact price; child minted; proceeds held as READY payouts",async()=>{
- const f=subFixture();await fund(f as any,3,"20.000000");
- await assert.rejects(f.e.command(command(who(3),"x","list-sub",{parent:"parent",price:"5.000000"})),/ESCROW_TITLE/,"non-holder cannot list");
- await assert.rejects(f.e.command(command(who(2),"y","list-sub",{parent:"missing",price:"5.000000"})),/ESCROW_TITLE/);
- const {listing}=await f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"5.000000"})) as any;
- await assert.rejects(f.e.command(command(who(2),"l2","list-sub",{parent:"parent",price:"6.000000"})),/ESCROW_SUB_LISTED/);
- const reg=subRegistration(f.engine,3,"shop.parent","5000000");
- await assert.rejects(f.e.command(command(who(3),"p","buy-sub",{listing,name:"shop.parent",amount:"4.000000",registration:reg})),/ESCROW_PRICE/);
- await assert.rejects(f.e.command(command(who(3),"n","buy-sub",{listing,name:"shop.other",amount:"5.000000",registration:reg})),/ESCROW_SUB_NAME/);
- await assert.rejects(f.e.command(command(who(3),"c","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,3,"shop.parent","5000000",{maxTotal:"1"})})),/ESCROW_SUB_CONSENT/);
- await assert.rejects(f.e.command(command(who(2),"s","buy-sub",{listing,name:"own.parent",amount:"5.000000",registration:subRegistration(f.engine,2,"own.parent","5000000")})),/ESCROW_SELF_SALE/);
- assert.equal(f.e.state().available[who(3)],"20000000","no failed attempt moved POA");
- const r=await f.e.command(command(who(3),"ok","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:reg})) as any;
+ const f=subFixture();await fund(f as any,3,"200.000000");
+ await assert.rejects(f.e.command(command(who(3),"x","list-sub",{parent:"parent",price:"100.000000"})),/ESCROW_TITLE/,"non-holder cannot list");
+ await assert.rejects(f.e.command(command(who(2),"y","list-sub",{parent:"missing",price:"100.000000"})),/ESCROW_TITLE/);
+ await assert.rejects(f.e.command(command(who(2),"low","list-sub",{parent:"parent",price:"99.999999"})),/ESCROW_RESERVE/,"subname listing below 100 POA is rejected");
+ const {listing}=await f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"100.000000"})) as any;
+ await assert.rejects(f.e.command(command(who(2),"l2","list-sub",{parent:"parent",price:"120.000000"})),/ESCROW_SUB_LISTED/);
+ const reg=subRegistration(f.engine,3,"shop.parent","100000000");
+ await assert.rejects(f.e.command(command(who(3),"p","buy-sub",{listing,name:"shop.parent",amount:"99.000000",registration:reg})),/ESCROW_PRICE/);
+ await assert.rejects(f.e.command(command(who(3),"n","buy-sub",{listing,name:"shop.other",amount:"100.000000",registration:reg})),/ESCROW_SUB_NAME/);
+ await assert.rejects(f.e.command(command(who(3),"c","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000",{maxTotal:"1"})})),/ESCROW_SUB_CONSENT/);
+ await assert.rejects(f.e.command(command(who(2),"s","buy-sub",{listing,name:"own.parent",amount:"100.000000",registration:subRegistration(f.engine,2,"own.parent","100000000")})),/ESCROW_SELF_SALE/);
+ assert.equal(f.e.state().available[who(3)],"200000000","no failed attempt moved POA");
+ const r=await f.e.command(command(who(3),"ok","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:reg})) as any;
  assert.equal(owner(f.engine,"shop.parent"),who(3));assert.equal(r.issued,"shop.parent");
- const s=f.e.state();assert.equal(s.available[who(3)],"15000000");invariant(s);
+ const s=f.e.state();assert.equal(s.available[who(3)],"100000000");invariant(s);
  const pays=r.payments.map((id:string)=>s.payments[id]!);
- assert.deepEqual(pays.map((p:any)=>[p.kind,p.to,p.amount,p.status]),[["seller",who(2),"4875000","READY"],["fee",policy.treasury,"125000","READY"]]);
+ assert.deepEqual(pays.map((p:any)=>[p.kind,p.to,p.amount,p.status]),[["seller",who(2),"97500000","READY"],["fee",policy.treasury,"2500000","READY"]]);
  assert.deepEqual(s.subListings![listing]!.sold.map(x=>x.name),["shop.parent"]);
  const child=f.engine.snapshot().deeds[f.engine.snapshot().names["shop.parent"]!.activeId!]!;
  assert.equal(child.rights.kind,"permanent");assert.equal(child.parentId,f.engine.snapshot().names.parent!.activeId);
- await assert.rejects(f.e.command(command(who(4),"dup","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,4,"shop.parent","5000000")})),/ESCROW_SUB_NOT_READY|ESCROW_INSUFFICIENT_FUNDS/);
- assert.deepEqual(await f.e.command(command(who(3),"ok","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:reg})),r,"same signed request is idempotent");
- assert.equal(f.e.state().available[who(3)],"15000000","no second debit");
+ await assert.rejects(f.e.command(command(who(4),"dup","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,4,"shop.parent","100000000")})),/ESCROW_SUB_NOT_READY|ESCROW_INSUFFICIENT_FUNDS/);
+ assert.deepEqual(await f.e.command(command(who(3),"ok","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:reg})),r,"same signed request is idempotent");
+ assert.equal(f.e.state().available[who(3)],"100000000","no second debit");
 });
 test("subnames: a parent that changed hands voids the listing; the holder can cancel; nothing moves",async()=>{
- const f=subFixture();await fund(f as any,3,"20.000000");
- const {listing}=await f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"5.000000"})) as any;
+ const f=subFixture();await fund(f as any,3,"200.000000");
+ const {listing}=await f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"100.000000"})) as any;
  await assert.rejects(f.e.command(command(who(4),"c","cancel-sub",{listing})),/ESCROW_CANCEL_NOT_ALLOWED/);
  // Parent holder transfers the root to who(4): ownerVersion changes, so the old listing no longer applies.
  const s0=f.engine.snapshot(),root=s0.deeds[s0.names.parent!.activeId!]!;
  const t={domain:"poa-domains.local.intent.v1",revision:f.engine.config.revision,chainId:CHAIN,genesisHash:f.engine.config.genesisHash,registryId:f.engine.registryId,policyHash:f.engine.policyHash,normalizationHash:f.engine.config.normalizationHash,
   signer:who(2),coSigners:[],requestId:"move-parent",nonce:f.engine.nextNonce(who(2)),notBefore:0,deadline:2000000000,maxTotal:"0",maxNetworkFee:"0",action:"transfer",params:{name:"parent",expectedDeedId:root.id,expectedVersion:root.version,recipient:who(4)}};
  assert.equal(f.engine.submit(signBody(t,[key(2)])).status,"succeeded");
- await assert.rejects(f.e.command(command(who(3),"b","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,3,"shop.parent","5000000")})),/ESCROW_TITLE|ESCROW_SUB_STALE/);
- assert.equal(f.e.state().available[who(3)],"20000000");assert.equal(owner(f.engine,"shop.parent"),null);
+ await assert.rejects(f.e.command(command(who(3),"b","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000")})),/ESCROW_TITLE|ESCROW_SUB_STALE/);
+ assert.equal(f.e.state().available[who(3)],"200000000");assert.equal(owner(f.engine,"shop.parent"),null);
  await f.e.command(command(who(2),"c2","cancel-sub",{listing}));assert.equal(f.e.state().subListings![listing]!.status,"CANCELLED");
- await assert.rejects(f.e.command(command(who(3),"b2","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,3,"shop.parent","5000000",{},"b2")})),/ESCROW_SUB_CLOSED/);
+ await assert.rejects(f.e.command(command(who(3),"b2","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000",{},"b2")})),/ESCROW_SUB_CLOSED/);
 });
 test("subnames: network hold and pause apply to buying; a failed registry write moves no POA",async()=>{
- const f=subFixture();await fund(f as any,3,"20.000000");
- const {listing}=await f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"5.000000"})) as any;
- f.net.stale=true;await assert.rejects(f.e.command(command(who(3),"h","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,3,"shop.parent","5000000")})),/ESCROW_STALE|ESCROW_NETWORK_HELD/);f.net.stale=false;
- await f.e.pause(true);await assert.rejects(f.e.command(command(who(3),"p","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,3,"shop.parent","5000000")})),/ESCROW_PAUSED/);await f.e.pause(false);
+ const f=subFixture();await fund(f as any,3,"200.000000");
+ const {listing}=await f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"100.000000"})) as any;
+ f.net.stale=true;await assert.rejects(f.e.command(command(who(3),"h","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000")})),/ESCROW_STALE|ESCROW_NETWORK_HELD/);f.net.stale=false;
+ await f.e.pause(true);await assert.rejects(f.e.command(command(who(3),"p","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000")})),/ESCROW_PAUSED/);await f.e.pause(false);
  const before=f.e.state();
- await assert.rejects(f.e.command(command(who(3),"g","buy-sub",{listing,name:"shop.parent",amount:"5.000000",registration:subRegistration(f.engine,3,"shop.parent","5000000",{params:{...subRegistration(f.engine,3,"shop.parent","5000000").body.params,expectedGeneration:2}})})),/ESCROW_SUB_NOT_READY/);
+ await assert.rejects(f.e.command(command(who(3),"g","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000",{params:{...subRegistration(f.engine,3,"shop.parent","100000000").body.params,expectedGeneration:2}})})),/ESCROW_SUB_NOT_READY/);
  assert.deepEqual(f.e.state(),before);
 });
 test("engine: issueSubname is escrow-only, permanent, cap 0, and keeps child rules (revoke needs the parent)",()=>{
@@ -1239,8 +1240,8 @@ test("per-domain escrowPacketBlocked scopes locks to reserved domains & emoji cl
  assert.equal(engine.submitEscrowIssue(subRegistration(engine,3,"sub.👩‍🦰","1000000",{requestId:"sub-emoji-child"})).status,"succeeded");
  const e=new Escrow(journal,net,signer(),registryTitles(engine),policy,()=>net.now,()=>true,()=>{},()=>true,()=>true);
  await e.pause(false);
- await fund({e,net} as any,3,"5.000000","b3");
- await fund({e,net} as any,4,"5.000000","b4");
+ await fund({e,net} as any,3,"150.000000","b3");
+ await fund({e,net} as any,4,"150.000000","b4");
 
  const signAction=(actorIdx:number,action:string,params:Record<string,unknown>,co:number[]=[],req="req")=>{
   const b={domain:"poa-domains.local.intent.v1",revision:engine.config.revision,chainId:CHAIN,genesisHash:engine.config.genesisHash,registryId:engine.registryId,policyHash:engine.policyHash,normalizationHash:engine.config.normalizationHash,
@@ -1253,7 +1254,7 @@ test("per-domain escrowPacketBlocked scopes locks to reserved domains & emoji cl
  assert.equal(escrowPacketBlocked(e.state(),engine,{}),false);
 
  // who(2) opens POA auction for "👩‍🦰" (OPEN).
- const opened=await e.command(command(who(2),"open-emoji","open",{name:"👩‍🦰",reserve:"1.000000"})) as any;
+ const opened=await e.command(command(who(2),"open-emoji","open",{name:"👩‍🦰",reserve:"100.000000"})) as any;
  const dEmoji=deedOf("👩‍🦰"),dStar=deedOf("star"),dOther=deedOf("other"),dSub=deedOf("sub.👩‍🦰");
 
  // 1. Unrelated domains stay 100% UNBLOCKED while "👩‍🦰" is OPEN!
@@ -1276,11 +1277,11 @@ test("per-domain escrowPacketBlocked scopes locks to reserved domains & emoji cl
  assert.equal(escrowPacketBlocked(e.state(),engine,{}),true);
  assert.equal(escrowPacketBlocked(e.state(),engine,null),true);
  // Escrow list-sub on the auctioned root is also refused.
- await assert.rejects(e.command(command(who(2),"sub-on-open","list-sub",{parent:"👩‍🦰",price:"1.000000"})),/ESCROW_TITLE_RESERVED/);
+ await assert.rejects(e.command(command(who(2),"sub-on-open","list-sub",{parent:"👩‍🦰",price:"100.000000"})),/ESCROW_TITLE_RESERVED/);
 
  // 3. Bid, close, and enter SETTLING -> seller who(2)'s nonce is now pinned, so ALL writes by who(2) (even on "star"!) are BLOCKED,
  //    while unrelated holder who(3) writing to "other" remains UNBLOCKED!
- await e.command(command(who(3),"bid-emoji","bid",{auction:opened.auction,amount:"1.000000"}));
+ await e.command(command(who(3),"bid-emoji","bid",{auction:opened.auction,amount:"100.000000"}));
  net.now+=86400001;
  const transferPacket=signAction(2,"transfer",{name:"👩‍🦰",expectedDeedId:dEmoji.id,expectedVersion:dEmoji.version,recipient:who(3)},[],"handover");
  await e.command(command(who(2),"settle-emoji","settle",{auction:opened.auction,transfer:transferPacket}));
@@ -2234,19 +2235,19 @@ test("zero-handover instant settlement: fixed-price buy & closed auctions settle
   const tx=net.add(depositBody(actor,policy.wallet,amount,i.intent,nonce),5,true);
   await e.command(command(who(actor),k+"-d","detect",{intent:i.intent,txid:tx}));
  };
- await fundActor(3,"200.000000","f3",1);
- await fundActor(4,"200.000000","f4",1);
+ await fundActor(3,"500.000000","f3",1);
+ await fundActor(4,"500.000000","f4",1);
 
  // 1. Fixed-price listing + auction listing by SAME seller who(2) simultaneously!
- const lFixed=await e.command(command(who(2),"list-alpha","list",{name:"alpha",price:"20.000000"})) as any;
- const oAuc=await e.command(command(who(2),"open-beta","open",{name:"beta",reserve:"10.000000"})) as any;
- const oNoBid=await e.command(command(who(2),"open-nobid","open",{name:"👩‍🦰",reserve:"10.000000"})) as any;
+ const lFixed=await e.command(command(who(2),"list-alpha","list",{name:"alpha",price:"120.000000"})) as any;
+ const oAuc=await e.command(command(who(2),"open-beta","open",{name:"beta",reserve:"100.000000"})) as any;
+ const oNoBid=await e.command(command(who(2),"open-nobid","open",{name:"👩‍🦰",reserve:"100.000000"})) as any;
  assert.equal(e.state().auctions[lFixed.auction]!.autoSettle,true);
  assert.equal(e.state().auctions[lFixed.auction]!.deedId,dAlpha1.id);
  assert.equal(e.state().auctions[lFixed.auction]!.ownerVersion,dAlpha1.ownerVersion);
 
  // Fixed-price buy immediately enters SETTLING (auto: true, packet: null) with READY payouts — zero seller action!
- await e.command(command(who(3),"buy-alpha","buy",{auction:lFixed.auction,amount:"20.000000"}));
+ await e.command(command(who(3),"buy-alpha","buy",{auction:lFixed.auction,amount:"120.000000"}));
  assert.equal(e.state().auctions[lFixed.auction]!.status,"SETTLING");
  assert.equal(e.state().settlements[lFixed.auction]!.auto,true);
  assert.equal(e.state().settlements[lFixed.auction]!.packet,null);
@@ -2277,9 +2278,9 @@ test("zero-handover instant settlement: fixed-price buy & closed auctions settle
  assert.equal(escrowPacketBlocked(e.state(),engine,alphaMeta),true,"settling domain itself stays strictly locked");
 
  // 2. Bid on beta (who(3) -> outbid by who(4)) and close past window -> BOTH alpha AND beta settle in parallel!
- await e.command(command(who(3),"bid-beta-1","bid",{auction:oAuc.auction,amount:"10.000000"}));
- await e.command(command(who(4),"bid-beta-2","bid",{auction:oAuc.auction,amount:"12.000000"}));
- assert.equal(e.state().available[who(3)],"180000000","outbid bidder got instant credit back");
+ await e.command(command(who(3),"bid-beta-1","bid",{auction:oAuc.auction,amount:"100.000000"}));
+ await e.command(command(who(4),"bid-beta-2","bid",{auction:oAuc.auction,amount:"120.000000"}));
+ assert.equal(e.state().available[who(3)],"380000000","outbid bidder got instant credit back");
  assert.equal(e.state().auctions[oAuc.auction]!.window,10800000,"standard POA auction runs 3h window");
  assert.equal(e.state().auctions[oAuc.auction]!.quiet,10800000,"standard POA auction runs 3h quiet");
  net.now+=10800001; // past 3h standard window for beta!
@@ -2287,8 +2288,8 @@ test("zero-handover instant settlement: fixed-price buy & closed auctions settle
  await assert.rejects(e.command(command(who(2),"rug-beta","cancel",{auction:oAuc.auction})),/ESCROW_CANCEL_NOT_ALLOWED/);
  await assert.rejects(e.command(command(who(3),"snipe-beta","expire",{auction:oAuc.auction})),/ESCROW_CANCEL_NOT_ALLOWED/);
  // Treasury auction also settles automatically with ONE single payout (fee=0)!
- const oTrez=await e.command(command(who(5),"open-trez","open",{name:"trez",reserve:"5.000000"})) as any;
- await e.command(command(who(3),"bid-trez","bid",{auction:oTrez.auction,amount:"10.000000"}));
+ const oTrez=await e.command(command(who(5),"open-trez","open",{name:"trez",reserve:"100.000000"})) as any;
+ await e.command(command(who(3),"bid-trez","bid",{auction:oTrez.auction,amount:"110.000000"}));
  net.now+=10800001; // past 3h trez window too
 
  // Inject crashes across every phase (before-submit, after-submit, after-payout, before-title) and recover with fresh Escrow instances!
@@ -2310,7 +2311,7 @@ test("zero-handover instant settlement: fixed-price buy & closed auctions settle
  assert.equal(deedOf("beta").owner,who(4),"auction winner owns beta without seller handover");
  assert.equal(deedOf("trez").owner,who(3),"treasury auction winner owns trez without handover");
  assert.equal(engine.snapshot().primaryNames?.[who(2)],undefined,"escrowSettle clears seller primaryName cleanly");
- // Treasury auction collapsed to single payout (10 POA, no fee split); alpha + beta had 2 payouts each = 5 total outgoing transfers!
+ // Treasury auction collapsed to single payout (110 POA, no fee split); alpha + beta had 2 payouts each = 5 total outgoing transfers!
  assert.equal(net.calls,5);
  assert.deepEqual(e.state().settlements[oTrez.auction]!.payments,[`seller-${oTrez.auction}`]);
  // Unbid queued auction oNoBid stays OPEN (closes===0); seller can still cancel unbid listing cleanly.
@@ -2318,8 +2319,8 @@ test("zero-handover instant settlement: fixed-price buy & closed auctions settle
  await e.command(command(who(2),"cancel-nobid","cancel",{auction:oNoBid.auction}));
  assert.equal(e.state().auctions[oNoBid.auction]!.status,"CANCELLED");
  // Withdraw remaining balances -> assets === 0, full journal replay + engine invariants clean!
- await e.command(command(who(3),"w3","withdraw",{amount:"170.000000"}));
- await e.command(command(who(4),"w4","withdraw",{amount:"188.000000"}));
+ await e.command(command(who(3),"w3","withdraw",{amount:"270.000000"}));
+ await e.command(command(who(4),"w4","withdraw",{amount:"380.000000"}));
  for (let i=0;i<6;i++) await e.tick();
  assert.equal(e.state().assets,"0");
  invariant(e.state());
@@ -2669,4 +2670,66 @@ test("SQLiteJournal chunked verified snapshot restores cold starts in O(1), repl
  clearSQLiteSnapshot(storage);
  assert.equal(snapMeta,null);
  assert.equal(snapChunks.size,0);
+});
+
+test("minimum 100 POA listing/auction/subname enforcement: rejects < 100 POA, accepts >= 100 POA, and preserves grandfathered < 100 POA listings",async()=>{
+ const net=new MockNetwork(),journal=new MemoryJournal(policy);
+ const engine=new Engine(mainnetConfig(who(6),who(5),[who(2),who(3),who(4)]),{now:()=>Math.floor(net.now/1000)});
+ const issueFor=(ownerIdx:number,name:string,tag:string)=>{
+  const b={domain:"poa-domains.local.intent.v1",revision:engine.config.revision,chainId:CHAIN,genesisHash:engine.config.genesisHash,registryId:engine.registryId,policyHash:engine.policyHash,normalizationHash:engine.config.normalizationHash,
+   signer:who(ownerIdx),coSigners:[],requestId:`min-${tag}`,nonce:engine.nextNonce(who(ownerIdx)),notBefore:0,deadline:2000000000,maxTotal:"0",maxNetworkFee:"0",action:"issueFromTreasury",
+   params:{name,asset:"POA",price:poaNewNamePriceMicros("standard"),expectedDeedId:null,expectedVersion:0,metadata:buildMetadataWitness(name)}};
+  return signBody(b,[key(ownerIdx)]);
+ };
+ for (const [idx,name,tag] of [[2,"minroot","r1"],[2,"minauc","r2"],[2,"grandfixed","r3"],[2,"grandsub","r4"]] as const) {
+  assert.equal(engine.submitEscrowIssue(issueFor(idx,name,tag)).status,"succeeded");
+ }
+ const legacyTitles=registryTitles(engine,key(5));
+ const lowReserveTitles={
+  ...legacyTitles,
+  terms:(name:string,seller:string)=>({...legacyTitles.terms(name,seller),reserve:"0.000001"}),
+  subTerms:(parent:string,seller:string)=>({...legacyTitles.subTerms!(parent,seller),minPrice:undefined}),
+ };
+ // Seed grandfathered 50 POA fixed listing and 50 POA subname listing before the 100 POA minimum rule.
+ const eLegacy=new Escrow(journal,net,signer(),lowReserveTitles,policy,()=>net.now,()=>true,()=>{},()=>false,()=>true);
+ await eLegacy.pause(false);
+ const grandFixed=await eLegacy.command(command(who(2),"gf-list","list",{name:"grandfixed",price:"50.000000"})) as any;
+ const grandSub=await eLegacy.command(command(who(2),"gs-list","list-sub",{parent:"grandsub",price:"50.000000"})) as any;
+
+ // Restart with current registryTitles (100.000000 POA minimum). Replay preserves both grandfathered listings!
+ const e=new Escrow(journal,net,signer(),registryTitles(engine,key(5)),policy,()=>net.now,()=>true,()=>{},()=>false,()=>true);
+ assert.equal(e.state().auctions[grandFixed.auction]!.status,"OPEN");
+ assert.equal(e.state().subListings![grandSub.listing]!.status,"OPEN");
+ assert.equal(registryTitles(engine,key(5)).terms("minroot",who(2)).reserve,"100.000000");
+ assert.equal(registryTitles(engine,key(5)).subTerms!("minroot",who(2)).minPrice,"100.000000");
+
+ // New list, open, and list-sub below 100.000000 POA all reject with ESCROW_RESERVE.
+ for (const low of ["0.000001","1.000000","50.000000","99.999999"]) {
+  await assert.rejects(e.command(command(who(2),"list-low-"+low,"list",{name:"minroot",price:low})),/ESCROW_RESERVE/);
+  await assert.rejects(e.command(command(who(2),"open-low-"+low,"open",{name:"minauc",reserve:low})),/ESCROW_RESERVE/);
+  await assert.rejects(e.command(command(who(2),"sub-low-"+low,"list-sub",{parent:"minroot",price:low})),/ESCROW_RESERVE/);
+ }
+
+ // Exact 100.000000 POA boundary succeeds for list, open, and list-sub.
+ const okSub=await e.command(command(who(2),"sub-100","list-sub",{parent:"minroot",price:"100.000000"})) as any;
+ assert.equal(e.state().subListings![okSub.listing]!.price,"100000000");
+ await e.command(command(who(2),"sub-100-cancel","cancel-sub",{listing:okSub.listing}));
+ const okList=await e.command(command(who(2),"list-100","list",{name:"minroot",price:"100.000000"})) as any;
+ const okOpen=await e.command(command(who(2),"open-100","open",{name:"minauc",reserve:"100.000000"})) as any;
+ assert.equal(e.state().auctions[okList.auction]!.reserve,"100000000");
+ assert.equal(e.state().auctions[okOpen.auction]!.reserve,"100000000");
+
+ // Grandfathered 50 POA fixed sale and 50 POA subname listing still buy & settle cleanly!
+ await fund({e,net} as any,3,"100.000000","gf-f");
+ await e.command(command(who(3),"gf-buy","buy",{auction:grandFixed.auction,amount:"50.000000"}));
+ assert.equal(e.state().auctions[grandFixed.auction]!.status,"SETTLING");
+ const subReg=subRegistration(engine,3,"shop.grandsub","50000000",{requestId:"gf-sub"});
+ const boughtSub=await e.command(command(who(3),"gs-buy","buy-sub",{listing:grandSub.listing,name:"shop.grandsub",amount:"50.000000",registration:subReg})) as any;
+ assert.equal(boughtSub.issued,"shop.grandsub");
+ assert.equal(owner(engine,"shop.grandsub"),who(3));
+ for (let i=0;i<6;i++) await e.tick();
+ assert.equal(e.state().auctions[grandFixed.auction]!.status,"COMPLETE");
+ assert.equal(owner(engine,"grandfixed"),who(3));
+ invariant(e.state());
+ replay(journal.rows,policy);
 });
