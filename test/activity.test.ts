@@ -181,20 +181,23 @@ test("buildActivityFeed merges registry + escrow activity, filters, sorts, and e
   // Additional edge branches: raw state snapshot, empty/null entries, closed live auction, no-high live auction,
   // expired offer, fractional POA, invalid POA, direct transfer, 1-record & bare metadata/records receipts,
   // actor-only & anonymous receipts, single-bid open auction, and equal-amount/equal-time tie-breakers.
+  const ownerC = "poa1" + "c".repeat(32);
   const edgeState = {
     time: 1700005000,
     sequence: 0,
-    primaryNames: { [ownerA]: "alpha", [ownerB]: "" },
-    names: { alpha: { name: "alpha", activeId: dRoot } },
+    primaryNames: { [ownerA]: "alpha", [ownerB]: "", [ownerC]: "ghost" },
+    names: { alpha: { name: "alpha", activeId: dRoot }, ghost: { name: "ghost", activeId: null } },
     deeds: { [dRoot]: { id: dRoot, name: "alpha", owner: ownerA, parentId: null, retired: false } },
     auctions: {
       bad: null,
-      openNoHigh: { id: "an", name: "nohigh", status: "live", seller: ownerA, openAt: 1700004900, window: 500, quiet: 100, reserve: "50", sequence: 1 },
+      openNoHigh: { id: "an", name: "nohigh", status: "live", seller: ownerA, openAt: 0, window: 500, quiet: 100, reserve: "50", sequence: 1 },
       closedLive: { id: "ac", name: "expiredlive", status: "live", seller: ownerA, openAt: 1700000000, window: 100, quiet: 10, reserve: "50", sequence: 2 },
+      finalNoOpen: { id: "af0", name: "final0", status: "cancelled", seller: ownerC, openAt: 0, window: 100, quiet: 10, reserve: "50", sequence: 16 },
     },
     bids: {
       bad: null,
       orphan: { id: "bo", auctionId: "missing1234567890", payer: ownerB, amount: "10", status: "outbid", sequence: 3 },
+      noId: { auctionId: "missing1234567890", payer: ownerC, amount: "12", status: "outbid", sequence: 17 },
     },
     offers: {
       bad: null,
@@ -208,30 +211,47 @@ test("buildActivityFeed merges registry + escrow activity, filters, sorts, and e
       bareMeta: { intentId: "0".repeat(64), sequence: 8, time: 1700003000, status: "succeeded", signer: ownerA, result: { metadataVersion: 1 } },
       plainMain: { intentId: "1".repeat(63) + "a", sequence: 9, time: 1700003000, status: "succeeded", signer: ownerA, result: { primaryName: "alpha" } },
       generic: { intentId: "1".repeat(63) + "b", sequence: 10, time: 0, status: "succeeded", signer: "", result: {} },
+      treasuryNoOwner: { intentId: "1".repeat(63) + "c", sequence: 11, status: "succeeded", signer: ownerA, requestId: "treasury-inventory-2", result: { deedId: "missing-deed-1" } },
+      protocolNoOwner: { intentId: "1".repeat(63) + "d", sequence: 12, status: "succeeded", signer: ownerA, requestId: "protocol-domain-2", result: { deedId: "missing-deed-2" } },
+      regNoOwner: { intentId: "1".repeat(63) + "e", sequence: 13, status: "succeeded", signer: ownerA, result: { deedId: "missing-deed-3" } },
+      escrowHistSeller: { intentId: "1".repeat(63) + "f", sequence: 14, time: 1700003100, status: "succeeded", signer: ownerC, requestId: "plain-settle-1", result: { deedId: dRoot, seller: ownerB } },
+      escrowHistSigner: { intentId: "2".repeat(63) + "0", sequence: 15, time: 1700003200, status: "succeeded", signer: ownerB, requestId: "plain-settle-2", result: { deedId: dRoot } },
     },
   };
   const edgePayload = {
     state: edgeState,
-    history: [{ sequence: 6, name: "alpha", recordsCount: 1 }],
+    history: [
+      { sequence: 6, name: "alpha", recordsCount: 1 },
+      { sequence: 11, name: "fallback-name", time: 1700003050 },
+      { sequence: 14, action: "escrowSettle" },
+      { sequence: 15, action: "escrowSettle" },
+    ],
   };
   const edgeMarket = [
     null,
     { id: "m0", name: "" },
     { id: "m1", name: "frac", kind: "fixed", status: "OPEN", price: "12.5", seller: ownerA, createdAt: 1700004000000 },
-    { id: "m2", name: "badamt", kind: "fixed", status: "COMPLETE", price: "bad", seller: ownerA, closes: 1700004000000, high: { amount: "bad", payer: "" } },
-    { id: "m3", name: "onebid", kind: "auction", status: "OPEN", price: "12.500000", seller: ownerA, createdAt: 1700004000000, high: { amount: "12.500000", payer: ownerB }, history: [{ event: "bid", amount: "12.500000", at: 1700004000000, payer: ownerB }] },
-    { id: "m4", name: "wonnohist", kind: "auction", status: "COMPLETE", price: "100", seller: ownerA, closes: 1700004100000, high: { amount: "12.500000", payer: ownerB } },
+    { id: "m2", name: "badamt", kind: "fixed", status: "COMPLETE", price: "bad", seller: ownerA, createdAt: 1700004000000, high: { amount: "bad", payer: "" } },
+    { id: "m3", name: "onebid", kind: "auction", status: "OPEN", price: "12.500000", seller: ownerA, createdAt: 1700004000000, high: { amount: "12.500000", payer: "" }, history: [] },
+    { id: "m4", name: "wonnohist", kind: "auction", status: "COMPLETE", price: "100", seller: ownerA, createdAt: 1700004100000, high: { amount: "12.500000", payer: ownerB } },
+    { id: "m5", name: "openbidhist", kind: "auction", status: "OPEN", price: "15", seller: ownerA, createdAt: 1700004200000, high: { amount: "15", payer: ownerB }, history: [{ event: "bid", amount: "15", at: 1700004200000, payer: "" }] },
   ];
   const edgeFeed = buildActivityFeed(edgePayload, edgeMarket, { sort: "amount-desc", limit: 50, serverTimeMs: 1700005555000 });
   assert.equal(edgeFeed.serverTimeMs, 1700005555000);
   assert.equal(edgeFeed.items.find((x) => x.verb === "Transferred")?.recipient, ownerA);
+  assert.equal(edgeFeed.items.find((x) => x.verb === "Handover" && x.sequence === 14)?.actor, ownerB);
+  assert.equal(edgeFeed.items.find((x) => x.verb === "Handover" && x.sequence === 15)?.actor, ownerB);
+  assert.equal(edgeFeed.items.find((x) => x.sequence === 11)?.name, "fallback-name");
   assert.equal(edgeFeed.items.find((x) => x.detail === "1 record (v3)")?.verb, "Records updated");
   assert.equal(edgeFeed.items.find((x) => x.detail === "v4")?.verb, "Records updated");
   assert.equal(edgeFeed.items.find((x) => x.detail === "v1")?.verb, "Profile updated");
   assert.equal(edgeFeed.items.find((x) => x.verb === "Registry action")?.url, null);
   assert.equal(edgeFeed.items.find((x) => x.id === "escrow-listed:m1")?.amount, "12.5 POA");
   assert.equal(edgeFeed.items.find((x) => x.id === "escrow-sold:m2")?.amountPoa, null);
+  assert.equal(edgeFeed.items.find((x) => x.id === "escrow-started:m3")?.actor, ownerA);
+  assert.equal(edgeFeed.items.find((x) => x.id === "escrow-started:m5")?.actor, ownerB);
   assert.equal(edgeFeed.items.find((x) => x.id === "bid:bo")?.url, "https://poadomains.link/p/" + ownerB);
+  assert.equal(edgeFeed.items.find((x) => x.id === "bid:17")?.actorPrimary, null);
   const edgeAsc = buildActivityFeed(edgeState, edgeMarket, { sort: "amount-asc" });
   assert.ok(edgeAsc.items.length > 0);
   const edgeOld = buildActivityFeed(edgeState, edgeMarket, { sort: "oldest", q: "alpha" });
@@ -240,6 +260,8 @@ test("buildActivityFeed merges registry + escrow activity, filters, sorts, and e
   assert.equal(edgeEmpty.returned, 0);
   assert.equal(edgeEmpty.observedServerTime, null);
   assert.equal(edgeEmpty.nextPollUrl, "https://poadomains.link/v1/activity?sort=name-asc");
+  const edgeBare = buildActivityFeed(null, []);
+  assert.equal(edgeBare.nextPollUrl, "https://poadomains.link/v1/activity");
 });
 
 test("reference server serves GET/HEAD /v1/activity with CORS and fail-closed validation", async () => {
