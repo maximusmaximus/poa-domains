@@ -70,10 +70,10 @@ test('all UI modules load without booting a browser, and shared copy guards rema
   ui.details={roles:{buyer:'fixture-public-id'}};assert.equal(core.person('fixture-public-id'),'Demo buyer');assert.match(core.person('other-public-identity'),/…$/);
   const samplePoa='poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf';
   assert.equal(isPoaAddress(samplePoa),true);
-  assert.equal(isPoaAddress('poa1...piRf'),false);
+  assert.equal(isPoaAddress('poa1j...piRf'),false);
   assert.equal(isPoaAddress('other-public-identity'),false);
-  assert.equal(shortenPoaAddress(samplePoa),'poa1...piRf');
-  assert.equal(core.person(samplePoa),'poa1...piRf');
+  assert.equal(shortenPoaAddress(samplePoa),'poa1j...piRf');
+  assert.equal(core.person(samplePoa),'poa1j...piRf');
   ui.demo=true;assert.equal(core.endpointBase(),'http://127.0.0.1:8787');ui.demo=false;ui.base='https://poadomains.link';assert.equal(core.endpointBase(),ui.base);
  }finally{Object.assign(ui,previous);}
 });
@@ -757,7 +757,7 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   assert.equal(profLinksB[0].textContent, shortenPoaAddress(ownerB));
   const plainBox = makeNode('p');
   routerMod.ownerLink(plainBox, hiddenOwner);
-  assert.ok(collectText(plainBox).includes('poa1...1119'));
+  assert.ok(collectText(plainBox).includes('poa11...1119'));
   assert.equal(findAll(plainBox, (n) => n.classList?.contains('owner-primary-link')).length, 0);
   const hiddenLinks = findAll(plainBox, (n) => n.tagName === 'A' && n.classList?.contains('poa-addr-text'));
   assert.equal(hiddenLinks.length, 1);

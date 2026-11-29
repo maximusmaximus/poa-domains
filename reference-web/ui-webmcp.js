@@ -1,6 +1,6 @@
-import { ui } from "./ui-state.js?v=d433a0459c38";
-import { activeSubdomainOffer, registeredSubdomainsOf } from "./ui-core.js?v=d433a0459c38";
-import { addToCart } from "./ui-cart.js?v=d433a0459c38";
+import { ui } from "./ui-state.js?v=88801372a13a";
+import { activeSubdomainOffer, registeredSubdomainsOf } from "./ui-core.js?v=88801372a13a";
+import { addToCart } from "./ui-cart.js?v=88801372a13a";
 import {
   activePoaFixedListings,
   findOpenPoaAuctionByName,
@@ -12,7 +12,7 @@ import {
   poaShort,
   publicNameUnavailable,
   rootAuctionPolicy,
-} from "./shared.js?v=d433a0459c38";
+} from "./shared.js?v=88801372a13a";
 
 function nowMs() {
   return ui.escrowMarketServerTime || Date.now();

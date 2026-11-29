@@ -657,7 +657,7 @@ async function runAgentRoundtripVerification(
   const refund=page.locator("#balances .card").filter({has:page.getByRole("heading",{name:"Refund: 100000 registry units",exact:true})});
   assert.equal(await refund.count(),1);
   const carol=app.principals.carol!;
-  assert.ok((await refund.innerText()).includes(`${carol.slice(0,4)}...${carol.slice(-4)}`),"refund belongs to displaced payer");
+  assert.ok((await refund.innerText()).includes(`${carol.slice(0,5)}...${carol.slice(-4)}`),"refund belongs to displaced payer");
   assert.equal(await refund.locator(".poa-copy-btn").getAttribute("data-copy-address"),carol);
   assert.match(await refund.innerText(),/🌐 · v1/);
 }

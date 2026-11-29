@@ -27,7 +27,7 @@ for(const [name,launcher] of [['chromium',chromium],['firefox',firefox],['webkit
   await searchDomainLink.click();await expect(page.locator('#domainMain')).toBeVisible();
   assert.equal(await page.evaluate(()=>window.scrollY),0,'domain page should load scrolled to top');
   assert.ok(await page.locator('#domainHistory a[href="/d/nexus"]').count());await expect(page.locator('#domainHistory a[href="/d/receipt"]')).toHaveCount(0);await expect(page.locator('#domainHistory')).toContainText('Profile updated');await expect(page.locator('#domainHistory')).toContainText('Updated avatar, bio, POA (v2)');await expect(page.locator('#domainHistory')).toContainText('Subdomain minted');await expect(page.locator('#domainHistory a[href="/d/seed.nexus"]')).toHaveCount(1);
-  await expect(page.locator('#domainOwner .poa-addr-text')).toHaveText('poa1...1111');
+  await expect(page.locator('#domainOwner .poa-addr-text')).toHaveText('poa11...1111');
   await expect(page.locator('#domainOwner .poa-copy-btn')).toHaveAttribute('data-copy-address',owner);
   await page.evaluate(()=>{document.getElementById('domainHistory').style.marginTop='1000px';});
   const historyDomainLink=page.locator('#domainHistory a[href="/d/seed.nexus"]');
@@ -41,7 +41,7 @@ for(const [name,launcher] of [['chromium',chromium],['firefox',firefox],['webkit
   assert.ok(await page.evaluate(()=>window.scrollY)>200,'domain page should stay scrolled when clicking owner link');
   await ownerAddrLink.click();await expect(page.locator('#ownerMain')).toBeVisible();
   assert.equal(await page.evaluate(()=>window.scrollY),0,'owner page should load scrolled to top');
-  await expect(page.locator('#ownerPrincipal .poa-addr-text')).toHaveText('poa1...1111');
+  await expect(page.locator('#ownerPrincipal .poa-addr-text')).toHaveText('poa11...1111');
   await expect(page.locator('#ownerPrincipal .poa-copy-btn')).toHaveAttribute('data-copy-address',owner);
   await page.evaluate(()=>{document.getElementById('ownerMain').style.minHeight='1800px';});
   const footerDomainLink=page.locator('#footerCreditDomain a');
