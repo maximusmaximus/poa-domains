@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PoA domains</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=18802e272ac5" />
+    <link rel="stylesheet" href="/style.css?v=e4cc8c2f317e" />
   </head>
   <body>
     <a class="skip-link" href="#homeMain">⏭️ Skip to content</a>
@@ -45,7 +45,7 @@
         <span class="tab-icon" aria-hidden="true">🏷️</span><span id="liveAuctionsBadge" class="tab-live-badge" hidden aria-hidden="true">0</span><span class="tab-label">Auctions</span><span class="tab-dot" hidden></span><span class="visually-hidden tab-new-text" hidden>(new)</span><span id="liveAuctionsSr" class="visually-hidden"></span>
       </button>
       <button type="button" class="section-tab" role="tab" aria-selected="false" data-tab="market" id="tabMarket" aria-controls="marketSection" tabindex="-1">
-        <span class="tab-icon" aria-hidden="true">💰</span><span class="tab-label">Listed</span><span class="tab-dot" hidden></span><span class="visually-hidden tab-new-text" hidden>(new)</span>
+        <span class="tab-icon" aria-hidden="true">💰</span><span class="tab-label">Listings</span><span class="tab-dot" hidden></span><span class="visually-hidden tab-new-text" hidden>(new)</span>
       </button>
       <button type="button" class="section-tab" role="tab" aria-selected="false" data-tab="explore" id="tabExplore" aria-controls="explorerSection" tabindex="-1">
         <span class="tab-icon" aria-hidden="true">🧭</span><span class="tab-label">Explore</span><span class="tab-dot" hidden></span><span class="visually-hidden tab-new-text" hidden>(new)</span>
@@ -110,7 +110,7 @@
           <h4>Agent prompt</h4>
           <p id="cartRealityNote" data-info-description class="muted">🪙 Your agent pays in POA through POA checkout, only after your approval. Nothing is sent from this page.</p>
           <p id="cartHandoffMeta" data-info-description class="muted">🧾 Agent Cart Handoff v2 · not ready</p>
-          <pre id="cartPrompt" class="prompt-box" tabindex="0">Add names from Find, Auctions, or Listed to build a prompt.</pre>
+          <pre id="cartPrompt" class="prompt-box" tabindex="0">Add names from Find, Auctions, or Listings to build a prompt.</pre>
           <div class="button-row">
             <button id="copyCartPrompt" type="button" disabled>Copy prompt</button>
             <button id="downloadCartJSON" type="button" class="secondary" disabled>📥 Download JSON</button>
@@ -150,9 +150,45 @@
       </section>
 
       <section id="marketSection" data-section="market" role="tabpanel" aria-labelledby="tabMarket" tabindex="0" hidden>
-        <h2 class="visually-hidden">💰 Listed</h2>
-        <p data-info-description class="howto">Names for sale (minimum 100 POA for new listings). Open a name to buy or manage.</p>
-        <div id="marketplace" class="cards"></div>
+        <h2 class="visually-hidden">💰 Listings</h2>
+        <p data-info-description class="howto">Domains and subdomains listed for sale (minimum 100 POA for new listings). Filter, sort, and add to your cart.</p>
+        <div id="marketTabs" class="manage-tabs" role="tablist" aria-label="Listing types">
+          <button type="button" class="manage-tab is-active" role="tab" aria-selected="true" data-market-tab="domains" id="marketTabDomains" aria-controls="marketPanelDomains" tabindex="0">🌐 Domains</button>
+          <button type="button" class="manage-tab" role="tab" aria-selected="false" data-market-tab="subdomains" id="marketTabSubdomains" aria-controls="marketPanelSubdomains" tabindex="-1">🌿 Subdomains</button>
+        </div>
+        <div id="marketControls" class="market-controls">
+          <div class="sub-bar">
+            <span class="input-clear-wrap">
+              <input id="marketFilterInput" type="text" autocomplete="off" placeholder="Filter by name or seller…" aria-label="Filter listings by name or seller" />
+              <button type="button" id="marketFilterClear" class="field-clear-btn" aria-label="Clear listing filter" title="Clear" hidden>✕</button>
+            </span>
+            <select id="marketPriceFilter" aria-label="Filter listings by price">
+              <option value="all">💰 Any price</option>
+              <option value="under-500">Under 500 POA</option>
+              <option value="500-2000">500 – 2,000 POA</option>
+              <option value="2000-plus">2,000+ POA</option>
+            </select>
+            <select id="marketSort" aria-label="Sort listings">
+              <option value="price-asc">⬆️ Price: Low–High</option>
+              <option value="price-desc">⬇️ Price: High–Low</option>
+              <option value="newest">🕐 Newest first</option>
+              <option value="name-asc">🔤 Name: A–Z</option>
+              <option value="name-desc">🔤 Name: Z–A</option>
+              <option value="length-asc">⚡ Shortest first</option>
+            </select>
+          </div>
+          <div id="marketCategoryFilters" class="actions-filters" role="group" aria-label="Filter listings by category"></div>
+          <div class="explore-panel-head">
+            <span id="marketCount" class="muted" role="status" aria-live="polite"></span>
+            <button type="button" id="marketResetFilters" class="secondary small" hidden>↺ Reset filters</button>
+          </div>
+        </div>
+        <div id="marketPanelDomains" class="market-panel" data-market-panel="domains" role="tabpanel" aria-labelledby="marketTabDomains">
+          <div id="marketplace" class="cards"></div>
+        </div>
+        <div id="marketPanelSubdomains" class="market-panel" data-market-panel="subdomains" role="tabpanel" aria-labelledby="marketTabSubdomains" hidden>
+          <div id="marketplaceSubdomains" class="cards"></div>
+        </div>
       </section>
 
       <section id="explorerSection" data-section="explore" role="tabpanel" aria-labelledby="tabExplore" tabindex="0" hidden>
@@ -546,6 +582,6 @@
       </details>
     </div>
 
-    <script type="module" src="/app.js?v=9a349a0ad714"></script>
+    <script type="module" src="/app.js?v=84993053cabc"></script>
   </body>
 </html>
