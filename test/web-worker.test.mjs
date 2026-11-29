@@ -172,7 +172,8 @@ test("poadomains-web enforces host allowlist, URL bounds, HTTP method guards, an
 test("poadomains-web config, deploy script and workflow enforce stateless invariants and live smoke verification", async () => {
   const cfg = parseConfig(readFileSync("wrangler.web.jsonc", "utf8"));
   assert.equal(validateWebConfig(cfg).name, WEB_WORKER);
-  assert.equal(validateWebConfig({ ...cfg, routes: [{ pattern: "poadomains.link", custom_domain: true }] }).name, WEB_WORKER);
+  assert.deepEqual(cfg.routes, [{ pattern: "poadomains.link", custom_domain: true }]);
+  assert.equal(validateWebConfig({ ...cfg, routes: undefined }).name, WEB_WORKER);
   for (const bad of [
     { name: "wrong" },
     { durable_objects: { bindings: [{ name: "REGISTRY", class_name: "PoaRegistry" }] } },
@@ -265,6 +266,6 @@ test("poadomains-web config, deploy script and workflow enforce stateless invari
     run: (_exe, args) => { calls.push(args); return { status: 0 }; },
   });
   assert.equal(live.dryRun, false);
-  assert.equal(live.checks.length, 1);
+  assert.equal(live.checks.length, 2);
   assert.equal(calls.length, 2);
 });
