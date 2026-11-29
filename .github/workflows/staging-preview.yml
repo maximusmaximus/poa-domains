@@ -1,0 +1,83 @@
+name: worker-staging-preview
+
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry-run only (bundle & validate staging Worker without deploying)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-staging-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  staging-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Offline staging Worker dry-run (strictly escrow-OFF, no credentials)
+        run: npm run cf:staging:dry-run
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+
+  deploy-staging-branch:
+    needs: staging-dry-run
+    # Deploy any branch to poadomains-staging when dedicated CLOUDFLARE_STAGING_API_TOKEN is configured.
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run != true && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: worker-staging-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Deploy and smoke-check isolated poadomains-staging Worker
+        run: node scripts/staging-deploy.mjs --deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_API_TOKEN }}
+
+  deploy-staging-main:
+    needs: staging-dry-run
+    # Deploy main to poadomains-staging via production environment token (escrow strictly OFF; no production routes/R2).
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run != true && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: worker-staging-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Deploy and smoke-check isolated poadomains-staging Worker from main
+        run: node scripts/staging-deploy.mjs --deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}

@@ -132,7 +132,7 @@ test("actual runner dry-run needs no credentials/network; approved deployment dr
 
 test("workflow is credential-free on PRs; main deploy is disarmed, current-CI gated and environment reviewed", () => {
   const w = parse(readFileSync(".github/workflows/deploy-worker.yml", "utf8"));
-  assert.ok("pull_request" in w.on); assert.equal(w.on.push, undefined);
+  assert.ok("pull_request" in w.on); assert.ok("merge_group" in w.on); assert.equal(w.on.push, undefined);
   assert.deepEqual(w.on.workflow_run.workflows, ["native-and-reference-checks"]);
   assert.deepEqual(w.on.workflow_run.branches, ["main"]);
   assert.equal(w.permissions.contents, "read"); assert.equal(w.jobs.deploy.environment, "production");
@@ -553,4 +553,73 @@ test("emergency rollback workflow and script enforce production gate, escrow pol
 
   // Wrangler failure fails closed
   await assert.rejects(runRollback({ dryRun: false, env: rbEnv, fetchImpl: rbProvider().fetchImpl, run: () => ({ status: 1 }) }), /WRANGLER_ROLLBACK_FAILED/);
+});
+
+test("staging Worker config, deploy script and workflow stay isolated and strictly escrow-OFF", async () => {
+  const { STAGING_WORKER, STAGING_URL, validateStagingConfig, stagingWranglerArgs, smokeCheckStaging, runStagingDeploy } =
+    await import("../scripts/staging-deploy.mjs");
+  const stagingCfg = parseConfig(readFileSync("wrangler.staging.jsonc", "utf8"));
+  assert.equal(validateStagingConfig(stagingCfg).name, STAGING_WORKER);
+  for (const bad of [
+    { name: WORKER },
+    { routes: [{ pattern: "poadomains.link", custom_domain: true }] },
+    { r2_buckets: [{ binding: "BACKUPS", bucket_name: "poadomains-registry-backups" }] },
+    { triggers: { crons: ["47 8 * * *"] } },
+    { vars: { ...stagingCfg.vars, POA_ESCROW_ENABLED: "true" } },
+    { vars: { ...stagingCfg.vars, POA_ESCROW_SUBNAMES: "approved-v1" } },
+  ]) {
+    assert.throws(() => validateStagingConfig({ ...stagingCfg, ...bad }));
+  }
+
+  const dryArgs = stagingWranglerArgs("wrangler.staging.jsonc", true);
+  assert.ok(dryArgs.includes("--dry-run") && dryArgs.includes("--strict"));
+  assert.ok(!stagingWranglerArgs("wrangler.staging.jsonc", false).includes("--dry-run"));
+
+  const w = parse(readFileSync(".github/workflows/staging-preview.yml", "utf8"));
+  assert.ok("pull_request" in w.on && "merge_group" in w.on && "workflow_dispatch" in w.on);
+  assert.ok(!JSON.stringify(w.jobs["staging-dry-run"]).includes("secrets."));
+  assert.equal(w.jobs["deploy-staging-main"].environment, "production");
+  assert.match(w.jobs["deploy-staging-main"].if, /refs\/heads\/main/);
+  assert.ok(!JSON.stringify(w).includes("POA_ESCROW_KEY"));
+
+  const okFetch = async (url) => {
+    if (url.endsWith("/healthz")) return { ok: true, status: 200, json: async () => ({ status: "ok", processAlive: true, sequence: 15 }) };
+    if (url.endsWith("/v1/state")) return { ok: true, status: 200, json: async () => ({ state: {}, stateHash: "abc123" }) };
+    if (url.endsWith("/v1/escrow/capabilities")) return { ok: true, status: 200, json: async () => ({ enabled: false }) };
+    if (url.endsWith("/")) return { ok: true, status: 200, text: async () => "<title>PoA domains</title>" };
+    throw Error("unexpected " + url);
+  };
+  const smoke = await smokeCheckStaging(STAGING_URL, okFetch, 0, 2);
+  assert.deepEqual(smoke, { ok: true, url: STAGING_URL, sequence: 15, stateHash: "abc123", escrowEnabled: false });
+
+  await assert.rejects(smokeCheckStaging(STAGING_URL, async (u) => u.endsWith("/v1/escrow/capabilities")
+    ? { ok: true, status: 200, json: async () => ({ enabled: true }) }
+    : okFetch(u), 0, 1), /STAGING_ESCROW_MUST_BE_DISABLED/);
+
+  const calls = [];
+  const dryRes = await runStagingDeploy({
+    dryRun: true,
+    env: { POA_ESCROW_KEY: "must-strip", GITHUB_TOKEN: "must-strip" },
+    fetchImpl: async () => assert.fail("offline"),
+    run: (_exe, args, opts) => {
+      assert.equal(opts.env.POA_ESCROW_KEY, undefined);
+      assert.equal(opts.env.GITHUB_TOKEN, undefined);
+      calls.push(args);
+      return { status: 0 };
+    },
+  });
+  assert.equal(dryRes.dryRun, true);
+  assert.equal(calls.length, 1);
+
+  await assert.rejects(runStagingDeploy({ dryRun: false, env: {}, run: () => ({ status: 0 }) }), /MISSING_CLOUDFLARE_API_TOKEN/);
+
+  calls.length = 0;
+  const liveRes = await runStagingDeploy({
+    dryRun: false,
+    env: { CLOUDFLARE_API_TOKEN: "tok", STAGING_SMOKE_DELAY_MS: "0" },
+    fetchImpl: okFetch,
+    run: (_exe, args) => { calls.push(args); return { status: 0 }; },
+  });
+  assert.equal(liveRes.ok, true);
+  assert.equal(calls.length, 2);
 });

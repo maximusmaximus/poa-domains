@@ -2,6 +2,7 @@ name: worker-gated-production
 
 on:
   pull_request:
+  merge_group:
   workflow_run:
     workflows: [native-and-reference-checks]
     types: [completed]
@@ -12,11 +13,11 @@ permissions:
 
 concurrency:
   group: worker-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
 
 jobs:
   dry-run:
-    if: github.event_name == 'pull_request' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
