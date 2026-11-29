@@ -8,9 +8,6 @@
     "nodejs_compat"
   ],
   "workers_dev": true,
-  "routes": [
-    { "pattern": "poadomains.link", "custom_domain": true }
-  ],
   "assets": {
     "directory": "./reference-web",
     "binding": "ASSETS",
