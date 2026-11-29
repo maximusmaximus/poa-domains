@@ -1668,3 +1668,109 @@ test('dot-subdomain search preview dynamically ranks open subdomain offers, pric
   ui.reservedSet = prevRes;
  }
 });
+
+test('transient 502/503/504/network retry and gentle live-update revision check + toast work cleanly', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const { fetchRetry, extractUiRevision, currentUiRevision, checkUiUpdate } = await import(`../reference-web/ui-core.js?v=${revision}`);
+ const { showUiUpdateToast } = await import(`../reference-web/ui-poll.js?v=${revision}`);
+
+ let calls = 0;
+ const r503 = await fetchRetry('https://poadomains.link/v1/state', {
+  retryDelayMs: 0,
+  fetchImpl: async () => (++calls === 1 ? { ok: false, status: 503 } : { ok: true, status: 200 }),
+ });
+ assert.equal(calls, 2);
+ assert.equal(r503.status, 200);
+
+ calls = 0;
+ const rNet = await fetchRetry('https://poadomains.link/v1/state', {
+  retryDelayMs: 0,
+  fetchImpl: async () => { if (++calls === 1) throw new TypeError('connection reset'); return { ok: true, status: 200 }; },
+ });
+ assert.equal(calls, 2);
+ assert.equal(rNet.status, 200);
+
+ calls = 0;
+ const r500 = await fetchRetry('https://poadomains.link/v1/state', {
+  retryDelayMs: 0,
+  fetchImpl: async () => (++calls, { ok: false, status: 500 }),
+ });
+ assert.equal(calls, 1);
+ assert.equal(r500.status, 500);
+
+ calls = 0;
+ const abortErr = Object.assign(new Error('timeout'), { name: 'AbortError' });
+ await assert.rejects(fetchRetry('https://poadomains.link/v1/state', {
+  retryDelayMs: 0,
+  fetchImpl: async () => { calls++; throw abortErr; },
+ }), /timeout/);
+ assert.equal(calls, 1);
+
+ const revOld = extractUiRevision('<link href="/style.css?v=111111111111"><script src="/app.js?v=aaaaaaaaaaaa"></script>');
+ const revNew = extractUiRevision('<link href="/style.css?v=222222222222"><script src="/app.js?v=bbbbbbbbbbbb"></script>');
+ assert.equal(revOld, 'aaaaaaaaaaaa:111111111111');
+ assert.equal(extractUiRevision('<html>no stamps</html>'), '');
+ assert.equal(currentUiRevision({
+  querySelector: (sel) => ({ getAttribute: () => sel.includes('script') ? '/app.js?v=aaaaaaaaaaaa' : '/style.css?v=111111111111' }),
+ }), revOld);
+ assert.equal(currentUiRevision(null), '');
+
+ assert.equal(await checkUiUpdate({ base: 'https://poadomains.link', currentRev: '', fetchImpl: async () => assert.fail('no call') }), null);
+ assert.equal(await checkUiUpdate({
+  base: 'https://poadomains.link',
+  currentRev: revOld,
+  fetchImpl: async () => ({ ok: true, text: async () => '<link href="/style.css?v=111111111111"><script src="/app.js?v=aaaaaaaaaaaa"></script>' }),
+ }), null);
+ assert.equal(await checkUiUpdate({
+  base: 'https://poadomains.link',
+  currentRev: revOld,
+  fetchImpl: async () => ({ ok: true, text: async () => '<link href="/style.css?v=222222222222"><script src="/app.js?v=bbbbbbbbbbbb"></script>' }),
+ }), revNew);
+ assert.equal(await checkUiUpdate({
+  base: 'https://poadomains.link',
+  currentRev: revOld,
+  fetchImpl: async () => ({ ok: false, status: 503 }),
+ }), null);
+ assert.equal(await checkUiUpdate({
+  base: 'https://poadomains.link',
+  currentRev: revOld,
+  fetchImpl: async () => { throw new Error('offline'); },
+ }), null);
+
+ const prevDoc = globalThis.document;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ try {
+  const byId = new Map();
+  let reloaded = false;
+  const mkNode = (tag) => {
+   const listeners = new Map(), attrs = new Map();
+   const n = {
+    tagName: tag.toUpperCase(), textContent: '', className: '', hidden: false, children: [],
+    set id(v) { this._id = v; byId.set(v, this); },
+    get id() { return this._id || ''; },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    addEventListener: (t, fn) => listeners.set(t, fn),
+    click: () => listeners.get('click')?.(),
+    append: (...kids) => n.children.push(...kids),
+   };
+   return n;
+  };
+  const body = mkNode('body');
+  globalThis.document = { body, getElementById: (id) => byId.get(id) ?? null, createElement: (t) => mkNode(t) };
+  Object.defineProperty(globalThis, 'location', { value: { reload: () => { reloaded = true; } }, configurable: true });
+  showUiUpdateToast(revNew);
+  const toast = byId.get('uiUpdateToast');
+  assert.ok(toast);
+  assert.equal(toast.hidden, false);
+  const [msg, refreshBtn, dismissBtn] = toast.children;
+  assert.match(msg.textContent, /Site updated/);
+  dismissBtn.click();
+  assert.equal(toast.hidden, true);
+  refreshBtn.click();
+  assert.equal(reloaded, true);
+ } finally {
+  globalThis.document = prevDoc;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+ }
+});

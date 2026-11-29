@@ -79,6 +79,7 @@ jobs:
         suite:
           - browser-smoke
           - browser-e2e
+          - browser-e2e-cart
           - browser-escrow
           - browser-a11y
     steps:
