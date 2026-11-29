@@ -6,7 +6,7 @@ import { ownershipKey } from "../src/emoji-ownership.js";
 import { normalizeName } from "../src/names.js";
 import { need } from "../src/core.js";
 import { State, TitleStore } from "./escrow.js";
-import { poaNewNamePriceMicros } from "../src/new-name-prices.js";
+import { POA_MIN_LISTING_PRICE, poaNewNamePriceMicros } from "../src/new-name-prices.js";
 
 /** Standard POA auction window & anti-sniping quiet period (3 hours); premium stays 24 hours. */
 export const STANDARD_POA_AUCTION_MS = 10800000;
@@ -192,7 +192,7 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
         need(!Object.values(s.offers).some(o => o.parentId === d.id && !o.cancelled && o.uses < o.maxUses), "ESCROW_ENCUMBERED_TITLE");
         const premium = normalizeName(name, e.normalizationMode).tier === "premium";
         const dur = premium ? PREMIUM_POA_AUCTION_MS : STANDARD_POA_AUCTION_MS;
-        return { reserve: "0.000001", window: dur, quiet: dur, deedId: d.id, ownerVersion: d.ownerVersion };
+        return { reserve: POA_MIN_LISTING_PRICE, window: dur, quiet: dur, deedId: d.id, ownerVersion: d.ownerVersion };
       },
       validate: (packet: Packet, name, seller, buyer) => {
         need(packet.body.action === "transfer" && packet.body.signer === seller && packet.body.params.name === name &&
@@ -232,7 +232,7 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
         const s = e.snapshot(), d = s.deeds[s.names[parent]?.activeId ?? ""];
         need(d && d.owner === seller && !d.parentId && !d.lock && d.rights.kind === "permanent" && !d.retired, "ESCROW_TITLE");
         need(normalizeName(parent, e.normalizationMode).labels.length === 1, "ESCROW_TITLE");
-        return { parentDeedId: d.id, ownerVersion: d.ownerVersion };
+        return { parentDeedId: d.id, ownerVersion: d.ownerVersion, minPrice: POA_MIN_LISTING_PRICE };
       },
       validateSub: (packet: Packet, name, buyer, price, listing) => {
         const b = packet.body, q = b.params as Record<string, unknown>;

@@ -11,7 +11,7 @@ import { CHAIN, WorkerSecretSigner, verifyCommand, digest } from "./escrow-codec
 import { PoaHttpNetwork, MAINNET_ENGINE_SHA256, MAINNET_PARAMS_SHA256, PILOT_PER_TX, PILOT_DAILY, type CoveredTxCache } from "./escrow-network.js";
 import { nativePrincipal } from "../src/auth.js";
 import { mainnetConfig, Config } from "../src/config.js";
-import { POA_NEW_NAME_PRICE_RULE, POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
+import { POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICE_RULE, POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
 import { Engine } from "../src/engine.js";
 import { Fault, exact, need, parseJSON } from "../src/core.js";
 import { capabilities } from "../src/interface.js";
@@ -45,8 +45,8 @@ export type { RegistryCall, RegistryReply } from "../src/registry-routes.js";
 
 /** POA new-name checkout (primary issuance via escrow). */
 export const NEW_NAME_PRICE_RULE=POA_NEW_NAME_PRICE_RULE;
-export function subnameSales(env:{POA_ESCROW_SUBNAMES?:string}):{status:"on"|"off";rule:string}{
-  return {status:String(env.POA_ESCROW_SUBNAMES)==="approved-v1"?"on":"off",rule:"Parent holders set one fixed POA price for new subnames; buyers pay through POA checkout; holder proceeds are paid out from escrow"};
+export function subnameSales(env:{POA_ESCROW_SUBNAMES?:string}):{status:"on"|"off";minPrice:string;rule:string}{
+  return {status:String(env.POA_ESCROW_SUBNAMES)==="approved-v1"?"on":"off",minPrice:POA_MIN_LISTING_PRICE,rule:"Parent holders set one fixed POA price (minimum 100 POA) for new subnames; buyers pay through POA checkout; holder proceeds are paid out from escrow"};
 }
 export function newNameCheckout(env:{POA_ESCROW_NEW_NAMES?:string}):{status:"on"|"off";priceRule:string;prices:typeof POA_NEW_NAME_PRICES}{
   return {status:String(env.POA_ESCROW_NEW_NAMES)==="approved-v1"?"on":"off",priceRule:NEW_NAME_PRICE_RULE,prices:POA_NEW_NAME_PRICES};
@@ -492,7 +492,7 @@ export class PoaRegistry extends DurableObject<Env> {
         holdReason:s.halt??(s.paused?"POA payments paused":!configured?"POA payments held for operator setup":!capacity.admissionOpen?"POA checkout temporarily at capacity; withdrawals remain open":freshness.reason),
         instantSettlement:escrow.instantSettlement(),
         capacity,
-        address:escrow.policy.wallet,limits:{perTransaction:escrow.policy.perTx,daily:escrow.policy.daily},newNameCheckout:newNameCheckout(this.env),subnameSales:subnameSales(this.env),freshness,serverTime:Date.now(),registryId:this.engine.registryId};
+        address:escrow.policy.wallet,minListingPrice:POA_MIN_LISTING_PRICE,limits:{perTransaction:escrow.policy.perTx,daily:escrow.policy.daily},newNameCheckout:newNameCheckout(this.env),subnameSales:subnameSales(this.env),freshness,serverTime:Date.now(),registryId:this.engine.registryId};
     }
     if(path==="intent")return escrow.depositView(query.id!,query.txid);
     if(path==="market"||path==="domain"){

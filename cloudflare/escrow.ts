@@ -51,7 +51,7 @@ export interface TitleStore {
   validateIssue?(packet: Packet, name: string, buyer: string, price: string): void;
   issue?(packet: Packet): void;
   /** POA subname sales (optional; absent => OFF). The seller must hold the permanent, unlocked root. */
-  subTerms?(parent: string, seller: string): { parentDeedId: string; ownerVersion: number };
+  subTerms?(parent: string, seller: string): { parentDeedId: string; ownerVersion: number; minPrice?: string };
   validateSub?(packet: Packet, name: string, buyer: string, price: string, listing: SubListing): void;
   issueSub?(packet: Packet): void;
 }
@@ -1481,6 +1481,7 @@ export class Escrow {
           need(this.subnames()&&this.titles.subTerms&&this.titles.validateSub&&this.titles.issueSub,"ESCROW_SUBNAMES_OFF");
           need(w.retained<w.admissionLimit,"ESCROW_JOURNAL_CAPACITY");
           exact(p,["parent","price"]);const parent=text(p.parent,256),t=this.titles.subTerms!(parent,c.actor);
+          if(t.minPrice)need(micros(p.price)>=micros(t.minPrice),"ESCROW_RESERVE");
           need(!Object.values(s.auctions).some(a=>a.name===parent&&(a.status==="OPEN"||a.status==="SETTLING")),"ESCROW_TITLE_RESERVED");
           const listings=(s.subListings??={});
           need(!Object.values(listings).some(l=>l.parent===parent&&l.status==="OPEN"),"ESCROW_SUB_LISTED");

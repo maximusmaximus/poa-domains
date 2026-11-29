@@ -539,7 +539,7 @@ export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: 
     {
       name: "submit_escrow_command",
       description:
-        "Submit one locally signed POA escrow command { command, signature } (view, intent, detect, open, list, bid, buy, cancel, expire, withdraw, issue, list-sub, buy-sub, cancel-sub, plus legacy settle/repair-title). Fixed-price buy and closed won auctions settle automatically (zero seller handover step: escrow pays seller+fee on-chain to finality and commits title transfer automatically). Never accepts private keys; outbid POA credits back immediately to available escrow balance for instant re-bidding or withdrawal back only to the original wallet.",
+        "Submit one locally signed POA escrow command { command, signature } (view, intent, detect, open, list, bid, buy, cancel, expire, withdraw, issue, list-sub, buy-sub, cancel-sub, plus legacy settle/repair-title). New sales (list), auctions (open), and subdomain listings (list-sub) require a minimum of 100.000000 POA. Fixed-price buy and closed won auctions settle automatically (zero seller handover step: escrow pays seller+fee on-chain to finality and commits title transfer automatically). Never accepts private keys; outbid POA credits back immediately to available escrow balance for instant re-bidding or withdrawal back only to the original wallet.",
       inputSchema: ESCROW_COMMAND_SCHEMA,
       outputSchema: output(
         {

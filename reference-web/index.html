@@ -20,7 +20,7 @@
       <div class="status-network"><span id="networkStatusIcon" class="network-status-icon" aria-hidden="true">⚪</span><span id="networkStatusText" class="network-status-text" role="status" aria-live="polite">Checking PoA network…</span></div>
               <p id="mode" data-info-description>⏳ Loading registry data…</p>
     <p id="networkStatusDetail" data-info-description class="muted">Checking PoA network…</p>
-    <p id="registryUnitsNotice" data-info-description class="muted">💡 Everything is priced and paid in POA 🪙. New names: 100 POA (common) or 1000 POA (premium). Buy, bid, sell and get refunds through POA checkout; its live status is checked before any payment. Some stored names stay reserved even when hidden from public lists.</p>
+    <p id="registryUnitsNotice" data-info-description class="muted">💡 Everything is priced and paid in POA 🪙. New names: 100 POA (common) or 1000 POA (premium). Minimum 100 POA to sell or auction a domain or subdomain. Buy, bid, sell and get refunds through POA checkout; its live status is checked before any payment. Some stored names stay reserved even when hidden from public lists.</p>
         <p id="registryLoading" data-info-description role="status">⏳ Loading registry data… You can use the tabs and type a search now.</p>
         <p id="registryAge" data-info-description title="Registry data only. POA payments refresh separately.">Registry data not loaded yet · POA payments refresh separately.</p>
         <div id="registryError" role="alert" hidden><span id="registryErrorText"></span> <button id="registryRetry" type="button" class="secondary small">🔄 Refresh</button></div>
@@ -131,7 +131,7 @@
 
       <section id="auctionsSection" data-section="auctions" role="tabpanel" aria-labelledby="tabAuctions" tabindex="0" hidden>
         <h2 class="visually-hidden">🏷️ Auctions</h2>
-        <p data-info-description class="howto">🗂️ Past · Current · Upcoming. ⏱️ Queued inventory auctions start their 3h timer when the first bid is placed. 📜 Tap a name for history.</p>
+        <p data-info-description class="howto">🗂️ Past · Current · Upcoming. ⏱️ Queued inventory auctions start their 3h timer when the first bid is placed; user auctions require a 100 POA minimum reserve. 📜 Tap a name for history.</p>
         <p id="auctionsStartNote" class="escrow-balance-note" role="note">⏱️ An auction starts with the first bid.</p>
         <div id="auctionsBidderBar" class="auctions-bidder-bar" hidden>
           <label for="auctionsBidderInput">👤 Track your bids</label>
@@ -151,7 +151,7 @@
 
       <section id="marketSection" data-section="market" role="tabpanel" aria-labelledby="tabMarket" tabindex="0" hidden>
         <h2 class="visually-hidden">💰 Listed</h2>
-        <p data-info-description class="howto">Names for sale. Open a name to buy or manage.</p>
+        <p data-info-description class="howto">Names for sale (minimum 100 POA for new listings). Open a name to buy or manage.</p>
         <div id="marketplace" class="cards"></div>
       </section>
 
@@ -332,8 +332,8 @@
         <div id="domainSubdomains" class="card domain-subdomains" hidden></div>
         <div id="domainActions" class="button-row"></div>
         <div id="domainOwnerTools" class="owner-tools" hidden>
-          <div id="poaSellTools" hidden><h3>🏷️ Sell or auction</h3><p data-info-description class="howto">🪙 List or auction your name in 🪙 My POA. ⏸️ Listing or auctioning pauses profile fields and drops them on transfer (archived on this page). 🤖 Your agent signs; nothing submits here.</p><div id="poaSellActions" class="button-row"><button type="button" id="poaSellBtn">🏷️ Sell</button><button type="button" id="poaAuctionBtn" class="secondary">🔨 Auction</button></div>
-          <div id="poaSubnameTools"><h3>🧩 Sell subnames</h3><p data-info-description class="howto">🏷️ Set one POA price for new subnames like shop.yourname. 🪙 Buyers pay with POA checkout and your share is paid out to you from escrow. 🤖 Your agent signs; nothing submits here.</p><label>Subname price (POA) <input id="subnamePriceInput" inputmode="decimal" placeholder="10" aria-label="Subname price" /></label><button type="button" id="poaSubnameBtn">🧩 Copy agent request</button><pre id="subnamePromptBox" class="prompt-box" hidden></pre><p id="subnamePromptStatus" class="muted" role="status"></p></div></div>
+          <div id="poaSellTools" hidden><h3>🏷️ Sell or auction</h3><p data-info-description class="howto">🪙 List or auction your name in 🪙 My POA (minimum 100 POA). ⏸️ Listing or auctioning pauses profile fields and drops them on transfer (archived on this page). 🤖 Your agent signs; nothing submits here.</p><div id="poaSellActions" class="button-row"><button type="button" id="poaSellBtn">🏷️ Sell</button><button type="button" id="poaAuctionBtn" class="secondary">🔨 Auction</button></div>
+          <div id="poaSubnameTools"><h3>🧩 Sell subnames</h3><p data-info-description class="howto">🏷️ Set one POA price (minimum 100 POA) for new subnames like shop.yourname. 🪙 Buyers pay with POA checkout and your share is paid out to you from escrow. 🤖 Your agent signs; nothing submits here.</p><div id="poaSubnamePriceRow" class="field-label-row"><label for="subnamePriceInput">Subname price (POA)</label></div><input id="subnamePriceInput" inputmode="decimal" placeholder="100" aria-label="Subname price" /><button type="button" id="poaSubnameBtn">🧩 Copy agent request</button><pre id="subnamePromptBox" class="prompt-box" hidden></pre><p id="subnamePromptStatus" class="muted" role="status"></p></div></div>
           <div id="unitSellTools">
           <h3>💰 Sell</h3>
           <p data-info-description class="howto">🏷️ Owners list, change price, or unlist. ⏸️ Listing pauses profile fields and drops them on transfer (archived on this page). 🤖 Copy a prompt for your agent — nothing submits here.</p>
@@ -546,6 +546,6 @@
       </details>
     </div>
 
-    <script type="module" src="/app.js?v=6dff08c9c765"></script>
+    <script type="module" src="/app.js?v=9a349a0ad714"></script>
   </body>
 </html>

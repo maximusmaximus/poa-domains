@@ -196,7 +196,7 @@ It needs fresh network reads, so it only works after the repin.
 ## POA subname sales switch
 
 `POA_ESCROW_SUBNAMES` is off unless the production environment variable is set to `approved-v1`
-(the committed Wrangler default stays `false` and is never sent). Subname sales use the existing escrow
+(the committed Wrangler default stays `false` and is never sent). Subname sales enforce the `100.000000 POA` minimum listing price (`POA_MIN_LISTING_PRICE`) and use the existing escrow
 fee (`feeBps`). When the variable is set, the next gated deploy writes only that binding and post-checks
 it. A live binding without the matching environment value is refused before any deploy; turning it off
 again is a separate reviewed change.
