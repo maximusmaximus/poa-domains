@@ -1,0 +1,66 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "poadomains-web",
+  "account_id": "b1c96174cb665cac086ca06434ded1f2",
+  "main": "cloudflare/web-worker.ts",
+  "compatibility_date": "2026-11-08",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./reference-web",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/terms",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/auth.md",
+      "/healthz",
+      "/v1/*",
+      "/d/*",
+      "/p/*",
+      "/mcp",
+      "/.well-known/*",
+      "/llms.txt"
+    ]
+  },
+  "services": [
+    {
+      "binding": "REGISTRY_API",
+      "service": "poadomains-registry"
+    }
+  ],
+  "alias": {
+    "#poa-unicode-data": "./cloudflare/unicode-data.ts"
+  },
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.txt"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "vars": {
+    "PUBLIC_EXPLORER_URL": "https://poadomains.link",
+    "BACKEND_HOST": "poadomains-registry.maxinfeld-artshow.workers.dev",
+    "WEB_HOST": "poadomains-web.maxinfeld-artshow.workers.dev"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1.0
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  },
+  "build": {
+    "command": "npm run cf:prepare"
+  }
+}

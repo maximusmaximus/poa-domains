@@ -16,7 +16,7 @@ import { Engine } from "../src/engine.js";
 import { Fault, exact, need, parseJSON } from "../src/core.js";
 import { capabilities } from "../src/interface.js";
 import { normalizeName } from "../src/names.js";
-import { provisionProtocolDomains, type ProvisionedProtocolDomain } from "../src/protocol-domains.js";
+import { PUBLIC_PROTOCOL_DOMAIN_NAMES, provisionProtocolDomains, type ProvisionedProtocolDomain } from "../src/protocol-domains.js";
 import { buildTreasuryAutoHandover, provisionTreasuryAuctionDomains, treasuryAuctionReservePoa, TREASURY_CRYPTO_AI_AUCTION_NAMES } from "../src/treasury-auctions.js";
 import { BootableSystemClock, seedRegistry } from "../src/seed.js";
 import { clearSQLiteSnapshot, SQLiteJournal } from "./sqlite-journal.js";
@@ -314,41 +314,60 @@ export class PoaRegistry extends DurableObject<Env> {
         this.engine.registryId === AUDITED_REGISTRY &&
         (!this.env.REGISTRY || this.ctx.id.equals(this.env.REGISTRY.idFromName(SINGLETON)));
       if (isLiveSingleton && escrowAddress) {
-        const treasuryKey = createPrivateKey(b.keys.treasury!);
-        const provisioned = provisionProtocolDomains(
-          this.engine,
-          clock,
-          treasuryKey,
+        const escrowOn = String(this.env.POA_ESCROW_ENABLED) === "true";
+        const provisionSignature = digest([
+          "provision-v1",
           escrowAddress,
-        );
-        if (provisioned.length) {
-          this.pendingProtocolBackups.push(...provisioned);
-        }
-        const mintedInventory = provisionTreasuryAuctionDomains(
-          this.engine,
-          clock,
-          treasuryKey,
-        );
-        if (mintedInventory.length) {
-          console.log(JSON.stringify({ event: "treasury-inventory-provisioned", count: mintedInventory.length }));
-        }
-        if (String(this.env.POA_ESCROW_ENABLED) === "true") {
-          try {
-            const specs = TREASURY_CRYPTO_AI_AUCTION_NAMES.map((name) => ({
-              name,
-              reserve: treasuryAuctionReservePoa(name),
-            }));
-            const opened = [
-              ...this.escrow().seedInventoryAuctions(this.engine.config.treasury, specs),
-              // Idempotently re-open any Treasury catalog name whose v1 auction expired while still Treasury-owned.
-              ...this.escrow().seedInventoryAuctions(this.engine.config.treasury, specs, "treasury-inventory-auction-v2"),
-            ];
-            if (opened.length) {
-              console.log(JSON.stringify({ event: "treasury-auctions-seeded", count: opened.length }));
+          escrowOn,
+          PUBLIC_PROTOCOL_DOMAIN_NAMES,
+          TREASURY_CRYPTO_AI_AUCTION_NAMES,
+          "treasury-inventory-auction-v2",
+        ]);
+        sql.exec("CREATE TABLE IF NOT EXISTS provision_state (id INTEGER PRIMARY KEY CHECK(id=1), signature TEXT NOT NULL)");
+        const cachedProvision = sql.exec<{ signature: string }>("SELECT signature FROM provision_state WHERE id=1").toArray()[0]?.signature;
+        if (cachedProvision !== provisionSignature) {
+          const treasuryKey = createPrivateKey(b.keys.treasury!);
+          const provisioned = provisionProtocolDomains(
+            this.engine,
+            clock,
+            treasuryKey,
+            escrowAddress,
+          );
+          if (provisioned.length) {
+            this.pendingProtocolBackups.push(...provisioned);
+          }
+          const mintedInventory = provisionTreasuryAuctionDomains(
+            this.engine,
+            clock,
+            treasuryKey,
+          );
+          if (mintedInventory.length) {
+            console.log(JSON.stringify({ event: "treasury-inventory-provisioned", count: mintedInventory.length }));
+          }
+          let escrowSeedComplete = !escrowOn;
+          if (escrowOn) {
+            try {
+              const specs = TREASURY_CRYPTO_AI_AUCTION_NAMES.map((name) => ({
+                name,
+                reserve: treasuryAuctionReservePoa(name),
+              }));
+              const esc = this.escrow();
+              const opened = [
+                ...esc.seedInventoryAuctions(this.engine.config.treasury, specs),
+                // Idempotently re-open any Treasury catalog name whose v1 auction expired while still Treasury-owned.
+                ...esc.seedInventoryAuctions(this.engine.config.treasury, specs, "treasury-inventory-auction-v2"),
+              ];
+              if (opened.length) {
+                console.log(JSON.stringify({ event: "treasury-auctions-seeded", count: opened.length }));
+              }
+              escrowSeedComplete = !esc.state().halt;
+            } catch (error) {
+              const code = error instanceof Error && /^ESCROW_[A-Z_]+$/.test(error.message) ? error.message : "ESCROW_SEED_SKIPPED";
+              console.error(JSON.stringify({ event: "treasury-auctions-seed-skipped", code }));
             }
-          } catch (error) {
-            const code = error instanceof Error && /^ESCROW_[A-Z_]+$/.test(error.message) ? error.message : "ESCROW_SEED_SKIPPED";
-            console.error(JSON.stringify({ event: "treasury-auctions-seed-skipped", code }));
+          }
+          if (escrowSeedComplete) {
+            sql.exec("INSERT OR REPLACE INTO provision_state(id, signature) VALUES (1, ?)", provisionSignature);
           }
         }
       }
@@ -389,6 +408,7 @@ export class PoaRegistry extends DurableObject<Env> {
       clearSQLiteSnapshot(this.ctx.storage);
       sql.exec("DROP TABLE IF EXISTS escrow_covered_tx_cache");
       sql.exec("DROP TABLE IF EXISTS escrow_surplus_watermark");
+      sql.exec("DROP TABLE IF EXISTS provision_state");
       sql.exec("INSERT INTO bootstrap(id, value) VALUES (1, ?)", JSON.stringify(bootstrap));
       for (const row of b.journal) sql.exec("INSERT INTO journal(sequence, record) VALUES (?, ?)", row.sequence, row.record);
       restoreEscrow(this.ctx.storage, escrow);
