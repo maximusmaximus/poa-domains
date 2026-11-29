@@ -1488,12 +1488,174 @@ test('dot-subdomain search preview dynamically ranks open subdomain offers, pric
   ui.latestState.offers = {
    o1: { id: 'o1', kind: 'child', parentId: dDao.id, owner: seller, price: '100', asset: 'POA', cancelled: false, uses: 0, maxUses: 10, validUntil: 9999, labels: null },
    o2: { id: 'o2', kind: 'child', parentId: dMoon.id, owner: seller, price: '250', asset: 'POA', cancelled: false, uses: 0, maxUses: 10, validUntil: 9999, labels: ['other'] },
+   o3: { id: 'o3', kind: 'resale', parentId: dResale.id, owner: seller, price: '180', asset: 'POA', cancelled: false, uses: 0, maxUses: 1, validUntil: 9999 },
+  };
+  ui.latestState.auctions = {
+   a1: { id: 'a1', name: 'chat.moon', status: 'live', asset: 'POA', reserve: '120', high: { amount: '140', payer: seller }, version: 1, seller },
   };
   const regDot = buildDotSubdomainSuggestions('alpha.');
   assert.deepEqual(regDot.items.map(x => [x.name, x.status, x.canAddToCart]), [
    ['alpha.dao', 'available', true],
    ['alpha.moon', 'unavailable', false],
   ]);
+  const regChat = buildDotSubdomainSuggestions('chat.');
+  assert.ok(regChat.items.some(x => x.name === 'chat.agents' && x.status === 'for-sale'));
+  assert.ok(regChat.items.some(x => x.name === 'chat.moon' && x.status === 'auction'));
+
+  // Substring match + exact closed parent + POA auction / own-fixed / in-cart branches
+  ui.cap = { ...ui.cap, poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } } };
+  ui.escrowMarket = [
+   { id: 'a'.repeat(64), name: 'chat.agents', kind: 'fixed', seller, status: 'OPEN', price: '150.000000', closes: 0, history: [] },
+   { id: 'b'.repeat(64), name: 'chat.moon', kind: 'auction', seller, status: 'OPEN', price: '100.000000', closes: 5000, high: { amount: '130.000000', payer: seller }, history: [] },
+   { id: 'c'.repeat(64), name: 'chat.myroot', kind: 'fixed', seller: buyer, status: 'OPEN', price: '200.000000', closes: 0, history: [] },
+   { id: 'd'.repeat(64), name: 'ownauc.dao', kind: 'auction', seller: buyer, status: 'OPEN', price: '100.000000', closes: 0, high: null, history: [] },
+  ];
+  ui.latestState.names['chat.myroot'] = { name: 'chat.myroot', activeId: '8'.repeat(64), auctionId: null, generation: 1, version: 1 };
+  ui.latestState.deeds['8'.repeat(64)] = mkDeed('chat.myroot', '8', buyer, dMine.id);
+  ui.latestState.names.closed = { name: 'closed', activeId: '9'.repeat(64), auctionId: null, generation: 1, version: 1 };
+  ui.latestState.deeds['9'.repeat(64)] = mkDeed('closed', '9', seller);
+  ui.cart = [{ name: 'chat.agents', action: 'poaBuy', amount: '150.000000', params: { auctionId: 'a'.repeat(64) } }];
+  const richDot = buildDotSubdomainSuggestions('chat.');
+  assert.ok(richDot.items.some(x => x.name === 'chat.agents' && x.status === 'in-cart'));
+  assert.ok(richDot.items.some(x => x.name === 'chat.moon' && x.status === 'auction'));
+  assert.ok(richDot.items.some(x => x.name === 'chat.myroot' && x.canAddToCart === false));
+  const ownAucDot = buildDotSubdomainSuggestions('ownauc.');
+  assert.ok(ownAucDot.items.some(x => x.name === 'ownauc.dao' && x.canAddToCart === false));
+  const subStr = buildDotSubdomainSuggestions('chat.ao');
+  assert.deepEqual(subStr.items.map(x => x.name), ['chat.dao']);
+  const closedExact = buildDotSubdomainSuggestions('chat.closed');
+  assert.equal(closedExact.items[0].status, 'subname');
+
+  // Exercise DOM autocomplete, keyboard navigation, inline + Cart, and trailing-dot search card in Node DOM
+  const searchMod = await import(`../reference-web/ui-search.js?v=${revision}`);
+  const byId = new Map();
+  const mkEl = (tag, id = '') => {
+   const listeners = new Map(), attrs = new Map(), classes = new Set();
+   const node = {
+    tagName: tag.toUpperCase(), id, value: '', textContent: '', hidden: false, scrollTop: 0,
+    dataset: {}, children: [],
+    classList: {
+     add: (...c) => c.forEach(x => classes.add(x)),
+     remove: (...c) => c.forEach(x => classes.delete(x)),
+     toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : f ? classes.add(c) : classes.delete(c)),
+     contains: (c) => classes.has(c),
+    },
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    hasAttribute: (k) => attrs.has(k),
+    removeAttribute: (k) => attrs.delete(k),
+    addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+    listeners,
+    append: (...kids) => { for (const k of kids) if (k && typeof k === 'object') { k.parentElement = node; node.children.push(k); } },
+    replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
+    querySelectorAll: (sel) => {
+     const out = [];
+     const walk = (n) => {
+      for (const ch of n.children || []) {
+       if ((sel === '[role="option"]' && ch.getAttribute?.('role') === 'option') || (sel.startsWith('.') && ch.classList?.contains(sel.slice(1)))) out.push(ch);
+       walk(ch);
+      }
+     };
+     walk(node);
+     return out;
+    },
+    querySelector: (sel) => {
+     for (const p of sel.split(',')) {
+      const m = node.querySelectorAll(p.trim());
+      if (m.length) return m[0];
+     }
+     return null;
+    },
+    getBoundingClientRect: () => ({ top: 0, bottom: 100, left: 0, right: 100 }),
+    getClientRects: () => [{ top: 0 }],
+    closest: () => null,
+   };
+   if (id) byId.set(id, node);
+   return node;
+  };
+  const input = mkEl('input', 'searchInput');
+  const list = mkEl('ul', 'searchSuggestions');
+  const ghost = mkEl('span', 'searchAutofill');
+  const result = mkEl('div', 'searchResult');
+  const statusEl = mkEl('p', 'searchResultStatus');
+  mkEl('section', 'searchSection');
+  const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  const prevHist = Object.getOwnPropertyDescriptor(globalThis, 'history');
+  const prevFetch = globalThis.fetch;
+  Object.defineProperty(globalThis, 'location', { value: { pathname: '/', search: '', origin: 'https://poadomains.link' }, configurable: true });
+  Object.defineProperty(globalThis, 'history', { value: { pushState: () => {}, replaceState: () => {} }, configurable: true });
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ items: [] }) });
+  globalThis.document = {
+   activeElement: input,
+   body: mkEl('body'),
+   getElementById: (id) => byId.get(id) ?? null,
+   createElement: (tag) => mkEl(tag),
+   querySelectorAll: () => [],
+   dispatchEvent: () => true,
+  };
+  try {
+   searchMod.wireSearchAutocomplete();
+   input.value = 'chat.';
+   searchMod.updateSearchSuggestions();
+   assert.equal(list.hidden, false);
+   assert.ok(list.children.length >= 4);
+   // ArrowDown / ArrowUp / Escape / empty input
+   const kd = input.listeners.get('keydown')[0];
+   kd({ key: 'ArrowDown', preventDefault: () => {} });
+   kd({ key: 'ArrowUp', preventDefault: () => {} });
+   kd({ key: 'Escape', preventDefault: () => {} });
+   assert.equal(list.hidden, true);
+   input.value = 'chat.m';
+   searchMod.updateSearchSuggestions();
+   assert.equal(ghost.hidden, false);
+   assert.equal(ghost.textContent, 'chat.moon ⇥');
+   // Close suggestions & empty value
+   input.value = '';
+   searchMod.updateSearchSuggestions();
+   assert.equal(list.hidden, true);
+   // Scroll preservation on repeated dot query + non-dot searches (matching subdomains, roots, reserved, unavailable, non-POA)
+   input.value = 'chat.';
+   searchMod.updateSearchSuggestions();
+   list.scrollTop = 24;
+   searchMod.updateSearchSuggestions();
+   assert.equal(list.scrollTop, 24);
+   ui.reservedSet = new Set(['reservedword']);
+   ui.cap.publicView = { unavailableNameKeys: ['hiddenword'], unavailableAccountKeys: [] };
+   for (const q of ['dao', 'chat', 'ch', 'ha', 'ag', 'reservedword', 'hiddenword', 'chat.bad!', 'poa:newname']) {
+    input.value = q;
+    searchMod.updateSearchSuggestions();
+   }
+   // Non-POA dropdown suggestions (live auctions, child offers, resale offers, root reserve pricing)
+   const savedCap = ui.cap;
+   ui.cap = {
+    ...savedCap,
+    poaOnly: { status: 'off' },
+    assets: { POA: { standardReserve: '100', premiumReserve: '1000' } },
+    auctionWindows: { standard: { window: 3600, quiet: 1800 }, premium: { window: 7200, quiet: 3600 } },
+   };
+   ui.escrowMarketServerTime = 0;
+   for (const q of ['alpha.', 'chat.', 'newroot', 'chat.moon']) {
+    input.value = q;
+    searchMod.updateSearchSuggestions();
+   }
+   ui.cap = savedCap;
+   // Null/empty edge guards
+   assert.equal(parseDotSubdomainQuery('chat.bad!', manifest).parentPrefix, 'bad!');
+   assert.equal(parseDotSubdomainQuery(null, manifest), null);
+   const tmpCap = ui.cap;
+   ui.cap = null;
+   assert.equal(buildDotSubdomainSuggestions('chat.'), null);
+   searchMod.updateSearchSuggestions();
+   ui.cap = tmpCap;
+   searchMod.closeSearchSuggestions();
+   assert.equal(list.hidden, true);
+  } finally {
+   globalThis.fetch = prevFetch;
+   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+   if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
+  }
  } finally {
   globalThis.document = prevDoc;
   ui.cap = prevCap;
