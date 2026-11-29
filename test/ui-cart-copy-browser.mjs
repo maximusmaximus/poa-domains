@@ -438,7 +438,7 @@ try {
   assert.deepEqual(errorsEscrow, []);
   await ctxEscrow.close();
 
-  // 5. Shortened PoA address display (first 4 + "..." + last 4) + copy icon across views & escrow
+  // 5. Shortened PoA address display (first 5 + "..." + last 4) + copy icon across views & escrow
   const sampleOwner = "poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf";
   const sampleEscrow = "poa1K9mN3pQ7rS2tU5vW8xY4zA6bC1dE3fG5hJ7kL9mN2p";
   const sampleDeedId = "a".repeat(64);
@@ -493,7 +493,7 @@ try {
   await pageAddr.locator("#termsAgreeBtn").click();
 
   // Search result shows shortened owner + copy icon that copies full owner address
-  await expect(pageAddr.locator("#searchResult .poa-addr-text")).toHaveText("poa1...piRf");
+  await expect(pageAddr.locator("#searchResult .poa-addr-text")).toHaveText("poa1j...piRf");
   assert.equal((await pageAddr.locator("#searchResult").innerText()).includes(sampleOwner), false);
   await pageAddr.locator("#searchResult .poa-copy-btn").click();
   assert.equal(await pageAddr.evaluate(() => navigator.clipboard.readText()), sampleOwner);
@@ -505,7 +505,7 @@ try {
     await pageAddr.locator(tabSel).click();
     const text = await pageAddr.locator(sel).innerText();
     assert.equal(text.includes(sampleOwner), false, `${sel} must not show unshortened PoA address`);
-    assert.ok(text.includes("poa1...piRf"), `${sel} must show shortened PoA address`);
+    assert.ok(text.includes("poa1j...piRf"), `${sel} must show shortened PoA address`);
     const btn = pageAddr.locator(`${sel} .poa-copy-btn`).first();
     await btn.click();
     assert.equal(await pageAddr.evaluate(() => navigator.clipboard.readText()), sampleOwner);
@@ -514,7 +514,7 @@ try {
   // Escrow tab: #escrowLimits shortens escrow address (no site actions -> POAScan in new window) + copies full address
   await pageAddr.locator("#tabEscrow").click();
   const escrowLimitsLink = pageAddr.locator("#escrowLimits a.poa-addr-text");
-  await expect(escrowLimitsLink).toHaveText("poa1...mN2p");
+  await expect(escrowLimitsLink).toHaveText("poa1K...mN2p");
   await expect(escrowLimitsLink).toHaveAttribute("href", `https://poascan.io/address/${sampleEscrow}`);
   await expect(escrowLimitsLink).toHaveAttribute("target", "_blank");
   await expect(escrowLimitsLink).toHaveAttribute("rel", "noopener noreferrer");
@@ -525,14 +525,14 @@ try {
   // Domain page -> Owner profile page shorten & copy full address; on Owner profile, abbreviated address links to POAScan in a new window
   await pageAddr.goto(h.url + "/d/addrcheck");
   await pageAddr.waitForFunction(() => document.body.dataset.registryStatus === "ready");
-  await expect(pageAddr.locator("#domainOwner a.poa-addr-text")).toHaveText("poa1...piRf");
+  await expect(pageAddr.locator("#domainOwner a.poa-addr-text")).toHaveText("poa1j...piRf");
   await expect(pageAddr.locator("#domainOwner a.poa-addr-text")).toHaveAttribute("href", `/p/${sampleOwner}`);
   await pageAddr.locator("#domainOwner .poa-copy-btn").click();
   assert.equal(await pageAddr.evaluate(() => navigator.clipboard.readText()), sampleOwner);
   await pageAddr.locator("#domainOwner a.poa-addr-text").click();
   await expect(pageAddr.locator("#ownerMain")).toBeVisible();
   const ownerPageAddrLink = pageAddr.locator("#ownerPrincipal a.poa-addr-text");
-  await expect(ownerPageAddrLink).toHaveText("poa1...piRf");
+  await expect(ownerPageAddrLink).toHaveText("poa1j...piRf");
   await expect(ownerPageAddrLink).toHaveAttribute("href", `https://poascan.io/address/${sampleOwner}`);
   await expect(ownerPageAddrLink).toHaveAttribute("target", "_blank");
   await expect(ownerPageAddrLink).toHaveAttribute("rel", "noopener noreferrer");
@@ -1057,10 +1057,10 @@ try {
   await expect(footerTreasuryTile).toHaveText("treasury");
   const escrowLink = pageFooter.locator(`#treasuryWallets a[href="https://poascan.io/address/${escrowWallet}"]`);
   const treasuryLink = pageFooter.locator(`#treasuryWallets a[href="https://poascan.io/address/${treasuryWallet}"]`);
-  await expect(escrowLink).toHaveText("poa1...piRf");
+  await expect(escrowLink).toHaveText("poa1j...piRf");
   await expect(escrowLink).toHaveAttribute("target", "_blank");
   await expect(escrowLink).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(treasuryLink).toHaveText("poa1...UP7N");
+  await expect(treasuryLink).toHaveText("poa1G...UP7N");
   await expect(treasuryLink).toHaveAttribute("target", "_blank");
   await expect(treasuryLink).toHaveAttribute("rel", "noopener noreferrer");
   await expect(pageFooter.locator("#treasuryWallets .treasury-bal")).toHaveCount(0);
@@ -1091,11 +1091,11 @@ try {
   // Click the footer [escrow] tiled button -> /d/escrow shows treasury owner (-> /p/...) and escrow POA address
   await footerEscrowTile.click();
   await expect(pageFooter.locator('#domainTitle a.domain-tile.is-registered[href="/d/escrow"]')).toHaveText("escrow");
-  await expect(pageFooter.locator("#domainOwner a.poa-addr-text")).toHaveText("poa1...UP7N");
+  await expect(pageFooter.locator("#domainOwner a.poa-addr-text")).toHaveText("poa1G...UP7N");
   await expect(pageFooter.locator("#domainOwner a.poa-addr-text")).toHaveAttribute("href", `/p/${treasuryWallet}`);
   await expect(pageFooter.locator("#domainProfile")).toContainText("Official PoA Domains Escrow wallet");
   // In this fixture escrowWallet also owns addrcheck (has site actions -> links to /p/...)
-  await expect(pageFooter.locator("#domainProfile a.poa-addr-text")).toHaveText("poa1...piRf");
+  await expect(pageFooter.locator("#domainProfile a.poa-addr-text")).toHaveText("poa1j...piRf");
   await expect(pageFooter.locator("#domainProfile a.poa-addr-text")).toHaveAttribute("href", `/p/${escrowWallet}`);
   await pageFooter.getByRole("button", { name: "Manage escrow" }).click();
   await expect(pageFooter.locator("#manageOwner")).toHaveValue(treasuryWallet);
@@ -1734,7 +1734,7 @@ try {
   };
   await pageFields.reload();
   await pageFields.waitForFunction(() => document.body.dataset.registryStatus === "ready");
-  await expect(pageFields.locator("#domainOwner")).toContainText(`${newOwner.slice(0, 4)}...${newOwner.slice(-4)}`);
+  await expect(pageFields.locator("#domainOwner")).toContainText(`${newOwner.slice(0, 5)}...${newOwner.slice(-4)}`);
   await expect(pageFields.locator("#domainProfile")).toContainText("Clean slate for current holder");
   assert.equal(await pageFields.locator("#domainProfile img.domain-avatar").count(), 0);
   await expect(pageFields.locator("#domainProfile")).not.toContainText("0x5aAe...eAed");
@@ -1864,7 +1864,7 @@ try {
   await expect(ownerPrimaryLink).toHaveAttribute("href", "/d/nebula");
   await expect(ownerPrimaryLink.locator(".domain-header-avatar")).toBeVisible();
   await expect(ownerAddrLink).toBeVisible();
-  await expect(ownerAddrLink).toHaveText("poa1...1115");
+  await expect(ownerAddrLink).toHaveText("poa11...1115");
   await expect(ownerAddrLink).toHaveAttribute("href", "/p/nebula");
   // Copy button still copies the full POA address
   await pagePrimary.locator("#domainOwner .poa-copy-btn").click();
@@ -1883,7 +1883,7 @@ try {
   await expect(pagePrimary.locator("#ownerTitle")).toContainText("nebula");
   await expect(pagePrimary.locator("#ownerTitle")).toContainText("⭐ Main domain");
   await expect(pagePrimary.locator("#ownerTitle .domain-header-avatar img")).toBeVisible();
-  await expect(pagePrimary.locator("#ownerPrincipal a.poa-addr-text")).toHaveText("poa1...1115");
+  await expect(pagePrimary.locator("#ownerPrincipal a.poa-addr-text")).toHaveText("poa11...1115");
   await expect(pagePrimary.locator("#ownerPrincipal a.poa-addr-text")).toHaveAttribute("href", `https://poascan.io/address/${mainOwner}`);
   await expect(pagePrimary.locator("#ownerPrincipal a.poa-addr-text")).toHaveAttribute("target", "_blank");
   await expect(pagePrimary.locator("#ownerPrincipal a.poa-addr-text")).toHaveAttribute("rel", "noopener noreferrer");
@@ -2682,7 +2682,7 @@ try {
     await expect(pageGeom.locator("#footerCreditOwner a.owner-primary-link .domain-name")).toHaveText("army");
     await expect(pageGeom.locator("#footerCreditOwner a.owner-primary-link .domain-header-avatar-xs img")).toHaveAttribute("src", `/v1/media/${mockAvatarCid}`);
     await expect(pageGeom.locator("#footerCreditOwner a.owner-addr-link")).toHaveAttribute("href", "/p/army");
-    await expect(pageGeom.locator("#footerCreditOwner a.owner-addr-link")).toHaveText("poa1...rQ5U");
+    await expect(pageGeom.locator("#footerCreditOwner a.owner-addr-link")).toHaveText("poa12...rQ5U");
     await expect(pageGeom.locator("#footerCreditOwner button.poa-copy-btn")).toHaveAttribute("data-copy-address", footerArmyOwner);
     await expect(pageGeom.locator("#footerCreditDomain a.owner-primary-link")).toHaveAttribute("href", "/d/maxi");
     await expect(pageGeom.locator("#footerCreditDomain a.owner-primary-link .domain-name")).toHaveText("maxi");
