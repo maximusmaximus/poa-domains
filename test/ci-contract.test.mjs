@@ -11,9 +11,10 @@ import { suites, coverageMatrix, commandsFor } from "../scripts/ci.mjs";
 import { relocateCoverage } from "../scripts/ci-paths.mjs";
 const workflow = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
 
-test("only main pushes and PRs run CI; superseded runs cancel; exact required check gates all lanes", () => {
+test("only main pushes, PRs and merge_group run CI; superseded runs cancel; exact required check gates all lanes", () => {
   assert.deepEqual(workflow.on.push.branches, ["main"]);
   assert.ok("pull_request" in workflow.on);
+  assert.ok("merge_group" in workflow.on);
   assert.equal(workflow.concurrency["cancel-in-progress"], true);
   assert.match(workflow.concurrency.group, /pull_request.number.*github.ref/);
   const jobs = workflow.jobs;

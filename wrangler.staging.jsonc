@@ -1,0 +1,88 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "poadomains-staging",
+  "account_id": "b1c96174cb665cac086ca06434ded1f2",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-11-08",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./reference-web",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/terms",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/auth.md",
+      "/healthz",
+      "/v1/*",
+      "/d/*",
+      "/p/*",
+      "/mcp",
+      "/.well-known/*",
+      "/llms.txt"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REGISTRY",
+        "class_name": "PoaRegistry"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1-sqlite",
+      "new_sqlite_classes": [
+        "PoaRegistry"
+      ]
+    }
+  ],
+  "alias": {
+    "#poa-unicode-data": "./cloudflare/unicode-data.ts"
+  },
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.txt"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "vars": {
+    "POA_ESCROW_ENABLED": "false",
+    "POA_ESCROW_NETWORK_WRITES": "false",
+    "POA_ESCROW_NEW_NAMES": "false",
+    "POA_ESCROW_SUBNAMES": "false",
+    "POA_ESCROW_PER_TX": "250000.000000",
+    "POA_ESCROW_DAILY": "1000000.000000",
+    "POA_ESCROW_ENGINE_SHA256": "b113edbe92d5485d677dcce2b75eebc5a039fee72f6f56d39cc9bb9d06fb4d1f",
+    "POA_ESCROW_PARAMS_SHA256": "34ed5d1ec7d828a16e17d9359da20aab035a9ec4b03a57ba1c35e360a93a38f4",
+    "PUBLIC_EXPLORER_URL": "https://poadomains-staging.maxinfeld-artshow.workers.dev",
+    "BACKEND_HOST": "poadomains-staging.maxinfeld-artshow.workers.dev",
+    "BACKUP_PUBLIC_KEY_SPKI": "MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAwgwj/MAFkB8A3ycX5xB9VI77nuTmZUAIajhWKzTGaxyiAx5Az4fCjV9xY3S6D80Bn1SH6APIDhqmHdb9R5VMh34qTJHsfvf1G6Q9uRVOH3utXgsxUYOjM1SwuKPHJpaIPEdtxtFrK/9ooXExGtGQ/T2OCVohUEPTmBMYyJonjPdnWIounhNXWZqTCO9paij6hhS36PNuohf/+ln+n1w3GPWt+3UeQCI38omcLMgoXOpAMReBgQV2GIWqXJA73hELHMF4TsndXiT2C4H0KpbUC/oaeSfyquw1c241pSsxJ1HuU7ZPkJfe6ws2pgu/Yf+j1QxkMIh0+cGCSfSZXKMbVzINXEgC3yDBG9N2Zu4Qlqii9WlShLuLGTUFMTpq4EB8iY60g0bVFvLV+5h/RYzR+4nMyoKmAG0FGZZEVkk4yKWyq6wEA0Tp6K+IwFyJR43x6r7AIC8zDuLs1Uwwnps12k9NtyOnfHhtYsQelPynDB9JCxbqPnlkblryBseNbcTzKE1oGtwVFLxpCP7WufGIXwp0Tgp31RTYmmsXRnqQZ4vUTqUyYK4ZlyC56PSWb6deQdrAZ/4SJvptt8Op5mhAjnv2lrE8zyVlnvnrJ2J8YMsUM+KFKH8NYGLCUQuOdAgfDiW66jCD3WIgOYAqQUQmfA9XvwoN//iW/OOxrGagL9MCAwEAAQ=="
+  },
+  "ratelimits": [
+    { "name": "MCP_RATE_LIMITER", "namespace_id": "2026112901", "simple": { "limit": 60, "period": 60 } },
+    { "name": "MEDIA_UPLOAD_LIMITER", "namespace_id": "2026112902", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1.0
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  },
+  "build": {
+    "command": "npm run cf:prepare"
+  }
+}

@@ -24,6 +24,7 @@ test-results/
 .wrangler/
 .local-cf-state/
 .deploy-dry-run/
+.deploy-dry-run-*/
 .dev.vars*
 .env*
 cloudflare/generated/
