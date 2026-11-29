@@ -24,3 +24,5 @@ await build({entryPoints:[resolve("cloudflare/terms.ts")],bundle:true,platform:"
 await build({entryPoints:[resolve("cloudflare/profiles-storage.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",outfile:resolve("dist/profiles-storage.mjs")});
 
 await build({entryPoints:[resolve("cloudflare/agent-readiness-http.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",alias:{"#poa-unicode-data":resolve("cloudflare/unicode-data.ts")},loader:{".txt":"text"},outfile:resolve("dist/agent-readiness-http.mjs")});
+
+await build({entryPoints:[resolve("cloudflare/web-worker.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",alias:{"#poa-unicode-data":resolve("cloudflare/unicode-data.ts")},loader:{".txt":"text"},outfile:resolve("dist/web-worker.mjs")});
