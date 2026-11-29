@@ -655,7 +655,7 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    'manageOwnerLabelRow', 'manageOwner', 'manageLookup', 'manageOwnerNotice',
    'manageNames', 'managePromptPanel', 'managePrompt', 'managePromptMeta',
    'copyManagePrompt', 'downloadManageJSON', 'clearManagePrompt', 'managePromptStatus',
-   'managedDomainsBadge', 'managedDomainsSr', 'escrowPayer', 'siteTitle',
+   'managedDomainsBadge', 'managedDomainsSr', 'listingsCountBadge', 'listingsCountSr', 'escrowPayer', 'siteTitle',
   ]) {
    const n = makeNode(id.includes('Input') || id === 'manageOwner' || id === 'escrowPayer' ? 'input' : id.includes('Btn') || id.includes('Lookup') ? 'button' : 'div');
    n.id = id;
@@ -894,6 +894,22 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   byId.get('manageOwner').value = '';
   await byId.get('manageLookup').click();
   assert.equal(byId.get('managePromptPanel').hidden, true);
+
+  // Listings badge reflects the sum of Domains and Subdomains counts
+  renderMod.updateListingsBadge(0, 0);
+  assert.equal(byId.get('listingsCountBadge').hidden, true);
+  assert.equal(byId.get('listingsCountBadge').textContent, '0');
+  assert.equal(byId.get('listingsCountSr').textContent, '');
+  renderMod.updateListingsBadge(1, 0);
+  assert.equal(byId.get('listingsCountBadge').hidden, false);
+  assert.equal(byId.get('listingsCountBadge').textContent, '1');
+  assert.equal(byId.get('listingsCountBadge').title, '1 listing (1 domain + 0 subdomains)');
+  assert.equal(byId.get('listingsCountSr').textContent, ' (1)');
+  renderMod.updateListingsBadge(156, 89);
+  assert.equal(byId.get('listingsCountBadge').hidden, false);
+  assert.equal(byId.get('listingsCountBadge').textContent, '245');
+  assert.equal(byId.get('listingsCountBadge').title, '245 listings (156 domains + 89 subdomains)');
+  assert.equal(byId.get('listingsCountSr').textContent, ' (245)');
  } finally {
   Object.assign(ui, prevUi);
   globalThis.document = prevDoc;
