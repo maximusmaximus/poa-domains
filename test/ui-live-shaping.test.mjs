@@ -347,6 +347,8 @@ test("home HTML: skip link first, one-row tabs, ideas strip, footer links, no to
   assert.ok(!html.includes("quick-pills"));
   assert.ok(html.includes('id="ideasStrip"'));
   assert.equal((html.match(/class="section-tab[ "]/g) ?? []).length, 5);
+  assert.match(html, /id="tabMarket"[\s\S]*?<span class="tab-label">Listed<\/span>/);
+  assert.match(html, /id="tabEscrow"[\s\S]*?<span class="tab-icon" aria-hidden="true">⚙️<\/span>[\s\S]*?<span class="tab-label">Manage<\/span>/);
   assert.match(html, /data-tab="escrow"/);
   assert.match(html, /id="escrowSection" data-section="escrow"/);
   const footer = html.slice(html.indexOf('id="siteFooter"'));
