@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "poa-domain-lookup",
+      "type": "skill-md",
+      "description": "Resolve PoA Domains names, check availability and POA pricing, inspect public domain profiles, active POA sales/auctions, and subdomain listings.",
+      "url": "https://poadomains.link/.well-known/agent-skills/poa-domain-lookup/SKILL.md",
+      "digest": "sha256:4b59c96ef5edb7199a844334d2f59631e69d0d8a10eddf0d8c7f348dc7f78c6f"
+    },
+    {
+      "name": "poa-domain-checkout",
+      "type": "skill-md",
+      "description": "Execute POA escrow checkout to mint new domains, buy fixed-price listings, bid on POA auctions, purchase subdomains, or withdraw unused POA safely.",
+      "url": "https://poadomains.link/.well-known/agent-skills/poa-domain-checkout/SKILL.md",
+      "digest": "sha256:90966b451ec0681e9ee144abe645ae4ff4c3ca46f925d867401f980e479bf628"
+    },
+    {
+      "name": "poa-domain-manage",
+      "type": "skill-md",
+      "description": "Manage owned permanent PoA Domains deeds: update public profiles and avatars, set a default primary domain, list domains or subdomains for POA sale/auction, or transfer ownership.",
+      "url": "https://poadomains.link/.well-known/agent-skills/poa-domain-manage/SKILL.md",
+      "digest": "sha256:1f26bc924134623159b28340920a58b7546719ce4720fcc020326814d09a7939"
+    }
+  ]
+}
