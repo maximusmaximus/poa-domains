@@ -3418,7 +3418,9 @@ try {
 
     const spinMetrics = await pageIntro.evaluate(() => {
       const intro = document.getElementById("siteIntro");
+      const core = document.getElementById("siteIntroCore");
       const glyphs = [...document.querySelectorAll("#siteIntroRing .intro-glyph")];
+      const poaSpans = [...document.querySelectorAll("#siteIntroPoa .intro-poa")];
       const cx = window.innerWidth / 2;
       const cy = window.innerHeight / 2;
       const pts = glyphs.map((g) => {
@@ -3433,8 +3435,18 @@ try {
       });
       const angles = pts.map((p) => p.angle).sort((a, b) => a - b);
       const diffs = angles.map((a, i) => (i === angles.length - 1 ? 360 - a + angles[0] : angles[i + 1] - a));
+      const poa = poaSpans.map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          letter: el.dataset.letter || "",
+          text: el.textContent?.trim() || "",
+          dx: Math.abs(r.left + r.width / 2 - cx),
+          dy: Math.abs(r.top + r.height / 2 - cy),
+        };
+      });
       return {
         present: !!intro,
+        corePresent: !!core,
         ariaHidden: intro?.getAttribute("aria-hidden"),
         pointerEvents: intro ? getComputedStyle(intro).pointerEvents : "",
         count: pts.length,
@@ -3443,21 +3455,73 @@ try {
         maxR: Math.max(...pts.map((p) => p.radius)),
         minDiff: Math.min(...diffs),
         maxDiff: Math.max(...diffs),
+        poa,
         overflowX: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
     assert.equal(spinMetrics.present, true);
+    assert.equal(spinMetrics.corePresent, true);
     assert.equal(spinMetrics.ariaHidden, "true");
     assert.equal(spinMetrics.pointerEvents, "none");
     assert.equal(spinMetrics.count, 10);
     assert.equal(spinMetrics.allNonEmpty, true);
     assert.ok(spinMetrics.minR >= 70 && spinMetrics.maxR - spinMetrics.minR < 2, `intro ring radii should match (${spinMetrics.minR}..${spinMetrics.maxR})`);
     assert.ok(spinMetrics.minDiff >= 34 && spinMetrics.maxDiff <= 38, `intro ring should be equally spaced at 36deg (${spinMetrics.minDiff}..${spinMetrics.maxDiff})`);
+    assert.deepEqual(spinMetrics.poa.map((p) => p.letter), ["p", "o", "a"]);
+    for (const p of spinMetrics.poa) {
+      assert.ok(p.text.length > 0, `intro POA ${p.letter} emoji should be populated`);
+      assert.ok(p.dx <= 2 && p.dy <= 2, `intro POA ${p.letter} should stay centered in circle (dx=${p.dx}, dy=${p.dy})`);
+    }
     assert.equal(spinMetrics.overflowX, 0);
 
-    // Release state -> page loads in background -> triggers .is-opening expansion & cleanly removes #siteIntro
+    // Verify incoming POA letter zooms in front of outgoing letter (including wrap-around A -> P) & swaps variation on iteration
+    const poaOverlap = await pageIntro.evaluate(() => {
+      const spans = [...document.querySelectorAll("#siteIntroPoa .intro-poa")];
+      const beforeP = spans[0].textContent;
+      spans[0].dispatchEvent(new Event("animationiteration"));
+      const afterP = spans[0].textContent;
+      const anims = document.getAnimations().filter((a) => a.animationName === "intro-poa");
+      const sample = (tMs) => {
+        for (const a of anims) { a.pause(); a.currentTime = tMs; }
+        return spans.map((el) => {
+          const cs = getComputedStyle(el);
+          return { letter: el.dataset.letter, z: Number(cs.zIndex) || 0, op: Number(cs.opacity) };
+        });
+      };
+      const oOverP = sample(430);
+      const pOverA = sample(1070);
+      for (const a of anims) a.play();
+      return { beforeP, afterP, animCount: anims.length, oOverP, pOverA };
+    });
+    assert.equal(poaOverlap.animCount, 3, "all 3 POA letters must run intro-poa animation");
+    assert.notEqual(poaOverlap.afterP, poaOverlap.beforeP, "animationiteration must cycle to a fresh P variation");
+    assert.ok(poaOverlap.oOverP[1].z > poaOverlap.oOverP[0].z && poaOverlap.oOverP[1].op > 0.8 && poaOverlap.oOverP[0].op > 0.2, `O should zoom in front of P (${JSON.stringify(poaOverlap.oOverP)})`);
+    assert.ok(poaOverlap.pOverA[0].z > poaOverlap.pOverA[2].z && poaOverlap.pOverA[0].op > 0.8 && poaOverlap.pOverA[2].op > 0.2, `wrap-around P should zoom in front of A (${JSON.stringify(poaOverlap.pOverA)})`);
+
+    // Release state -> page loads in background -> triggers .is-opening (ring expands out while center POA shrinks & fades) & cleanly removes #siteIntro
     releaseState();
     await pageIntro.waitForFunction(() => document.getElementById("siteIntro")?.classList.contains("is-opening"), { timeout: 5000 });
+    await pageIntro.waitForTimeout(160);
+    const exitState = await pageIntro.evaluate(() => {
+      const stage = document.querySelector(".site-intro-stage");
+      const core = document.getElementById("siteIntroCore");
+      const scaleOf = (el) => {
+        if (!el) return null;
+        const m = getComputedStyle(el).transform.match(/matrix\(([^,]+),/);
+        return m ? Number(m[1]) : 1;
+      };
+      return {
+        stillPresent: !!core,
+        stageScale: scaleOf(stage),
+        coreScale: scaleOf(core),
+        coreOpacity: core ? Number(getComputedStyle(core).opacity) : null,
+      };
+    });
+    if (exitState.stillPresent) {
+      assert.ok(exitState.stageScale > 1.05, `outer ring should expand outward during .is-opening (${exitState.stageScale})`);
+      assert.ok(exitState.coreScale < 0.98, `center POA should shrink down during .is-opening (${exitState.coreScale})`);
+      assert.ok(exitState.coreOpacity < 0.98, `center POA should fade out during .is-opening (${exitState.coreOpacity})`);
+    }
     await pageIntro.waitForFunction(() => !document.getElementById("siteIntro"), { timeout: 3000 });
     assert.equal(await pageIntro.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
 
