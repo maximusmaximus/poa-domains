@@ -412,7 +412,7 @@
     {
       "code": "ESCROW_ENCUMBERED_TITLE",
       "httpStatus": 400,
-      "message": "Escrow encumbered title. Check the documented inputs and current state.",
+      "message": "This domain has an active subname listing or registry offer. Cancel that listing or offer before listing or auctioning the parent domain. No POA was moved.",
       "retryable": false
     },
     {
@@ -490,7 +490,7 @@
     {
       "code": "ESCROW_ISSUE_CONSENT",
       "httpStatus": 400,
-      "message": "Escrow issue consent. Check the documented inputs and current state.",
+      "message": "The embedded issueFromTreasury packet must match the checkout (buyer signer, exact name, asset POA, exact price in micros, expectedDeedId null, expectedVersion 0, maxTotal \"0\", maxNetworkFee \"0\", and no coSigners). No POA was moved.",
       "retryable": false
     },
     {
@@ -502,7 +502,7 @@
     {
       "code": "ESCROW_ISSUE_NOT_READY",
       "httpStatus": 400,
-      "message": "Escrow issue not ready. Check the documented inputs and current state.",
+      "message": "The embedded issueFromTreasury packet failed registry preflight. Verify name availability, nonce, deadline, and metadata witness. No POA was moved.",
       "retryable": false
     },
     {
@@ -598,7 +598,7 @@
     {
       "code": "ESCROW_NODE_HTTP",
       "httpStatus": 503,
-      "message": "Escrow node http. Check the documented inputs and current state.",
+      "message": "The upstream PoA node returned a temporary HTTP error during finality or freshness verification. Keep the exact signed request and retry the same bytes shortly.",
       "retryable": true
     },
     {
@@ -844,13 +844,13 @@
     {
       "code": "ESCROW_SUB_COMMIT",
       "httpStatus": 409,
-      "message": "Escrow sub commit. Check the documented inputs and current state.",
+      "message": "The subname registration could not be committed after preflight. No POA was moved.",
       "retryable": false
     },
     {
       "code": "ESCROW_SUB_CONSENT",
       "httpStatus": 409,
-      "message": "Escrow sub consent. Check the documented inputs and current state.",
+      "message": "The embedded issueSubname packet must match the listing (buyer signer, exact name, asset POA, exact price in micros, parentDeedId, parentOwnerVersion, maxTotal \"0\", maxNetworkFee \"0\", and no coSigners). No POA was moved.",
       "retryable": false
     },
     {
@@ -868,7 +868,7 @@
     {
       "code": "ESCROW_SUB_NOT_READY",
       "httpStatus": 409,
-      "message": "Escrow sub not ready. Check the documented inputs and current state.",
+      "message": "The embedded issueSubname packet failed registry preflight. Verify nonce, deadline, expectedGeneration, and that metadata.document.rightsHash binds parentDeedId (pass parentId: parentDeedId to build_metadata_witness). No POA was moved.",
       "retryable": false
     },
     {
@@ -880,7 +880,7 @@
     {
       "code": "ESCROW_TITLE",
       "httpStatus": 400,
-      "message": "Escrow title. Check the documented inputs and current state.",
+      "message": "Seller must hold an unlocked, unretired permanent deed for this name. Use list/open to resell or auction any domain or subdomain you own; use list-sub only on a root domain you own to sell new subdomains. No POA was moved.",
       "retryable": false
     },
     {
@@ -904,13 +904,13 @@
     {
       "code": "ESCROW_TITLE_NOT_READY",
       "httpStatus": 400,
-      "message": "Escrow title not ready. Check the documented inputs and current state.",
+      "message": "The signed transfer packet failed registry preflight. Check deed ownership, version, nonce, and deadline. No POA was moved.",
       "retryable": false
     },
     {
       "code": "ESCROW_TITLE_RESERVED",
       "httpStatus": 400,
-      "message": "Escrow title reserved. Check the documented inputs and current state.",
+      "message": "This domain is currently locked by an open or settling escrow listing/auction (or a legacy non-auto seller handover). Wait for it to finish or cancel it first. No POA was moved.",
       "retryable": false
     },
     {

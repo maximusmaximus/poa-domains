@@ -278,6 +278,46 @@ test("typed packets match Ajv; simulation, signed submit, exact resend and recei
   ).result;
   assert.equal(missing.isError, true);
   assert.equal(missing.structuredContent.accepted, "unknown");
+
+  // build_metadata_witness auto-resolves parentId for subdomains when omitted, honors explicit parentId, and fails NOT_FOUND for unknown parent
+  const alphaDeedId = t.e.snapshot().names.alpha.activeId;
+  const subAuto = (
+    await core.handle(
+      rpc(9, "tools/call", {
+        name: "build_metadata_witness",
+        arguments: { name: "sub.alpha" },
+      }),
+    )
+  ).result;
+  assert.ok(!subAuto.isError, JSON.stringify(subAuto));
+  const subExplicit = (
+    await core.handle(
+      rpc(10, "tools/call", {
+        name: "build_metadata_witness",
+        arguments: { name: "sub.alpha", parentId: alphaDeedId },
+      }),
+    )
+  ).result;
+  assert.deepEqual(subAuto.structuredContent, subExplicit.structuredContent);
+  const rootWitness = (
+    await core.handle(
+      rpc(11, "tools/call", {
+        name: "build_metadata_witness",
+        arguments: { name: "alpha" },
+      }),
+    )
+  ).result;
+  assert.notEqual(subAuto.structuredContent.document.rightsHash, rootWitness.structuredContent.document.rightsHash);
+  const badParent = (
+    await core.handle(
+      rpc(12, "tools/call", {
+        name: "build_metadata_witness",
+        arguments: { name: "sub.unregisteredparent" },
+      }),
+    )
+  ).result;
+  assert.equal(badParent.isError, true);
+  assert.equal(badParent.structuredContent.code, "NOT_FOUND");
 });
 
 test("action schema limits preserve valid long emoji names, 256 labels, and the 16-record Engine bound", () => {

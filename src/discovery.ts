@@ -68,6 +68,7 @@ export const ERROR_SCHEMA = {
   required: ["code", "message", "retryable", "accepted", "docs", "requestId"],
   properties: {
     code: { type: "string" },
+    registryCode: { type: "string" },
     message: { type: "string" },
     retryable: { type: "boolean" },
     accepted: { anyOf: [{ type: "boolean" }, { const: "unknown" }] },

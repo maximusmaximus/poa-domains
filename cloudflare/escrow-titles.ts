@@ -4,7 +4,7 @@ import { DOMAIN, Packet, signBody } from "../src/auth.js";
 import { ACTIONS } from "../src/actions.js";
 import { ownershipKey } from "../src/emoji-ownership.js";
 import { normalizeName } from "../src/names.js";
-import { need } from "../src/core.js";
+import { Fault, need } from "../src/core.js";
 import { State, TitleStore } from "./escrow.js";
 import { POA_MIN_LISTING_PRICE, poaNewNamePriceMicros } from "../src/new-name-prices.js";
 
@@ -185,6 +185,11 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
     };
     return signBody(body as any, [treasuryKey!]);
   };
+  const assertPreviewReady = (receipt: { status: string; code?: string }, outerCode: string) => {
+    if (receipt.status === "succeeded") return;
+    const inner = typeof receipt.code === "string" && /^[A-Z0-9_]+$/.test(receipt.code) && receipt.code !== "OK" ? receipt.code : null;
+    throw new Fault(inner ? `${outerCode}:${inner}` : outerCode);
+  };
   return {
       terms: (name, seller) => {
         const s = e.snapshot(), d = s.deeds[s.names[name]?.activeId ?? ""];
@@ -197,13 +202,13 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
       validate: (packet: Packet, name, seller, buyer) => {
         need(packet.body.action === "transfer" && packet.body.signer === seller && packet.body.params.name === name &&
           packet.body.params.recipient === buyer && packet.body.maxTotal === "0" && packet.body.maxNetworkFee === "0", "ESCROW_TITLE_CONSENT");
-        need(e.preview(packet).status === "succeeded", "ESCROW_TITLE_NOT_READY");
+        assertPreviewReady(e.preview(packet), "ESCROW_TITLE_NOT_READY");
       },
       commit: (packet: Packet) => { need(e.submit(packet).status === "succeeded", "ESCROW_TITLE_COMMIT"); },
       ...(treasuryKey ? {
         validateAutoSettle: (name: string, seller: string, buyer: string, auctionId: string, priceMicros: string, deedId?: string, ownerVersion?: number) => {
           const packet = buildAutoSettlePacket(name, seller, buyer, auctionId, priceMicros, deedId, ownerVersion);
-          need(e.previewEscrowIssue(packet).status === "succeeded", "ESCROW_TITLE_NOT_READY");
+          assertPreviewReady(e.previewEscrowIssue(packet), "ESCROW_TITLE_NOT_READY");
         },
         commitAutoSettle: (name: string, seller: string, buyer: string, auctionId: string, priceMicros: string, deedId?: string, ownerVersion?: number) => {
           const packet = buildAutoSettlePacket(name, seller, buyer, auctionId, priceMicros, deedId, ownerVersion);
@@ -224,7 +229,7 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
         need(b.action === "issueFromTreasury" && b.signer === buyer && q.name === name && q.asset === "POA" &&
           q.price === price && q.expectedDeedId === null && q.expectedVersion === 0 &&
           b.maxTotal === "0" && b.maxNetworkFee === "0" && b.coSigners.length === 0, "ESCROW_ISSUE_CONSENT");
-        need(e.previewEscrowIssue(packet).status === "succeeded", "ESCROW_ISSUE_NOT_READY");
+        assertPreviewReady(e.previewEscrowIssue(packet), "ESCROW_ISSUE_NOT_READY");
       },
       issue: (packet: Packet) => { need(e.submitEscrowIssue(packet).status === "succeeded", "ESCROW_ISSUE_COMMIT"); },
       // POA subname sales: only the current holder of a permanent, unlocked, unretired root may sell.
@@ -239,7 +244,7 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
         need(b.action === "issueSubname" && b.signer === buyer && q.name === name && q.asset === "POA" && q.price === price &&
           q.parentDeedId === listing.parentDeedId && q.parentOwnerVersion === listing.ownerVersion &&
           b.maxTotal === "0" && b.maxNetworkFee === "0" && b.coSigners.length === 0, "ESCROW_SUB_CONSENT");
-        need(e.previewEscrowIssue(packet).status === "succeeded", "ESCROW_SUB_NOT_READY");
+        assertPreviewReady(e.previewEscrowIssue(packet), "ESCROW_SUB_NOT_READY");
       },
       issueSub: (packet: Packet) => { need(e.submitEscrowIssue(packet).status === "succeeded", "ESCROW_SUB_COMMIT"); },
   };

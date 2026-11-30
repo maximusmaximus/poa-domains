@@ -262,11 +262,43 @@ test('subnameView marks stale OPEN listings as CANCELLED when root moved while p
  const sample={id:'sub1',parent:'root',parentDeedId:'d1',ownerVersion:1,seller:who(2),price:'100000000',status:'OPEN' as const,createdAt:100,sold:[{name:'a.root',buyer:who(3),at:101,payments:['p1']}]};
  assert.equal(e.escrow.isSubListingLive(sample),true,'TitleStore without subTerms treats listing as live');
  const st={...e.escrow.state(),subListings:{sub1:sample,sub2:{...sample,id:'sub2',parent:'other',status:'CANCELLED' as const}}};
- assert.equal(subnameView(st,'root')[0]!.status,'OPEN');
+ const liveRow=subnameView(st,'root')[0]!;
+ assert.equal(liveRow.status,'OPEN');
+ assert.equal(liveRow.parentDeedId,'d1');
+ assert.equal(liveRow.ownerVersion,1);
  assert.equal(subnameView(st,'root',()=>true)[0]!.status,'OPEN');
  const staleView=subnameView(st,'root',()=>false);
  assert.equal(staleView.length,1);
  assert.equal(staleView[0]!.status,'CANCELLED');
  assert.deepEqual(staleView[0]!.sold,[{name:'a.root',buyer:who(3),at:101}]);
  assert.equal(subnameView(st,undefined,()=>false).every(x=>x.status==='CANCELLED'),true);
+});
+
+test('escrowHttp preserves outer error code while surfacing inner registryCode and actionable preflight message across DO RPC',async()=>{
+ const env={POA_ESCROW_ENABLED:'true',PUBLIC_EXPLORER_URL:'https://poadomains.link'};
+ const req=()=>new Request('https://poadomains.link/v1/escrow/command',{
+  method:'POST',
+  headers:{'content-type':'application/json'},
+  body:packet(3,'buy-sub',{listing:'a'.repeat(64),name:'sub.root',amount:'100.000000',registration:{}},'preflight-1'),
+ });
+ const r1=await escrowHttp(req(),env,()=>({
+  escrowRead:async()=>{throw Error('unused');},
+  escrowCommand:async()=>{throw new Error('ESCROW_SUB_NOT_READY:METADATA_BINDING');},
+ }));
+ assert.equal(r1.status,409);
+ const b1=await r1.json() as any;
+ assert.equal(b1.code,'ESCROW_SUB_NOT_READY');
+ assert.equal(b1.registryCode,'METADATA_BINDING');
+ assert.equal(b1.accepted,false);
+ assert.match(b1.message,/parentId: parentDeedId/);
+
+ const r2=await escrowHttp(req(),env,()=>({
+  escrowRead:async()=>{throw Error('unused');},
+  escrowCommand:async()=>{throw new Error('ESCROW_ISSUE_NOT_READY:NAME_TAKEN');},
+ }));
+ assert.equal(r2.status,409);
+ const b2=await r2.json() as any;
+ assert.equal(b2.code,'ESCROW_ISSUE_NOT_READY');
+ assert.equal(b2.registryCode,'NAME_TAKEN');
+ assert.match(b2.message,/NAME_TAKEN/);
 });

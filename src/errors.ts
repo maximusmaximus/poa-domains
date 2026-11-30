@@ -417,10 +417,20 @@ const retry = new Set(['SEARCH_LOG_RATE_LIMITED','SEARCH_LOG_LIMITER_UNAVAILABLE
 const messages:Record<string,string> = {
  PUBLIC_RECORD_WITHHELD:'This stored record is not public. The name or reference remains unavailable; it is not free to register. No new action was dispatched. Hidden receipts are not reported as missing: keep the original packet and do not replace its nonce or request ID.',
  ESCROW_RESERVE:'Listing price or auction reserve must be at least 100.000000 POA and within the per-transaction escrow limit. No POA was moved.',
+ ESCROW_TITLE:'Seller must hold an unlocked, unretired permanent deed for this name. Use list/open to resell or auction any domain or subdomain you own; use list-sub only on a root domain you own to sell new subdomains. No POA was moved.',
+ ESCROW_TITLE_RESERVED:'This domain is currently locked by an open or settling escrow listing/auction (or a legacy non-auto seller handover). Wait for it to finish or cancel it first. No POA was moved.',
+ ESCROW_ENCUMBERED_TITLE:'This domain has an active subname listing or registry offer. Cancel that listing or offer before listing or auctioning the parent domain. No POA was moved.',
+ ESCROW_TITLE_NOT_READY:'The signed transfer packet failed registry preflight. Check deed ownership, version, nonce, and deadline. No POA was moved.',
+ ESCROW_ISSUE_CONSENT:'The embedded issueFromTreasury packet must match the checkout (buyer signer, exact name, asset POA, exact price in micros, expectedDeedId null, expectedVersion 0, maxTotal "0", maxNetworkFee "0", and no coSigners). No POA was moved.',
+ ESCROW_ISSUE_NOT_READY:'The embedded issueFromTreasury packet failed registry preflight. Verify name availability, nonce, deadline, and metadata witness. No POA was moved.',
+ ESCROW_NODE_HTTP:'The upstream PoA node returned a temporary HTTP error during finality or freshness verification. Keep the exact signed request and retry the same bytes shortly.',
  ESCROW_SUBNAMES_OFF:'POA subname sales are not open right now. No POA was moved.',
  ESCROW_SUB_CLOSED:'This subname listing is closed. Read /v1/escrow/subnames for open listings. No POA was moved.',
+ ESCROW_SUB_COMMIT:'The subname registration could not be committed after preflight. No POA was moved.',
+ ESCROW_SUB_CONSENT:'The embedded issueSubname packet must match the listing (buyer signer, exact name, asset POA, exact price in micros, parentDeedId, parentOwnerVersion, maxTotal "0", maxNetworkFee "0", and no coSigners). No POA was moved.',
  ESCROW_SUB_LISTED:'This name already has an open subname listing. Cancel it before setting a new price.',
  ESCROW_SUB_NAME:'Choose a subname directly under the listed parent, like label.parent.',
+ ESCROW_SUB_NOT_READY:'The embedded issueSubname packet failed registry preflight. Verify nonce, deadline, expectedGeneration, and that metadata.document.rightsHash binds parentDeedId (pass parentId: parentDeedId to build_metadata_witness). No POA was moved.',
  ESCROW_SUB_STALE:'The parent name changed since it was listed, so this listing no longer applies. No POA was moved.',
  POA_ONLY:'This registry is priced in POA. Buy, bid, list and resell names with POA checkout: read /v1/escrow/capabilities. No registry change was made.',
  PAGE_LIMIT:'Choose a whole-number page limit from 1 to 100.',
@@ -513,6 +523,25 @@ export async function envelopeResponse(response:Response,id:string):Promise<Resp
  headers.delete('content-length');headers.set('content-type','application/json; charset=utf-8');
  if(reply.body.code==='NETWORK_HELD'||reply.body.code==='ESCROW_NETWORK_HELD')headers.set('retry-after','30');
  return new Response(JSON.stringify(reply.body),{status:reply.status,headers});
+}
+export function parseEscrowFault(error:unknown):{code:string;registryCode:string|null}|null {
+ const raw=error instanceof Fault?error.code:error instanceof Error?error.message:null;
+ if(!raw)return null;
+ const sep=raw.indexOf(':');
+ if(sep>0){
+  const outer=raw.slice(0,sep),inner=raw.slice(sep+1);
+  if(outer.startsWith('ESCROW_')&&Object.hasOwn(ERROR_CATALOGUE,outer)&&Object.hasOwn(ERROR_CATALOGUE,inner))
+   return {code:outer,registryCode:inner};
+  return null;
+ }
+ return /^ESCROW_[A-Z_]+$/.test(raw)||Object.hasOwn(ERROR_CATALOGUE,raw)?{code:raw,registryCode:null}:null;
+}
+export function escrowPreflightMessage(code:string,registryCode:string|null):string|undefined {
+ if(!registryCode||!Object.hasOwn(ERROR_CATALOGUE,registryCode))return undefined;
+ if(code==='ESCROW_SUB_NOT_READY'&&registryCode==='METADATA_BINDING')
+  return 'Subname registration failed registry preflight (METADATA_BINDING): for issueSubname, metadata.document.rightsHash must bind parentDeedId — pass parentId: parentDeedId to build_metadata_witness (or omit parentId on MCP to auto-resolve). No POA was moved.';
+ const prefix=code==='ESCROW_SUB_NOT_READY'?'Subname registration':code==='ESCROW_ISSUE_NOT_READY'?'New-name registration':'Title transfer';
+ return `${prefix} failed registry preflight (${registryCode}): ${ERROR_CATALOGUE[registryCode]!.message} No POA was moved.`;
 }
 export function faultEnvelope(error:unknown,id=correlationId(undefined)):ErrorEnvelope {
  const e=error as {accepted?:Acceptance;detail?:ErrorEnvelope};

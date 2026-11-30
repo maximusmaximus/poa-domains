@@ -907,6 +907,9 @@ test("subnames: only the parent holder lists; buyer pays the exact price; child 
  const {listing}=await f.e.command(command(who(2),"l","list-sub",{parent:"parent",price:"100.000000"})) as any;
  await assert.rejects(f.e.command(command(who(2),"l2","list-sub",{parent:"parent",price:"120.000000"})),/ESCROW_SUB_LISTED/);
  const reg=subRegistration(f.engine,3,"shop.parent","100000000");
+ // Missing parentId on metadata witness (root rightsHash instead of parentDeedId) surfaces exact METADATA_BINDING reason without moving POA.
+ const badMetaReg=subRegistration(f.engine,3,"shop.parent","100000000",{params:{...reg.body.params,metadata:buildMetadataWitness("shop.parent")}},"badmeta");
+ await assert.rejects(f.e.command(command(who(3),"bm","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:badMetaReg})),/ESCROW_SUB_NOT_READY:METADATA_BINDING/);
  await assert.rejects(f.e.command(command(who(3),"p","buy-sub",{listing,name:"shop.parent",amount:"99.000000",registration:reg})),/ESCROW_PRICE/);
  await assert.rejects(f.e.command(command(who(3),"n","buy-sub",{listing,name:"shop.other",amount:"100.000000",registration:reg})),/ESCROW_SUB_NAME/);
  await assert.rejects(f.e.command(command(who(3),"c","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000",{maxTotal:"1"})})),/ESCROW_SUB_CONSENT/);
@@ -920,6 +923,11 @@ test("subnames: only the parent holder lists; buyer pays the exact price; child 
  assert.deepEqual(s.subListings![listing]!.sold.map(x=>x.name),["shop.parent"]);
  const child=f.engine.snapshot().deeds[f.engine.snapshot().names["shop.parent"]!.activeId!]!;
  assert.equal(child.rights.kind,"permanent");assert.equal(child.parentId,f.engine.snapshot().names.parent!.activeId);
+ // Subdomain owner cannot call list-sub on the parent (ESCROW_TITLE), but CAN immediately resell their owned subdomain via list.
+ await assert.rejects(f.e.command(command(who(3),"wrong-relist","list-sub",{parent:"parent",price:"800.000000"})),/ESCROW_TITLE/);
+ const {auction:resaleId}=await f.e.command(command(who(3),"relist-sub","list",{name:"shop.parent",price:"800.000000"})) as any;
+ assert.equal(f.e.state().auctions[resaleId]!.name,"shop.parent");
+ assert.equal(f.e.state().auctions[resaleId]!.reserve,"800000000");
  await assert.rejects(f.e.command(command(who(4),"dup","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,4,"shop.parent","100000000")})),/ESCROW_SUB_NOT_READY|ESCROW_INSUFFICIENT_FUNDS/);
  assert.deepEqual(await f.e.command(command(who(3),"ok","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:reg})),r,"same signed request is idempotent");
  assert.equal(f.e.state().available[who(3)],"100000000","no second debit");

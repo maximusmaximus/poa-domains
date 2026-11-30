@@ -25,6 +25,7 @@ const ERROR: Schema = {
   required: ["code", "message", "retryable", "accepted", "docs", "requestId"],
   properties: {
     code: { type: "string" },
+    registryCode: { type: "string" },
     message: { type: "string" },
     retryable: { type: "boolean" },
     accepted: { anyOf: [{ type: "boolean" }, { const: "unknown" }] },
@@ -57,10 +58,21 @@ export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: 
     backend("GET", path, query);
   const witness = async (args: any) => {
     await beforeWitness?.(args);
+    let parentId: string | null = args.parentId ?? null;
+    if (!parentId && typeof args.name === "string") {
+      const dot = args.name.indexOf(".");
+      if (dot > 0 && dot < args.name.length - 1) {
+        const parentName = args.name.slice(dot + 1);
+        const res = await read("/v1/resolve", { name: parentName });
+        const parentDeed = res?.deed ?? null;
+        need(parentDeed && !parentDeed.retired && typeof parentDeed.id === "string", "NOT_FOUND");
+        parentId = parentDeed.id;
+      }
+    }
     return buildMetadataWitness(
       args.name,
       { kind: "permanent" },
-      args.parentId ?? null,
+      parentId,
       args.description ?? `PoA Domains metadata for ${args.name}`,
     );
   };
@@ -139,7 +151,7 @@ export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: 
     {
       name: "build_metadata_witness",
       description:
-        "Build a public metadata witness, never a signed packet or key.",
+        "Build a public metadata witness, never a signed packet or key. For subdomains (label.parent), rightsHash binds the parent deed ID (auto-resolved from the parent deed when parentId is omitted).",
       inputSchema: objectSchema(
         {
           name: NAME,
@@ -539,7 +551,7 @@ export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: 
     {
       name: "submit_escrow_command",
       description:
-        "Submit one locally signed POA escrow command { command, signature } (view, intent, detect, open, list, bid, buy, cancel, expire, withdraw, issue, list-sub, buy-sub, cancel-sub, plus legacy settle/repair-title). New sales (list), auctions (open), and subdomain listings (list-sub) require a minimum of 100.000000 POA. Fixed-price buy and closed won auctions settle automatically (zero seller handover step: escrow pays seller+fee on-chain to finality and commits title transfer automatically). Never accepts private keys; outbid POA credits back immediately to available escrow balance for instant re-bidding or withdrawal back only to the original wallet.",
+        "Submit one locally signed POA escrow command { command, signature } (view, intent, detect, open, list, bid, buy, cancel, expire, withdraw, issue, list-sub, buy-sub, cancel-sub, plus legacy settle/repair-title). Use list/open (minimum 100.000000 POA) to resell or auction any domain or subdomain you own; use list-sub only on an unlocked root domain you own to open new subdomain minting. Fixed-price buy and closed won auctions settle automatically (zero seller handover step: escrow pays seller+fee on-chain to finality and commits title transfer automatically). Never accepts private keys; outbid POA credits back immediately to available escrow balance for instant re-bidding or withdrawal back only to the original wallet.",
       inputSchema: ESCROW_COMMAND_SCHEMA,
       outputSchema: output(
         {

@@ -15,9 +15,10 @@ It is a bounded, single-custodian implementation, not native naming escrow.
   quiet windows, strict >10% bid increment, no highest-bidder self-raise, and registry
   fee basis points are retained. Escrow API amounts are six-decimal POA strings;
   internal accounting uses integer micros, not floating point.
-- While any escrow auction is open or settling, **all ordinary registry writes are
-  conservatively held** to preserve title and signed-transfer nonce reservations.
-  Reads continue. These reservations survive disabling the feature.
+- While an escrow listing or auction is open or settling, **only the specific locked domains**
+  (plus their emoji ownership classes, active deeds, offers, and parent-mutating child actions,
+  and legacy non-auto settling seller nonces) are blocked with `ESCROW_TITLE_RESERVED`.
+  Unrelated registry writes and all reads continue normally. Reservations survive disabling the feature.
 - An external payout and a registry name transfer are **not atomic**. The durable
   saga is `PAYING -> TITLE_PENDING -> COMPLETE`. Seller/fee payments must be verified
   final before a local SQLite transaction commits the title transfer and settlement
@@ -116,17 +117,17 @@ Command parameter schemas (all fields required; no extras):
 |---|---|
 | `intent` | `amount` (returns unique intent, exact memo, public recipient, and required `payer` sender address; on-chain funding must come from `payer`) |
 | `detect` | `intent`, `txid` (requires `body.from === intent.payer`, exact recipient, amount, and memo) |
-| `list` | `name`, `price` (fixed-price escrow listing, minimum `100.000000 POA`; pins deed for automatic settlement) |
+| `list` | `name`, `price` (fixed-price escrow resale of any owned domain or subdomain, minimum `100.000000 POA`; pins deed for automatic settlement) |
 | `buy` | `auction`, `amount` (exact fixed price; debits credited funds and immediately queues automatic settlement) |
 | `view` | no parameters (public signed account read only) |
-| `open` | `name`, `reserve` (first-bid auction, minimum `100.000000 POA`; pins deed for automatic settlement on close) |
+| `open` | `name`, `reserve` (first-bid auction of any owned domain or subdomain, minimum `100.000000 POA`; pins deed for automatic settlement on close) |
 | `bid` | `auction`, `amount` |
 | `cancel` / `expire` | `auction` (post-close won auto-settle auctions cannot be snipe-cancelled or expired while ready to settle) |
 | `withdraw` | `amount` (original payer only; no redirect) |
 | `settle` / `repair-title` | `auction`, `transfer` (legacy seller-signed transfer or rare `TITLE_PENDING` repair; not needed when `instantSettlement: true`) |
 | `issue` | `name`, `amount`, `registration` (buyer-signed `issueFromTreasury`; on when `POA_ESCROW_NEW_NAMES=approved-v1`; see NEW-NAME-CHECKOUT.md) |
-| `list-sub` | `parent`, `price` (fixed POA price for new subdomains under an unlocked root deed, minimum `100.000000 POA`; on when `POA_ESCROW_SUBNAMES=approved-v1`) |
-| `buy-sub` | `listing`, `name`, `amount`, `registration` (buyer-signed `issueSubname`; debits credited POA, pays parent holder 97.5% + treasury 2.5%, mints permanent subdomain) |
+| `list-sub` | `parent`, `price` (root-domain owner only: fixed POA mint price for new subdomains under an unlocked root deed, minimum `100.000000 POA`; to resell an existing subdomain you own, use `list` instead; on when `POA_ESCROW_SUBNAMES=approved-v1`) |
+| `buy-sub` | `listing`, `name`, `amount`, `registration` (buyer-signed `issueSubname` with `metadata` from `build_metadata_witness({name, parentId: parentDeedId})`; debits credited POA, pays parent holder 97.5% + treasury 2.5%, mints permanent subdomain) |
 | `cancel-sub` | `listing` (cancels the parent holder's open subdomain price listing; existing minted subdomains stay permanent) |
 
 Outbid/cancel/expiry create original-payer refund obligations. Pausing or a network
