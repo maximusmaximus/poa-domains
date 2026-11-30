@@ -147,6 +147,10 @@ export function checkoutPlan(expected, liveBindings) {
 // network-facts advertised engine d515ed56… / params 34ed5d1e….
 // Full download of /client/poa.mjs (498212 bytes) hashed on the box on Nov 28 2026 while
 // network-facts advertised engine b113edbe… / params 34ed5d1e…. Release current is v0.140-w1129; export surface unchanged.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (507877 bytes, Last-Modified 2026-11-30T18:34:43Z) hashed on the box on Nov 30 2026 while
+// network-facts advertised engine 35fa9963… / params b146afa7… (unchanged). Release current is v0.143-combo35fa.
+// Structural diff against the b113edbe surface snapshot: 0 breaking, 0 review, 5 informational (new exports `_baseMergeInPlace`, `_s5bPruneSetMemo`, `unsealGradeBody`;
+// new fields body.blob and params.att_cap_skip_verifiers). Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -164,6 +168,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e49793ee340be7a9a069bc024f3d5d796f341a2f8d0045ecb94caec3b4e0dc90": true,
   "d515ed564dc2a42d0060900c7a7ac50e2723a9b38a00dce67139cdff5bbe5247": true,
   "b113edbe92d5485d677dcce2b75eebc5a039fee72f6f56d39cc9bb9d06fb4d1f": true,
+  "35fa996312e7ed81f8003a60be0eb91ffbbdfbcf95f6f691c9b305d76b9fe17a": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
