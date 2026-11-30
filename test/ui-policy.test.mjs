@@ -10,6 +10,10 @@ test('immutable font filename identifies exact reviewed bytes; all pinned sequen
  assert.deepEqual(bytes,readFileSync('reference-web/XeroEmoji-COLRv1.woff2'));
  const scan=readFileSync('scripts/security-scan.mjs','utf8');assert.ok(scan.includes('reference-web/'+DOMAIN_FONT_FILE));assert.ok(scan.includes(createHash('sha256').update(bytes).digest('hex')));
  const css=readFileSync('reference-web/style.css','utf8');assert.ok(css.includes('./'+DOMAIN_FONT_FILE));assert.ok(!css.includes('./XeroEmoji-COLRv1.woff2'));
+ assert.match(css,/@supports font-tech\(color-COLRv1\)\{@font-face\{font-family:"Xero Emoji";src:url\("\.\/domain-emoji\.[0-9a-f]{16}\.woff2"\) format\("woff2"\) tech\(color-COLRv1\);/);
+ assert.match(css,/@font-face\{font-family:"XeroEmoji";src:url\("\.\/domain-emoji\.[0-9a-f]{16}\.woff2"\) format\("woff2"\) tech\(color-COLRv1\);/);
+ assert.match(css,/@font-face\{font-family:"Emoji Local";src:local\("Apple Color Emoji"\)/);
+ assert.match(css,/:root\[data-emoji-fallback\]\{--emoji-font:"Emoji Local"\}/);
  const expected=new Set(TEST_ROWS.flatMap(r=>r[0].split(' ').map(c=>parseInt(c,16))));
  for(const [,range]of css.matchAll(/unicode-range:\s*([^;]+);/g)){
   const actual=new Set();for(const token of range.split(',')){const [a,b]=token.trim().slice(2).split('-').map(x=>parseInt(x,16));for(let n=a;n<=(b??a);n++)actual.add(n);}
