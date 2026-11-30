@@ -631,6 +631,12 @@ try {
   await pageUx.waitForFunction(() => document.body.dataset.registryStatus === "ready");
   await expect(pageUx.locator("#managedDomainsBadge")).toBeVisible();
   await expect(pageUx.locator("#managedDomainsBadge")).toHaveText("🌱1");
+  await expect(pageUx.locator("#cartCount")).toHaveText("1");
+  await pageUx.locator("#floatingCartBtn").click();
+  await expect(pageUx.locator("#floatingCartNotice")).toBeVisible();
+  await expect(pageUx.locator("#floatingCartNotice")).toContainText("Purchased & auto-cleared from cart (agent)");
+  await pageUx.locator("#floatingCartCloseBottom").click();
+  await expect(pageUx.locator("#floatingCartPanel")).toBeHidden();
   const manageBadgeGeom = await pageUx.evaluate(() => {
     const tab = document.getElementById("tabEscrow").getBoundingClientRect();
     const badge = document.getElementById("managedDomainsBadge").getBoundingClientRect();
@@ -647,7 +653,7 @@ try {
   assert.equal(manageBadgeGeom.dots, 0);
   assert.ok(manageBadgeGeom.inRightHalf && manageBadgeGeom.inTopHalf && manageBadgeGeom.insideTab && manageBadgeGeom.fontSize >= 12 && manageBadgeGeom.height >= 20, JSON.stringify(manageBadgeGeom));
 
-  // Full settlement (both cart items settled) -> badge ticks up to 🌱2 and shows all-registered banner
+  // Full settlement (both cart items settled) -> badge ticks up to 🌱2, cart auto-clears to 0, and shows all-registered banner
   h.payload.state.names.lunar = { name: "lunar", generation: 1, activeId: lunarDeedId, auctionId: null, version: 1 };
   h.payload.state.deeds[lunarDeedId] = {
     id: lunarDeedId, name: "lunar", parentId: null, generation: 1, owner: buyerOwner,
@@ -657,8 +663,9 @@ try {
   await pageUx.reload();
   await pageUx.waitForFunction(() => document.body.dataset.registryStatus === "ready");
   await pageUx.locator("#tabFind").click();
+  await expect(pageUx.locator("#cartCount")).toHaveText("0");
   await expect(pageUx.locator("#cartOwnedNotice")).toBeVisible();
-  await expect(pageUx.locator("#cartOwnedNotice")).toContainText("All names in your cart are now registered");
+  await expect(pageUx.locator("#cartOwnedNotice")).toContainText("All names in your cart are now registered and auto-cleared (agent, lunar)");
   assert.equal(await pageUx.locator("#manageOwner").inputValue(), buyerOwner);
   await expect(pageUx.locator("#managedDomainsBadge")).toHaveText("🌱2");
 
@@ -2634,14 +2641,30 @@ try {
     await nebulaAucCard.locator(".self-bid-popover .self-bid-go").click();
     await expect(pageGeom.locator("#manageOwner")).toBeFocused();
 
-    // 6) Floating Cart modal + Bug / Feature modal (verify multi-item cart with star + vault + Use deposit prompt!)
+    // 6) Floating Cart modal + Bug / Feature modal (verify multi-item cart with star + vault + Use deposit prompt + top/bottom Clear & Close!)
     await pageGeom.locator("#floatingCartBtn").click();
     await expect(pageGeom.locator("#floatingCartPanel")).toBeVisible();
+    await expect(pageGeom.locator("#floatingCartClearTop")).toHaveText("🗑️");
+    await expect(pageGeom.locator("#floatingCartClose")).toHaveText("❌");
+    await expect(pageGeom.locator("#floatingCartClear")).toHaveText("🗑️");
+    await expect(pageGeom.locator("#floatingCartCloseBottom")).toHaveText("❌");
+    const topBtnRow = await pageGeom.evaluate(() => {
+      const h2 = document.getElementById("floatingCartHeading").getBoundingClientRect();
+      const clr = document.getElementById("floatingCartClearTop").getBoundingClientRect();
+      const info = document.getElementById("help-floatingCartPanel").getBoundingClientRect();
+      const cls = document.getElementById("floatingCartClose").getBoundingClientRect();
+      return { headingClearGap: clr.left - h2.right, clearInfoGap: info.left - clr.right, infoCloseGap: cls.left - info.right, dy: Math.max(Math.abs(clr.top - info.top), Math.abs(info.top - cls.top)) };
+    });
+    assert.ok(topBtnRow.clearInfoGap >= 0 && topBtnRow.infoCloseGap >= 0 && topBtnRow.dy < 2, JSON.stringify(topBtnRow));
     await expect(pageGeom.locator("#floatingCartList")).toContainText("star");
     await expect(pageGeom.locator("#floatingCartList")).toContainText("vault");
-    // Remove own/outbid nebula from earlier step so handoff builds cleanly and verify Use deposit prompt updates live
+    // Remove own/outbid nebula from earlier step so handoff builds cleanly and verify in-cart notice + Use deposit prompt update live
     const nebulaRemove = pageGeom.locator('#floatingCartList button[aria-label="Remove nebula from cart"]');
-    if (await nebulaRemove.count()) await nebulaRemove.click();
+    if (await nebulaRemove.count()) {
+      await nebulaRemove.click();
+      await expect(pageGeom.locator("#floatingCartNotice")).toBeVisible();
+      await expect(pageGeom.locator("#floatingCartNotice")).toContainText("Removed nebula from cart");
+    }
     await expect(pageGeom.locator("#floatingCartPrompt")).toContainText("[BUY LISTING · USE DEPOSIT] vault");
     await expect(pageGeom.locator("#floatingCartPrompt")).toContainText("[AUCTION BID] star");
     await expect(pageGeom.locator("#floatingCartPrompt")).toContainText("MIXED — existing deposit + new POA");
@@ -2650,7 +2673,14 @@ try {
     await expect(pageGeom.locator("#floatingCartPrompt")).toContainText("[AUCTION BID · USE DEPOSIT] star");
     assert.equal(await starEscrowCard.getByLabel("Use deposit").isChecked(), true);
     await auditUiGeometry(pageGeom, `${vp.name}:floating-cart-modal`);
-    await pageGeom.locator("#floatingCartClose").click();
+    // Top-right 🗑️ Clear empties the cart and reflects the change in #floatingCartNotice; bottom ❌ closes the cart
+    await pageGeom.locator("#floatingCartClearTop").click();
+    await expect(pageGeom.locator("#cartCount")).toHaveText("0");
+    await expect(pageGeom.locator("#floatingCartNotice")).toBeVisible();
+    await expect(pageGeom.locator("#floatingCartNotice")).toContainText("Cart cleared");
+    await auditUiGeometry(pageGeom, `${vp.name}:floating-cart-cleared`);
+    await pageGeom.locator("#floatingCartCloseBottom").click();
+    await expect(pageGeom.locator("#floatingCartPanel")).toBeHidden();
     await pageGeom.locator("#openFeedbackBtn").click();
     await expect(pageGeom.locator("#feedbackModal")).toBeVisible();
     await auditUiGeometry(pageGeom, `${vp.name}:feedback-modal`);
