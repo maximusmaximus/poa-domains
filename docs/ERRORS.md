@@ -284,7 +284,7 @@ HTTP 400; retryable: false. Escrow duplicate payment. Check the documented input
 
 ## ESCROW_ENCUMBERED_TITLE
 
-HTTP 400; retryable: false. Escrow encumbered title. Check the documented inputs and current state.
+HTTP 400; retryable: false. This domain has an active subname listing or registry offer. Cancel that listing or offer before listing or auctioning the parent domain. No POA was moved.
 
 ## ESCROW_ENDPOINT_ACTION
 
@@ -336,7 +336,7 @@ HTTP 400; retryable: false. Escrow issue commit. Check the documented inputs and
 
 ## ESCROW_ISSUE_CONSENT
 
-HTTP 400; retryable: false. Escrow issue consent. Check the documented inputs and current state.
+HTTP 400; retryable: false. The embedded issueFromTreasury packet must match the checkout (buyer signer, exact name, asset POA, exact price in micros, expectedDeedId null, expectedVersion 0, maxTotal "0", maxNetworkFee "0", and no coSigners). No POA was moved.
 
 ## ESCROW_ISSUE_NAME
 
@@ -344,7 +344,7 @@ HTTP 400; retryable: false. Escrow issue name. Check the documented inputs and c
 
 ## ESCROW_ISSUE_NOT_READY
 
-HTTP 400; retryable: false. Escrow issue not ready. Check the documented inputs and current state.
+HTTP 400; retryable: false. The embedded issueFromTreasury packet failed registry preflight. Verify name availability, nonce, deadline, and metadata witness. No POA was moved.
 
 ## ESCROW_ISSUE_POLICY
 
@@ -408,7 +408,7 @@ HTTP 400; retryable: false. Escrow node chain. Check the documented inputs and c
 
 ## ESCROW_NODE_HTTP
 
-HTTP 503; retryable: true. Escrow node http. Check the documented inputs and current state.
+HTTP 503; retryable: true. The upstream PoA node returned a temporary HTTP error during finality or freshness verification. Keep the exact signed request and retry the same bytes shortly.
 
 ## ESCROW_NODE_REDIRECT
 
@@ -572,11 +572,11 @@ HTTP 409; retryable: false. This subname listing is closed. Read /v1/escrow/subn
 
 ## ESCROW_SUB_COMMIT
 
-HTTP 409; retryable: false. Escrow sub commit. Check the documented inputs and current state.
+HTTP 409; retryable: false. The subname registration could not be committed after preflight. No POA was moved.
 
 ## ESCROW_SUB_CONSENT
 
-HTTP 409; retryable: false. Escrow sub consent. Check the documented inputs and current state.
+HTTP 409; retryable: false. The embedded issueSubname packet must match the listing (buyer signer, exact name, asset POA, exact price in micros, parentDeedId, parentOwnerVersion, maxTotal "0", maxNetworkFee "0", and no coSigners). No POA was moved.
 
 ## ESCROW_SUB_LISTED
 
@@ -588,7 +588,7 @@ HTTP 409; retryable: false. Choose a subname directly under the listed parent, l
 
 ## ESCROW_SUB_NOT_READY
 
-HTTP 409; retryable: false. Escrow sub not ready. Check the documented inputs and current state.
+HTTP 409; retryable: false. The embedded issueSubname packet failed registry preflight. Verify nonce, deadline, expectedGeneration, and that metadata.document.rightsHash binds parentDeedId (pass parentId: parentDeedId to build_metadata_witness). No POA was moved.
 
 ## ESCROW_SUB_STALE
 
@@ -596,7 +596,7 @@ HTTP 409; retryable: false. The parent name changed since it was listed, so this
 
 ## ESCROW_TITLE
 
-HTTP 400; retryable: false. Escrow title. Check the documented inputs and current state.
+HTTP 400; retryable: false. Seller must hold an unlocked, unretired permanent deed for this name. Use list/open to resell or auction any domain or subdomain you own; use list-sub only on a root domain you own to sell new subdomains. No POA was moved.
 
 ## ESCROW_TITLE_COMMIT
 
@@ -612,11 +612,11 @@ HTTP 400; retryable: false. Escrow title not pending. Check the documented input
 
 ## ESCROW_TITLE_NOT_READY
 
-HTTP 400; retryable: false. Escrow title not ready. Check the documented inputs and current state.
+HTTP 400; retryable: false. The signed transfer packet failed registry preflight. Check deed ownership, version, nonce, and deadline. No POA was moved.
 
 ## ESCROW_TITLE_RESERVED
 
-HTTP 400; retryable: false. Escrow title reserved. Check the documented inputs and current state.
+HTTP 400; retryable: false. This domain is currently locked by an open or settling escrow listing/auction (or a legacy non-auto seller handover). Wait for it to finish or cancel it first. No POA was moved.
 
 ## ESCROW_TXID
 

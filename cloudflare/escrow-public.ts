@@ -177,7 +177,7 @@ export function marketView(s: State, name?: string, autoSettleDefault = false, m
 }
 export function subnameView(s: State, parent?: string, isLive?: (listing: SubListing) => boolean) {
   return Object.values(s.subListings??{}).filter(l=>parent===undefined||l.parent===parent).slice(-100).map(l=>({
-    id:l.id,parent:l.parent,seller:l.seller,price:decimal(BigInt(l.price)),
+    id:l.id,parent:l.parent,parentDeedId:l.parentDeedId,ownerVersion:l.ownerVersion,seller:l.seller,price:decimal(BigInt(l.price)),
     status:l.status==="OPEN"&&isLive&&!isLive(l)?"CANCELLED":l.status,
     createdAt:l.createdAt,
     sold:l.sold.slice(-100).map(x=>({name:x.name,buyer:x.buyer,at:x.at})),

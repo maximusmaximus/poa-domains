@@ -14,6 +14,7 @@ import { mainnetConfig, Config } from "../src/config.js";
 import { POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICE_RULE, POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
 import { Engine } from "../src/engine.js";
 import { Fault, exact, need, parseJSON } from "../src/core.js";
+import { parseEscrowFault } from "../src/errors.js";
 import { capabilities } from "../src/interface.js";
 import { normalizeName } from "../src/names.js";
 import { PUBLIC_PROTOCOL_DOMAIN_NAMES, provisionProtocolDomains, type ProvisionedProtocolDomain } from "../src/protocol-domains.js";
@@ -539,7 +540,7 @@ export class PoaRegistry extends DurableObject<Env> {
         }
       }
       return result;
-    }catch(e){if(e instanceof Fault||e instanceof Error&&/^ESCROW_[A-Z_]+$/.test(e.message))throw e;
+    }catch(e){if(e instanceof Fault||parseEscrowFault(e))throw e;
       this.ctx.abort("Escrow public command storage failure");throw new Error("ESCROW_UNAVAILABLE");}
   }
   private escrowTitleLocked(packet?: unknown): boolean {
@@ -579,8 +580,8 @@ export class PoaRegistry extends DurableObject<Env> {
     const runStep = async (step: string, fn: () => Promise<unknown>) => {
       try { await fn(); }
       catch (error) {
-        if (error instanceof Error && /^ESCROW_[A-Z_]+$/.test(error.message)) {
-          console.error(JSON.stringify({ event: "escrow-alarm-held", step, code: error.message }));
+        if (parseEscrowFault(error)) {
+          console.error(JSON.stringify({ event: "escrow-alarm-held", step, code: (error as Error).message }));
           return;
         }
         this.ctx.abort("Escrow recovery failure; restart and reconcile");
@@ -624,8 +625,9 @@ export class PoaRegistry extends DurableObject<Env> {
       }
       return { status: 200, jsonText: JSON.stringify(escrow.state()) };
     } catch (error) {
-      if ((error instanceof Fault && error.code !== "DURABILITY_UNKNOWN_RESTART_AND_QUERY") || (error instanceof Error && /^ESCROW_[A-Z_]+$/.test(error.message)))
-        return { status: 409, jsonText: JSON.stringify({ code: error.message, accepted: "unknown", recovery: "query escrow status" }) };
+      const parsedErr = parseEscrowFault(error);
+      if ((error instanceof Fault && error.code !== "DURABILITY_UNKNOWN_RESTART_AND_QUERY") || (parsedErr && parsedErr.code.startsWith("ESCROW_")))
+        return { status: 409, jsonText: JSON.stringify({ code: parsedErr?.code ?? (error as Fault).code, ...(parsedErr?.registryCode ? { registryCode: parsedErr.registryCode } : {}), accepted: "unknown", recovery: "query escrow status" }) };
       // Any unclassified persistence error discards engine caches and stops the sender.
       this.ctx.abort("Escrow storage failure; restart and reconcile"); throw new Error("ESCROW_UNAVAILABLE");
     }

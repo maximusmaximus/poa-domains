@@ -1,6 +1,6 @@
 /** HTTP boundary for signed public escrow calls. Admin HTTP remains separate. */
 import { need, parseJSON, exact, Fault } from "../src/core.js";
-import { ERROR_CATALOGUE } from "../src/errors.js";
+import { escrowPreflightMessage, parseEscrowFault } from "../src/errors.js";
 const UNKNOWN_CODES=new Set(["ESCROW_UNAVAILABLE","ESCROW_HELD","DURABILITY_UNKNOWN_RESTART_AND_QUERY","OUTCOME_UNKNOWN","UNKNOWN_OUTCOME"]);
 const BAD_REQUEST_CODES=new Set(["ESCROW_COMMAND_EXPIRED","ESCROW_COMMAND_SCHEMA","ESCROW_SIGNATURE","ESCROW_ADDRESS","ESCROW_DOMAIN","ESCROW_IDEMPOTENCY_KEY"]);
 interface PublicEnv { POA_ESCROW_ENABLED?:string;POA_ESCROW_PER_TX?:string;POA_ESCROW_DAILY?:string;PUBLIC_EXPLORER_URL:string; }
@@ -35,9 +35,11 @@ export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc
     const text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);exact(parseJSON(text),["command","signature"]);
     dispatched=true;return reply(200,await rpc().escrowCommand(text,part));
   }catch(e){
-    const rawCode=e instanceof Fault?e.code:e instanceof Error&&(/^ESCROW_[A-Z_]+$/.test(e.message)||Object.hasOwn(ERROR_CATALOGUE,e.message))?e.message:null;
-    const code=rawCode??"ESCROW_HELD";
-    const unknown=dispatched&&(!rawCode||UNKNOWN_CODES.has(code));
+    const parsed=parseEscrowFault(e);
+    const code=parsed?.code??"ESCROW_HELD";
+    const registryCode=parsed?.registryCode??null;
+    const unknown=dispatched&&(!parsed||UNKNOWN_CODES.has(code));
     const status=unknown?503:code==="BODY_TOO_LARGE"?413:(BAD_REQUEST_CODES.has(code)||!code.startsWith("ESCROW_"))?400:409;
-    return reply(status,{code,accepted:unknown?"unknown":false,...(unknown?{message:"Keep the exact signed request. Query your signed account; do not create a new request key or payment."}:{})});}
+    const message=unknown?"Keep the exact signed request. Query your signed account; do not create a new request key or payment.":escrowPreflightMessage(code,registryCode);
+    return reply(status,{code,accepted:unknown?"unknown":false,...(registryCode?{registryCode}:{}),...(message?{message}:{})});}
 }
