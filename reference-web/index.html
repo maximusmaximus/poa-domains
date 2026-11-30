@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PoA domains</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20689609571a" />
+    <link rel="stylesheet" href="/style.css?v=dcb216d7896d" />
   </head>
   <body>
     <a class="skip-link" href="#homeMain">⏭️ Skip to content</a>
@@ -114,6 +114,7 @@
           <div class="button-row">
             <button id="copyCartPrompt" type="button" disabled>Copy prompt</button>
             <button id="downloadCartJSON" type="button" class="secondary" disabled>📥 Download JSON</button>
+            <button id="clearCartBottom" type="button" class="secondary" aria-label="Clear cart" disabled>Clear</button>
             <span id="cartStatus" class="muted" role="status" aria-live="polite" aria-atomic="true"></span>
           </div>
           <div id="cartExpectations" class="cart-expectations" data-info-description hidden>
@@ -516,8 +517,10 @@
       <div class="floating-cart-header">
         <h2 id="floatingCartHeading">🛒 Cart</h2>
         <button type="button" id="floatingCartClose" class="secondary" aria-label="Close cart">Close</button>
+        <button type="button" id="floatingCartClearTop" class="secondary box-clear" aria-label="Clear cart" disabled>Clear</button>
       </div>
       <div id="floatingCartEscrowStatus" class="cart-escrow-status" hidden></div>
+      <div id="floatingCartNotice" class="cart-owned-notice" role="status" aria-live="polite" hidden></div>
       <p id="floatingHandoffMeta" class="muted">🧾 Agent Cart Handoff v2 · not ready</p>
       <div id="floatingCartList" class="cards"></div>
       <div id="floatingCartExpectations" class="cart-expectations cart-expectations-compact" data-info-description hidden>
@@ -529,10 +532,11 @@
         </ol>
       </div>
       <pre id="floatingCartPrompt" class="prompt-box" tabindex="0" hidden></pre>
-      <div class="button-row">
-        <button type="button" id="floatingCartClear" class="secondary" disabled>Clear</button>
+      <div class="button-row floating-cart-actions">
+        <button type="button" id="floatingCartClear" class="secondary" aria-label="Clear cart" disabled>Clear</button>
         <button type="button" id="floatingDownloadCartJSON" class="secondary" disabled>📥 Download JSON</button>
         <button type="button" id="copyCheckoutBtn" disabled>Copy checkout for agent</button>
+        <button type="button" id="floatingCartCloseBottom" class="secondary" aria-label="Close cart">Close</button>
       </div>
       <p id="floatingCartStatus" class="muted" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
@@ -631,6 +635,6 @@
       </details>
     </div>
 
-    <script type="module" src="/app.js?v=49603b68a541"></script>
+    <script type="module" src="/app.js?v=d0a6fe99f812"></script>
   </body>
 </html>

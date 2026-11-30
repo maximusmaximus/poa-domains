@@ -25,6 +25,11 @@ import {
   loadCart,
   saveCart,
   CART_STORAGE_KEY,
+  CART_NOTICE_STORAGE_KEY,
+  loadCartNotice,
+  saveCartNotice,
+  partitionPurchasedCartItems,
+  formatCartNoticeText,
   titleCodePointsOk,
   TITLE_SAFE_CODEPOINTS,
   domainPath,
@@ -1237,4 +1242,115 @@ test("filterAndSortRegisteredNames, filterAndSortActivity, and buildActivityPoll
     buildActivityPollUrl("https://poadomains.link/", { category: "market", sort: "amount-desc", query: "ai" }),
     "https://poadomains.link/v1/activity?category=market&sort=amount-desc&q=ai",
   );
+});
+
+test("partitionPurchasedCartItems, cart notice persistence/formatting, and top/bottom cart Clear+Close controls", () => {
+  const buyer = "poa1Buyer9mN3pQ7rS2tU5vW8xY4zA6bC1dE3fG5hJ7kL9mN";
+  const other = "poa1Peer2aB4cD6eF8gH1jK3mN5pQ7rS9tU2vW4xY6zA8bC";
+  const seller = "poa1Sellr3bC5dE7fG9hJ2kL4mN6pQ8rS1tU3vW5xY7zA9c";
+  const cap = { poaOnly: true };
+  const state = {
+    names: {
+      minted: { activeId: "d1" },
+      "sub.minted": { activeId: "d2" },
+      bought: { activeId: "d3" },
+      cancelled: { activeId: "d4" },
+      wonauc: { activeId: "d5" },
+      openauc: { activeId: "d6" },
+      fixedold: { activeId: "d7" },
+      openfixed: { activeId: "d8" },
+      finalauc: { activeId: "d9" },
+    },
+    deeds: {
+      d1: { id: "d1", name: "minted", owner: buyer, retired: false },
+      d2: { id: "d2", name: "sub.minted", owner: other, retired: false },
+      d3: { id: "d3", name: "bought", owner: buyer, retired: false },
+      d4: { id: "d4", name: "cancelled", owner: seller, retired: false },
+      d5: { id: "d5", name: "wonauc", owner: seller, retired: false },
+      d6: { id: "d6", name: "openauc", owner: seller, retired: false },
+      d7: { id: "d7", name: "fixedold", owner: buyer, retired: false },
+      d8: { id: "d8", name: "openfixed", owner: seller, retired: false },
+      d9: { id: "d9", name: "finalauc", owner: buyer, retired: false },
+    },
+    offers: {
+      o1: { id: "o1", uses: 1, maxUses: 1, cancelled: false },
+      o2: { id: "o2", uses: 0, maxUses: 1, cancelled: false },
+    },
+    auctions: {
+      a1: { id: "a1", status: "finalized", high: { payer: buyer, beneficiary: buyer } },
+    },
+  };
+  const market = [
+    { id: "m-bought", status: "COMPLETE", kind: "fixed", seller, high: { payer: buyer } },
+    { id: "m-cancelled", status: "CANCELLED", kind: "fixed", seller, high: null },
+    { id: "m-won", status: "SETTLING", kind: "auction", seller, high: { payer: buyer } },
+    { id: "m-open", status: "OPEN", kind: "auction", seller, high: { payer: other } },
+  ];
+  const cart = [
+    { name: "minted", action: "poaCheckout", params: {} },
+    { name: "stillfree", action: "poaCheckout", params: {} },
+    { name: "sub.minted", action: "poaSubBuy", params: {} },
+    { name: "bought", action: "poaBuy", params: { auctionId: "m-bought", seller } },
+    { name: "cancelled", action: "poaBuy", params: { auctionId: "m-cancelled", seller } },
+    { name: "wonauc", action: "poaBid", params: { auctionId: "m-won", seller } },
+    { name: "openauc", action: "poaBid", params: { auctionId: "m-open", seller } },
+    { name: "fixedold", action: "buyFixed", params: { offerId: "o1" } },
+    { name: "openfixed", action: "buyFixed", params: { offerId: "o2" } },
+    { name: "finalauc", action: "bid", params: { auctionId: "a1" } },
+  ];
+  const { remaining, purchased } = partitionPurchasedCartItems(cart, cap, state, market, buyer);
+  assert.deepEqual(purchased.map((p) => p.name), ["minted", "sub.minted", "bought", "wonauc", "fixedold", "finalauc"]);
+  assert.deepEqual(remaining.map((r) => r.name), ["stillfree", "cancelled", "openauc", "openfixed"]);
+  assert.equal(purchased.find((p) => p.name === "minted").byOther, false);
+  assert.equal(purchased.find((p) => p.name === "sub.minted").byOther, true);
+  assert.equal(purchased.find((p) => p.name === "wonauc").reason, "auction-won");
+
+  // Guard: null/empty inputs return cleanly without throwing
+  assert.deepEqual(partitionPurchasedCartItems([], cap, state, market, buyer), { remaining: [], purchased: [] });
+  assert.deepEqual(partitionPurchasedCartItems(cart, null, state, market, buyer), { remaining: cart, purchased: [] });
+
+  // Formatting covers all notice kinds cleanly
+  assert.match(
+    formatCartNoticeText({ kind: "purchased", names: ["agent", "lunar"], allCleared: true, allRegistered: true, byOtherOnly: false }),
+    /All names in your cart are now registered and auto-cleared \(agent, lunar\)/,
+  );
+  assert.match(
+    formatCartNoticeText({ kind: "purchased", names: ["vault"], allCleared: true, allRegistered: false, byOtherOnly: false }),
+    /Purchased and auto-cleared from your cart \(vault\)/,
+  );
+  assert.match(
+    formatCartNoticeText({ kind: "purchased", names: ["agent"], allCleared: false, allRegistered: true, byOtherOnly: false }),
+    /Remaining items are ready in your cart/,
+  );
+  assert.match(
+    formatCartNoticeText({ kind: "purchased", names: ["a", "b", "c", "d"], allCleared: true, allRegistered: true, byOtherOnly: true }),
+    /a, b, c \+ 1 more.*purchased by another account/,
+  );
+  assert.match(
+    formatCartNoticeText({ kind: "cleared", names: ["alpha", "beta"], count: 2 }),
+    /Cart cleared — removed 2 items \(alpha, beta\)/,
+  );
+  assert.equal(formatCartNoticeText({ kind: "removed", names: ["alpha"] }), "✖️ Removed alpha from cart.");
+  assert.equal(formatCartNoticeText(null), "");
+
+  // Session persistence round-trips purchased notices and ignores manual clears / expired notices
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  saveCartNotice(storage, { kind: "purchased", names: ["agent"], allCleared: true, allRegistered: true, byOtherOnly: false, owner: buyer, seen: false, at: Date.now() });
+  assert.ok(mem.has(CART_NOTICE_STORAGE_KEY));
+  const restored = loadCartNotice(storage);
+  assert.equal(restored.kind, "purchased");
+  assert.deepEqual(restored.names, ["agent"]);
+  assert.equal(restored.owner, buyer);
+  saveCartNotice(storage, { kind: "cleared", names: ["agent"], count: 1, at: Date.now() });
+  assert.equal(loadCartNotice(storage), null);
+  storage.setItem(CART_NOTICE_STORAGE_KEY, JSON.stringify({ kind: "purchased", names: ["old"], at: Date.now() - 3600_000 }));
+  assert.equal(loadCartNotice(storage), null);
+
+  // HTML structure has top & bottom Clear + Close buttons and floating cart notification banner
+  const html = readFileSync(new URL("../reference-web/index.html", import.meta.url), "utf8");
+  assert.match(html, /id="floatingCartClearTop"/);
+  assert.match(html, /id="floatingCartCloseBottom"/);
+  assert.match(html, /id="floatingCartNotice"/);
+  assert.match(html, /id="clearCartBottom"/);
 });

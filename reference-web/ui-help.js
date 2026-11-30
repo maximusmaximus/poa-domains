@@ -1,4 +1,4 @@
-import { decorateEmojiButton } from "./ui-copy.js?v=49603b68a541";
+import { decorateEmojiButton } from "./ui-copy.js?v=d0a6fe99f812";
 // Native nonmodal popovers provide touch/keyboard dismissal and do not trap page focus.
 const watched=new WeakSet();
 export function decoratePoaFields(){
@@ -25,7 +25,7 @@ export function installHelp(){
   domainSection:"🔎 This domain page shows domain history and planning controls.\n📜 Owned names are permanent registry deeds with no renewal or expiry; one owner per emoji regardless of skin tone or style.\n🔒 Withheld names are not free to register — only an authorized owner can sign a management action.",
   ownerSection:"👤 Public owner profile.\n⭐ If the owner has set a default/main domain address, their domain name, avatar icon, and profile fields appear at the top above all names they hold.\n🔒 Viewing an address does not connect a wallet or prove identity."
  };
- for(const button of document.querySelectorAll("button:not(.section-tab):not(.explore-tab):not(.action-filter):not(.escrow-market-tab):not(.escrow-expand-btn):not(.field-clear-btn):not(.manage-tab):not(.manage-listed-subtab)"))decorateEmojiButton(button);
+ for(const button of document.querySelectorAll("button:not(.section-tab):not(.explore-tab):not(.action-filter):not(.escrow-market-tab):not(.escrow-expand-btn):not(.field-clear-btn):not(.cart-notice-dismiss):not(.manage-tab):not(.manage-listed-subtab)"))decorateEmojiButton(button);
  for(const tab of document.querySelectorAll(".section-tab")){const label=tab.querySelector(".tab-label")?.textContent;if(label){tab.title=label;}}
  for(const [id,message]of Object.entries(descriptions)){
   const module=document.getElementById(id);

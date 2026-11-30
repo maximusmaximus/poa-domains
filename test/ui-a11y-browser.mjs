@@ -189,12 +189,14 @@ try {
     await tabTo(page, "floatingCartBtn");
     await page.keyboard.press("Enter");
     await expect(page.locator("#floatingCartClose")).toBeFocused();
+    await expect(page.locator("#floatingCartClearTop")).toBeEnabled();
+    await expect(page.locator("#floatingCartCloseBottom")).toBeEnabled();
     await expect(page.locator("#homeMain")).toHaveAttribute("inert", "");
     await page.keyboard.press("Shift+Tab");
-    await expect(page.locator("#copyCheckoutBtn")).toBeFocused();
+    await expect(page.locator("#floatingCartCloseBottom")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.locator("#floatingCartClose")).toBeFocused();
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 16; i++) {
       await page.keyboard.press("Tab");
       assert.ok(
         await page.evaluate(() =>
@@ -208,8 +210,10 @@ try {
     await page.keyboard.press("Enter");
     await expect(page.locator("#floatingCartClose")).toBeFocused();
     await expect(page.locator("#copyCheckoutBtn")).toBeDisabled();
+    await expect(page.locator("#floatingCartClearTop")).toBeDisabled();
+    await expect(page.locator("#floatingCartNotice")).toBeVisible();
     await page.keyboard.press("Shift+Tab");
-    await expect(page.locator("#help-floatingCartPanel")).toBeFocused();
+    await expect(page.locator("#floatingCartCloseBottom")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.locator("#floatingCartClose")).toBeFocused();
     await page.keyboard.press("Escape");
