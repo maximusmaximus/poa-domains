@@ -137,7 +137,12 @@ function isPublicProtocolDeed(e: Engine, value: unknown): boolean {
     !hiddenReference(d, e.config.treasury)
   );
 }
-function isPublicProtocolReceipt(e: Engine, value: unknown): boolean {
+function isPublicProtocolReceipt(
+  e: Engine,
+  value: unknown,
+  deedsMap: Record<string, any> | null,
+  treasuryPublic: boolean,
+): boolean {
   if (!value || typeof value !== "object") return false;
   const r = value as { intentId?: unknown; signer?: unknown; result?: { name?: unknown; deedId?: unknown } };
   if (typeof r.intentId !== "string" || hiddenReceiptSet.has(r.intentId)) return false;
@@ -145,12 +150,12 @@ function isPublicProtocolReceipt(e: Engine, value: unknown): boolean {
   if (hiddenReference(r, e.config.treasury)) return false;
   if (typeof r.result?.name === "string" && protocolDomainSet.has(r.result.name)) return true;
   if (typeof r.result?.deedId === "string" && !hiddenDeedSet.has(r.result.deedId)) {
-    const deed = e.snapshot().deeds[r.result.deedId];
+    const deed = deedsMap ? deedsMap[r.result.deedId] : e.peekDeed(r.result.deedId);
     if (deed && typeof deed.name === "string" && protocolDomainSet.has(deed.name) && !hiddenReference(deed, e.config.treasury)) {
       return true;
     }
   }
-  return hasPublicProtocolDomains(e);
+  return treasuryPublic;
 }
 function isPublicHistoryEntry(e: Engine, value: unknown, treasuryPublic: boolean): boolean {
   if (!value || typeof value !== "object") return false;
@@ -160,10 +165,9 @@ function isPublicHistoryEntry(e: Engine, value: unknown, treasuryPublic: boolean
   return !hiddenReference(h, treasuryPublic ? e.config.treasury : undefined);
 }
 function hasPublicProtocolDomains(e: Engine): boolean {
-  const s = e.snapshot();
   for (const name of protocolDomainSet) {
-    const id = s.names[name]?.activeId;
-    if (id && isPublicProtocolDeed(e, s.deeds[id])) return true;
+    const d = e.peekActiveDeed(name);
+    if (d && isPublicProtocolDeed(e, d)) return true;
   }
   return false;
 }
@@ -220,12 +224,13 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
     // balances), never individual financial fields inside an otherwise real row.
     // Protocol domains ("escrow", "treasury") owned by config.treasury remain public,
     // while legacy seed balances stay withheld.
+    const rawDeeds = state.deeds ?? {};
     const rawReceipts = state.receipts ?? {};
     for(const key of ["names","deeds","auctions","offers","balances","credits","nonces","receipts","requests","bids"]) {
       state[key]=Object.fromEntries(Object.entries(state[key]??{}).filter(([k,v])=>{
         if (key === "deeds" && isPublicProtocolDeed(e, v)) return true;
-        if (key === "receipts" && isPublicProtocolReceipt(e, v)) return true;
-        if (key === "requests" && typeof v === "string" && isPublicProtocolReceipt(e, rawReceipts[v])) return true;
+        if (key === "receipts" && isPublicProtocolReceipt(e, v, rawDeeds, treasuryPublic)) return true;
+        if (key === "requests" && typeof v === "string" && isPublicProtocolReceipt(e, rawReceipts[v], rawDeeds, treasuryPublic)) return true;
         if (key === "nonces" && treasuryPublic && k === e.config.treasury) return true;
         return !hiddenReference(k)&&!hiddenReference(v);
       }));
@@ -275,7 +280,7 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
     const allowedProtocolResponse =
       isPublicProtocolDeed(e, data.deed) ||
       isPublicProtocolDeed(e, data) ||
-      isPublicProtocolReceipt(e, data) ||
+      isPublicProtocolReceipt(e, data, null, treasuryPublic) ||
       (treasuryPublic && call.path === "/v1/nonce" && data.signer === e.config.treasury) ||
       (treasuryPublic && call.path === "/v1/quote" && typeof data.name === "string" && protocolDomainSet.has(data.name) && data.owner === e.config.treasury && !hiddenReference(data, e.config.treasury)) ||
       (treasuryPublic && (call.path === "/v1/intents" || call.path === "/v1/intents/preview") && data.signer === e.config.treasury && !hiddenReference(data, e.config.treasury));

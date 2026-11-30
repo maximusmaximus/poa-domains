@@ -58,6 +58,7 @@ export class PoaRegistry extends DurableObject<Env> {
   private escrowService?: Escrow;
   private principals!: Record<string, string>;
   private pendingProtocolBackups: ProvisionedProtocolDomain[] = [];
+  private cachedPublicState?: { sequence: number; prefix: string; suffix: string };
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => {
@@ -415,6 +416,7 @@ export class PoaRegistry extends DurableObject<Env> {
       restoreEscrow(this.ctx.storage, escrow);
     });
     this.escrowService = undefined;
+    this.cachedPublicState = undefined;
     try { this.#initialize(); }
     catch { this.ctx.abort("Restore validation failed"); throw new Error("RESTORE_VALIDATION_FAILED"); }
     const rows = sql.exec<{ sequence: number; record: string }>("SELECT sequence, record FROM journal ORDER BY sequence ASC").toArray()
@@ -637,17 +639,34 @@ export class PoaRegistry extends DurableObject<Env> {
   handle(call: RegistryCall): RegistryReply {
     const e = this.engine;
     try {
+      const cacheableState = call.method === "GET" && call.path === "/v1/state" && Object.keys(call.query).length === 0;
+      if (cacheableState && this.cachedPublicState && this.cachedPublicState.sequence === e.sequence) {
+        return {
+          status: 200,
+          jsonText: `${this.cachedPublicState.prefix}${e.observedTime()}${this.cachedPublicState.suffix}`,
+        };
+      }
       const reply = publicRegistryRoute(e, call, {
         health: { livePoA: false, principals: this.principals },
         capabilities: { publicExplorerUrl: this.env.PUBLIC_EXPLORER_URL, escrow: {enabled:String(this.env.POA_ESCROW_ENABLED)==="true",capabilities:"/v1/escrow/capabilities"} },
         // Scope title/nonce reservation to domains currently in escrow (and settling seller nonces).
         beforeSubmit: (packet) => need(!this.escrowTitleLocked(packet), "ESCROW_TITLE_RESERVED"),
       });
+      if (cacheableState && reply.status === 200) {
+        const match = /"observedServerTime":\d+/.exec(reply.jsonText);
+        if (match) {
+          this.cachedPublicState = {
+            sequence: e.sequence,
+            prefix: reply.jsonText.slice(0, match.index) + '"observedServerTime":',
+            suffix: reply.jsonText.slice(match.index + match[0].length),
+          };
+        }
+      }
       if (call.method === "POST" && call.path === "/v1/intents" && reply.status === 200 && String(this.env.POA_ESCROW_ENABLED) === "true") {
         try {
           const parsed = JSON.parse(reply.jsonText) as { status?: string; result?: { deedId?: string } };
           if (parsed.status === "succeeded" && typeof parsed.result?.deedId === "string") {
-            const deedName = e.snapshot().deeds[parsed.result.deedId]?.name;
+            const deedName = e.peekDeed(parsed.result.deedId)?.name;
             if (deedName) this.escrow().closeStaleSubListings(deedName);
           }
         } catch {

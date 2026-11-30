@@ -99,4 +99,9 @@ test('Engine derives accurate per-domain commit history without altering stateHa
  for(const c of commits)replayed.replay(c);
  assert.equal(replayed.stateHash(),eng.stateHash());
  assert.deepEqual(replayed.history(),eng.history());
+ // Cheap O(1) deed peeks match full snapshot without cloning the entire registry state
+ assert.equal(eng.peekActiveDeed('maxi')?.id,d1.id);
+ assert.equal(eng.peekActiveDeed('does-not-exist'),null);
+ assert.equal(eng.peekDeed(d1.id)?.name,'maxi');
+ assert.equal(eng.peekDeed('0'.repeat(64)),null);
 });

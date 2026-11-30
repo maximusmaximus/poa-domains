@@ -161,6 +161,17 @@ export class Engine {
   }
   /** Current committed sequence (cheap public read). */
   get sequence(): number { return this.state.sequence; }
+  /** Cheap O(1) read of one active deed by canonical name (avoids full-state clone). */
+  peekActiveDeed(name: string): Deed | null {
+    const id = this.state.names[name]?.activeId;
+    const d = id ? this.state.deeds[id] : undefined;
+    return d ? structuredClone(d) : null;
+  }
+  /** Cheap O(1) read of one deed by ID (avoids full-state clone). */
+  peekDeed(id: string): Deed | null {
+    const d = this.state.deeds[id];
+    return d ? structuredClone(d) : null;
+  }
   snapshot(): State {
     return structuredClone(this.state);
   }

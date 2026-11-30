@@ -661,7 +661,7 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    'manageNames', 'managePromptPanel', 'managePrompt', 'managePromptMeta',
    'copyManagePrompt', 'downloadManageJSON', 'clearManagePrompt', 'managePromptStatus',
    'managedDomainsBadge', 'managedDomainsSr', 'listingsCountBadge', 'listingsCountSr', 'escrowPayer', 'siteTitle',
-   'names', 'exploreNamesCount', 'exploreNamesControls', 'exploreNamesFilter', 'exploreNamesClear', 'exploreNamesSort', 'exploreNamesReset',
+   'names', 'stats', 'exploreNamesCount', 'exploreNamesControls', 'exploreNamesFilter', 'exploreNamesClear', 'exploreNamesSort', 'exploreNamesReset',
    'exploreActions', 'exploreActionsCount', 'exploreActionsSearch', 'exploreActionsClear', 'exploreActionsSort', 'exploreActionsReset', 'exploreActivityCopyLink', 'exploreActivityInfoSlot',
   ]) {
    const n = makeNode(id.includes('Input') || id === 'manageOwner' || id === 'escrowPayer' ? 'input' : id.includes('Btn') || id.includes('Lookup') ? 'button' : 'div');
@@ -1012,6 +1012,32 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   assert.equal(ui.exploreActionFilter, 'all');
   renderMod.renderExploreActions({ sequence: 0, names: {}, deeds: {}, offers: {}, auctions: {}, bids: {}, receipts: {} }, []);
   assert.ok(collectText(byId.get('exploreActions')).includes('No recorded activity yet.'));
+
+  // renderExplorerStats shows honest loading placeholder (not fake 0 POA) while escrowMarket is null, then populates real stats
+  ui.cap.escrow = { enabled: true };
+  ui.escrowMarket = null;
+  renderMod.renderExplorerStats(ui.latestState, null);
+  const loadingStatsText = collectText(byId.get('stats'));
+  assert.ok(loadingStatsText.includes('loading market'));
+  assert.ok(!loadingStatsText.includes('market sales (0)'));
+  const richMarket = [
+   { id: 's1', name: 'comet', seller: ownerA, kind: 'fixed', price: '50.000000', status: 'OPEN', createdAt: 1700003000000, closes: 0, history: [] },
+   { id: 's2', name: 'nebula', seller: ownerA, kind: 'fixed', price: '250.000000', status: 'COMPLETE', createdAt: 1700002000000, closes: 1700002500000, high: { payer: ownerB, amount: '250.000000' }, history: [] },
+  ];
+  ui.escrowMarket = richMarket;
+  renderMod.renderExplorerStats(ui.latestState, richMarket);
+  const loadedStatsText = collectText(byId.get('stats'));
+  assert.ok(loadedStatsText.includes('250 POA'));
+  assert.ok(loadedStatsText.includes('market sales (1)'));
+  assert.ok(loadedStatsText.includes('floor price (1 listed)'));
+  renderMod.renderExplorerStats(ui.latestState, []);
+  assert.ok(collectText(byId.get('stats')).includes('market sales (0)'));
+  // Non-POA mode stats
+  const prevPoaOnly = ui.cap.poaOnly;
+  ui.cap.poaOnly = { status: 'off' };
+  renderMod.renderExplorerStats({ ...ui.latestState, bids: { b1: { status: 'won', amount: '100' } }, offers: { o1: { id: 'o1', cancelled: false, uses: 1, maxUses: 2, validUntil: 9999999999, price: '50' } }, auctions: { a1: { status: 'live' } } }, []);
+  assert.ok(collectText(byId.get('stats')).includes('registry volume'));
+  ui.cap.poaOnly = prevPoaOnly;
  } finally {
   Object.assign(ui, prevUi);
   globalThis.document = prevDoc;

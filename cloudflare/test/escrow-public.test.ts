@@ -302,3 +302,16 @@ test('escrowHttp preserves outer error code while surfacing inner registryCode a
  assert.equal(b2.registryCode,'NAME_TAKEN');
  assert.match(b2.message,/NAME_TAKEN/);
 });
+
+test('marketView retains all OPEN/SETTLING listings and completed sales past 500 total items while capping old CANCELLED rows',()=>{
+ const e=fixture();
+ const auctions:Record<string,any>={};
+ for(let i=0;i<5;i++) auctions['open'+i]={id:'open'+i,name:'open'+i,seller:who(2),kind:'fixed',reserve:'100000000',createdAt:100+i,closes:0,quiet:3600000,high:null,status:'OPEN',history:[]};
+ for(let i=0;i<520;i++) auctions['done'+i]={id:'done'+i,name:'done'+i,seller:who(2),kind:'fixed',reserve:'100000000',createdAt:200+i,closes:300+i,quiet:3600000,high:{payer:who(3),amount:'100000000'},status:'COMPLETE',history:[]};
+ for(let i=0;i<120;i++) auctions['canc'+i]={id:'canc'+i,name:'canc'+i,seller:who(2),kind:'fixed',reserve:'100000000',createdAt:800+i,closes:0,quiet:3600000,high:null,status:'CANCELLED',history:[]};
+ const st={...e.escrow.state(),auctions};
+ const view=marketView(st);
+ assert.equal(view.filter(x=>x.status==='OPEN').length,5,'all early OPEN listings are preserved');
+ assert.equal(view.filter(x=>x.status==='COMPLETE').length,520,'all completed sales up to 1500 are preserved');
+ assert.equal(view.filter(x=>x.status==='CANCELLED').length,100,'old CANCELLED entries are bounded to 100');
+});
