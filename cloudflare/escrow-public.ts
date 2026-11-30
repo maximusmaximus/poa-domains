@@ -146,7 +146,12 @@ export function waitTimeTelemetry(s: State, registry?: WaitTimeRegistryInput): W
   };
 }
 export function marketView(s: State, name?: string, autoSettleDefault = false, minQueuedWindowMs = 0) {
-  return Object.values(s.auctions).filter(a=>name===undefined||a.name===name).slice(-500).map(a=>{
+  const filtered = Object.values(s.auctions).filter(a=>name===undefined||a.name===name);
+  const active = filtered.filter(a=>a.status==="OPEN"||a.status==="SETTLING");
+  const completed = filtered.filter(a=>a.status==="COMPLETE");
+  const rest = filtered.filter(a=>a.status!=="OPEN"&&a.status!=="SETTLING"&&a.status!=="COMPLETE");
+  const selected = [...active, ...completed.slice(-1500), ...rest.slice(-100)];
+  return selected.map(a=>{
     const reserveMicros=BigInt(a.reserve);
     const highMicros=a.high?BigInt(a.high.amount):null;
     const minNext=highMicros===null?reserveMicros:(highMicros*11n)/10n+1n;
