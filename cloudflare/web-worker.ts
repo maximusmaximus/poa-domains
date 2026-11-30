@@ -7,6 +7,17 @@
 import { UI_SECURITY, secureUiResponse } from "../src/ui-policy.js";
 import { discoveryDocument } from "../src/discovery.js";
 import { handleAgentReadinessStatic, handleNegotiablePage, readEscrowSnapshot } from "./agent-readiness-http.js";
+import {
+  canonicalEdgeCacheKey,
+  computeEdgeEtag,
+  edgeCachePolicy,
+  etagMatches,
+  fetchWithEdgeCache,
+  shouldBypassEdgeCache,
+  type EdgeCacheContext,
+  type EdgeCacheLike,
+} from "./edge-cache.js";
+export { canonicalEdgeCacheKey, computeEdgeEtag, edgeCachePolicy, etagMatches, fetchWithEdgeCache, shouldBypassEdgeCache };
 import { correlationId, errorReply } from "../src/errors.js";
 import { Fault, need } from "../src/core.js";
 
@@ -42,7 +53,12 @@ function forwardToRegistry(request: Request, u: URL, env: WebEnv): Request {
   return new Request(targetUrl.toString(), request);
 }
 
-export async function handleWebRequest(request: Request, env: WebEnv): Promise<Response> {
+export async function handleWebRequest(
+  request: Request,
+  env: WebEnv,
+  ctx?: EdgeCacheContext,
+  cache?: EdgeCacheLike | null,
+): Promise<Response> {
   const requestId = correlationId(request.headers.get("x-request-id"));
   const fail = (status: number, body: unknown) => {
     const reply = errorReply(status, body, requestId);
@@ -76,12 +92,22 @@ export async function handleWebRequest(request: Request, env: WebEnv): Promise<R
     const origin = registryOrigin(u, env);
     const fetchRegistry = (req: Request) => env.REGISTRY_API.fetch(req);
     const readPublicState = async () => {
-      const res = await fetchRegistry(
-        new Request(new URL("/v1/state", origin), {
-          method: "GET",
-          headers: { accept: "application/json", "x-request-id": requestId },
-        }),
-      );
+      const stateUrl = new URL("/v1/state", u.origin);
+      const stateReq = new Request(stateUrl.toString(), {
+        method: "GET",
+        headers: { accept: "application/json", "x-request-id": requestId },
+      });
+      const rule = edgeCachePolicy(stateUrl, stateReq);
+      const originReq = () =>
+        fetchRegistry(
+          new Request(new URL("/v1/state", origin), {
+            method: "GET",
+            headers: { accept: "application/json", "x-request-id": requestId },
+          }),
+        );
+      const res = rule
+        ? await fetchWithEdgeCache(stateReq, stateUrl, rule, originReq, { ctx, cache })
+        : await originReq();
       return res.status === 200 ? await res.json() : null;
     };
 
@@ -93,6 +119,16 @@ export async function handleWebRequest(request: Request, env: WebEnv): Promise<R
     if (agentStatic) return agentStatic;
 
     if (u.pathname === "/healthz" || u.pathname === "/mcp" || u.pathname.startsWith("/v1/")) {
+      const cacheRule = edgeCachePolicy(u, request);
+      if (cacheRule) {
+        return await fetchWithEdgeCache(
+          request,
+          u,
+          cacheRule,
+          () => fetchRegistry(forwardToRegistry(request, u, env)),
+          { ctx, cache },
+        );
+      }
       return await fetchRegistry(forwardToRegistry(request, u, env));
     }
 
@@ -126,7 +162,7 @@ export async function handleWebRequest(request: Request, env: WebEnv): Promise<R
 }
 
 export default {
-  async fetch(request: Request, env: WebEnv): Promise<Response> {
-    return secureUiResponse(await handleWebRequest(request, env), new URL(request.url));
+  async fetch(request: Request, env: WebEnv, ctx?: ExecutionContext): Promise<Response> {
+    return secureUiResponse(await handleWebRequest(request, env, ctx), new URL(request.url));
   },
 };

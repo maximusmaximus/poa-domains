@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 const UI_ONLY_PREFIXES = ["reference-web/", "docs/"];
 const UI_ONLY_FILES = new Set([
   "cloudflare/web-worker.ts",
+  "cloudflare/edge-cache.ts",
   "wrangler.web.jsonc",
   "scripts/web-deploy.mjs",
   ".github/workflows/deploy-web.yml",

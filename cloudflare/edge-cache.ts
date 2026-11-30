@@ -1,0 +1,310 @@
+/**
+ * Stateless Cloudflare Edge Cache (SWR + ETag/304 + in-isolate coalescing) for `poadomains-web`.
+ * Only caches strictly allowlisted public read-only endpoints; every write, nonce, quote, receipt,
+ * escrow checkout/account/domain, network-status, and MCP request bypasses edge cache completely.
+ */
+
+export interface EdgeCacheRule {
+  readonly id: "capabilities" | "state" | "market" | "subnames" | "activity";
+  /** Served immediately without background refresh while age <= freshMs. */
+  readonly freshMs: number;
+  /** Served immediately with async ctx.waitUntil() refresh while freshMs < age <= freshMs + staleMs. */
+  readonly staleMs: number;
+  /** Client-facing Cache-Control header. */
+  readonly clientCacheControl: string;
+}
+
+export interface EdgeCacheLike {
+  match(request: Request): Promise<Response | undefined>;
+  put(request: Request, response: Response): Promise<void>;
+}
+
+export interface EdgeCacheContext {
+  waitUntil?(promise: Promise<unknown>): void;
+}
+
+export interface EdgeCacheOptions {
+  cache?: EdgeCacheLike | null;
+  ctx?: EdgeCacheContext;
+  now?: () => number;
+}
+
+const CAPABILITIES_RULE: EdgeCacheRule = Object.freeze({
+  id: "capabilities",
+  freshMs: 300_000, // 5 min fresh (static per deploy)
+  staleMs: 600_000, // 10 min SWR window
+  clientCacheControl: "public, max-age=60, stale-while-revalidate=300",
+});
+
+const STATE_RULE: EdgeCacheRule = Object.freeze({
+  id: "state",
+  freshMs: 8_000, // 8s fresh
+  staleMs: 25_000, // 25s SWR window
+  clientCacheControl: "no-cache",
+});
+
+const MARKET_RULE: EdgeCacheRule = Object.freeze({
+  id: "market",
+  freshMs: 8_000,
+  staleMs: 25_000,
+  clientCacheControl: "no-cache",
+});
+
+const SUBNAMES_RULE: EdgeCacheRule = Object.freeze({
+  id: "subnames",
+  freshMs: 8_000,
+  staleMs: 25_000,
+  clientCacheControl: "no-cache",
+});
+
+const ACTIVITY_RULE: EdgeCacheRule = Object.freeze({
+  id: "activity",
+  freshMs: 6_000,
+  staleMs: 20_000,
+  clientCacheControl: "no-cache",
+});
+
+const STORED_AT_HEADER = "x-poa-edge-at";
+const EXPOSE_HEADERS = "ETag, X-Edge-Cache, X-Edge-Age";
+
+/** Returns the edge caching rule for a request, or null if it MUST bypass edge cache. */
+export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  if (request.headers.has("authorization")) return null;
+  switch (url.pathname) {
+    case "/v1/capabilities":
+      return CAPABILITIES_RULE;
+    case "/v1/state":
+      return url.search === "" ? STATE_RULE : null;
+    case "/v1/escrow/market":
+      return url.search === "" ? MARKET_RULE : null;
+    case "/v1/escrow/subnames":
+      return url.search === "" ? SUBNAMES_RULE : null;
+    case "/v1/activity":
+      return ACTIVITY_RULE;
+    default:
+      return null;
+  }
+}
+
+export function shouldBypassEdgeCache(request: Request): boolean {
+  const fresh = request.headers.get("x-poa-fresh");
+  return fresh === "1" || fresh === "true";
+}
+
+/** Stable cache-key URL with sorted query parameters and cache schema tag. */
+export function canonicalEdgeCacheKey(url: URL): Request {
+  const params = [...url.searchParams.entries()].sort(
+    ([ka, va], [kb, vb]) => ka.localeCompare(kb) || va.localeCompare(vb),
+  );
+  const qs = new URLSearchParams(params);
+  qs.set("__ec", "v1");
+  return new Request(`${url.origin}${url.pathname}?${qs.toString()}`, { method: "GET" });
+}
+
+function normalizeEtagToken(tag: string): string {
+  const t = tag.trim();
+  return t.startsWith("W/") || t.startsWith("w/") ? t.slice(2).trim() : t;
+}
+
+/** RFC 9110 §13.1.2 weak ETag comparison for If-None-Match. */
+export function etagMatches(ifNoneMatch: string | null, etag: string | null): boolean {
+  if (!ifNoneMatch || !etag) return false;
+  const trimmed = ifNoneMatch.trim();
+  if (trimmed === "*") return true;
+  const target = normalizeEtagToken(etag);
+  if (!target) return false;
+  for (const part of trimmed.split(",")) {
+    if (normalizeEtagToken(part) === target) return true;
+  }
+  return false;
+}
+
+function toHex(buf: ArrayBuffer, maxBytes = 12): string {
+  const bytes = new Uint8Array(buf);
+  const len = Math.min(bytes.length, maxBytes);
+  let out = "";
+  for (let i = 0; i < len; i++) out += bytes[i]!.toString(16).padStart(2, "0");
+  return out;
+}
+
+/** Computes a stable weak ETag without hashing 3.65 MB on every /v1/state request. */
+export async function computeEdgeEtag(rule: EdgeCacheRule, body: ArrayBuffer): Promise<string> {
+  if (rule.id === "state") {
+    const head = new TextDecoder().decode(new Uint8Array(body, 0, Math.min(body.byteLength, 2048)));
+    const tailOffset = Math.max(0, body.byteLength - 2048);
+    const tail = new TextDecoder().decode(new Uint8Array(body, tailOffset));
+    const seq = /"sequence":(\d+)/.exec(head)?.[1] ?? /"sequence":(\d+)/.exec(tail)?.[1];
+    const hash = /"stateHash":"([0-9a-f]{16,64})"/i.exec(tail)?.[1] ?? /"stateHash":"([0-9a-f]{16,64})"/i.exec(head)?.[1];
+    if (seq && hash) return `W/"s-${seq}-${hash.slice(0, 16)}"`;
+  }
+  let hashBytes: Uint8Array = new Uint8Array(body);
+  if (rule.id === "market" || rule.id === "subnames" || rule.id === "activity") {
+    // Strip volatile server-clock timestamps so unchanged payloads keep the exact same ETag across refreshes.
+    const text = new TextDecoder().decode(hashBytes).replace(/"(?:serverTime|serverTimeMs|observedServerTime)":\d+/g, "");
+    hashBytes = new TextEncoder().encode(text);
+  }
+  const digest = await crypto.subtle.digest("SHA-256", hashBytes as BufferSource);
+  return `W/"${rule.id[0]}-${toHex(digest, 12)}"`;
+}
+
+function resolveDefaultCache(override?: EdgeCacheLike | null): EdgeCacheLike | null {
+  if (override !== undefined) return override;
+  const g = globalThis as unknown as { caches?: { default?: EdgeCacheLike } };
+  return g.caches?.default ?? null;
+}
+
+function buildClientResponse(
+  body: ArrayBuffer | null,
+  status: number,
+  sourceHeaders: Headers,
+  rule: EdgeCacheRule,
+  etag: string,
+  cacheState: "HIT" | "STALE" | "MISS" | "BYPASS",
+  ageSec: number,
+  method: string,
+  ifNoneMatch: string | null,
+  bypass: boolean,
+): Response {
+  const headers = new Headers(sourceHeaders);
+  headers.delete(STORED_AT_HEADER);
+  headers.delete("set-cookie");
+  headers.set("cache-control", rule.clientCacheControl);
+  headers.set("etag", etag);
+  headers.set("x-edge-cache", cacheState);
+  headers.set("x-edge-age", String(Math.max(0, Math.floor(ageSec))));
+  headers.set("access-control-expose-headers", EXPOSE_HEADERS);
+  if (!headers.has("access-control-allow-origin")) {
+    headers.set("access-control-allow-origin", "*");
+  }
+  if (!bypass && etagMatches(ifNoneMatch, etag)) {
+    headers.delete("content-length");
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(method === "HEAD" ? null : body, { status, headers });
+}
+
+interface OriginPayload {
+  status: number;
+  headers: Headers;
+  body: ArrayBuffer;
+  etag: string | null;
+}
+
+const inFlight = new Map<string, Promise<OriginPayload>>();
+
+async function fetchOriginOnce(
+  keyUrl: string,
+  rule: EdgeCacheRule,
+  fetchOrigin: () => Promise<Response>,
+  cache: EdgeCacheLike | null,
+  nowMs: number,
+  ctx?: EdgeCacheContext,
+): Promise<OriginPayload> {
+  const existing = inFlight.get(keyUrl);
+  if (existing) return existing;
+  const task = (async (): Promise<OriginPayload> => {
+    const res = await fetchOrigin();
+    const body = await res.arrayBuffer();
+    const headers = new Headers(res.headers);
+    if (res.status !== 200) {
+      return { status: res.status, headers, body, etag: null };
+    }
+    const etag = await computeEdgeEtag(rule, body);
+    if (cache) {
+      const storeHeaders = new Headers(headers);
+      storeHeaders.delete("set-cookie");
+      const maxAgeSec = Math.max(1, Math.ceil((rule.freshMs + rule.staleMs) / 1000));
+      storeHeaders.set("cache-control", `public, max-age=${maxAgeSec}`);
+      storeHeaders.set("etag", etag);
+      storeHeaders.set(STORED_AT_HEADER, String(nowMs));
+      const putPromise = cache
+        .put(new Request(keyUrl, { method: "GET" }), new Response(body.slice(0), { status: 200, headers: storeHeaders }))
+        .catch(() => undefined);
+      if (ctx?.waitUntil) ctx.waitUntil(putPromise);
+      else await putPromise;
+    }
+    return { status: 200, headers, body, etag };
+  })().finally(() => {
+    inFlight.delete(keyUrl);
+  });
+  inFlight.set(keyUrl, task);
+  return task;
+}
+
+/**
+ * Fetches an allowlisted public read route through Cloudflare's per-POP edge cache with
+ * Stale-While-Revalidate and ETag/304 support. Falls back transparently when Cache API is unavailable.
+ */
+export async function fetchWithEdgeCache(
+  request: Request,
+  url: URL,
+  rule: EdgeCacheRule,
+  fetchOrigin: () => Promise<Response>,
+  options: EdgeCacheOptions = {},
+): Promise<Response> {
+  const cache = resolveDefaultCache(options.cache);
+  const now = options.now ?? Date.now;
+  const nowMs = now();
+  const bypass = shouldBypassEdgeCache(request);
+  const ifNoneMatch = request.headers.get("if-none-match");
+  const cacheKey = canonicalEdgeCacheKey(url);
+
+  if (cache && !bypass) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached && cached.status === 200) {
+        const storedAt = Number(cached.headers.get(STORED_AT_HEADER) || 0);
+        const ageMs = storedAt > 0 ? Math.max(0, nowMs - storedAt) : 0;
+        const etag = cached.headers.get("etag") ?? "";
+        if (ageMs <= rule.freshMs + rule.staleMs && etag) {
+          const isStale = ageMs > rule.freshMs;
+          if (isStale) {
+            const bg = fetchOriginOnce(cacheKey.url, rule, fetchOrigin, cache, nowMs, options.ctx).catch(() => undefined);
+            if (options.ctx?.waitUntil) options.ctx.waitUntil(bg);
+            else void bg;
+          }
+          const body = request.method === "HEAD" || etagMatches(ifNoneMatch, etag) ? null : await cached.arrayBuffer();
+          return buildClientResponse(
+            body,
+            200,
+            cached.headers,
+            rule,
+            etag,
+            isStale ? "STALE" : "HIT",
+            ageMs / 1000,
+            request.method,
+            ifNoneMatch,
+            false,
+          );
+        }
+      }
+    } catch {
+      /* Cache API read errors fail open to authoritative origin */
+    }
+  }
+
+  if (request.method === "HEAD") {
+    return await fetchOrigin();
+  }
+
+  const origin = await fetchOriginOnce(cacheKey.url, rule, fetchOrigin, cache, nowMs, options.ctx);
+  if (origin.status !== 200 || !origin.etag) {
+    return new Response(request.method === "HEAD" ? null : origin.body, {
+      status: origin.status,
+      headers: origin.headers,
+    });
+  }
+  return buildClientResponse(
+    origin.body,
+    200,
+    origin.headers,
+    rule,
+    origin.etag,
+    bypass ? "BYPASS" : "MISS",
+    0,
+    request.method,
+    ifNoneMatch,
+    bypass,
+  );
+}

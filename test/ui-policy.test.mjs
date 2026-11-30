@@ -30,6 +30,8 @@ test('static policy matches generated responses, limits connect-src to current o
  assert.match(UI_SECURITY['permissions-policy'],/clipboard-write=\(self\)/);
  assert.doesNotMatch(UI_SECURITY['strict-transport-security'],/includeSubDomains|preload/);
  assert.ok(text.includes('/'+DOMAIN_FONT_FILE+'\n  Content-Type: font/woff2\n  Cache-Control: '+IMMUTABLE_FONT_CACHE));
+ assert.ok(text.includes('/*.js\n  Cache-Control: '+IMMUTABLE_FONT_CACHE));
+ assert.ok(text.includes('/*.css\n  Cache-Control: '+IMMUTABLE_FONT_CACHE));
  assert.doesNotMatch(text,/Access-Control-Allow-Origin/i);
 });
 test('header boundary preserves all response bytes/status/CORS for JSON and MCP; only HTML loses wildcard CORS',async()=>{
@@ -42,6 +44,8 @@ test('header boundary preserves all response bytes/status/CORS for JSON and MCP;
  const html=secureUiResponse(new Response('<html>same</html>',{headers:{'content-type':'text/html; charset=utf-8','access-control-allow-origin':'*'}}),new URL('https://poadomains.link/d/alpha'));
  assert.equal(html.headers.get('access-control-allow-origin'),null);assert.equal(await html.text(),'<html>same</html>');
  const font=secureUiResponse(new Response('font',{headers:{'cache-control':'no-store'}}),new URL('https://poadomains.link/'+DOMAIN_FONT_FILE));assert.equal(font.headers.get('cache-control'),IMMUTABLE_FONT_CACHE);assert.equal(font.headers.get('content-type'),'font/woff2');
+ const stampedJs=secureUiResponse(new Response('js',{headers:{'cache-control':'public, max-age=0'}}),new URL('https://poadomains.link/app.js?v=0123456789ab'));assert.equal(stampedJs.headers.get('cache-control'),IMMUTABLE_FONT_CACHE);
+ const unstampedJs=secureUiResponse(new Response('js',{headers:{'cache-control':'public, max-age=0'}}),new URL('https://poadomains.link/app.js'));assert.equal(unstampedJs.headers.get('cache-control'),'public, max-age=0');
 });
 
 test('escrow domain font selector includes listing titles but excludes account and deposit headings',()=>{

@@ -1,7 +1,7 @@
 import { searchLog } from "./search-log.js";
 import { backupCommittedProfile, handleDomainAvatarGet, handleMediaGet, handleMediaUpload } from "./profiles-storage.js";
 import { handleTreasuryRequest } from "./treasury.js";
-import { buildActivityFeed, parseActivityQuery } from "../src/activity.js";
+import { parseActivityQuery } from "../src/activity.js";
 import { handleFeedbackCaptcha, handleFeedbackChallenge, handleFeedbackSubmit } from "./feedback.js";
 import { handleTermsAgree, handleTermsInfo, handleTermsStatus } from "./terms.js";
 import { UI_SECURITY, secureUiResponse } from "../src/ui-policy.js";
@@ -172,18 +172,11 @@ const gateway = {
         if (request.method === "HEAD") {
           return new Response(null, { status: 200, headers: { ...SECURITY, "content-type": "application/json", "access-control-allow-origin": "*" } });
         }
-        const statePayload = await readPublicState();
-        let marketItems: unknown[] = [];
-        if (String(env.POA_ESCROW_ENABLED) === "true") {
-          try {
-            const mRes = await escrowHttp(new Request(new URL("/v1/escrow/market", u.origin), { method: "GET" }), env, () => env.REGISTRY.getByName(SINGLETON));
-            if (mRes.status === 200) {
-              const mJson = await mRes.json() as { items?: unknown[] };
-              if (Array.isArray(mJson?.items)) marketItems = mJson.items;
-            }
-          } catch {}
-        }
-        return json(200, buildActivityFeed(statePayload, marketItems, { ...opts, origin: u.origin }), true);
+        const reply = await env.REGISTRY.getByName(SINGLETON).activityFeed(opts, u.origin);
+        return new Response(reply.jsonText, {
+          status: reply.status,
+          headers: { ...SECURITY, "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" },
+        });
       }
       if(u.pathname === "/v1/terms" || u.pathname === "/v1/terms/status" || u.pathname === "/v1/terms/agree") {
         if (u.pathname === "/v1/terms") return handleTermsInfo(request, env);

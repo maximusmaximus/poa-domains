@@ -2,7 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
-import webWorker, { handleWebRequest } from "../dist/web-worker.mjs";
+import webWorker, {
+  canonicalEdgeCacheKey,
+  computeEdgeEtag,
+  edgeCachePolicy,
+  etagMatches,
+  fetchWithEdgeCache,
+  handleWebRequest,
+  shouldBypassEdgeCache,
+} from "../dist/web-worker.mjs";
 import { parseConfig } from "../scripts/worker-deploy.mjs";
 import {
   WEB_WORKER,
@@ -268,4 +276,263 @@ test("poadomains-web config, deploy script and workflow enforce stateless invari
   assert.equal(live.dryRun, false);
   assert.equal(live.checks.length, 2);
   assert.equal(calls.length, 2);
+});
+
+test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass headers work end-to-end", async () => {
+  // 1. Route allowlist: only public read-only feeds are eligible; writes/auth/private/checkout routes never cache
+  for (const path of [
+    "/v1/capabilities",
+    "/v1/capabilities?include=emoji",
+    "/v1/state",
+    "/v1/escrow/market",
+    "/v1/escrow/subnames",
+    "/v1/activity",
+    "/v1/activity?limit=25&category=market",
+  ]) {
+    const u = new URL("https://poadomains.link" + path);
+    assert.ok(edgeCachePolicy(u, new Request(u)), `expected cache rule for ${path}`);
+  }
+  for (const path of [
+    "/v1/state?bad=1",
+    "/v1/escrow/market?x=1",
+    "/v1/escrow/subnames?parent=ai",
+    "/v1/escrow/capabilities",
+    "/v1/escrow/account",
+    "/v1/escrow/domain",
+    "/v1/quote?name=alpha",
+    "/v1/nonce?signer=poa1abc",
+    "/v1/network-status",
+    "/v1/treasury",
+    "/healthz",
+    "/mcp",
+  ]) {
+    const u = new URL("https://poadomains.link" + path);
+    assert.equal(edgeCachePolicy(u, new Request(u)), null, `expected NO cache rule for ${path}`);
+  }
+  assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state", { method: "POST" })), null);
+  assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state", { headers: { authorization: "Bearer tok" } })), null);
+
+  // Canonical key sorts query params identically
+  assert.equal(
+    canonicalEdgeCacheKey(new URL("https://poadomains.link/v1/activity?sort=newest&limit=50")).url,
+    canonicalEdgeCacheKey(new URL("https://poadomains.link/v1/activity?limit=50&sort=newest")).url,
+  );
+  // Weak ETag matching & bypass checks
+  assert.equal(etagMatches('W/"abc"', 'W/"abc"'), true);
+  assert.equal(etagMatches('"abc"', 'W/"abc"'), true);
+  assert.equal(etagMatches('"other", W/"abc"', 'W/"abc"'), true);
+  assert.equal(etagMatches("*", 'W/"abc"'), true);
+  assert.equal(etagMatches('"other"', 'W/"abc"'), false);
+  assert.equal(etagMatches(null, 'W/"abc"'), false);
+  assert.equal(shouldBypassEdgeCache(new Request("https://poadomains.link/v1/state", { headers: { "x-poa-fresh": "1" } })), true);
+  assert.equal(shouldBypassEdgeCache(new Request("https://poadomains.link/v1/state", { headers: { "cache-control": "no-cache" } })), false);
+
+  // 2. Full lifecycle with injectable EdgeCacheLike + fake clock + ctx.waitUntil
+  const store = new Map();
+  const mockCache = {
+    async match(req) {
+      const hit = store.get(req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, res) {
+      store.set(req.url, res.clone());
+    },
+  };
+  let nowMs = 1_700_000_000_000;
+  let seq = 100;
+  let stateOriginCalls = 0;
+  let marketOriginCalls = 0;
+  let serverClock = 1_700_000_000_000;
+  const pendingBg = [];
+  const ctx = { waitUntil: (p) => pendingBg.push(p) };
+
+  const { env } = makeEnv({
+    REGISTRY_API: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        if (u.pathname === "/v1/state") {
+          stateOriginCalls++;
+          return Response.json({
+            state: { sequence: seq, names: { maxi: { activeId: "d1" } }, deeds: { d1: { id: "d1", name: "maxi", owner: "poa1abc", rights: { kind: "permanent" } } } },
+            stateHash: `${seq.toString(16).padStart(16, "0")}abcdef0123456789`,
+          });
+        }
+        if (u.pathname === "/v1/escrow/market") {
+          marketOriginCalls++;
+          serverClock += 1000;
+          return Response.json({ items: [{ id: "a1", name: "ai", status: "OPEN" }], serverTime: serverClock });
+        }
+        if (u.pathname === "/v1/capabilities") {
+          return Response.json({ revision: "poa-mainnet-v1", emojiAliases: 5216 });
+        }
+        if (u.pathname === "/v1/activity") {
+          if (req.method === "HEAD") return new Response(null, { status: 200 });
+          return Response.json({ schema: "poa-domains.activity.v1", serverTimeMs: nowMs, items: [] });
+        }
+        return Response.json({ code: "ERR" }, { status: 503 });
+      },
+    },
+  });
+
+  // HEAD on cold miss does NOT poison cache
+  const headMiss = await handleWebRequest(new Request("https://poadomains.link/v1/activity", { method: "HEAD" }), env, ctx, mockCache);
+  assert.equal(headMiss.status, 200);
+  assert.equal(store.size, 0);
+
+  // Cold MISS on /v1/state stores response with fast state ETag
+  const r1 = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/state"),
+    new URL("https://poadomains.link/v1/state"),
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state")),
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/state")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(r1.status, 200);
+  assert.equal(r1.headers.get("x-edge-cache"), "MISS");
+  assert.equal(r1.headers.get("cache-control"), "no-cache");
+  const etag1 = r1.headers.get("etag");
+  assert.match(etag1, /^W\/"s-100-/);
+  assert.equal(stateOriginCalls, 1);
+
+  // Warm HIT within freshMs (8s) makes 0 origin calls
+  nowMs += 3000;
+  const r2 = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/state"),
+    new URL("https://poadomains.link/v1/state"),
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state")),
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/state")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  assert.equal(r2.status, 200);
+  assert.equal(r2.headers.get("x-edge-cache"), "HIT");
+  assert.equal(r2.headers.get("x-edge-age"), "3");
+  assert.equal(stateOriginCalls, 1);
+
+  // Conditional If-None-Match on warm HIT returns 304 Not Modified with empty body & 0 origin calls
+  const r304 = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/state", { headers: { "if-none-match": etag1 } }),
+    new URL("https://poadomains.link/v1/state"),
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state")),
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/state")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  assert.equal(r304.status, 304);
+  assert.equal(await r304.text(), "");
+  assert.equal(stateOriginCalls, 1);
+
+  // HEAD on warm HIT returns 200 empty body with 0 origin calls
+  const headHit = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/state", { method: "HEAD" }),
+    new URL("https://poadomains.link/v1/state"),
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state", { method: "HEAD" })),
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/state")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  assert.equal(headHit.status, 200);
+  assert.equal(await headHit.text(), "");
+  assert.equal(stateOriginCalls, 1);
+
+  // STALE + SWR (age 12s: between 8s freshMs and 33s freshMs+staleMs): serves stale immediately & refreshes in background
+  nowMs += 9000; // total age = 12s
+  seq = 101;
+  const rStale = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/state"),
+    new URL("https://poadomains.link/v1/state"),
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state")),
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/state")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  assert.equal(rStale.headers.get("x-edge-cache"), "STALE");
+  assert.equal((await rStale.json()).state.sequence, 100);
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(stateOriginCalls, 2);
+
+  // Next request immediately sees refreshed seq 101 as HIT
+  const rFresh = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/state"),
+    new URL("https://poadomains.link/v1/state"),
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state")),
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/state")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  assert.equal(rFresh.headers.get("x-edge-cache"), "HIT");
+  assert.equal((await rFresh.json()).state.sequence, 101);
+  assert.equal(stateOriginCalls, 2);
+
+  // Explicit x-poa-fresh: 1 bypasses cache, fetches live seq 102, and refreshes cache
+  seq = 102;
+  const rBypass = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/state", { headers: { "x-poa-fresh": "1" } }),
+    new URL("https://poadomains.link/v1/state"),
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state")),
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/state")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(rBypass.headers.get("x-edge-cache"), "BYPASS");
+  assert.equal((await rBypass.json()).state.sequence, 102);
+  assert.equal(stateOriginCalls, 3);
+
+  // Volatile serverTime on /v1/escrow/market keeps identical ETag across refreshes -> 304 works even after expiry
+  const mRule = edgeCachePolicy(new URL("https://poadomains.link/v1/escrow/market"), new Request("https://poadomains.link/v1/escrow/market"));
+  const m1 = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/escrow/market"),
+    new URL("https://poadomains.link/v1/escrow/market"),
+    mRule,
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/escrow/market")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  await Promise.all(pendingBg.splice(0));
+  const mEtag = m1.headers.get("etag");
+  nowMs += 60_000; // expired past freshMs + staleMs
+  const m2 = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/escrow/market", { headers: { "if-none-match": mEtag } }),
+    new URL("https://poadomains.link/v1/escrow/market"),
+    mRule,
+    () => env.REGISTRY_API.fetch(new Request("https://poadomains.link/v1/escrow/market")),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(m2.status, 304);
+  assert.equal(m2.headers.get("etag"), mEtag);
+  assert.equal(marketOriginCalls, 2);
+
+  // Coalescing: 3 simultaneous cold requests trigger only 1 origin fetch
+  store.clear();
+  let capCalls = 0;
+  const capRule = edgeCachePolicy(new URL("https://poadomains.link/v1/capabilities"), new Request("https://poadomains.link/v1/capabilities"));
+  const slowCap = () => new Promise((resolve) => setTimeout(() => { capCalls++; resolve(Response.json({ revision: "v1" })); }, 15));
+  const [c1, c2, c3] = await Promise.all([1, 2, 3].map(() =>
+    fetchWithEdgeCache(new Request("https://poadomains.link/v1/capabilities"), new URL("https://poadomains.link/v1/capabilities"), capRule, slowCap, { cache: mockCache, ctx, now: () => nowMs }),
+  ));
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(capCalls, 1);
+  assert.equal(c1.headers.get("cache-control"), "public, max-age=60, stale-while-revalidate=300");
+  assert.equal((await c2.json()).revision, "v1");
+  assert.equal((await c3.json()).revision, "v1");
+
+  // Non-200 origin error is NEVER cached; cache read error fails open to origin
+  const errRes = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/capabilities"),
+    new URL("https://poadomains.link/v1/capabilities"),
+    capRule,
+    async () => new Response("down", { status: 503 }),
+    { cache: { match: async () => { throw new Error("cache down"); }, put: async () => {} }, ctx, now: () => nowMs },
+  );
+  assert.equal(errRes.status, 503);
+
+  // computeEdgeEtag fallback when /v1/state lacks sequence/stateHash
+  const fallbackTag = await computeEdgeEtag(
+    edgeCachePolicy(new URL("https://poadomains.link/v1/state"), new Request("https://poadomains.link/v1/state")),
+    new TextEncoder().encode('{"unexpected":true}').buffer,
+  );
+  assert.match(fallbackTag, /^W\/"s-[0-9a-f]{24}"$/);
+
+  // handleWebRequest routes /v1/capabilities through edge cache when cache is provided
+  const viaHandler1 = await handleWebRequest(new Request("https://poadomains.link/v1/capabilities"), env, ctx, mockCache);
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(viaHandler1.status, 200);
+  const viaHandler2 = await handleWebRequest(new Request("https://poadomains.link/v1/capabilities"), env, ctx, mockCache);
+  assert.equal(viaHandler2.headers.get("x-edge-cache"), "HIT");
 });
