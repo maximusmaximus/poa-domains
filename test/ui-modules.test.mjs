@@ -2052,3 +2052,35 @@ test('COLRv1 emoji canvas probe, runtime fallback, manifest idea cache, and defe
   ui.route = prevRoute;
  }
 });
+
+test('json() caches ETag, reuses data on 304 Not Modified, and bypasses with x-poa-fresh on manual refresh', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const { json } = await import(`../reference-web/ui-core.js?v=${revision}`);
+ const prevFetch = globalThis.fetch;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ try {
+  const seen = [];
+  let step = 0;
+  Object.defineProperty(globalThis, 'location', { value: { href: 'https://poadomains.link/', origin: 'https://poadomains.link' }, configurable: true });
+  globalThis.fetch = async (url, opts = {}) => {
+   seen.push({ url, headers: opts.headers || {} });
+   step++;
+   if (step === 1) return { ok: true, status: 200, headers: new Headers({ etag: 'W/"s-1-abc"' }), json: async () => ({ sequence: 1 }) };
+   if (step === 2) return { ok: false, status: 304, headers: new Headers({ etag: 'W/"s-1-abc"' }), json: async () => { throw new Error('no body on 304'); } };
+   return { ok: true, status: 200, headers: new Headers({ etag: 'W/"s-2-def"' }), json: async () => ({ sequence: 2 }) };
+  };
+  const url = 'https://poadomains.link/v1/state?t=' + Date.now();
+  const d1 = await json(url);
+  assert.deepEqual(d1, { sequence: 1 });
+  const d2 = await json(url);
+  assert.deepEqual(d2, { sequence: 1 });
+  assert.equal(seen[1].headers['if-none-match'], 'W/"s-1-abc"');
+  const d3 = await json(url, { fresh: true });
+  assert.deepEqual(d3, { sequence: 2 });
+  assert.equal(seen[2].headers['x-poa-fresh'], '1');
+  assert.equal(seen[2].headers['if-none-match'], undefined);
+ } finally {
+  globalThis.fetch = prevFetch;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+ }
+});

@@ -160,6 +160,17 @@ try {
     assert.equal(productionHost.body.publicExplorerUrl, "https://poadomains.link");
   });
   const initial = (await api("/v1/state")).body; save("state-initial.json", initial);
+  const act1 = await api("/v1/activity?limit=10");
+  const act2 = await api("/v1/activity?limit=10");
+  const actHead = await fetch(base + "/v1/activity", { method: "HEAD" });
+  check("in-DO /v1/activity serves merged feed cleanly on cold and cached reads plus HEAD", () => {
+    assert.equal(act1.status, 200);
+    assert.equal(act1.body.schema, "poa-domains.activity.v1");
+    assert.ok(Array.isArray(act1.body.items) && act1.body.items.length > 0 && act1.body.items.length <= 10);
+    assert.equal(act2.status, 200);
+    assert.equal(act2.body.sequence, act1.body.sequence);
+    assert.equal(actHead.status, 200);
+  });
   check("seeded showcase domains, auctions, standing child offer, resale and records", () => {
     const s = initial.state;
     for (const name of ["👩‍🦰","🫪.👩‍🦰","nexus"]) assert.ok(s.names[name]?.activeId,name);

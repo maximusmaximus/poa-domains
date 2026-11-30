@@ -1,4 +1,5 @@
 import { AUDITED_REGISTRY, publicRegistryRoute } from "./public-registry-view.js";
+import { buildActivityFeed, type ActivityQueryOptions } from "../src/activity.js";
 import { registryRoute, type RegistryCall, type RegistryReply } from "../src/registry-routes.js";
 import { marketView, publicCommand, subnameView, waitTimeTelemetry } from "./escrow-public.js";
 import { escrowPacketBlocked, registryTitles, STANDARD_POA_AUCTION_MS } from "./escrow-titles.js";
@@ -59,6 +60,7 @@ export class PoaRegistry extends DurableObject<Env> {
   private principals!: Record<string, string>;
   private pendingProtocolBackups: ProvisionedProtocolDomain[] = [];
   private cachedPublicState?: { sequence: number; prefix: string; suffix: string };
+  private cachedPublicStateObj?: { sequence: number; payload: Record<string, unknown> };
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => {
@@ -417,6 +419,7 @@ export class PoaRegistry extends DurableObject<Env> {
     });
     this.escrowService = undefined;
     this.cachedPublicState = undefined;
+    this.cachedPublicStateObj = undefined;
     try { this.#initialize(); }
     catch { this.ctx.abort("Restore validation failed"); throw new Error("RESTORE_VALIDATION_FAILED"); }
     const rows = sql.exec<{ sequence: number; record: string }>("SELECT sequence, record FROM journal ORDER BY sequence ASC").toArray()
@@ -633,6 +636,32 @@ export class PoaRegistry extends DurableObject<Env> {
       // Any unclassified persistence error discards engine caches and stops the sender.
       this.ctx.abort("Escrow storage failure; restart and reconcile"); throw new Error("ESCROW_UNAVAILABLE");
     }
+  }
+  /** Builds /v1/activity inside the DO without shipping the multi-MB /v1/state string over DO RPC. */
+  activityFeed(opts: ActivityQueryOptions, origin: string): RegistryReply {
+    const e = this.engine;
+    let statePayload: Record<string, unknown> | null = null;
+    if (this.cachedPublicStateObj && this.cachedPublicStateObj.sequence === e.sequence) {
+      statePayload = { ...this.cachedPublicStateObj.payload, observedServerTime: e.observedTime() };
+    } else {
+      const reply = this.handle({ method: "GET", path: "/v1/state", query: {}, requestId: "activity" });
+      if (reply.status === 200) {
+        const parsed = JSON.parse(reply.jsonText) as Record<string, unknown>;
+        this.cachedPublicStateObj = { sequence: e.sequence, payload: parsed };
+        statePayload = parsed;
+      }
+    }
+    let marketItems: unknown[] = [];
+    if (String(this.env.POA_ESCROW_ENABLED) === "true") {
+      try {
+        const esc = this.escrow();
+        marketItems = marketView(esc.state(), undefined, esc.instantSettlement(), STANDARD_POA_AUCTION_MS);
+      } catch {}
+    }
+    return {
+      status: 200,
+      jsonText: JSON.stringify(buildActivityFeed(statePayload, marketItems, { ...opts, origin })),
+    };
   }
   // RPC only; the public Worker bounds/validates HTTP before invoking this method.
   // No await between reading registry state and synchronously appending a commit.
