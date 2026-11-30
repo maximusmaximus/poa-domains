@@ -24,6 +24,16 @@ test('shareable queries and tabs are bounded, encoded and whitelisted',()=>{
  assert.deepEqual(readViewQuery('?tab=manage'),{query:'',tab:'escrow'});
  assert.deepEqual(readViewQuery('?tab=Manage'),{query:'',tab:'escrow'});
  assert.deepEqual(readViewQuery('?tab=advanced'),{query:'',tab:'handoff'});
+ for(const a of ['current','upcoming','past']){
+  assert.equal(viewPath('/','','auctions',a),'/?tab=auctions&auctions='+a);
+  assert.deepEqual(readViewQuery('?tab=auctions&auctions='+a),{query:'',tab:'auctions',auctionTab:a});
+ }
+ assert.deepEqual(readViewQuery('?tab=auctions&auctions=UPCOMING'),{query:'',tab:'auctions',auctionTab:'upcoming'});
+ assert.deepEqual(readViewQuery('?auctions=past'),{query:'',tab:'auctions',auctionTab:'past'});
+ assert.deepEqual(readViewQuery('?tab=auctions&auctions=bogus'),{query:'',tab:'auctions'});
+ assert.deepEqual(readViewQuery('?tab=find&auctions=past'),{query:'',tab:'find'});
+ assert.equal(viewPath('/','','market','past'),'/?tab=listings');
+ assert.equal(viewPath('/','','auctions','bogus'),'/?tab=auctions');
  assert.deepEqual(readViewQuery('?q=alpha&tab=not-real'),{query:'alpha',tab:'find'}); assert.equal(readViewQuery('?q='+ 'a'.repeat(3000)).query.length,2048);
  assert.equal(viewPath('/d/alpha','','nope'),'/d/alpha');
 });

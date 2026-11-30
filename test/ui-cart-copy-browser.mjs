@@ -1177,6 +1177,23 @@ try {
     assert.ok(gateBannerGeom.modalScrollW <= gateBannerGeom.modalClientW + 1 && gateBannerGeom.inside, `Terms banner glyphs must fit cleanly: ${JSON.stringify(gateBannerGeom)}`);
     await expect(pageGate.locator("#termsGateSummary")).toContainText("permanent names");
     await expect(pageGate.locator("#termsGateSummary")).not.toContainText("not a native");
+    await expect(pageGate.locator("#termsNeedPoaBox")).toBeVisible();
+    await expect(pageGate.locator("#termsNeedPoaBox")).toContainText("Need POA?");
+    await expect(pageGate.locator("#termsMinePoaLink")).toHaveAttribute("href", "https://minepoa.com/?ref=poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U");
+    await expect(pageGate.locator("#termsMinePoaLink")).toHaveAttribute("target", "_blank");
+    await expect(pageGate.locator("#termsMinePoaLink")).toContainText("1) Mine it");
+    await expect(pageGate.locator("#termsMinePoaLink")).toContainText("🔗");
+    await expect(pageGate.locator("#termsSwapPoaLink")).toHaveAttribute("href", "https://poaswap.io/");
+    await expect(pageGate.locator("#termsSwapPoaLink")).toHaveAttribute("target", "_blank");
+    await expect(pageGate.locator("#termsSwapPoaLink")).toContainText("2) Swap to it");
+    await expect(pageGate.locator("#termsSwapPoaLink")).toContainText("🔗");
+    const needPoaGeom = await pageGate.evaluate(() => {
+      const b = document.querySelector("#termsGateHeading").getBoundingClientRect();
+      const s = document.querySelector("#termsGateSummary").getBoundingClientRect();
+      const n = document.querySelector("#termsNeedPoaBox").getBoundingClientRect();
+      return { bannerBottom: b.bottom, summaryRight: s.right, boxTop: n.top, boxLeft: n.left };
+    });
+    assert.ok(needPoaGeom.boxTop >= needPoaGeom.bannerBottom - 1 && needPoaGeom.boxLeft >= needPoaGeom.summaryRight - 1, `Need POA box must sit on right under banner: ${JSON.stringify(needPoaGeom)}`);
     await expect(pageGate.locator("#termsGateWarning")).toContainText("Never enter private keys");
     await expect(pageGate.locator("#termsGateLink")).toHaveAttribute("href", "/terms");
     await expect(pageGate.locator("#termsGateLink")).toHaveAttribute("target", "_blank");
@@ -1197,20 +1214,30 @@ try {
     await pageGate.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await expect(pageGate.locator("#termsGateModal")).toBeHidden();
 
-    // Fresh visit: agent signs Terms attestation with Ed25519 and unlocks the modal via POST /v1/terms/agree
+    // Fresh visit: simplified AI agent attestation row copies agent link/prompt (no confusing input fields),
+    // and direct Ed25519 POST /v1/terms/agree records agent attestation.
     await pageGate.evaluate(() => localStorage.clear());
     await pageGate.reload();
     await pageGate.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await expect(pageGate.locator("#termsGateModal")).toBeVisible();
+    await expect(pageGate.locator("#termsAgentRow")).toBeVisible();
+    await expect(pageGate.locator("#termsAgentRow")).toContainText("AI agent attestation");
+    await expect(pageGate.locator("#termsAgentCopyBtn")).toBeVisible();
+    assert.equal(await pageGate.locator("#termsAgentDetails, #termsAgentActor, #termsAgentPacket, #termsAgentSubmitBtn").count(), 0);
+
+    await pageGate.locator("#termsAgentCopyBtn").click();
+    const copiedTermsPrompt = await pageGate.evaluate(() => navigator.clipboard.readText());
+    assert.ok(
+      copiedTermsPrompt.includes(TERMS_VERSION) &&
+      copiedTermsPrompt.includes(TERMS_HASH) &&
+      copiedTermsPrompt.includes("/terms") &&
+      copiedTermsPrompt.includes("/v1/terms/agree"),
+      `Copied AI agent attestation prompt missing expected metadata: ${copiedTermsPrompt}`,
+    );
+    await expect(pageGate.locator("#termsAgentStatus")).toContainText("Copied");
 
     const { privateKey: agentKey } = generateKeyPairSync("ed25519");
     const agentActor = nativePrincipal(agentKey);
-    await pageGate.locator("#termsAgentDetails summary").click();
-    await pageGate.locator("#termsAgentActor").fill(agentActor);
-    await pageGate.locator("#termsAgentCopyBtn").click();
-    const copiedTermsPrompt = await pageGate.evaluate(() => navigator.clipboard.readText());
-    assert.ok(copiedTermsPrompt.includes(TERMS_VERSION) && copiedTermsPrompt.includes(TERMS_HASH) && copiedTermsPrompt.includes(agentActor));
-
     const signedPacket = signTermsAgreement(
       {
         domain: TERMS_DOMAIN,
@@ -1223,9 +1250,12 @@ try {
       },
       agentKey,
     );
-    await pageGate.locator("#termsAgentPacket").fill(JSON.stringify(signedPacket));
-    await pageGate.locator("#termsAgentSubmitBtn").click();
-    await expect(pageGate.locator("#termsGateModal")).toBeHidden();
+    const agreeRes = await fetch(`${hTerms.url}/v1/terms/agree`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(signedPacket),
+    });
+    assert.equal(agreeRes.status, 201);
     const statusCheck = await (await fetch(`${hTerms.url}/v1/terms/status?actor=${encodeURIComponent(agentActor)}`)).json();
     assert.equal(statusCheck.agreed, true);
     assert.deepEqual(errorsGate, []);
@@ -1529,9 +1559,10 @@ try {
   await expect(pageAuc.locator("#auctionsStartNote")).toBeVisible();
   await expect(pageAuc.locator("#auctionsStartNote")).toContainText("An auction starts with the first bid");
   await expect(pageAuc.locator(`#auctions article[data-auction-id="${aucAgenticId}"]`)).toBeVisible();
-  // Manual click on Current stays on Current across refreshes (does not snap back to Upcoming)
+  // Manual click on Current updates URL for sharing and stays on Current across refreshes
   await pageAuc.locator("#auctionTabCurrent").click();
   await expect(pageAuc.locator("#auctionTabCurrent")).toHaveAttribute("aria-selected", "true");
+  assert.equal(new URL(pageAuc.url()).search, "?tab=auctions&auctions=current");
   await expect(pageAuc.locator("#auctions")).toContainText("No live auctions yet");
   await pageAuc.evaluate(async () => {
     const q = new URL(document.querySelector('script[src*="app.js"]').src).search;
@@ -1540,6 +1571,27 @@ try {
   });
   await expect(pageAuc.locator("#auctionTabCurrent")).toHaveAttribute("aria-selected", "true");
   await expect(pageAuc.locator("#auctions")).toHaveAttribute("aria-labelledby", "auctionTabCurrent");
+
+  // Clicking Upcoming and Past updates shareable URLs, and Back restores prior sub-tab
+  await pageAuc.locator("#auctionTabUpcoming").click();
+  assert.equal(new URL(pageAuc.url()).search, "?tab=auctions&auctions=upcoming");
+  await expect(pageAuc.locator("#auctionTabUpcoming")).toHaveAttribute("aria-selected", "true");
+  await pageAuc.locator("#auctionTabPast").click();
+  assert.equal(new URL(pageAuc.url()).search, "?tab=auctions&auctions=past");
+  await expect(pageAuc.locator("#auctionTabPast")).toHaveAttribute("aria-selected", "true");
+  await pageAuc.goBack();
+  assert.equal(new URL(pageAuc.url()).search, "?tab=auctions&auctions=upcoming");
+  await expect(pageAuc.locator("#auctionTabUpcoming")).toHaveAttribute("aria-selected", "true");
+
+  // Direct navigation to copied sub-tab links restores exact sub-tab (even Current when empty)
+  await pageAuc.goto(`${h.url}/?tab=auctions&auctions=past`);
+  await pageAuc.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+  await expect(pageAuc.locator("#auctionTabPast")).toHaveAttribute("aria-selected", "true");
+  await expect(pageAuc.locator("#auctions")).toHaveAttribute("aria-labelledby", "auctionTabPast");
+  await pageAuc.goto(`${h.url}/?tab=auctions&auctions=current`);
+  await pageAuc.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+  await expect(pageAuc.locator("#auctionTabCurrent")).toHaveAttribute("aria-selected", "true");
+  await expect(pageAuc.locator("#auctions")).toContainText("No live auctions yet");
 
   assert.deepEqual(errorsAuc, []);
   await ctxAuc.close();
