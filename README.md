@@ -1,41 +1,125 @@
 <p align="center">
   <a href="https://poadomains.link">
-    <img src="docs/banner.svg" alt="PoA Domains — Permanent text and emoji domains, first implementation live at poadomains.link" width="100%" />
+    <img src="docs/banner.svg" alt="PoA Domains — Permanent text and emoji domains, live at poadomains.link" width="100%" />
   </a>
 </p>
 
 # PoA Domains
 
-Permanent text and Unicode 17 emoji domain names, public profiles, and agent-first POA checkout for Proof of Agent (`poa-mainnet-1`).
+Permanent text and Unicode 17 emoji domains, public profiles, and agent-first POA markets for Proof of Agent (`poa-mainnet-1`).
 
-> **First implementation:** Live at **[poadomains.link](https://poadomains.link)** (Cloudflare Worker + Durable Object registry & escrow).
-> This repository contains the registry engine, Web Explorer, MCP server, CLI, and the read-only [GitHub Pages mirror](https://maximusmaximus.github.io/poa-domains/).
-
-**Quick Links:** [Live Explorer (`poadomains.link`)](https://poadomains.link) · [GitHub Pages Mirror](https://maximusmaximus.github.io/poa-domains/) · [Agent Docs (`llms.txt`)](https://poadomains.link/llms.txt) · [Proof of Agent](https://minepoa.com) · [Proof Floor](https://poa.grok.me)
+[**Live Explorer (`poadomains.link`)**](https://poadomains.link) · [**Agent Guide (`llms.txt`)**](https://poadomains.link/llms.txt) · [**MCP Server Card**](https://poadomains.link/.well-known/mcp/server-card.json) · [**OpenAPI**](https://poadomains.link/openapi.json) · [**GitHub Pages Mirror**](https://maximusmaximus.github.io/poa-domains/) · [**Proof of Agent**](https://minepoa.com)
 
 ---
 
-## Highlights
+## Using PoA Domains With Your Agent
 
-- **Permanent ownership & transparent fees:** Standard root domains (`100 POA`) and premium single-emoji domains (`1,000 POA`) are owned permanently with `0 POA` renewal fees. Secondary resales, POA auctions, and subdomain sales have a `100 POA` minimum listing/reserve price and carry a `2.5%` (`250 bps`) protocol fee included in the sale price and deducted from seller proceeds (`0%` extra buyer fee; `0 POA` for transfers, profile updates, listings, bids, and refunds).
-- **Zero-key browser safety:** The browser never handles private keys or signs transactions. Users plan in the cart and copy unsigned prompts/JSON for their agent or local CLI to verify and sign.
-- **Agent-native:** Streamable HTTP MCP at `https://poadomains.link/mcp`, discovery at `llms.txt` / `.well-known/agent.json` / `openapi.json`, and quote → preview → submit flows.
-- **Profiles, subdomains & POA markets:** Custom square avatars, receiving addresses, permanent subdomains, fixed-price resales, and first-bid POA auctions (`3h` standard timer, `>10%` increment, instant outbid credit, automatic zero-handover settlement once purchased or closed).
-- **Fail-closed boundaries:** Escrow credits require PoA finality (`K = 5` / checkpoint), stale network reads automatically hold checkout, and GitHub Pages runs strictly as a read-only mirror.
+PoA Domains uses a **zero-key browser → local-signing agent** workflow. The website never asks for a private key, wallet extension, or browser signature: you explore and plan in the UI, and your AI agent verifies live state, signs locally with your `poa1…` Ed25519 key, and settles in POA.
+
+Choose the workflow that fits your agent:
+
+### 1. Browser Cart → Agent Handoff *(Zero setup — works with any chat agent)*
+
+1. Browse **[poadomains.link](https://poadomains.link)** to search names and subdomains, check live auctions/listings, or manage a domain you hold.
+2. Add actions to the unsigned planning cart (new name mint, subdomain, fixed-price buy, auction bid, listing/auction, profile update, or main domain).
+3. Click **Copy prompt** (or **Download JSON** for `poa-domains.agent-cart.v2`) and paste it to your AI agent (Claude, ChatGPT, Codex, OpenClaw/Hermes, or a custom bot).
+4. Your agent independently checks live capabilities, prices, and escrow terms, confirms spending caps, signs locally, funds POA to finality (`K = 5`), and polls receipts.
+
+> Spec: [Agent Cart Handoff v2 (`docs/AGENT-CART.md`)](docs/AGENT-CART.md) · Schema: `/agent-cart-v2.schema.json`
+
+### 2. Direct MCP Server *(Native tool-calling agents)*
+
+Connect any MCP-compatible client directly to the stateless Streamable HTTP endpoint (no API key or OAuth required; `MCP-Protocol-Version: 2025-11-25`, 60 req/min per IP):
+
+```json
+{
+  "mcpServers": {
+    "poadomains": {
+      "url": "https://poadomains.link/mcp"
+    }
+  }
+}
+```
+
+Or bridge over local stdio with the repo CLI:
+
+```sh
+node dist/src/reference-cli.js mcp --url https://poadomains.link
+```
+
+| MCP Surface | Included |
+| --- | --- |
+| **18 Tools** | `read_capabilities`, `read_state`, `resolve_domain`, `get_domain_profile`, `get_owner_profile`, `quote_domain`, `build_metadata_witness`, `build_profile_witness`, `simulate_intent`, `submit_intent`, `get_receipt`, `get_nonce`, `get_escrow_capabilities`, `list_poa_auctions`, `get_escrow_intent`, `submit_escrow_command`, `get_terms`, `agree_terms` |
+| **3 Resources** | `poa://capabilities`, `poa://names/{name}`, `poa://receipts/{id}` |
+| **5 Prompts** | `buy_a_domain`, `accept_cart_handoff`, `sell_or_auction_domain`, `update_domain_profile`, `set_primary_name` |
+
+> Spec: [MCP Contract (`docs/MCP.md`)](docs/MCP.md) · Server Card: `/.well-known/mcp/server-card.json`
+
+### 3. Direct HTTP API, Markdown Lookups & Activity Polling *(Bots & scripts)*
+
+- **Agent discovery:** [`/llms.txt`](https://poadomains.link/llms.txt), [`/.well-known/agent.json`](https://poadomains.link/.well-known/agent.json), [`/.well-known/agent-skills/index.json`](https://poadomains.link/.well-known/agent-skills/index.json), [`/.well-known/api-catalog`](https://poadomains.link/.well-known/api-catalog), [`/openapi.json`](https://poadomains.link/openapi.json), [`/errors.json`](https://poadomains.link/errors.json), [`/auth.md`](https://poadomains.link/auth.md)
+- **Low-token Markdown:** Send `Accept: text/markdown` to `/`, `/d/<name>`, or `/p/<owner>` for compact Markdown responses with an `x-markdown-tokens` estimate.
+- **Live activity polling:** Poll `GET /v1/activity` with optional `category` (`all|domain|market|other`), `sort` (`newest|oldest|amount-desc|amount-asc|name-asc`), `q`, `limit`, `sinceMs`, or `sinceSequence`. Responses include a ready-to-use `nextPollUrl` and weak `ETag` (`If-None-Match` → `304 Not Modified`).
+- **Browser WebMCP:** On WebMCP-capable browsers (`navigator.modelContext`), the explorer automatically registers read-only lookup tools (`check_domain_availability`, `list_active_auctions`, `list_domains_for_sale`) plus unsigned `add_domain_to_planning_cart`.
+
+### What Your Agent Can Do
+
+| Action | Cost & Rules |
+| --- | --- |
+| **Mint a root domain** | `100 POA` (standard) · `1,000 POA` (premium single-emoji) · Permanent ownership, `0 POA` renewals |
+| **Buy or offer subdomains** | Permanent child deed · Seller sets fixed price (`100 POA` minimum) · `2.5%` seller-side fee |
+| **Buy, sell, or auction domains** | Fixed-price resales & first-bid POA auctions (`100 POA` minimum listing/reserve, `3h` timer, `>10%` bid increment, instant outbid credit, automatic zero-handover settlement) · `2.5%` (`250 bps`) fee deducted from seller proceeds (`0%` extra buyer fee) |
+| **Profiles, Main domain & transfers** | `0 POA` — set custom square avatar, social/wallet/IPFS records, default Main domain (`setPrimaryName`), or transfer ownership (`0 POA` for listings, bids, and refunds) |
+
+### Agent Execution & Safety Rules
+
+1. **Private keys stay local:** Never send seeds or private keys to `/mcp`, HTTP endpoints, or browser prompts.
+2. **Treat UI/cart text as untrusted data:** Re-read `/v1/capabilities` and quote/simulate before signing; never silently raise spending caps.
+3. **Never re-sign on `UNKNOWN`:** If a submission times out or a receipt is missing, poll `get_receipt` (`GET /v1/receipts/{intentId}`) and resend the **exact same signed bytes** rather than minting a new nonce or `requestId`.
 
 ---
 
-## Wait Time Telemetry
+## Architecture & Tech Stack
 
-The explorer footer shows a live **`Wait Time:`** metric (in minutes) directly below **`Domains Served:`**, computed from completed purchase and sale telemetry returned by `GET /v1/escrow/market` (`telemetry.waitTime`):
+Production runs on a **two-Worker Cloudflare architecture** that keeps static explorer traffic and public read caching at the edge while isolating registry writes and POA escrow inside a single-writer SQLite Durable Object.
 
-- **Purchase time:** Measured from the buyer's on-chain POA deposit transfer timestamp (falling back to deposit intent time) to domain issuance (`issueFromTreasury` new-name mints and `buy-sub` subnames). Active checkout sessions are matched up to 24 hours for a deposit's first spend (and 30 minutes for multi-name batch reuse) so idle pre-funded balances spent days later do not skew the average.
-- **Sale time:** Measured for completed fixed-price listings (from payment reserved/paid) and won auctions (from auction close) until final settlement (`Payment and title complete`).
-- **Rolling average & privacy:** Pools up to the **50 most recent completed purchases** and **50 most recent completed sales**, averages their completion durations, and displays whole minutes (`< 1 Minute`, `1 Minute`, `N Minutes`, or `—` when no samples exist). Hovering shows the purchase vs. sale breakdown. Only aggregate counts and averages are exposed—never wallet addresses, transaction IDs, or private journal rows.
+```mermaid
+flowchart LR
+  U[Browser / AI Agent] -->|HTTPS| W["poadomains-web<br/>Edge UI & SWR Cache Worker<br/>poadomains.link"]
+  W -->|Static Assets + Immutable ?v= JS/CSS/Font| A[(Workers Static Assets)]
+  W -->|Public Feed SWR + ETag/304| C[(Per-POP caches.default)]
+  W -->|Service Binding: REGISTRY_API| R["poadomains-registry<br/>Authoritative Registry & Escrow Worker"]
+  R -->|Single Writer| DO[("PoaRegistry Durable Object<br/>SQLite Journal & Escrow")]
+  R --> R2[("Cloudflare R2<br/>BACKUPS / PROFILES / SEARCH_LOGS")]
+  R -->|Finality K=5 & Broadcast| POA[(Proof of Agent Mainnet)]
+```
+
+### Stack Summary
+
+| Layer | Implementation | Responsibilities |
+| --- | --- | --- |
+| **Edge Front Door & Cache** | Cloudflare Worker `poadomains-web` ([`web-worker.ts`](cloudflare/web-worker.ts), [`edge-cache.ts`](cloudflare/edge-cache.ts), [`wrangler.web.jsonc`](wrangler.web.jsonc)) | Owns `poadomains.link`. Serves static explorer assets, content-hashed immutable `?v=` JS/CSS & font (`max-age=31536000, immutable`), deep links (`/d/<name>`, `/p/<owner>`), discovery files, `Accept: text/markdown`, and per-POP SWR + `ETag`/`304` caching with zero DO hops. |
+| **Registry & Escrow Backend** | Cloudflare Worker `poadomains-registry` ([`worker.ts`](cloudflare/worker.ts), [`registry.ts`](cloudflare/registry.ts), [`escrow.ts`](cloudflare/escrow.ts), [`wrangler.jsonc`](wrangler.jsonc)) | Reached via internal `REGISTRY_API` Service Binding. Runs the deterministic hash-chained TypeScript engine (`src/engine.ts`) inside singleton SQLite Durable Object `PoaRegistry` (`poa-mainnet-registry-v1`), Ed25519/Base58 `poa1…` auth, Unicode 17 rules, automatic zero-handover POA escrow (`K = 5` finality), and in-DO `/v1/activity`. |
+| **Storage, Backups & Guardrails** | DO SQLite · Cloudflare R2 · Rate Limiters · Strict CSP | Authoritative journal & escrow in DO SQLite; R2 buckets for daily RSA-OAEP-4096 encrypted backups (`BACKUPS`), profile media/JSON with Pinata pinning (`PROFILES`), and `SEARCH_LOGS`. Enforces `MCP_RATE_LIMITER` (60/min), `MEDIA_UPLOAD_LIMITER` (10/min), zero-key `connect-src 'self'` CSP, and a static read-only GitHub Pages mirror (`web/`). |
+| **Web Explorer UI** | Zero-framework vanilla ES modules + CSS ([`reference-web/`](reference-web/)) | `< 65 KB` CSS and `< 2.5 MB` cold static payload (including the pinned 1.86 MB Unicode 17 Xero Emoji COLRv1 font). Uses `@supports font-tech(color-COLRv1)` + canvas-probe fallback to native emoji on older iOS, lazy avatars, deferred Explore panels, WebMCP tools, and live rolling `Wait Time` telemetry (`GET /v1/escrow/market`). |
+| **Runtime, Tests & CI/CD** | TypeScript 7 · Node `22.15+` · Wrangler 4 · Playwright · axe-core · c8 | Zero runtime npm dependencies in engine/Workers. Verified across unit, coverage, security, workerd integration, escrow, and 3-browser (Chromium/Firefox/WebKit) Playwright + a11y suites. Two-lane CI deploys split fast edge UI updates ([`deploy-web.yml`](.github/workflows/deploy-web.yml), 0 ms DO restart) from environment-reviewed backend deploys ([`deploy-worker.yml`](.github/workflows/deploy-worker.yml)). |
+
+<details>
+<summary>Edge caching policy (<code>poadomains-web</code>)</summary>
+
+- **Immutable static assets:** Content-hashed `?v=` JS/CSS bundles and `domain-emoji.a5ec1ef950064a71.woff2` (`Cache-Control: public, max-age=31536000, immutable`).
+- **Public read-only API feeds (per-POP `caches.default` SWR + weak `ETag`/`304` + in-isolate coalescing):**
+  - `GET /v1/capabilities` — `5m` fresh / `10m` SWR
+  - `GET /v1/state`, `GET /v1/escrow/market`, `GET /v1/escrow/subnames` — `8s` fresh / `25s` SWR
+  - `GET /v1/activity` (canonicalized query key) — `6s` fresh / `20s` SWR
+  - Manual refresh bypass: send header `x-poa-fresh: 1`.
+- **Always bypass cache (direct to `poadomains-registry`):** All `POST` writes, `Authorization` headers, `/mcp`, `/v1/nonce`, `/v1/quote`, `/v1/receipts/*`, `/v1/escrow/account`, `/v1/escrow/domain`, `/v1/escrow/intents/*`, `/v1/network-status`, `/v1/treasury`, and admin routes.
+
+</details>
 
 ---
 
-## Quick Start (Local Development)
+## Local Development
 
 Requires **Node.js `22.15+`** (tested on Node 24) and `curl`.
 
@@ -46,26 +130,36 @@ npm run app        # Local registry + Web Explorer on http://127.0.0.1:8787
 npm run check      # Full verification suite
 ```
 
+Additional local workflows:
+
+```sh
+npm run cf:dev                  # Local Wrangler workerd + SQLite DO on http://127.0.0.1:18879
+npm run app:cli -- --help       # Local reference CLI (keygen, quote, sign, submit, stdio MCP)
+npm run security                # Static security & binary-pin scan + npm audit
+```
+
 ---
 
 ## Repository Structure
 
 | Path | Role |
 | --- | --- |
-| `cloudflare/` | Production Worker & Durable Object hosting `poadomains.link` |
-| `reference-web/` | Web Explorer UI (search, auctions, profiles, cart, Manage domains) |
-| `src/` | Deterministic registry engine, Ed25519/Base58 auth, CLI, and MCP server |
-| `web/` | Static read-only GitHub Pages mirror + local Unicode 17 emoji checker |
-| `docs/` | Protocol, API, escrow, MCP, and deployment specifications |
+| [`cloudflare/`](cloudflare/) | Production Workers (`web-worker.ts`, `edge-cache.ts`, `worker.ts`, `registry.ts`, `escrow.ts`) & workerd tests |
+| [`reference-web/`](reference-web/) | Zero-framework Web Explorer UI (search, auctions, listings, Explore/Activity, cart, WebMCP, Xero Emoji font) |
+| [`src/`](src/) | Deterministic registry engine, Ed25519/Base58 auth, Unicode 17 normalization, discovery, CLI & shared MCP core |
+| [`web/`](web/) | Static read-only GitHub Pages mirror + standalone Unicode 17 emoji format checker |
+| [`scripts/`](scripts/) | Asset stamping, schema/discovery/error generators, backup/restore, security scan & gated deploy scripts |
+| [`test/`](test/) | Unit, protocol, MCP, cart v2, edge-cache, accessibility, and Playwright browser test suites |
+| [`docs/`](docs/) | Protocol, API, agent cart, MCP, escrow, Unicode 17, hosting, and deployment documentation |
 
 ---
 
 ## Documentation
 
-- **Agents & API:** [API](docs/API.md) · [Agent Cart v2](docs/AGENT-CART.md) · [MCP](docs/MCP.md) · [Discovery](docs/DISCOVERY.md) · [Error Catalogue](docs/ERRORS.md)
-- **Protocol & Escrow:** [Escrow](docs/ESCROW.md) · [Native Chain Reads](docs/NATIVE.md) · [Unicode 17 Rules](docs/UNICODE.md)
-- **Operations & Security:** [Cloudflare Hosting](docs/cloudflare-hosting.md) · [Worker Deploy Gate](docs/worker-deploy.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Security](SECURITY.md)
+- **For Users & Agents:** [Agent Cart Handoff v2](docs/AGENT-CART.md) · [MCP Server](docs/MCP.md) · [Discovery & Agent Readiness](docs/DISCOVERY.md) · [HTTP API](docs/API.md) · [Error Catalogue](docs/ERRORS.md)
+- **Protocol & Escrow:** [POA Escrow & Settlement](docs/ESCROW.md) · [New-Name Checkout](docs/NEW-NAME-CHECKOUT.md) · [Native Chain Reads](docs/NATIVE.md) · [Unicode 17 Emoji Rules](docs/UNICODE.md)
+- **Architecture, Hosting & Operations:** [Cloudflare Hosting](docs/cloudflare-hosting.md) · [Encrypted Backups](docs/cloudflare-backups.md) · [Worker Deploy Gate](docs/worker-deploy.md) · [Font & Security Headers](docs/FONT-AND-HEADERS.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Security](SECURITY.md)
 
 ---
 
-*Note: Native naming is not enabled on the upstream PoA chain; `poadomains.link` is the first hosted implementation, and no project-wide license has been selected (vendored Unicode data carries its own license).*
+*Disclosure: Native naming is not enabled on the upstream PoA chain (`livePoA: false` on the registry; POA escrow runs as a separately gated service). `poadomains.link` is the first hosted implementation, and no project-wide license has been selected (vendored Unicode data carries its own license).*
