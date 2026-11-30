@@ -1920,3 +1920,135 @@ test('transient 502/503/504/network retry and gentle live-update revision check 
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
  }
 });
+
+test('COLRv1 emoji canvas probe, runtime fallback, manifest idea cache, and deferred large-state Explore panels work cleanly', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const renderMod = await import(`../reference-web/ui-render.js?v=${revision}`);
+ const ideasMod = await import(`../reference-web/ideas-generator.js?v=${revision}`);
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+
+ // 1. probeXeroEmojiCanvas: colored pixels pass; blank or monochrome fail; unavailable context fails open
+ const mkCanvas = (rgba) => ({
+  width: 0, height: 0,
+  getContext: () => ({
+   clearRect() {}, fillText() {},
+   getImageData: () => ({ data: new Uint8ClampedArray(rgba) }),
+  }),
+ });
+ assert.equal(renderMod.probeXeroEmojiCanvas(mkCanvas([255, 80, 40, 255, 0, 0, 0, 0])), true);
+ assert.equal(renderMod.probeXeroEmojiCanvas(mkCanvas([0, 0, 0, 0, 0, 0, 0, 0])), false);
+ assert.equal(renderMod.probeXeroEmojiCanvas(mkCanvas([255, 255, 255, 255, 128, 128, 128, 255])), false);
+ assert.equal(renderMod.probeXeroEmojiCanvas({ getContext: () => null }), true);
+ assert.equal(renderMod.probeXeroEmojiCanvas({ getContext: () => { throw new Error('blocked'); } }), true);
+
+ // 2. verifyXeroEmojiSupport activates data-emoji-fallback="system" if Xero Emoji loads blank
+ const prevDoc = globalThis.document;
+ const prevCap = ui.cap;
+ const prevState = ui.latestState;
+ const prevTab = ui.activeSectionTab;
+ const prevExTab = ui.exploreTab;
+ const prevRoute = ui.route;
+ try {
+  const docEl = { dataset: {} };
+  const fontListeners = [];
+  const faces = [{ family: '"Xero Emoji"', status: 'unloaded' }];
+  const fakeFonts = {
+   [Symbol.iterator]: () => faces[Symbol.iterator](),
+   addEventListener: (ev, fn) => { if (ev === 'loadingdone') fontListeners.push(fn); },
+  };
+  globalThis.document = {
+   documentElement: docEl,
+   fonts: fakeFonts,
+   createElement: (tag) => tag === 'canvas' ? mkCanvas([0, 0, 0, 0]) : {},
+  };
+  renderMod.verifyXeroEmojiSupport();
+  assert.equal(docEl.dataset.emojiFallback, undefined);
+  faces[0].status = 'loaded';
+  for (const fn of fontListeners) fn();
+  assert.equal(docEl.dataset.emojiFallback, 'system');
+
+  // 3. ideaPools caches base emoji per manifest object and returns consistent pools
+  const manifest = { sequences: { '🚀': '🚀', '🔥': '🔥' }, aliases: [{ canonical: '🚀', sequence: '🚀' }] };
+  const p1 = ideasMod.ideaPools('', manifest);
+  const p2 = ideasMod.ideaPools('', manifest);
+  const p3 = ideasMod.ideaPools('space', manifest);
+  assert.deepEqual(p1.emoji, p2.emoji);
+  assert.ok(p1.emoji.includes('🚀'));
+  assert.equal(p3.related, true);
+
+  // 4. Large live snapshot (>80 names) defers hidden Explore panels until Explore / sub-tab is opened
+  const byId = new Map();
+  const mkEl = (tag, id = '') => {
+   const el = {
+    tagName: tag.toUpperCase(), id, className: '', textContent: '', value: '', hidden: false,
+    dataset: {}, attrs: {}, children: [],
+    get childNodes() { return this.children; },
+    classList: { toggle() {}, add() {}, remove() {}, contains: () => false },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    replaceChildren(...kids) { this.children = [...kids]; },
+    append(...kids) { this.children.push(...kids); },
+    addEventListener() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+   };
+   if (id) byId.set(id, el);
+   return el;
+  };
+  for (const id of [
+   'state', 'freshness', 'domainsServedCount', 'domainsServedSr', 'waitTimeFooter', 'waitTimeValue',
+   'liveTicker', 'liveTickerTrack', 'recentActions', 'auctions', 'marketplace', 'marketplaceSubdomains',
+   'names', 'exploreActions', 'stats', 'leaderboard', 'offers', 'history', 'balances',
+   'liveAuctionsBadge', 'managedDomainsBadge', 'listingsCountBadge',
+  ]) mkEl('div', id);
+  globalThis.document = {
+   documentElement: docEl,
+   activeElement: null,
+   getElementById: (id) => byId.get(id) ?? null,
+   createElement: (tag) => mkEl(tag),
+   createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+   createDocumentFragment: () => mkEl('frag'),
+   querySelectorAll: () => [],
+  };
+  const owner = 'poa1Owner2aB4cD6eF8gH1jK3mN5pQ7rS9tU2vW4xY6zA8b';
+  const names = {}, deeds = {};
+  for (let i = 0; i < 85; i++) {
+   const name = `n${i}`, id = i.toString(16).padStart(64, '0');
+   names[name] = { name, activeId: id, auctionId: null, generation: 1, version: 1 };
+   deeds[id] = { id, name, parentId: null, generation: 1, owner, version: 1, ownerVersion: 1, rights: { kind: 'permanent' }, records: [], metadata: [] };
+  }
+  ui.cap = { emojiManifest: manifest, poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } }, escrow: { enabled: true } };
+  ui.activeSectionTab = 'find';
+  ui.exploreTab = 'names';
+  ui.route = { kind: 'home' };
+  renderMod.render({
+   state: { revision: 'poa-mainnet-v1', sequence: 90, time: 1700000000, names, deeds, auctions: {}, offers: {}, bids: {}, receipts: {}, balances: {}, credits: {} },
+   history: [], finality: 'registry-committed',
+  });
+  // While on Find tab, hidden Explore panels stay unbuilt (0 DOM bloat!)
+  assert.equal(byId.get('state').textContent, '');
+  assert.equal(byId.get('names').children.length, 0);
+  assert.equal(byId.get('stats').children.length, 0);
+  // Switching to Explore flushes stats + active Names tab on demand
+  ui.activeSectionTab = 'explore';
+  renderMod.syncExploreView();
+  assert.ok(byId.get('stats').children.length > 0);
+  assert.ok(byId.get('names').children.length > 0);
+  // Switching Explore sub-tab to Raw State flushes #state on demand
+  renderMod.setExploreTab('raw');
+  assert.ok(byId.get('state').textContent.includes('"sequence": 90'));
+  // markExploreMarketDirty updates immediately when Explore is active, defers when hidden
+  ui.activeSectionTab = 'find';
+  renderMod.markExploreMarketDirty();
+  ui.activeSectionTab = 'explore';
+  renderMod.markExploreMarketDirty();
+  assert.ok(byId.get('leaderboard').children.length > 0);
+ } finally {
+  globalThis.document = prevDoc;
+  ui.cap = prevCap;
+  ui.latestState = prevState;
+  ui.activeSectionTab = prevTab;
+  ui.exploreTab = prevExTab;
+  ui.route = prevRoute;
+ }
+});
