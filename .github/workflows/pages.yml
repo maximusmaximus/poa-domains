@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: ["public-ownership-backup"]
+    types: [completed]
   # Validate the publish build (no upload, no deploy) when this workflow changes.
   pull_request:
     paths: [".github/workflows/pages.yml"]
@@ -12,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'maximusmaximus/poa-domains' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+    if: github.repository == 'maximusmaximus/poa-domains' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -48,6 +51,21 @@ jobs:
         run: env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" npm run check
       - name: Redacted source, history and public artifact scan
         run: env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 GITHUB_TOKEN="$GITHUB_TOKEN" bash scripts/gitleaks.sh
+      - name: Embed latest verified public ownership backup into GitHub Pages bundle
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin registry-backups >/dev/null 2>&1; then
+            git fetch --no-tags --depth=1 origin refs/heads/registry-backups:refs/remotes/origin/registry-backups
+            BACKUP_DIR="$RUNNER_TEMP/registry-backup"
+            rm -rf "$BACKUP_DIR"
+            mkdir -p "$BACKUP_DIR"
+            git archive origin/registry-backups | tar -x -C "$BACKUP_DIR"
+            node scripts/public-ownership-backup.mjs verify --dir "$BACKUP_DIR"
+            POA_REGISTRY_BACKUP_DIR="$BACKUP_DIR" node dist/src/pages-build.js
+          else
+            echo "registry-backups branch not created yet; publishing offline awaiting-first-snapshot stub."
+          fi
       - name: Archive the exact tested public allowlist including discovery
         if: github.event_name != 'pull_request'
         run: node scripts/pages-archive.mjs _site "$RUNNER_TEMP/artifact.tar"
@@ -61,7 +79,7 @@ jobs:
           if-no-files-found: error
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'maximusmaximus/poa-domains'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'maximusmaximus/poa-domains' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

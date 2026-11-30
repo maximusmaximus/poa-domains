@@ -922,3 +922,247 @@ footer {
     width: 100%;
   }
 }
+
+/* Public ownership backups & /registry/ directory */
+.backup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 0.9rem;
+}
+
+.backup-grid h3 a {
+  color: var(--accent-bright);
+  text-decoration: none;
+}
+
+.backup-grid h3 a:hover,
+.backup-grid h3 a:focus-visible {
+  text-decoration: underline;
+}
+
+.snapshot-proof {
+  margin-top: 0.85rem;
+  font-family: ui-monospace, "SFMono-Regular", "Roboto Mono", monospace;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.registry-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.registry-view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.registry-tab {
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.registry-tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent-bright);
+  color: var(--accent-ink);
+}
+
+.registry-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: flex-end;
+}
+
+.registry-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+.registry-search-field {
+  flex: 2 1 260px;
+}
+
+.registry-field input,
+.registry-field select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #0a151e;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.registry-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.registry-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.95rem 1.05rem;
+}
+
+.registry-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+}
+
+.registry-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.registry-domain-name {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--accent-bright);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.registry-domain-name:hover,
+.registry-domain-name:focus-visible {
+  text-decoration: underline;
+}
+
+.registry-owner-wrap {
+  font-size: 0.88rem;
+}
+
+.registry-owner-link {
+  font-family: ui-monospace, "SFMono-Regular", "Roboto Mono", monospace;
+  font-weight: 600;
+}
+
+.registry-bio {
+  margin: 0.5rem 0 0;
+  color: #d6e8f2;
+  font-size: 0.92rem;
+}
+
+.registry-details {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+
+.registry-details summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent-bright);
+}
+
+.registry-meta-dl {
+  display: grid;
+  grid-template-columns: minmax(130px, 190px) 1fr;
+  gap: 0.35rem 0.75rem;
+  margin: 0.65rem 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.registry-meta-dl dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.registry-meta-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.registry-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+  font-size: 0.86rem;
+}
+
+.registry-domain-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.6rem;
+}
+
+.registry-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: #0b1924;
+  color: var(--accent-bright);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.registry-chip:hover,
+.registry-chip:focus-visible {
+  border-color: var(--accent);
+  background: #14323b;
+}
+
+.registry-pager {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.registry-more-btn {
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: #103326;
+  color: var(--accent-bright);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.registry-more-btn:hover,
+.registry-more-btn:focus-visible {
+  background: #164433;
+}
+
+@media (max-width: 640px) {
+  .registry-meta-dl {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+  .registry-meta-dl dd {
+    margin-bottom: 0.35rem;
+  }
+}

@@ -324,6 +324,12 @@ try {
       );
       await page.locator("#refresh").click();
       await expect(page.locator("#refresh")).toBeEnabled();
+      await page.goto(site.url + "registry/");
+      await expect(page.locator("#directoryTitle")).toBeVisible();
+      await expect(page.locator("#directoryStatus")).not.toContainText("Loading");
+      await scan(page, `Pages Registry ${width}`);
+      await page.locator("#viewHoldersBtn").click();
+      await expect(page.locator("#viewHoldersBtn")).toHaveAttribute("aria-selected", "true");
       await transport.settle();
       assert.deepEqual(transport.blocked, []);
       assert.ok(

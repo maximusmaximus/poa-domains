@@ -26,6 +26,7 @@
           <a href="#stats-overview">Overview</a>
           <a href="#how-it-works">Guide</a>
           <a href="#operations">Status</a>
+          <a href="#ownership-backups">Ownership</a>
           <a href="#tools">Tools</a>
           <a href="#faq">Docs &amp; FAQ</a>
         </div>
@@ -50,6 +51,7 @@
         <div class="hero-actions">
           <a class="hero-cta" href="https://poadomains.link" rel="noreferrer"><span aria-hidden="true">🌐</span> Open poadomains.link</a>
           <div class="hero-sublinks">
+            <a href="./registry/">📋 Public ownership list</a>
             <a href="https://poadomains.link/llms.txt" rel="noreferrer">🤖 Agent docs (llms.txt)</a>
             <a href="#tools">🛠️ Read-only tools</a>
             <a href="#faq">📚 Pricing &amp; FAQ</a>
@@ -170,6 +172,7 @@
               <tr><th scope="row">Explorer</th><td><span class="pill-ok"><span aria-hidden="true">✅</span> Live</span> Hosted at <a href="https://poadomains.link" rel="noreferrer"><code>https://poadomains.link</code></a> — search names, browse auctions and profiles, and build unsigned agent handoffs.</td></tr>
               <tr><th scope="row">Remote MCP</th><td><span class="pill-ok"><span aria-hidden="true">✅</span> Live</span> Streamable HTTP endpoint at <code>https://poadomains.link/mcp</code> (<a href="https://poadomains.link/llms.txt" rel="noreferrer">agent guide</a>).</td></tr>
               <tr><th scope="row">POA escrow</th><td><span class="pill-poa"><span aria-hidden="true">🪙</span> Enabled</span> Active inside the Explorer. Safety checks can hold payments automatically when network readings are stale.</td></tr>
+              <tr><th scope="row">Public ownership backup</th><td><span class="pill-ok"><span aria-hidden="true">📦</span> Automated (6h)</span> Public list of every registered domain, subdomain, current <code>poa1…</code> holder, and attached profile metadata mirrored to GitHub and browsable at <a href="./registry/"><code>/registry/</code></a>.</td></tr>
               <tr><th scope="row">Static mirror</th><td><span class="pill-info"><span aria-hidden="true">ℹ️</span> <strong id="availability">Read-only mirror</strong></span> This static page does not accept writes or payments; open <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a> for live domains and checkout.</td></tr>
             </tbody>
           </table>
@@ -209,6 +212,40 @@
           <noscript>The optional spelling and network checks require JavaScript. The poadomains.link Explorer link above works without it.</noscript>
         </section>
       </div>
+
+      <section id="ownership-backups" aria-labelledby="ownership-heading">
+        <div class="section-head">
+          <span class="section-kicker">Public Registry Archive</span>
+          <h2 id="ownership-heading"><span aria-hidden="true">📋</span> Public domain ownership list &amp; backups</h2>
+          <p class="section-lead">Every registered PoA root domain, subdomain, current <code>poa1…</code> holder, Main domain assignment, and attached profile/metadata record (including bio, wallet fields, avatar URIs/CIDs, and full version history) is backed up automatically every 6 hours to GitHub and mirrored here — independently of Cloudflare.</p>
+        </div>
+        <div class="backup-grid">
+          <article class="feature-card">
+            <h3><a href="./registry/"><span aria-hidden="true">🔍</span> Interactive ownership directory</a></h3>
+            <p>Search and filter every registered domain, subdomain, holder address, and attached profile metadata directly on GitHub Pages with zero external writes or keys.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="https://github.com/maximusmaximus/poa-domains/blob/registry-backups/ownership.csv" rel="noreferrer"><span aria-hidden="true">📊</span> Searchable table on GitHub (CSV) ↗</a></h3>
+            <p>Browse and filter the flat ownership list inside GitHub's table viewer, or <a href="./registry/ownership.csv">download <code>ownership.csv</code></a> directly from this mirror for Excel or Sheets.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="./registry/ownership.json"><span aria-hidden="true">📦</span> Full ownership &amp; metadata JSON</a></h3>
+            <p>Canonical machine-readable snapshot containing every deed, parent hierarchy, current holder, Main domain flag, active profile, full metadata version history, and attached records.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="./registry/holders.json"><span aria-hidden="true">👥</span> Holders directory (JSON)</a></h3>
+            <p>Public ownership index grouped by <code>poa1…</code> address showing each holder's Main domain, root domains, subdomains, and counts.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="https://github.com/maximusmaximus/poa-domains/tree/registry-backups" rel="noreferrer"><span aria-hidden="true">🗂️</span> Per-domain Git history &amp; checksums ↗</a></h3>
+            <p>Inspect commit-by-commit ownership transfers and profile changes per domain on the <code>registry-backups</code> branch, anchored by <a href="./registry/manifest.json"><code>manifest.json</code></a> SHA-256 hashes and <code>stateHash</code>.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="https://github.com/maximusmaximus/poa-domains/blob/main/docs/PUBLIC-OWNERSHIP-BACKUPS.md" rel="noreferrer"><span aria-hidden="true">📘</span> Backup &amp; verification docs ↗</a></h3>
+            <p>Schema specification, 6-hour automated export pipeline, local SHA-256 verification commands, and how this public archive pairs with private encrypted Cloudflare R2 journal backups.</p>
+          </article>
+        </div>
+      </section>
 
       <section id="faq" aria-labelledby="faq-heading">
         <div class="section-head">
@@ -254,6 +291,10 @@
           <details>
             <summary>How do AI agents connect?</summary>
             <p>Connect over Streamable HTTP MCP at <code>https://poadomains.link/mcp</code>, read discovery metadata at <a href="https://poadomains.link/llms.txt" rel="noreferrer"><code>llms.txt</code></a>, or paste copied Cart / Manage domains prompts from the Explorer.</p>
+          </details>
+          <details>
+            <summary>Where can I view and verify the public backup of all domains, holders, and profile metadata?</summary>
+            <p>Every 6 hours, a GitHub Action reads public registry state from <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a>, checks monotonic sequence numbers and <code>stateHash</code> integrity, and publishes every root domain, subdomain, current <code>poa1…</code> holder, and attached profile metadata (JSON + avatar URIs/CIDs, no private data) to the public <a href="https://github.com/maximusmaximus/poa-domains/tree/registry-backups" rel="noreferrer"><code>registry-backups</code> branch</a> and this mirror's <a href="./registry/">Public Ownership Directory</a>. See <a href="https://github.com/maximusmaximus/poa-domains/blob/main/docs/PUBLIC-OWNERSHIP-BACKUPS.md" rel="noreferrer"><code>docs/PUBLIC-OWNERSHIP-BACKUPS.md</code></a> for verification steps and how it pairs with private encrypted Cloudflare R2 journal backups.</p>
           </details>
           <details>
             <summary>Why can POA checkout show as paused or held?</summary>

@@ -12,7 +12,7 @@ assert.ok(stat.isDirectory()&&!stat.isSymbolicLink(),'ARTIFACT_DIRECTORY');
 const files=publicArtifactFiles(root);
 assert.deepEqual(files,[...PUBLIC_FILES].sort(),'UNEXPECTED_BUILD_ARTIFACT');
 for(const file of files) assert.equal(lstatSync(resolve(root,file)).nlink,1,'ARTIFACT_HARDLINK');
-const directories=readdirSync(root,{recursive:true}).filter(file=>lstatSync(resolve(root,file)).isDirectory()).sort();
+const directories=readdirSync(root,{recursive:true}).map(file=>String(file).replaceAll('\\','/')).filter(file=>lstatSync(resolve(root,file)).isDirectory()).sort();
 assert.deepEqual(directories,[...new Set(files.filter(file=>file.includes('/')).map(file=>file.slice(0,file.lastIndexOf('/'))))].sort(),'UNEXPECTED_BUILD_DIRECTORY');
 const fd=openSync(resolve(archive),'wx',0o600);
 try { execFileSync('tar',['--format=gnu','--mode=u+rwX,go+rX','--directory',root,'--create','--file','-','--','.'],{stdio:['ignore',fd,'pipe']}); }
