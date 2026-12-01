@@ -1,0 +1,106 @@
+name: public-ownership-backup
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force snapshot commit even if sequence and stateHash are unchanged"
+        required: false
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: public-ownership-backup
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    if: github.repository == 'maximusmaximus/poa-domains'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Prepare registry-backups worktree and export live public state
+        id: export
+        env:
+          FORCE_SNAPSHOT: ${{ inputs.force == true && '1' || '' }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/registry-backups"
+          rm -rf "$WORK"
+          mkdir -p "$WORK"
+
+          HAS_BRANCH=0
+          if git ls-remote --exit-code --heads origin registry-backups >/dev/null 2>&1; then
+            HAS_BRANCH=1
+            git fetch --no-tags --depth=1 origin refs/heads/registry-backups:refs/remotes/origin/registry-backups
+            git worktree add --detach "$WORK" origin/registry-backups
+          else
+            git worktree add --orphan -b registry-backups "$WORK"
+          fi
+
+          PREV_ARG=()
+          if [ -f "$WORK/manifest.json" ]; then
+            cp "$WORK/manifest.json" "$RUNNER_TEMP/prev-manifest.json"
+            PREV_ARG=(--prev-manifest "$RUNNER_TEMP/prev-manifest.json")
+          fi
+
+          FORCE_ARG=()
+          if [ -n "$FORCE_SNAPSHOT" ]; then
+            FORCE_ARG=(--force)
+          fi
+
+          RESULT="$(node scripts/public-ownership-backup.mjs export \
+            --source https://poadomains.link \
+            --out "$WORK" \
+            "${PREV_ARG[@]}" \
+            "${FORCE_ARG[@]}")"
+          echo "$RESULT"
+
+          CHANGED="$(node -e 'const r=JSON.parse(process.argv[1]); console.log(r.changed ? "true" : "false");' "$RESULT")"
+          SEQ="$(node -e 'const r=JSON.parse(process.argv[1]); console.log(r.sequence ?? 0);' "$RESULT")"
+          HASH="$(node -e 'const r=JSON.parse(process.argv[1]); console.log(String(r.stateHash || "").slice(0, 12));' "$RESULT")"
+          ROOTS="$(node -e 'const r=JSON.parse(process.argv[1]); console.log(r.counts?.roots ?? 0);' "$RESULT")"
+          SUBS="$(node -e 'const r=JSON.parse(process.argv[1]); console.log(r.counts?.subdomains ?? 0);' "$RESULT")"
+          HOLDERS="$(node -e 'const r=JSON.parse(process.argv[1]); console.log(r.counts?.uniqueHolders ?? 0);' "$RESULT")"
+          PROFILES="$(node -e 'const r=JSON.parse(process.argv[1]); console.log(r.counts?.withProfile ?? 0);' "$RESULT")"
+
+          if [ "$CHANGED" = "true" ]; then
+            node scripts/public-ownership-backup.mjs verify --dir "$WORK"
+            git -C "$WORK" config user.name "github-actions[bot]"
+            git -C "$WORK" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$WORK" add -A
+            if [ -n "$(git -C "$WORK" status --porcelain)" ]; then
+              git -C "$WORK" commit -m "backup(registry): seq ${SEQ} — ${ROOTS} roots, ${SUBS} subs, ${HOLDERS} holders (${HASH})"
+              git -C "$WORK" push origin HEAD:refs/heads/registry-backups
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "pushed=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          {
+            echo "### Public Registry Ownership Backup"
+            echo ""
+            echo "- **Changed:** \`${CHANGED}\`"
+            echo "- **Sequence:** \`${SEQ}\`"
+            echo "- **State Hash:** \`${HASH}…\`"
+            echo "- **Active Names:** **${ROOTS}** roots · **${SUBS}** subdomains"
+            echo "- **Unique Holders:** **${HOLDERS}** · **Custom Profiles:** **${PROFILES}**"
+            echo "- **Branch:** [\`registry-backups\`](https://github.com/maximusmaximus/poa-domains/tree/registry-backups)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          git worktree remove --force "$WORK" || rm -rf "$WORK"

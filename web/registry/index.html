@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Public Domain Ownership List — PoA Domains</title>
+    <meta name="description" content="Public, verifiable backup and searchable directory of every registered PoA root domain, subdomain, current poa1 holder, and attached profile metadata." />
+    <link rel="canonical" href="https://maximusmaximus.github.io/poa-domains/registry/" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#registryMain">Skip to content</a>
+    <main id="registryMain" tabindex="-1">
+      <nav class="top-nav" aria-label="Directory navigation">
+        <a class="brand-pill" href="../">← PoA Domains Mirror</a>
+        <div class="top-nav-links">
+          <a href="#snapshot-summary">Snapshot</a>
+          <a href="#directory-controls">Directory</a>
+          <a href="#downloads">Downloads</a>
+          <a href="https://github.com/maximusmaximus/poa-domains/blob/main/docs/PUBLIC-OWNERSHIP-BACKUPS.md" rel="noreferrer">Docs</a>
+        </div>
+        <a class="top-nav-cta" href="https://poadomains.link" rel="noreferrer">Live Explorer ↗</a>
+      </nav>
+
+      <header class="hero registry-hero">
+        <span class="section-kicker">Public Ownership Archive</span>
+        <h1 id="directoryTitle">Public Domain Ownership List</h1>
+        <p class="value">Every registered PoA root domain, subdomain, current <code>poa1…</code> holder, Main domain assignment, and attached profile metadata — mirrored automatically from <a href="https://poadomains.link" rel="noreferrer">poadomains.link</a> to GitHub every 6 hours.</p>
+        <div class="hero-sublinks">
+          <a href="./ownership.json">📦 ownership.json</a>
+          <a href="./ownership.csv">📊 ownership.csv</a>
+          <a href="./holders.json">👥 holders.json</a>
+          <a href="./manifest.json">🔐 manifest.json</a>
+          <a href="https://github.com/maximusmaximus/poa-domains/tree/registry-backups" rel="noreferrer">🗂️ GitHub Archive ↗</a>
+        </div>
+      </header>
+
+      <section id="snapshot-summary" aria-labelledby="summary-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Verified Snapshot</span>
+          <h2 id="summary-heading">Archive Integrity &amp; Counts</h2>
+        </div>
+        <div id="snapshotStats" class="stats-grid">
+          <article class="stat-card">
+            <p id="statActive" class="stat-value">—</p>
+            <h3 class="stat-label">Active names</h3>
+            <p id="statSplit" class="stat-desc">Loading snapshot…</p>
+          </article>
+          <article class="stat-card">
+            <p id="statHolders" class="stat-value">—</p>
+            <h3 class="stat-label">Unique holders</h3>
+            <p id="statPrimary" class="stat-desc">Main domains: —</p>
+          </article>
+          <article class="stat-card">
+            <p id="statProfiles" class="stat-value">—</p>
+            <h3 class="stat-label">Custom profiles</h3>
+            <p id="statMetaVersions" class="stat-desc">Metadata versions: —</p>
+          </article>
+          <article class="stat-card">
+            <p id="statSequence" class="stat-value">—</p>
+            <h3 class="stat-label">Registry sequence</h3>
+            <p id="statCaptured" class="stat-desc">Captured: —</p>
+          </article>
+        </div>
+        <p id="snapshotProof" class="muted snapshot-proof">Loading cryptographic state hash and SHA-256 manifest…</p>
+      </section>
+
+      <section id="directory-controls" aria-labelledby="directory-heading">
+        <div class="section-head">
+          <span class="section-kicker">Searchable Backup</span>
+          <h2 id="directory-heading">Browse Domains, Subdomains &amp; Holders</h2>
+          <p class="section-lead">Runs entirely in your browser against the static backup JSON hosted on this page. Click any domain to expand its full metadata, CIDs, wallet fields, and GitHub commit history.</p>
+        </div>
+
+        <div class="registry-toolbar">
+          <div class="registry-view-switch" role="tablist" aria-label="Directory view">
+            <button type="button" id="viewDomainsBtn" class="registry-tab is-active" role="tab" aria-selected="true" aria-controls="directoryResults">🌐 Domains &amp; Subdomains</button>
+            <button type="button" id="viewHoldersBtn" class="registry-tab" role="tab" aria-selected="false" aria-controls="directoryResults">👥 Holders</button>
+          </div>
+          <div class="registry-filters">
+            <label class="registry-field registry-search-field" for="registrySearch">
+              <span>Search</span>
+              <input id="registrySearch" type="search" autocomplete="off" placeholder="domain, emoji, poa1… holder, parent, bio, or CID" />
+            </label>
+            <label id="filterKindWrap" class="registry-field" for="registryFilter">
+              <span>Filter</span>
+              <select id="registryFilter">
+                <option value="all">All active names</option>
+                <option value="root">Root domains only</option>
+                <option value="subdomain">Subdomains only</option>
+                <option value="profile">With custom profile</option>
+                <option value="image">With avatar URI / CID</option>
+                <option value="primary">Main (primary) domains</option>
+              </select>
+            </label>
+            <label id="sortWrap" class="registry-field" for="registrySort">
+              <span>Sort</span>
+              <select id="registrySort">
+                <option value="name-asc">Name (A–Z)</option>
+                <option value="version-desc">Most updated</option>
+                <option value="owner-asc">Holder (A–Z)</option>
+                <option value="sub-first">Subdomains first</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <p id="directoryStatus" class="muted" role="status" aria-live="polite">Loading public ownership backup…</p>
+        <div id="directoryResults" class="registry-list" role="tabpanel" aria-labelledby="viewDomainsBtn"></div>
+        <div class="registry-pager">
+          <button type="button" id="loadMoreBtn" class="registry-more-btn" hidden>Show more</button>
+        </div>
+      </section>
+
+      <section id="downloads" aria-labelledby="downloads-heading">
+        <div class="section-head">
+          <span class="section-kicker">Machine-Readable &amp; Git Archive</span>
+          <h2 id="downloads-heading">Download &amp; Verify Public Backups</h2>
+          <p class="section-lead">Every file below is mirrored from the public <code>registry-backups</code> Git branch and verified against <code>manifest.json</code> SHA-256 digests during GitHub Pages builds.</p>
+        </div>
+        <div class="backup-grid">
+          <article class="feature-card">
+            <h3><a href="./ownership.json">📦 ownership.json</a></h3>
+            <p>Canonical public JSON of every root domain, subdomain, current <code>poa1…</code> holder, Main domain flag, active profile, full metadata version history, and attached records.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="./ownership.csv">📊 ownership.csv</a></h3>
+            <p>Flat spreadsheet export for Excel, Sheets, or quick auditing — or open the <a href="https://github.com/maximusmaximus/poa-domains/blob/registry-backups/ownership.csv" rel="noreferrer">searchable CSV table directly on GitHub ↗</a>.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="./holders.json">👥 holders.json</a></h3>
+            <p>Ownership directory grouped by <code>poa1…</code> address with each holder's Main domain, root count, subdomain count, and complete domain lists.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="./manifest.json">🔐 manifest.json</a></h3>
+            <p>Integrity root anchoring the registry <code>sequence</code>, <code>stateHash</code>, <code>coreSha256</code>, and individual SHA-256 hashes of every archived domain file.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="https://github.com/maximusmaximus/poa-domains/tree/registry-backups/domains" rel="noreferrer">🗂️ Per-Domain Git History ↗</a></h3>
+            <p>One sharded JSON file per domain/subdomain on GitHub so anyone can inspect commit-by-commit ownership transfers and profile edits.</p>
+          </article>
+          <article class="feature-card">
+            <h3><a href="https://github.com/maximusmaximus/poa-domains/blob/main/docs/PUBLIC-OWNERSHIP-BACKUPS.md" rel="noreferrer">📘 Backup &amp; Verification Docs ↗</a></h3>
+            <p>Full schema specification, 6-hour automated sync pipeline, local SHA-256 verification commands, and how this complements private encrypted Cloudflare R2 journal backups.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <nav class="mirror-nav" aria-label="Project and ecosystem links">
+          <a href="../">← Back to PoA Domains Mirror</a>
+          <a href="https://github.com/maximusmaximus/poa-domains/tree/registry-backups" rel="noreferrer">🗂️ GitHub Backup Branch</a>
+          <a href="../terms.html" target="_blank" rel="noopener noreferrer">📜 Terms</a>
+          <a href="https://poadomains.link" rel="noreferrer" class="primary-link">🌐 Live Explorer</a>
+        </nav>
+        <hr class="footer-divider" aria-hidden="true" />
+        <p class="footer-credit">Read-only public ownership mirror · Zero keys, zero writes, zero third-party trackers</p>
+      </footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -8,7 +8,7 @@
 
 Permanent text and Unicode 17 emoji domains, public profiles, and agent-first POA markets for Proof of Agent (`poa-mainnet-1`).
 
-[**Live Explorer (`poadomains.link`)**](https://poadomains.link) · [**Agent Guide (`llms.txt`)**](https://poadomains.link/llms.txt) · [**MCP Server Card**](https://poadomains.link/.well-known/mcp/server-card.json) · [**OpenAPI**](https://poadomains.link/openapi.json) · [**GitHub Pages Mirror**](https://maximusmaximus.github.io/poa-domains/) · [**Proof of Agent**](https://minepoa.com)
+[**Live Explorer (`poadomains.link`)**](https://poadomains.link) · [**Public Ownership List**](https://maximusmaximus.github.io/poa-domains/registry/) · [**GitHub Backup Archive**](https://github.com/maximusmaximus/poa-domains/tree/registry-backups) · [**Agent Guide (`llms.txt`)**](https://poadomains.link/llms.txt) · [**MCP Server Card**](https://poadomains.link/.well-known/mcp/server-card.json) · [**GitHub Pages Mirror**](https://maximusmaximus.github.io/poa-domains/) · [**Proof of Agent**](https://minepoa.com)
 
 ---
 
@@ -100,7 +100,7 @@ flowchart LR
 | --- | --- | --- |
 | **Edge Front Door & Cache** | Cloudflare Worker `poadomains-web` ([`web-worker.ts`](cloudflare/web-worker.ts), [`edge-cache.ts`](cloudflare/edge-cache.ts), [`wrangler.web.jsonc`](wrangler.web.jsonc)) | Owns `poadomains.link`. Serves static explorer assets, content-hashed immutable `?v=` JS/CSS & font (`max-age=31536000, immutable`), deep links (`/d/<name>`, `/p/<owner>`), discovery files, `Accept: text/markdown`, and per-POP SWR + `ETag`/`304` caching with zero DO hops. |
 | **Registry & Escrow Backend** | Cloudflare Worker `poadomains-registry` ([`worker.ts`](cloudflare/worker.ts), [`registry.ts`](cloudflare/registry.ts), [`escrow.ts`](cloudflare/escrow.ts), [`wrangler.jsonc`](wrangler.jsonc)) | Reached via internal `REGISTRY_API` Service Binding. Runs the deterministic hash-chained TypeScript engine (`src/engine.ts`) inside singleton SQLite Durable Object `PoaRegistry` (`poa-mainnet-registry-v1`), Ed25519/Base58 `poa1…` auth, Unicode 17 rules, automatic zero-handover POA escrow (`K = 5` finality), and in-DO `/v1/activity`. |
-| **Storage, Backups & Guardrails** | DO SQLite · Cloudflare R2 · Rate Limiters · Strict CSP | Authoritative journal & escrow in DO SQLite; R2 buckets for daily RSA-OAEP-4096 encrypted backups (`BACKUPS`), profile media/JSON with Pinata pinning (`PROFILES`), and `SEARCH_LOGS`. Enforces `MCP_RATE_LIMITER` (60/min), `MEDIA_UPLOAD_LIMITER` (10/min), zero-key `connect-src 'self'` CSP, and a static read-only GitHub Pages mirror (`web/`). |
+| **Storage, Backups & Guardrails** | DO SQLite · Cloudflare R2 · Public GitHub Archive · Rate Limiters · Strict CSP | Authoritative journal & escrow in DO SQLite; private daily RSA-OAEP-4096 encrypted backups (`BACKUPS`), profile media/JSON with Pinata pinning (`PROFILES`), and `SEARCH_LOGS` in R2; **automated 6-hour public ownership & metadata backups** to the [`registry-backups`](https://github.com/maximusmaximus/poa-domains/tree/registry-backups) branch and [GitHub Pages `/registry/`](https://maximusmaximus.github.io/poa-domains/registry/). Enforces `MCP_RATE_LIMITER` (60/min), `MEDIA_UPLOAD_LIMITER` (10/min), and zero-key `connect-src 'self'` CSP. |
 | **Web Explorer UI** | Zero-framework vanilla ES modules + CSS ([`reference-web/`](reference-web/)) | `< 65 KB` CSS and `< 2.5 MB` cold static payload (including the pinned 1.86 MB Unicode 17 Xero Emoji COLRv1 font). Uses `@supports font-tech(color-COLRv1)` + canvas-probe fallback to native emoji on older iOS, lazy avatars, deferred Explore panels, WebMCP tools, and live rolling `Wait Time` telemetry (`GET /v1/escrow/market`). |
 | **Runtime, Tests & CI/CD** | TypeScript 7 · Node `22.15+` · Wrangler 4 · Playwright · axe-core · c8 | Zero runtime npm dependencies in engine/Workers. Verified across unit, coverage, security, workerd integration, escrow, and 3-browser (Chromium/Firefox/WebKit) Playwright + a11y suites. Two-lane CI deploys split fast edge UI updates ([`deploy-web.yml`](.github/workflows/deploy-web.yml), 0 ms DO restart) from environment-reviewed backend deploys ([`deploy-worker.yml`](.github/workflows/deploy-worker.yml)). |
 
@@ -116,6 +116,18 @@ flowchart LR
 - **Always bypass cache (direct to `poadomains-registry`):** All `POST` writes, `Authorization` headers, `/mcp`, `/v1/nonce`, `/v1/quote`, `/v1/receipts/*`, `/v1/escrow/account`, `/v1/escrow/domain`, `/v1/escrow/intents/*`, `/v1/network-status`, `/v1/treasury`, and admin routes.
 
 </details>
+
+---
+
+## Public Ownership List & Backups
+
+Every registered root domain, subdomain, current `poa1…` holder, Main domain assignment, and attached profile/metadata record (JSON + avatar URIs/CIDs, full version history) is backed up automatically every **6 hours** via [`.github/workflows/public-ownership-backup.yml`](.github/workflows/public-ownership-backup.yml) and published independently of Cloudflare:
+
+- **Interactive Public Directory (GitHub Pages):** [maximusmaximus.github.io/poa-domains/registry/](https://maximusmaximus.github.io/poa-domains/registry/) — search and inspect domains, holders, profiles, and CIDs in-browser.
+- **Searchable Ownership Table (GitHub CSV):** [`ownership.csv`](https://github.com/maximusmaximus/poa-domains/blob/registry-backups/ownership.csv)
+- **Canonical JSON & Holder Index:** [`ownership.json`](https://maximusmaximus.github.io/poa-domains/registry/ownership.json) · [`holders.json`](https://maximusmaximus.github.io/poa-domains/registry/holders.json) · [`manifest.json`](https://maximusmaximus.github.io/poa-domains/registry/manifest.json)
+- **Per-Domain Git History:** [`tree/registry-backups/domains`](https://github.com/maximusmaximus/poa-domains/tree/registry-backups/domains)
+- **Full Documentation & Verification Guide:** [Public Ownership Backups (`docs/PUBLIC-OWNERSHIP-BACKUPS.md`)](docs/PUBLIC-OWNERSHIP-BACKUPS.md)
 
 ---
 
@@ -158,7 +170,7 @@ npm run security                # Static security & binary-pin scan + npm audit
 
 - **For Users & Agents:** [Agent Cart Handoff v2](docs/AGENT-CART.md) · [MCP Server](docs/MCP.md) · [Discovery & Agent Readiness](docs/DISCOVERY.md) · [HTTP API](docs/API.md) · [Error Catalogue](docs/ERRORS.md)
 - **Protocol & Escrow:** [POA Escrow & Settlement](docs/ESCROW.md) · [New-Name Checkout](docs/NEW-NAME-CHECKOUT.md) · [Native Chain Reads](docs/NATIVE.md) · [Unicode 17 Emoji Rules](docs/UNICODE.md)
-- **Architecture, Hosting & Operations:** [Cloudflare Hosting](docs/cloudflare-hosting.md) · [Encrypted Backups](docs/cloudflare-backups.md) · [Worker Deploy Gate](docs/worker-deploy.md) · [Font & Security Headers](docs/FONT-AND-HEADERS.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Security](SECURITY.md)
+- **Architecture, Hosting & Operations:** [Public Ownership Backups](docs/PUBLIC-OWNERSHIP-BACKUPS.md) · [Cloudflare Hosting](docs/cloudflare-hosting.md) · [Encrypted R2 Backups](docs/cloudflare-backups.md) · [Worker Deploy Gate](docs/worker-deploy.md) · [Font & Security Headers](docs/FONT-AND-HEADERS.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Security](SECURITY.md)
 
 ---
 
