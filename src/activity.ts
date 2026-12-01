@@ -218,7 +218,7 @@ interface InternalItem extends ActivityItem {
 export function buildActivityFeed(
   statePayload: any,
   escrowMarketItems: readonly any[] = [],
-  options: Partial<ActivityQueryOptions> & { origin?: string; serverTimeMs?: number } = {},
+  options: Partial<ActivityQueryOptions> & { origin?: string; serverTimeMs?: number; escrowSubnames?: readonly any[] } = {},
 ): ActivityFeedResponse {
   const origin = (str(options.origin) || API_ORIGIN).replace(/\/+$/, "");
   const serverTimeMs = Number.isSafeInteger(options.serverTimeMs) ? Number(options.serverTimeMs) : Date.now();
@@ -371,6 +371,15 @@ export function buildActivityFeed(
     });
   }
 
+  const escrowSubnames = Array.isArray(options.escrowSubnames) ? options.escrowSubnames : [];
+  const subSoldPriceByName = new Map<string, string>();
+  for (const sub of escrowSubnames) {
+    if (!sub || typeof sub.price !== "string" || !Array.isArray(sub.sold)) continue;
+    for (const sold of sub.sold) {
+      if (sold && typeof sold.name === "string" && sold.name) subSoldPriceByName.set(sold.name, sub.price);
+    }
+  }
+
   for (const r of receipts) {
     if (!r) continue;
     const seq = num(r.sequence);
@@ -389,6 +398,9 @@ export function buildActivityFeed(
         : res && (res.primaryName !== undefined || res.metadataVersion != null || res.recordsVersion != null || res.deedId)
           ? "domain"
           : "other";
+    const subRawPrice = meta.verb === "Child purchase" && meta.name ? subSoldPriceByName.get(meta.name) : undefined;
+    const subPoa = subRawPrice ? parsePoa(subRawPrice) : { exact: null, short: "", micros: 0n };
+    const subAmount = subPoa.short ? `${subPoa.short} POA` : "";
     pushItem({
       id: `receipt:${r.intentId ?? seq}`,
       kind,
@@ -398,13 +410,13 @@ export function buildActivityFeed(
       name: meta.name,
       actor: meta.actor,
       recipient: meta.recipient,
-      amount: "",
-      amountPoa: null,
+      amount: subAmount,
+      amountPoa: subPoa.exact,
       sequence: seq,
       atMs: toMs(r.time ?? hist?.time),
       detail: meta.detail,
-      label: [meta.icon, meta.verb, meta.name].filter(Boolean).join(" · "),
-      _micros: 0n,
+      label: [meta.icon, meta.verb, meta.name, subAmount].filter(Boolean).join(" · "),
+      _micros: subPoa.micros,
     });
   }
 
@@ -447,6 +459,9 @@ export function buildActivityFeed(
       if (e.status === "COMPLETE" && e.high) {
         const at = num(histArr.at(-1)?.at || e.closes || e.createdAt);
         pushEscrow(`escrow-sold:${e.id}`, "escrow-sold", eName, at, "✅", "Sold", e.high.amount, e.high.payer || e.seller);
+      } else if (e.status === "SETTLING" && e.high) {
+        const at = num(histArr.at(-1)?.at || e.closes || e.createdAt);
+        pushEscrow(`escrow-settling:${e.id}`, "escrow-settling", eName, at, "⏳", "Sold (settling)", e.high.amount, e.high.payer || e.seller);
       } else if (e.status === "OPEN") {
         const at = num(histArr.find((t: any) => t?.at)?.at || e.createdAt);
         if (at > 0) pushEscrow(`escrow-listed:${e.id}`, "escrow-listed", eName, at, "🏷️", "Listed", e.price, e.seller);
@@ -468,6 +483,14 @@ export function buildActivityFeed(
     } else if (e.status === "COMPLETE" && e.high) {
       const at = num(histArr.at(-1)?.at || e.closes || e.createdAt);
       pushEscrow(`escrow-complete:${e.id}`, "escrow-auction-complete", eName, at, "✅", "Auction won", e.high.amount, e.high.payer);
+    }
+  }
+
+  for (const s of escrowSubnames) {
+    if (!s || s.status !== "OPEN" || !s.parent) continue;
+    const at = num(s.createdAt);
+    if (at > 0) {
+      pushEscrow(`escrow-subname:${s.id}`, "escrow-subname", str(s.parent), at, "🌱", "Subdomains listed", s.price, s.seller);
     }
   }
 

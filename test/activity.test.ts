@@ -262,6 +262,67 @@ test("buildActivityFeed merges registry + escrow activity, filters, sorts, and e
   assert.equal(edgeEmpty.nextPollUrl, "https://poadomains.link/v1/activity?sort=name-asc");
   const edgeBare = buildActivityFeed(null, []);
   assert.equal(edgeBare.nextPollUrl, "https://poadomains.link/v1/activity");
+
+  // Subname listings, child purchase price enrichment, and SETTLING fixed purchases
+  const subFeed = buildActivityFeed(
+    statePayload,
+    [
+      ...escrowMarket,
+      {
+        id: "e-settle",
+        name: "core.alpha",
+        kind: "fixed",
+        status: "SETTLING",
+        price: "125.000000",
+        seller: ownerA,
+        createdAt: 1700004600000,
+        closes: 1700004950000,
+        high: { amount: "125.000000", payer: ownerB },
+        history: [{ event: "Purchase paid", amount: "125.000000", at: 1700004950000, payer: ownerB }],
+      },
+    ],
+    {
+      origin: "https://poadomains.link",
+      escrowSubnames: [
+        {
+          id: "sub1",
+          parent: "alpha",
+          seller: ownerA,
+          price: "400.000000",
+          status: "OPEN",
+          createdAt: 1700004920000,
+          sold: [{ name: "sub.alpha", buyer: ownerA, at: 1700002900000 }],
+        },
+        {
+          id: "sub2",
+          parent: "retired",
+          seller: ownerB,
+          price: "100.000000",
+          status: "CANCELLED",
+          createdAt: 1700004910000,
+          sold: [],
+        },
+      ],
+    },
+  );
+  const subListItem = subFeed.items.find((x) => x.id === "escrow-subname:sub1");
+  assert.ok(subListItem);
+  assert.equal(subListItem.verb, "Subdomains listed");
+  assert.equal(subListItem.name, "alpha");
+  assert.equal(subListItem.amount, "400 POA");
+  assert.equal(subListItem.amountPoa, "400.000000");
+  assert.equal(subListItem.category, "market");
+  assert.equal(subFeed.items.find((x) => x.id === "escrow-subname:sub2"), undefined);
+  const childItem = subFeed.items.find((x) => x.verb === "Child purchase" && x.name === "sub.alpha");
+  assert.equal(childItem?.amount, "400 POA");
+  assert.equal(childItem?.amountPoa, "400.000000");
+  assert.match(childItem?.label ?? "", /400 POA/);
+  const settlingItem = subFeed.items.find((x) => x.id === "escrow-settling:e-settle");
+  assert.ok(settlingItem);
+  assert.equal(settlingItem.verb, "Sold (settling)");
+  assert.equal(settlingItem.name, "core.alpha");
+  assert.equal(settlingItem.amount, "125 POA");
+  assert.equal(settlingItem.actor, ownerB);
 });
 
 test("reference server serves GET/HEAD /v1/activity with CORS and fail-closed validation", async () => {
