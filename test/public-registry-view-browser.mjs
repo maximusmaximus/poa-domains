@@ -20,7 +20,7 @@ for(const [name,launcher]of [['chromium',chromium],['firefox',firefox],['webkit'
  await page.evaluate(()=>document.fonts.ready);
  await expect(page.locator('.section-tab .tab-dot')).toHaveCount(0);
  await expect(page.locator('#tabHandoff')).toHaveCount(0);
- await expect(page.locator('#siteFooter #advancedLink')).toHaveText('Advanced');
+ await expect(page.locator('#siteFooter #advancedLink')).toHaveText('🛠️ Advanced');
  await expect(page.locator('#siteTitle .title-glyph')).toHaveCount(10);
  await expect(page.locator('#siteTitle')).toHaveAttribute('aria-label','poadomains');
  assert.ok((await page.locator('#siteTitle').getAttribute('data-title-sig')||'').length>0);

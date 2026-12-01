@@ -368,7 +368,12 @@ test("home HTML: skip link first, one-row tabs, ideas strip, footer links, no to
   assert.ok(footer.includes('id="waitTimeValue"'));
   assert.ok(footer.includes('class="footer-divider"'));
   assert.ok(footer.includes('id="advancedLink"'));
-  assert.ok(footer.includes(">Advanced</a>"));
+  assert.ok(footer.includes("🛠️ Advanced</a>"));
+  assert.ok(footer.includes('id="footerMinePoaLink"'));
+  assert.ok(footer.includes("https://minepoa.com/?ref=poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U"));
+  assert.ok(footer.includes('id="footerSwapPoaLink"'));
+  assert.ok(footer.includes("https://poaswap.io/"));
+  assert.ok(footer.includes("🐛 Bug / ✨ Feature</button>"));
   assert.ok(footer.includes("poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U"));
   const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>"));
   assert.ok(!header.includes("<a "), "no links in header");
