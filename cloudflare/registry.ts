@@ -773,15 +773,18 @@ export class PoaRegistry extends DurableObject<Env> {
       }
     }
     let marketItems: unknown[] = [];
+    let subnameItems: unknown[] = [];
     if (String(this.env.POA_ESCROW_ENABLED) === "true") {
       try {
         const esc = this.escrow();
-        marketItems = marketView(esc.state(), undefined, esc.instantSettlement(), STANDARD_POA_AUCTION_MS);
+        const es = esc.state();
+        marketItems = marketView(es, undefined, esc.instantSettlement(), STANDARD_POA_AUCTION_MS);
+        subnameItems = subnameView(es, undefined, (l) => esc.isSubListingLive(l));
       } catch {}
     }
     return {
       status: 200,
-      jsonText: JSON.stringify(buildActivityFeed(statePayload, marketItems, { ...opts, origin })),
+      jsonText: JSON.stringify(buildActivityFeed(statePayload, marketItems, { ...opts, origin, escrowSubnames: subnameItems })),
     };
   }
   // RPC only; the public Worker bounds/validates HTTP before invoking this method.

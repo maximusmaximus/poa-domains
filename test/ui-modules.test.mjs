@@ -661,7 +661,7 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
    'manageNames', 'managePromptPanel', 'managePrompt', 'managePromptMeta',
    'copyManagePrompt', 'downloadManageJSON', 'clearManagePrompt', 'managePromptStatus',
    'managedDomainsBadge', 'managedDomainsSr', 'listingsCountBadge', 'listingsCountSr', 'escrowPayer', 'siteTitle',
-   'names', 'stats', 'exploreNamesCount', 'exploreNamesControls', 'exploreNamesFilter', 'exploreNamesClear', 'exploreNamesSort', 'exploreNamesReset',
+   'names', 'stats', 'offers', 'leaderboard', 'exploreNamesCount', 'exploreNamesControls', 'exploreNamesFilter', 'exploreNamesClear', 'exploreNamesSort', 'exploreNamesReset',
    'exploreActions', 'exploreActionsCount', 'exploreActionsSearch', 'exploreActionsClear', 'exploreActionsSort', 'exploreActionsReset', 'exploreActivityCopyLink', 'exploreActivityInfoSlot',
   ]) {
    const n = makeNode(id.includes('Input') || id === 'manageOwner' || id === 'escrowPayer' ? 'input' : id.includes('Btn') || id.includes('Lookup') ? 'button' : 'div');
@@ -1032,6 +1032,18 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   assert.ok(loadedStatsText.includes('floor price (1 listed)'));
   renderMod.renderExplorerStats(ui.latestState, []);
   assert.ok(collectText(byId.get('stats')).includes('market sales (0)'));
+  // POA subdomain offers populate Explore -> Offers and Explore Stats/Leaderboard via markExploreMarketDirty
+  ui.escrowSubnames = [
+   { id: 'so-1', parent: 'nebula', seller: ownerA, price: '400.000000', status: 'OPEN', createdAt: 1700003500000, sold: [{ name: 'app.nebula', buyer: ownerB, at: 1700003600000 }] },
+  ];
+  ui.activeSectionTab = 'explore';
+  renderMod.markExploreMarketDirty();
+  const offersText = collectText(byId.get('offers'));
+  assert.ok(offersText.includes('nebula'));
+  assert.ok(offersText.includes('400 POA'));
+  assert.ok(offersText.includes('1 minted'));
+  assert.ok(collectText(byId.get('stats')).includes('400 POA'));
+  ui.escrowSubnames = [];
   // Non-POA mode stats
   const prevPoaOnly = ui.cap.poaOnly;
   ui.cap.poaOnly = { status: 'off' };

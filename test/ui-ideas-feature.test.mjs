@@ -94,6 +94,22 @@ test('the ticker merges registry seconds and escrow milliseconds newest-first, l
  const withHist=recentActions({time:baseSec+1280,names:{},deeds,receipts,offers},market,MAX_EXPLORE_ACTIONS,[{sequence:127,name:'moon',action:'setMetadata',profileFields:['bio']}]);
  assert.equal(withHist.find(x=>x.id==='receipt:r-127').name,'moon');
  assert.match(withHist.find(x=>x.id==='receipt:r-127').label,/Profile updated · moon/);
+ // Subdomain offers, child purchase POA amounts, and SETTLING fixed sales appear in ticker & explore activity
+ const subReceipts={sub1:{intentId:'sub-r1',sequence:200,time:baseSec+1276,status:'succeeded',signer:'poa1Buyer',result:{deedId:'d2',name:'sub.ai',owner:'poa1Buyer'}}};
+ const subMarket=[{id:'d'.repeat(64),kind:'fixed',name:'core.ai',status:'SETTLING',price:'125.000000',seller:'poa1Seller',high:{payer:'poa1Buyer',amount:'125.000000'},closes:(baseSec+1279)*1000,history:[{event:'Purchase paid',at:(baseSec+1279)*1000,amount:'125.000000'}]}];
+ const subOffers=[{id:'e'.repeat(64),parent:'ai',seller:'poa1Owner',price:'400.000000',status:'OPEN',createdAt:(baseSec+1278)*1000,sold:[{name:'sub.ai',buyer:'poa1Buyer',at:(baseSec+1276)*1000}]}];
+ const subTicker=recentActions({time:baseSec+1280,names:{},deeds:st.deeds,receipts:subReceipts},subMarket,100,[],subOffers);
+ assert.equal(subTicker[0].id,`escrow-settling:${'d'.repeat(64)}`);
+ assert.equal(subTicker[0].verb,'Sold (settling)');
+ assert.equal(subTicker[0].amount,'125 POA');
+ assert.equal(subTicker[1].id,`escrow-subname:${'e'.repeat(64)}`);
+ assert.equal(subTicker[1].verb,'Subdomains listed');
+ assert.equal(subTicker[1].name,'ai');
+ assert.equal(subTicker[1].amount,'400 POA');
+ const childRow=subTicker.find(x=>x.id==='receipt:sub-r1');
+ assert.equal(childRow.verb,'Child purchase');
+ assert.equal(childRow.amount,'400 POA');
+ assert.match(childRow.label,/400 POA/);
 });
 
 test('v3 keeps headerless masonry, flat closable status and always-visible corner help',()=>{

@@ -799,6 +799,39 @@ test("computeExplorerMarketData computes POA sales stats, top buyers/sellers, an
   assert.equal(sellersByPoa[0].amountLabel, "1,500 POA");
   assert.equal(sellersByPoa[1].owner, seller);
   assert.equal(sellersByPoa[1].amountLabel, "300 POA");
+
+  // Subdomain sales from parent escrowSubnames offers count in market volume, sales count, and buyer/seller leaderboards
+  const subBuyer = "poa1SubBuy111111111111111111111111111111111111";
+  const withSubs = computeExplorerMarketData({
+    state,
+    escrowMarket,
+    escrowSubnames: [
+      {
+        id: "so1",
+        parent: "alpha",
+        seller: collector,
+        price: "400.000000",
+        status: "OPEN",
+        createdAt: nowMs - 2000,
+        sold: [
+          { name: "shop.alpha", buyer: subBuyer, at: nowMs - 1500 },
+          { name: "app.alpha", buyer: subBuyer, at: nowMs - 1000 },
+        ],
+      },
+    ],
+    cap,
+    nowMs,
+  });
+  assert.equal(withSubs.marketSalesCount, 4);
+  assert.equal(withSubs.marketVolumeLabel, "2,600 POA");
+  assert.equal(withSubs.totalVolumeLabel, "2,900 POA");
+  assert.equal(withSubs.uniqueUsers, 4);
+  const subBuyEntry = withSubs.buyers.find((b) => b.owner === subBuyer);
+  assert.equal(subBuyEntry?.count, 2);
+  assert.equal(subBuyEntry?.amountLabel, "800 POA");
+  const subSellEntry = withSubs.sellers.find((s) => s.owner === collector);
+  assert.equal(subSellEntry?.count, 2);
+  assert.equal(subSellEntry?.amountLabel, "800 POA");
 });
 
 test("computeExplorerMarketData computes non-POA registry sales stats cleanly", () => {
