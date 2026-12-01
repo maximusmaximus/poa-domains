@@ -1,0 +1,1183 @@
+/** Pure-TypeScript 1200x630 PNG generator and decoder for Open Graph / X Card previews.
+ * Uses only node:zlib (available in Node 22+ and Cloudflare Workers nodejs_compat); zero WASM or external fonts. */
+import { deflateSync, inflateSync } from "node:zlib";
+
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
+
+export interface RgbaImage {
+  width: number;
+  height: number;
+  rgba: Uint8Array;
+}
+
+export type OgAccent = "cyan" | "emerald" | "amber" | "violet" | "slate";
+
+export interface OgHeroRun {
+  kind: "text" | "emoji";
+  value: string;
+  accent?: boolean;
+}
+
+export interface OgBadge {
+  text: string;
+  tone: "primary" | "muted" | "emerald" | "amber" | "cyan";
+}
+
+export interface OgRenderCard {
+  accent: OgAccent;
+  statusText: string;
+  eyebrow?: string;
+  heroRuns: OgHeroRun[];
+  heroCaption?: string;
+  badges: OgBadge[];
+  subtitle: string;
+  footerLeft: string;
+  footerRight: string;
+}
+
+export interface OgRenderAssets {
+  emojis?: ReadonlyMap<string, RgbaImage>;
+  avatar?: RgbaImage | null;
+}
+
+interface Color {
+  r: number;
+  g: number;
+  b: number;
+}
+
+interface Segment {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+interface CompiledGlyph {
+  advance: number;
+  segments: Segment[];
+}
+
+const ACCENTS: Record<
+  OgAccent,
+  {
+    glowA: Color;
+    glowB: Color;
+    pillBg: Color;
+    pillBorder: Color;
+    pillText: Color;
+    dot: Color;
+    highlight: Color;
+  }
+> = {
+  cyan: {
+    glowA: { r: 22, g: 184, b: 214 },
+    glowB: { r: 245, g: 185, b: 66 },
+    pillBg: { r: 14, g: 47, b: 62 },
+    pillBorder: { r: 56, g: 196, b: 222 },
+    pillText: { r: 162, g: 242, b: 255 },
+    dot: { r: 62, g: 228, b: 242 },
+    highlight: { r: 92, g: 225, b: 230 },
+  },
+  emerald: {
+    glowA: { r: 16, g: 185, b: 129 },
+    glowB: { r: 34, g: 211, b: 238 },
+    pillBg: { r: 12, g: 52, b: 42 },
+    pillBorder: { r: 52, g: 211, b: 153 },
+    pillText: { r: 167, g: 243, b: 208 },
+    dot: { r: 52, g: 211, b: 153 },
+    highlight: { r: 74, g: 222, b: 128 },
+  },
+  amber: {
+    glowA: { r: 245, g: 158, b: 11 },
+    glowB: { r: 34, g: 211, b: 238 },
+    pillBg: { r: 60, g: 40, b: 12 },
+    pillBorder: { r: 251, g: 191, b: 36 },
+    pillText: { r: 254, g: 235, b: 170 },
+    dot: { r: 251, g: 191, b: 36 },
+    highlight: { r: 253, g: 206, b: 78 },
+  },
+  violet: {
+    glowA: { r: 139, g: 92, b: 246 },
+    glowB: { r: 34, g: 211, b: 238 },
+    pillBg: { r: 38, g: 26, b: 68 },
+    pillBorder: { r: 167, g: 139, b: 250 },
+    pillText: { r: 221, g: 214, b: 254 },
+    dot: { r: 167, g: 139, b: 250 },
+    highlight: { r: 196, g: 181, b: 253 },
+  },
+  slate: {
+    glowA: { r: 71, g: 103, b: 128 },
+    glowB: { r: 51, g: 75, b: 96 },
+    pillBg: { r: 24, g: 37, b: 49 },
+    pillBorder: { r: 110, g: 138, b: 160 },
+    pillText: { r: 196, g: 213, b: 226 },
+    dot: { r: 148, g: 163, b: 184 },
+    highlight: { r: 148, g: 182, b: 206 },
+  },
+};
+
+/* ---------- Compact Geometric Vector Font (0..1 y where baseline=0.80, cap=0.14, x-height=0.38) ---------- */
+function arcSegs(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  degStart: number,
+  degEnd: number,
+  steps = 12,
+): Segment[] {
+  const out: Segment[] = [];
+  const a0 = (degStart * Math.PI) / 180;
+  const a1 = (degEnd * Math.PI) / 180;
+  let px = cx + Math.cos(a0) * rx;
+  let py = cy + Math.sin(a0) * ry;
+  for (let i = 1; i <= steps; i++) {
+    const a = a0 + ((a1 - a0) * i) / steps;
+    const nx = cx + Math.cos(a) * rx;
+    const ny = cy + Math.sin(a) * ry;
+    out.push({ x0: px, y0: py, x1: nx, y1: ny });
+    px = nx;
+    py = ny;
+  }
+  return out;
+}
+
+function poly(...pts: [number, number][]): Segment[] {
+  const out: Segment[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i]!;
+    const b = pts[i + 1]!;
+    out.push({ x0: a[0], y0: a[1], x1: b[0], y1: b[1] });
+  }
+  return out;
+}
+
+function quad(x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, steps = 10): Segment[] {
+  const out: Segment[] = [];
+  let px = x0;
+  let py = y0;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const mt = 1 - t;
+    const nx = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
+    const ny = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
+    out.push({ x0: px, y0: py, x1: nx, y1: ny });
+    px = nx;
+    py = ny;
+  }
+  return out;
+}
+
+function dot(x: number, y: number): Segment[] {
+  return [{ x0: x, y0: y, x1: x + 0.001, y1: y }];
+}
+
+function buildFont(): Map<string, CompiledGlyph> {
+  const m = new Map<string, CompiledGlyph>();
+  const add = (ch: string, advance: number, ...parts: Segment[][]) => {
+    m.set(ch, { advance, segments: parts.flat() });
+  };
+
+  add(" ", 0.34);
+
+  // Uppercase A-Z (cap 0.14 .. baseline 0.80)
+  add("A", 0.72, poly([0.08, 0.80], [0.36, 0.14], [0.64, 0.80]), poly([0.19, 0.57], [0.53, 0.57]));
+  add(
+    "B",
+    0.68,
+    poly([0.12, 0.80], [0.12, 0.14], [0.40, 0.14]),
+    arcSegs(0.40, 0.30, 0.18, 0.16, -90, 90, 10),
+    poly([0.40, 0.46], [0.12, 0.46]),
+    poly([0.12, 0.46], [0.43, 0.46]),
+    arcSegs(0.43, 0.63, 0.19, 0.17, -90, 90, 10),
+    poly([0.43, 0.80], [0.12, 0.80]),
+  );
+  add("C", 0.70, arcSegs(0.39, 0.47, 0.29, 0.33, -42, -318, 18));
+  add("D", 0.72, poly([0.12, 0.80], [0.12, 0.14], [0.34, 0.14]), arcSegs(0.34, 0.47, 0.30, 0.33, -90, 90, 14), poly([0.34, 0.80], [0.12, 0.80]));
+  add("E", 0.62, poly([0.54, 0.14], [0.12, 0.14], [0.12, 0.80], [0.54, 0.80]), poly([0.12, 0.46], [0.47, 0.46]));
+  add("F", 0.58, poly([0.52, 0.14], [0.12, 0.14], [0.12, 0.80]), poly([0.12, 0.47], [0.45, 0.47]));
+  add("G", 0.74, arcSegs(0.40, 0.47, 0.30, 0.33, -42, -352, 20), poly([0.42, 0.49], [0.66, 0.49], [0.66, 0.78]));
+  add("H", 0.72, poly([0.12, 0.14], [0.12, 0.80]), poly([0.60, 0.14], [0.60, 0.80]), poly([0.12, 0.46], [0.60, 0.46]));
+  add("I", 0.32, poly([0.16, 0.14], [0.16, 0.80]));
+  add("J", 0.56, poly([0.44, 0.14], [0.44, 0.61]), arcSegs(0.26, 0.61, 0.18, 0.19, 0, 168, 12));
+  add("K", 0.68, poly([0.12, 0.14], [0.12, 0.80]), poly([0.58, 0.14], [0.14, 0.50]), poly([0.27, 0.40], [0.60, 0.80]));
+  add("L", 0.58, poly([0.12, 0.14], [0.12, 0.80], [0.52, 0.80]));
+  add("M", 0.84, poly([0.11, 0.80], [0.11, 0.14], [0.42, 0.62], [0.73, 0.14], [0.73, 0.80]));
+  add("N", 0.72, poly([0.12, 0.80], [0.12, 0.14], [0.60, 0.80], [0.60, 0.14]));
+  add("O", 0.76, arcSegs(0.38, 0.47, 0.29, 0.33, 0, 360, 22));
+  add("P", 0.66, poly([0.12, 0.80], [0.12, 0.14], [0.39, 0.14]), arcSegs(0.39, 0.32, 0.20, 0.18, -90, 90, 12), poly([0.39, 0.50], [0.12, 0.50]));
+  add("Q", 0.76, arcSegs(0.38, 0.47, 0.29, 0.33, 0, 360, 22), poly([0.46, 0.62], [0.68, 0.84]));
+  add(
+    "R",
+    0.68,
+    poly([0.12, 0.80], [0.12, 0.14], [0.39, 0.14]),
+    arcSegs(0.39, 0.31, 0.20, 0.17, -90, 90, 12),
+    poly([0.39, 0.48], [0.12, 0.48]),
+    poly([0.37, 0.48], [0.60, 0.80]),
+  );
+  add(
+    "S",
+    0.64,
+    arcSegs(0.33, 0.30, 0.22, 0.16, -24, -260, 14),
+    quad(0.28, 0.45, 0.36, 0.47, 0.42, 0.49, 6),
+    arcSegs(0.32, 0.63, 0.23, 0.17, -65, 162, 14),
+  );
+  add("T", 0.64, poly([0.07, 0.14], [0.57, 0.14]), poly([0.32, 0.14], [0.32, 0.80]));
+  add("U", 0.72, poly([0.12, 0.14], [0.12, 0.56]), arcSegs(0.36, 0.56, 0.24, 0.24, 180, 0, 14), poly([0.60, 0.56], [0.60, 0.14]));
+  add("V", 0.68, poly([0.08, 0.14], [0.34, 0.80], [0.60, 0.14]));
+  add("W", 0.92, poly([0.07, 0.14], [0.24, 0.80], [0.46, 0.28], [0.68, 0.80], [0.85, 0.14]));
+  add("X", 0.68, poly([0.10, 0.14], [0.58, 0.80]), poly([0.58, 0.14], [0.10, 0.80]));
+  add("Y", 0.66, poly([0.08, 0.14], [0.33, 0.48], [0.58, 0.14]), poly([0.33, 0.48], [0.33, 0.80]));
+  add("Z", 0.64, poly([0.10, 0.14], [0.55, 0.14], [0.10, 0.80], [0.56, 0.80]));
+
+  // Lowercase a-z (x-height 0.37 .. baseline 0.80, descender 0.96)
+  add(
+    "a",
+    0.58,
+    arcSegs(0.28, 0.585, 0.20, 0.215, 0, 360, 18),
+    poly([0.48, 0.37], [0.48, 0.80]),
+  );
+  add("b", 0.60, poly([0.11, 0.12], [0.11, 0.80]), arcSegs(0.31, 0.585, 0.20, 0.215, 0, 360, 18));
+  add("c", 0.54, arcSegs(0.30, 0.585, 0.20, 0.215, -40, -320, 16));
+  add("d", 0.60, arcSegs(0.29, 0.585, 0.20, 0.215, 0, 360, 18), poly([0.49, 0.12], [0.49, 0.80]));
+  add("e", 0.58, poly([0.10, 0.57], [0.49, 0.57]), arcSegs(0.295, 0.585, 0.20, 0.215, 0, -315, 18));
+  add("f", 0.38, arcSegs(0.28, 0.22, 0.11, 0.10, -80, -180, 8), poly([0.17, 0.22], [0.17, 0.80]), poly([0.06, 0.38], [0.33, 0.38]));
+  add(
+    "g",
+    0.60,
+    arcSegs(0.29, 0.58, 0.20, 0.21, 0, 360, 18),
+    poly([0.49, 0.37], [0.49, 0.82]),
+    arcSegs(0.29, 0.82, 0.20, 0.14, 0, 155, 12),
+  );
+  add("h", 0.58, poly([0.11, 0.12], [0.11, 0.80]), arcSegs(0.295, 0.52, 0.185, 0.15, 180, 360, 12), poly([0.48, 0.52], [0.48, 0.80]));
+  add("i", 0.26, poly([0.13, 0.38], [0.13, 0.80]), dot(0.13, 0.19));
+  add("j", 0.28, poly([0.17, 0.38], [0.17, 0.83]), arcSegs(0.08, 0.83, 0.09, 0.12, 0, 145, 8), dot(0.17, 0.19));
+  add("k", 0.54, poly([0.11, 0.12], [0.11, 0.80]), poly([0.46, 0.37], [0.13, 0.60]), poly([0.24, 0.52], [0.48, 0.80]));
+  add("l", 0.26, poly([0.13, 0.12], [0.13, 0.80]));
+  add(
+    "m",
+    0.86,
+    poly([0.10, 0.37], [0.10, 0.80]),
+    arcSegs(0.265, 0.51, 0.165, 0.14, 180, 360, 10),
+    poly([0.43, 0.51], [0.43, 0.80]),
+    arcSegs(0.595, 0.51, 0.165, 0.14, 180, 360, 10),
+    poly([0.76, 0.51], [0.76, 0.80]),
+  );
+  add("n", 0.58, poly([0.11, 0.37], [0.11, 0.80]), arcSegs(0.295, 0.52, 0.185, 0.15, 180, 360, 12), poly([0.48, 0.52], [0.48, 0.80]));
+  add("o", 0.60, arcSegs(0.30, 0.585, 0.21, 0.215, 0, 360, 18));
+  add("p", 0.60, poly([0.11, 0.37], [0.11, 0.96]), arcSegs(0.31, 0.585, 0.20, 0.215, 0, 360, 18));
+  add("q", 0.60, arcSegs(0.29, 0.585, 0.20, 0.215, 0, 360, 18), poly([0.49, 0.37], [0.49, 0.96]));
+  add("r", 0.38, poly([0.11, 0.37], [0.11, 0.80]), arcSegs(0.27, 0.50, 0.16, 0.13, 180, 295, 8));
+  add(
+    "s",
+    0.52,
+    arcSegs(0.26, 0.475, 0.165, 0.105, -22, -255, 10),
+    quad(0.22, 0.575, 0.28, 0.59, 0.34, 0.605, 5),
+    arcSegs(0.26, 0.695, 0.17, 0.105, -60, 160, 10),
+  );
+  add("t", 0.38, poly([0.18, 0.20], [0.18, 0.70]), arcSegs(0.27, 0.70, 0.09, 0.10, 180, 80, 8), poly([0.06, 0.38], [0.33, 0.38]));
+  add("u", 0.58, poly([0.11, 0.37], [0.11, 0.65]), arcSegs(0.295, 0.65, 0.185, 0.15, 180, 0, 12), poly([0.48, 0.37], [0.48, 0.80]));
+  add("v", 0.54, poly([0.07, 0.37], [0.27, 0.80], [0.47, 0.37]));
+  add("w", 0.78, poly([0.06, 0.37], [0.21, 0.80], [0.39, 0.44], [0.57, 0.80], [0.72, 0.37]));
+  add("x", 0.54, poly([0.08, 0.37], [0.46, 0.80]), poly([0.46, 0.37], [0.08, 0.80]));
+  add("y", 0.54, poly([0.07, 0.37], [0.27, 0.80]), poly([0.47, 0.37], [0.19, 0.96]));
+  add("z", 0.52, poly([0.08, 0.37], [0.44, 0.37], [0.08, 0.80], [0.45, 0.80]));
+
+  // Digits 0-9
+  add("0", 0.64, arcSegs(0.32, 0.47, 0.22, 0.33, 0, 360, 20));
+  add("1", 0.46, poly([0.12, 0.27], [0.26, 0.14], [0.26, 0.80]), poly([0.11, 0.80], [0.40, 0.80]));
+  add("2", 0.62, arcSegs(0.31, 0.31, 0.21, 0.17, 195, 395, 14), quad(0.50, 0.42, 0.38, 0.56, 0.10, 0.80, 10), poly([0.10, 0.80], [0.54, 0.80]));
+  add("3", 0.62, arcSegs(0.30, 0.30, 0.20, 0.16, -155, 90, 14), arcSegs(0.31, 0.63, 0.22, 0.17, -90, 160, 14));
+  add("4", 0.64, poly([0.45, 0.80], [0.45, 0.14], [0.08, 0.58], [0.56, 0.58]));
+  add("5", 0.62, poly([0.50, 0.14], [0.15, 0.14], [0.13, 0.44]), arcSegs(0.31, 0.60, 0.21, 0.20, -135, 155, 14));
+  add("6", 0.62, arcSegs(0.34, 0.34, 0.22, 0.20, -45, -180, 10), poly([0.12, 0.34], [0.11, 0.60]), arcSegs(0.32, 0.60, 0.21, 0.20, 0, 360, 18));
+  add("7", 0.58, poly([0.09, 0.14], [0.51, 0.14], [0.23, 0.80]));
+  add("8", 0.62, arcSegs(0.31, 0.30, 0.19, 0.16, 0, 360, 16), arcSegs(0.31, 0.63, 0.21, 0.17, 0, 360, 18));
+  add("9", 0.62, arcSegs(0.30, 0.34, 0.21, 0.20, 0, 360, 18), poly([0.51, 0.34], [0.50, 0.60]), arcSegs(0.28, 0.60, 0.22, 0.20, 0, 135, 10));
+
+  // Punctuation & symbols
+  add(".", 0.26, dot(0.13, 0.78));
+  add(",", 0.26, poly([0.14, 0.77], [0.09, 0.90]));
+  add(":", 0.26, dot(0.13, 0.42), dot(0.13, 0.76));
+  add(";", 0.26, dot(0.13, 0.42), poly([0.14, 0.77], [0.09, 0.90]));
+  add("!", 0.28, poly([0.14, 0.14], [0.14, 0.60]), dot(0.14, 0.78));
+  add("?", 0.56, arcSegs(0.28, 0.28, 0.17, 0.14, 195, 420, 12), poly([0.36, 0.41], [0.28, 0.52], [0.28, 0.60]), dot(0.28, 0.78));
+  add("-", 0.42, poly([0.09, 0.52], [0.33, 0.52]));
+  add("–", 0.52, poly([0.08, 0.52], [0.44, 0.52]));
+  add("—", 0.68, poly([0.08, 0.52], [0.60, 0.52]));
+  add("_", 0.54, poly([0.06, 0.86], [0.48, 0.86]));
+  add("/", 0.44, poly([0.35, 0.12], [0.09, 0.84]));
+  add("\\", 0.44, poly([0.09, 0.12], [0.35, 0.84]));
+  add("(", 0.34, arcSegs(0.32, 0.48, 0.19, 0.38, 120, 240, 12));
+  add(")", 0.34, arcSegs(0.02, 0.48, 0.19, 0.38, -60, 60, 12));
+  add("[", 0.34, poly([0.26, 0.12], [0.12, 0.12], [0.12, 0.86], [0.26, 0.86]));
+  add("]", 0.34, poly([0.08, 0.12], [0.22, 0.12], [0.22, 0.86], [0.08, 0.86]));
+  add("+", 0.56, poly([0.09, 0.50], [0.47, 0.50]), poly([0.28, 0.31], [0.28, 0.69]));
+  add("=", 0.56, poly([0.09, 0.41], [0.47, 0.41]), poly([0.09, 0.59], [0.47, 0.59]));
+  add("'", 0.22, poly([0.11, 0.14], [0.11, 0.29]));
+  add("’", 0.22, poly([0.11, 0.14], [0.11, 0.29]));
+  add('"', 0.38, poly([0.11, 0.14], [0.11, 0.29]), poly([0.27, 0.14], [0.27, 0.29]));
+  add("·", 0.34, dot(0.17, 0.50));
+  add("•", 0.38, arcSegs(0.19, 0.50, 0.06, 0.06, 0, 360, 10));
+  add("…", 0.68, dot(0.13, 0.78), dot(0.34, 0.78), dot(0.55, 0.78));
+  add("→", 0.74, poly([0.08, 0.50], [0.64, 0.50]), poly([0.46, 0.32], [0.64, 0.50], [0.46, 0.68]));
+  add("#", 0.62, poly([0.22, 0.16], [0.16, 0.80]), poly([0.46, 0.16], [0.40, 0.80]), poly([0.08, 0.38], [0.54, 0.38]), poly([0.06, 0.60], [0.52, 0.60]));
+  add("$", 0.62, poly([0.31, 0.08], [0.31, 0.86]), arcSegs(0.31, 0.31, 0.20, 0.14, -20, -255, 12), arcSegs(0.31, 0.62, 0.21, 0.15, -70, 160, 12));
+  add("%", 0.76, poly([0.62, 0.16], [0.14, 0.80]), arcSegs(0.22, 0.28, 0.10, 0.11, 0, 360, 12), arcSegs(0.54, 0.68, 0.10, 0.11, 0, 360, 12));
+  add(
+    "&",
+    0.70,
+    arcSegs(0.31, 0.27, 0.14, 0.13, 35, -240, 12),
+    poly([0.21, 0.37], [0.57, 0.80]),
+    arcSegs(0.30, 0.62, 0.19, 0.18, 195, 35, 16),
+    poly([0.46, 0.72], [0.58, 0.49]),
+  );
+  add("@", 0.82, arcSegs(0.41, 0.50, 0.15, 0.16, 0, 360, 14), poly([0.56, 0.34], [0.56, 0.64]), arcSegs(0.41, 0.50, 0.31, 0.34, 42, -330, 20));
+  add("|", 0.26, poly([0.13, 0.10], [0.13, 0.88]));
+  add("*", 0.48, poly([0.24, 0.18], [0.24, 0.46]), poly([0.11, 0.25], [0.37, 0.39]), poly([0.37, 0.25], [0.11, 0.39]));
+
+  return m;
+}
+
+const FONT = buildFont();
+
+function glyphFor(ch: string): CompiledGlyph {
+  return FONT.get(ch) ?? FONT.get(ch.toUpperCase()) ?? FONT.get(" ")!;
+}
+
+export function measureTextWidth(text: string, size: number, tracking = 0.02): number {
+  let w = 0;
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    w += glyphFor(chars[i]!).advance * size;
+    if (i < chars.length - 1) w += size * tracking;
+  }
+  return w;
+}
+
+export function truncateTextToWidth(text: string, size: number, maxWidth: number, tracking = 0.02): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  if (measureTextWidth(clean, size, tracking) <= maxWidth) return clean;
+  const ell = "…";
+  const ellW = measureTextWidth(ell, size, tracking);
+  const chars = [...clean];
+  let out = "";
+  let w = 0;
+  for (const ch of chars) {
+    const cw = glyphFor(ch).advance * size + size * tracking;
+    if (w + cw + ellW > maxWidth) break;
+    out += ch;
+    w += cw;
+  }
+  return out.trimEnd() + ell;
+}
+
+/* ---------- RGB Canvas with Smooth SDF Primitives & Alpha Blending ---------- */
+class Canvas {
+  readonly width: number;
+  readonly height: number;
+  readonly rgb: Uint8Array;
+
+  constructor(width = OG_WIDTH, height = OG_HEIGHT) {
+    this.width = width;
+    this.height = height;
+    this.rgb = new Uint8Array(width * height * 3);
+  }
+
+  blendPixel(x: number, y: number, r: number, g: number, b: number, a: number): void {
+    if (a <= 0 || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
+    const i = (y * this.width + x) * 3;
+    if (a >= 0.999) {
+      this.rgb[i] = r;
+      this.rgb[i + 1] = g;
+      this.rgb[i + 2] = b;
+      return;
+    }
+    const inv = 1 - a;
+    this.rgb[i] = Math.round(this.rgb[i]! * inv + r * a);
+    this.rgb[i + 1] = Math.round(this.rgb[i + 1]! * inv + g * a);
+    this.rgb[i + 2] = Math.round(this.rgb[i + 2]! * inv + b * a);
+  }
+
+  fillBackground(glowA: Color, glowB: Color): void {
+    const w = this.width;
+    const h = this.height;
+    const g1x = w * 0.16;
+    const g1y = h * 0.18;
+    const g1r2 = 560 * 560;
+    const g2x = w * 0.88;
+    const g2y = h * 0.86;
+    const g2r2 = 520 * 520;
+
+    for (let y = 0; y < h; y++) {
+      const ty = y / (h - 1);
+      const baseR = 6 + ty * 6;
+      const baseG = 15 + ty * 13;
+      const baseB = 24 + ty * 19;
+      const dy1 = y - g1y;
+      const dy12 = dy1 * dy1;
+      const dy2 = y - g2y;
+      const dy22 = dy2 * dy2;
+      const rowDot = y % 28 === 14;
+      for (let x = 0; x < w; x++) {
+        const dx1 = x - g1x;
+        const d1 = Math.max(0, 1 - (dx1 * dx1 + dy12) / g1r2);
+        const w1 = d1 * d1 * 0.28;
+        const dx2 = x - g2x;
+        const d2 = Math.max(0, 1 - (dx2 * dx2 + dy22) / g2r2);
+        const w2 = d2 * d2 * 0.18;
+
+        let r = baseR + glowA.r * w1 + glowB.r * w2;
+        let g = baseG + glowA.g * w1 + glowB.g * w2;
+        let b = baseB + glowA.b * w1 + glowB.b * w2;
+
+        if (rowDot && x % 28 === 14) {
+          r += 11;
+          g += 18;
+          b += 24;
+        }
+        const i = (y * w + x) * 3;
+        this.rgb[i] = r > 255 ? 255 : Math.round(r);
+        this.rgb[i + 1] = g > 255 ? 255 : Math.round(g);
+        this.rgb[i + 2] = b > 255 ? 255 : Math.round(b);
+      }
+    }
+  }
+
+  fillRoundRect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+    fill: Color,
+    fillAlpha = 1,
+    border?: { color: Color; width: number; alpha?: number },
+  ): void {
+    const r = Math.min(radius, w / 2, h / 2);
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const bx = w / 2 - r;
+    const by = h / 2 - r;
+    const bw = border?.width ?? 0;
+    const bAlpha = border?.alpha ?? 1;
+    const x0 = Math.max(0, Math.floor(x - bw - 2));
+    const y0 = Math.max(0, Math.floor(y - bw - 2));
+    const x1 = Math.min(this.width - 1, Math.ceil(x + w + bw + 2));
+    const y1 = Math.min(this.height - 1, Math.ceil(y + h + bw + 2));
+
+    for (let py = y0; py <= y1; py++) {
+      const qy = Math.abs(py + 0.5 - cy) - by;
+      const my = Math.max(qy, 0);
+      const my2 = my * my;
+      for (let px = x0; px <= x1; px++) {
+        const qx = Math.abs(px + 0.5 - cx) - bx;
+        const mx = Math.max(qx, 0);
+        const sd = Math.sqrt(mx * mx + my2) + Math.min(Math.max(qx, qy), 0) - r;
+        const inner = clamp01(0.5 - sd);
+        if (inner > 0 && fillAlpha > 0) {
+          this.blendPixel(px, py, fill.r, fill.g, fill.b, inner * fillAlpha);
+        }
+        if (border && bw > 0) {
+          const edge = clamp01(0.5 - Math.abs(sd + bw * 0.5) + bw * 0.5);
+          if (edge > 0) {
+            this.blendPixel(px, py, border.color.r, border.color.g, border.color.b, edge * bAlpha);
+          }
+        }
+      }
+    }
+  }
+
+  fillCircle(cx: number, cy: number, r: number, color: Color, alpha = 1): void {
+    const x0 = Math.max(0, Math.floor(cx - r - 2));
+    const y0 = Math.max(0, Math.floor(cy - r - 2));
+    const x1 = Math.min(this.width - 1, Math.ceil(cx + r + 2));
+    const y1 = Math.min(this.height - 1, Math.ceil(cy + r + 2));
+    for (let py = y0; py <= y1; py++) {
+      const dy = py + 0.5 - cy;
+      const dy2 = dy * dy;
+      for (let px = x0; px <= x1; px++) {
+        const dx = px + 0.5 - cx;
+        const d = Math.sqrt(dx * dx + dy2);
+        const cov = clamp01(r + 0.5 - d);
+        if (cov > 0) this.blendPixel(px, py, color.r, color.g, color.b, cov * alpha);
+      }
+    }
+  }
+
+  fillHLine(x: number, y: number, w: number, color: Color, alpha = 1): void {
+    const iy = Math.round(y);
+    if (iy < 0 || iy >= this.height) return;
+    const x0 = Math.max(0, Math.floor(x));
+    const x1 = Math.min(this.width - 1, Math.ceil(x + w));
+    for (let px = x0; px <= x1; px++) {
+      this.blendPixel(px, iy, color.r, color.g, color.b, alpha);
+    }
+  }
+
+  drawText(
+    text: string,
+    x: number,
+    y: number,
+    size: number,
+    color: Color,
+    options?: { weight?: number; tracking?: number; alpha?: number },
+  ): number {
+    const tracking = options?.tracking ?? 0.02;
+    const weight = options?.weight ?? 0.062;
+    const baseAlpha = options?.alpha ?? 1;
+    const strokeR = Math.max(0.85, size * weight);
+    const pad = Math.ceil(strokeR + 2);
+    let cursor = x;
+
+    for (const ch of [...text]) {
+      const g = glyphFor(ch);
+      if (g.segments.length > 0) {
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        for (const s of g.segments) {
+          const sx0 = cursor + s.x0 * size;
+          const sy0 = y + s.y0 * size;
+          const sx1 = cursor + s.x1 * size;
+          const sy1 = y + s.y1 * size;
+          if (sx0 < minX) minX = sx0;
+          if (sx1 < minX) minX = sx1;
+          if (sy0 < minY) minY = sy0;
+          if (sy1 < minY) minY = sy1;
+          if (sx0 > maxX) maxX = sx0;
+          if (sx1 > maxX) maxX = sx1;
+          if (sy0 > maxY) maxY = sy0;
+          if (sy1 > maxY) maxY = sy1;
+        }
+        const bx0 = Math.max(0, Math.floor(minX - pad));
+        const by0 = Math.max(0, Math.floor(minY - pad));
+        const bx1 = Math.min(this.width - 1, Math.ceil(maxX + pad));
+        const by1 = Math.min(this.height - 1, Math.ceil(maxY + pad));
+        const bw = bx1 - bx0 + 1;
+        const bh = by1 - by0 + 1;
+        if (bw > 0 && bh > 0) {
+          const covBuf = new Uint8Array(bw * bh);
+          const edgeR = strokeR + 0.65;
+          for (const s of g.segments) {
+            const ax = cursor + s.x0 * size;
+            const ay = y + s.y0 * size;
+            const dx = cursor + s.x1 * size - ax;
+            const dy = y + s.y1 * size - ay;
+            const len2 = dx * dx + dy * dy;
+            const sx0 = Math.max(bx0, Math.floor(Math.min(ax, ax + dx) - edgeR - 1));
+            const sx1 = Math.min(bx1, Math.ceil(Math.max(ax, ax + dx) + edgeR + 1));
+            const sy0 = Math.max(by0, Math.floor(Math.min(ay, ay + dy) - edgeR - 1));
+            const sy1 = Math.min(by1, Math.ceil(Math.max(ay, ay + dy) + edgeR + 1));
+            for (let py = sy0; py <= sy1; py++) {
+              const wy = py + 0.5 - ay;
+              const rowOff = (py - by0) * bw - bx0;
+              for (let px = sx0; px <= sx1; px++) {
+                const wx = px + 0.5 - ax;
+                let t = len2 > 1e-6 ? (wx * dx + wy * dy) / len2 : 0;
+                if (t < 0) t = 0;
+                else if (t > 1) t = 1;
+                const ex = wx - dx * t;
+                const ey = wy - dy * t;
+                const dist = Math.sqrt(ex * ex + ey * ey);
+                const c = clamp01((edgeR - dist) / 1.3);
+                if (c > 0) {
+                  const u8 = Math.round(c * 255);
+                  const idx = rowOff + px;
+                  if (u8 > covBuf[idx]!) covBuf[idx] = u8;
+                }
+              }
+            }
+          }
+          for (let py = by0; py <= by1; py++) {
+            const rowOff = (py - by0) * bw;
+            for (let px = bx0; px <= bx1; px++) {
+              const u8 = covBuf[rowOff + (px - bx0)]!;
+              if (u8 > 0) {
+                this.blendPixel(px, py, color.r, color.g, color.b, (u8 / 255) * baseAlpha);
+              }
+            }
+          }
+        }
+      }
+      cursor += (g.advance + tracking) * size;
+    }
+    return cursor - x;
+  }
+
+  blitRgba(
+    img: RgbaImage,
+    dx: number,
+    dy: number,
+    dw: number,
+    dh: number,
+    options?: { circle?: boolean; radius?: number },
+  ): void {
+    const x0 = Math.max(0, Math.floor(dx));
+    const y0 = Math.max(0, Math.floor(dy));
+    const x1 = Math.min(this.width - 1, Math.ceil(dx + dw) - 1);
+    const y1 = Math.min(this.height - 1, Math.ceil(dy + dh) - 1);
+    const cx = dx + dw / 2;
+    const cy = dy + dh / 2;
+    const rad = Math.min(dw, dh) / 2;
+    const rr = options?.radius ? Math.min(options.radius, dw / 2, dh / 2) : 0;
+    const rbx = dw / 2 - rr;
+    const rby = dh / 2 - rr;
+
+    for (let py = y0; py <= y1; py++) {
+      const sy = ((py + 0.5 - dy) / dh) * img.height - 0.5;
+      const iy0 = clampInt(Math.floor(sy), 0, img.height - 1);
+      const iy1 = clampInt(iy0 + 1, 0, img.height - 1);
+      const fy = clamp01(sy - iy0);
+      for (let px = x0; px <= x1; px++) {
+        let mask = 1;
+        if (options?.circle) {
+          const dist = Math.hypot(px + 0.5 - cx, py + 0.5 - cy);
+          mask = clamp01(rad + 0.5 - dist);
+          if (mask <= 0) continue;
+        } else if (rr > 0) {
+          const qx = Math.abs(px + 0.5 - cx) - rbx;
+          const qy = Math.abs(py + 0.5 - cy) - rby;
+          const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr;
+          mask = clamp01(0.5 - sd);
+          if (mask <= 0) continue;
+        }
+        const sx = ((px + 0.5 - dx) / dw) * img.width - 0.5;
+        const ix0 = clampInt(Math.floor(sx), 0, img.width - 1);
+        const ix1 = clampInt(ix0 + 1, 0, img.width - 1);
+        const fx = clamp01(sx - ix0);
+
+        const i00 = (iy0 * img.width + ix0) * 4;
+        const i10 = (iy0 * img.width + ix1) * 4;
+        const i01 = (iy1 * img.width + ix0) * 4;
+        const i11 = (iy1 * img.width + ix1) * 4;
+        const w00 = (1 - fx) * (1 - fy);
+        const w10 = fx * (1 - fy);
+        const w01 = (1 - fx) * fy;
+        const w11 = fx * fy;
+
+        const a00 = img.rgba[i00 + 3]! / 255;
+        const a10 = img.rgba[i10 + 3]! / 255;
+        const a01 = img.rgba[i01 + 3]! / 255;
+        const a11 = img.rgba[i11 + 3]! / 255;
+        const a = a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11;
+        if (a <= 0.002) continue;
+        const r = (img.rgba[i00]! * a00 * w00 + img.rgba[i10]! * a10 * w10 + img.rgba[i01]! * a01 * w01 + img.rgba[i11]! * a11 * w11) / a;
+        const g = (img.rgba[i00 + 1]! * a00 * w00 + img.rgba[i10 + 1]! * a10 * w10 + img.rgba[i01 + 1]! * a01 * w01 + img.rgba[i11 + 1]! * a11 * w11) / a;
+        const b = (img.rgba[i00 + 2]! * a00 * w00 + img.rgba[i10 + 2]! * a10 * w10 + img.rgba[i01 + 2]! * a01 * w01 + img.rgba[i11 + 2]! * a11 * w11) / a;
+        this.blendPixel(px, py, Math.round(r), Math.round(g), Math.round(b), a * mask);
+      }
+    }
+  }
+}
+
+function clamp01(v: number): number {
+  return v <= 0 ? 0 : v >= 1 ? 1 : v;
+}
+
+function clampInt(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+/* ---------- PNG Encoder (Color Type 2 RGB, Sub Scanline Filter) ---------- */
+const PNG_SIG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(typeBytes: Uint8Array, data: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < typeBytes.length; i++) c = CRC_TABLE[(c ^ typeBytes[i]!) & 0xff]! ^ (c >>> 8);
+  for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]!) & 0xff]! ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function makeChunk(type: string, data: Uint8Array): Uint8Array {
+  const out = new Uint8Array(12 + data.length);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, data.length, false);
+  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(data, 8);
+  const crc = crc32(out.subarray(4, 8), data);
+  view.setUint32(8 + data.length, crc, false);
+  return out;
+}
+
+export function encodePngRgb(width: number, height: number, rgb: Uint8Array): Uint8Array {
+  const stride = width * 3;
+  const raw = new Uint8Array((stride + 1) * height);
+  for (let y = 0; y < height; y++) {
+    const srcOff = y * stride;
+    const dstOff = y * (stride + 1);
+    raw[dstOff] = 1; // PNG Sub filter for efficient smooth gradient compression
+    for (let i = 0; i < stride; i++) {
+      const cur = rgb[srcOff + i]!;
+      const left = i >= 3 ? rgb[srcOff + i - 3]! : 0;
+      raw[dstOff + 1 + i] = (cur - left) & 0xff;
+    }
+  }
+  const compressed = new Uint8Array(deflateSync(raw, { level: 6 }));
+  const ihdr = new Uint8Array(13);
+  const ihdrView = new DataView(ihdr.buffer);
+  ihdrView.setUint32(0, width, false);
+  ihdrView.setUint32(4, height, false);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  ihdr[10] = 0;
+  ihdr[11] = 0;
+  ihdr[12] = 0;
+
+  const chunks = [PNG_SIG, makeChunk("IHDR", ihdr), makeChunk("IDAT", compressed), makeChunk("IEND", new Uint8Array(0))];
+  const total = chunks.reduce((n, c) => n + c.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.length;
+  }
+  return out;
+}
+
+/* ---------- Pure-TypeScript PNG Decoder (for Noto 128px Emojis & Uploaded PNG Avatars) ---------- */
+const MAX_DECODE_DIM = 2048;
+const MAX_DECODE_INFLATED = 16 * 1024 * 1024;
+
+function paeth(a: number, b: number, c: number): number {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+}
+
+export function decodePng(bytes: Uint8Array): RgbaImage | null {
+  if (bytes.length < 33) return null;
+  for (let i = 0; i < 8; i++) if (bytes[i] !== PNG_SIG[i]) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  let interlace = 0;
+  let plte: Uint8Array | null = null;
+  let trns: Uint8Array | null = null;
+  const idatParts: Uint8Array[] = [];
+  let idatTotal = 0;
+
+  let pos = 8;
+  while (pos + 12 <= bytes.length) {
+    const len = view.getUint32(pos, false);
+    const type = String.fromCharCode(bytes[pos + 4]!, bytes[pos + 5]!, bytes[pos + 6]!, bytes[pos + 7]!);
+    const dataStart = pos + 8;
+    const dataEnd = dataStart + len;
+    if (dataEnd + 4 > bytes.length) return null;
+    const data = bytes.subarray(dataStart, dataEnd);
+    if (type === "IHDR") {
+      if (len < 13) return null;
+      width = view.getUint32(dataStart, false);
+      height = view.getUint32(dataStart + 4, false);
+      bitDepth = data[8]!;
+      colorType = data[9]!;
+      if (data[10] !== 0 || data[11] !== 0) return null;
+      interlace = data[12]!;
+    } else if (type === "PLTE") {
+      plte = data;
+    } else if (type === "tRNS") {
+      trns = data;
+    } else if (type === "IDAT") {
+      idatTotal += len;
+      if (idatTotal > 6 * 1024 * 1024) return null;
+      idatParts.push(data);
+    } else if (type === "IEND") {
+      break;
+    }
+    pos = dataEnd + 4;
+  }
+
+  if (width <= 0 || height <= 0 || width > MAX_DECODE_DIM || height > MAX_DECODE_DIM || interlace !== 0) return null;
+  if (![1, 2, 4, 8, 16].includes(bitDepth)) return null;
+  const channels = colorType === 0 ? 1 : colorType === 2 ? 3 : colorType === 3 ? 1 : colorType === 4 ? 2 : colorType === 6 ? 4 : 0;
+  if (channels === 0) return null;
+  if (colorType === 3 && !plte) return null;
+  if (idatParts.length === 0) return null;
+
+  const zipped = new Uint8Array(idatTotal);
+  let zOff = 0;
+  for (const part of idatParts) {
+    zipped.set(part, zOff);
+    zOff += part.length;
+  }
+
+  let inflated: Uint8Array;
+  try {
+    inflated = new Uint8Array(inflateSync(zipped, { maxOutputLength: MAX_DECODE_INFLATED }));
+  } catch {
+    return null;
+  }
+
+  const bitsPerPixel = channels * bitDepth;
+  const rowBytes = Math.ceil((width * bitsPerPixel) / 8);
+  const bpp = Math.max(1, Math.ceil(bitsPerPixel / 8));
+  if (inflated.length < (rowBytes + 1) * height) return null;
+
+  const recon = new Uint8Array(rowBytes * height);
+  for (let y = 0; y < height; y++) {
+    const filter = inflated[y * (rowBytes + 1)]!;
+    const inOff = y * (rowBytes + 1) + 1;
+    const outOff = y * rowBytes;
+    const prevOff = (y - 1) * rowBytes;
+    for (let i = 0; i < rowBytes; i++) {
+      const raw = inflated[inOff + i]!;
+      const left = i >= bpp ? recon[outOff + i - bpp]! : 0;
+      const up = y > 0 ? recon[prevOff + i]! : 0;
+      const upLeft = y > 0 && i >= bpp ? recon[prevOff + i - bpp]! : 0;
+      let val: number;
+      if (filter === 0) val = raw;
+      else if (filter === 1) val = (raw + left) & 0xff;
+      else if (filter === 2) val = (raw + up) & 0xff;
+      else if (filter === 3) val = (raw + ((left + up) >>> 1)) & 0xff;
+      else if (filter === 4) val = (raw + paeth(left, up, upLeft)) & 0xff;
+      else return null;
+      recon[outOff + i] = val;
+    }
+  }
+
+  const rgba = new Uint8Array(width * height * 4);
+  const readSample = (rowOff: number, idx: number): number => {
+    if (bitDepth === 8) return recon[rowOff + idx]!;
+    if (bitDepth === 16) return recon[rowOff + idx * 2]!;
+    const perByte = 8 / bitDepth;
+    const byte = recon[rowOff + Math.floor(idx / perByte)]!;
+    const shift = 8 - bitDepth - (idx % perByte) * bitDepth;
+    const mask = (1 << bitDepth) - 1;
+    return (byte >>> shift) & mask;
+  };
+  const scaleSub = (v: number): number => (bitDepth < 8 ? Math.round((v * 255) / ((1 << bitDepth) - 1)) : v);
+
+  for (let y = 0; y < height; y++) {
+    const rowOff = y * rowBytes;
+    for (let x = 0; x < width; x++) {
+      const di = (y * width + x) * 4;
+      if (colorType === 6) {
+        const base = x * 4;
+        rgba[di] = readSample(rowOff, base);
+        rgba[di + 1] = readSample(rowOff, base + 1);
+        rgba[di + 2] = readSample(rowOff, base + 2);
+        rgba[di + 3] = readSample(rowOff, base + 3);
+      } else if (colorType === 2) {
+        const base = x * 3;
+        const r = readSample(rowOff, base);
+        const g = readSample(rowOff, base + 1);
+        const b = readSample(rowOff, base + 2);
+        rgba[di] = r;
+        rgba[di + 1] = g;
+        rgba[di + 2] = b;
+        rgba[di + 3] =
+          trns && trns.length >= 6 && r === trns[1] && g === trns[3] && b === trns[5] ? 0 : 255;
+      } else if (colorType === 3) {
+        const idx = readSample(rowOff, x);
+        const pi = idx * 3;
+        rgba[di] = pi + 2 < plte!.length ? plte![pi]! : 0;
+        rgba[di + 1] = pi + 2 < plte!.length ? plte![pi + 1]! : 0;
+        rgba[di + 2] = pi + 2 < plte!.length ? plte![pi + 2]! : 0;
+        rgba[di + 3] = trns && idx < trns.length ? trns[idx]! : 255;
+      } else if (colorType === 4) {
+        const base = x * 2;
+        const v = readSample(rowOff, base);
+        rgba[di] = v;
+        rgba[di + 1] = v;
+        rgba[di + 2] = v;
+        rgba[di + 3] = readSample(rowOff, base + 1);
+      } else {
+        const raw = readSample(rowOff, x);
+        const v = scaleSub(raw);
+        rgba[di] = v;
+        rgba[di + 1] = v;
+        rgba[di + 2] = v;
+        rgba[di + 3] = trns && trns.length >= 2 && raw === trns[1] ? 0 : 255;
+      }
+    }
+  }
+  return { width, height, rgba };
+}
+
+/* ---------- High-Level 1200x630 PoA Domains OG Card Composer ---------- */
+const WHITE: Color = { r: 244, g: 251, b: 255 };
+const MUTED: Color = { r: 150, g: 184, b: 204 };
+const SUBTLE: Color = { r: 112, g: 146, b: 168 };
+const CARD_BG: Color = { r: 10, g: 24, b: 36 };
+const CARD_BORDER: Color = { r: 39, g: 76, b: 99 };
+
+function drawFallbackEmojiTile(canvas: Canvas, x: number, y: number, size: number, accent: Color): void {
+  canvas.fillRoundRect(x, y, size, size, Math.round(size * 0.24), { r: 18, g: 43, b: 59 }, 0.96, {
+    color: accent,
+    width: 2,
+    alpha: 0.72,
+  });
+  // Clean four-point sparkle emblem inside tile
+  const cx = x + size / 2;
+  const cy = y + size / 2;
+  const r = size * 0.25;
+  canvas.fillCircle(cx, cy, r * 0.42, accent, 0.95);
+  canvas.fillCircle(cx, cy - r * 0.72, r * 0.16, WHITE, 0.9);
+  canvas.fillCircle(cx, cy + r * 0.72, r * 0.16, WHITE, 0.9);
+  canvas.fillCircle(cx - r * 0.72, cy, r * 0.16, WHITE, 0.9);
+  canvas.fillCircle(cx + r * 0.72, cy, r * 0.16, WHITE, 0.9);
+}
+
+function interRunGap(prev: OgHeroRun, next: OgHeroRun, size: number): number {
+  return prev.kind === "text" && next.kind === "text" ? size * 0.025 : size * 0.08;
+}
+
+function measureHeroRuns(runs: OgHeroRun[], size: number, hasEmojiMap: boolean): number {
+  let w = 0;
+  for (let i = 0; i < runs.length; i++) {
+    const run = runs[i]!;
+    if (run.kind === "text") {
+      w += measureTextWidth(run.value, size, 0.025);
+    } else {
+      w += size * (hasEmojiMap ? 0.96 : 0.9);
+    }
+    if (i < runs.length - 1) w += interRunGap(run, runs[i + 1]!, size);
+  }
+  return w;
+}
+
+function badgeColors(
+  tone: OgBadge["tone"],
+  theme: (typeof ACCENTS)[OgAccent],
+): { bg: Color; border: Color; text: Color } {
+  if (tone === "primary") {
+    return { bg: theme.pillBg, border: theme.pillBorder, text: theme.pillText };
+  }
+  if (tone === "emerald") {
+    return { bg: { r: 12, g: 50, b: 40 }, border: { r: 52, g: 211, b: 153 }, text: { r: 167, g: 243, b: 208 } };
+  }
+  if (tone === "amber") {
+    return { bg: { r: 58, g: 39, b: 12 }, border: { r: 251, g: 191, b: 36 }, text: { r: 254, g: 235, b: 170 } };
+  }
+  if (tone === "cyan") {
+    return { bg: { r: 14, g: 46, b: 61 }, border: { r: 56, g: 196, b: 222 }, text: { r: 162, g: 242, b: 255 } };
+  }
+  return { bg: { r: 17, g: 35, b: 50 }, border: { r: 58, g: 93, b: 118 }, text: { r: 198, g: 222, b: 238 } };
+}
+
+export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Uint8Array {
+  const canvas = new Canvas(OG_WIDTH, OG_HEIGHT);
+  const theme = ACCENTS[card.accent] ?? ACCENTS.cyan;
+
+  canvas.fillBackground(theme.glowA, theme.glowB);
+
+  // Main frosted card container
+  const cardX = 56;
+  const cardY = 48;
+  const cardW = OG_WIDTH - 112;
+  const cardH = OG_HEIGHT - 96;
+  canvas.fillRoundRect(cardX, cardY, cardW, cardH, 30, CARD_BG, 0.92, {
+    color: CARD_BORDER,
+    width: 2,
+    alpha: 0.9,
+  });
+  // Subtle accent highlight bar along top edge of card
+  canvas.fillHLine(cardX + 36, cardY + 2, cardW - 72, theme.pillBorder, 0.55);
+
+  const padX = cardX + 52;
+  const rightX = cardX + cardW - 52;
+
+  // Header left: Brand badge + POA DOMAINS
+  const logoY = cardY + 38;
+  canvas.fillRoundRect(padX, logoY, 44, 44, 12, { r: 16, g: 64, b: 84 }, 1, {
+    color: theme.pillBorder,
+    width: 1.5,
+    alpha: 0.9,
+  });
+  canvas.drawText("P", padX + 12, logoY + 8, 28, theme.pillText, { weight: 0.085 });
+  canvas.fillCircle(padX + 35, logoY + 11, 3.6, { r: 251, g: 191, b: 36 }, 1);
+  canvas.drawText("POA DOMAINS", padX + 60, logoY + 11, 24, WHITE, { weight: 0.072, tracking: 0.09 });
+
+  // Header right: Status pill
+  const statusLabel = card.statusText.toUpperCase();
+  const statusSize = 19;
+  const statusTextW = measureTextWidth(statusLabel, statusSize, 0.07);
+  const statusPillW = Math.min(460, Math.round(statusTextW + 56));
+  const statusPillH = 42;
+  const statusPillX = rightX - statusPillW;
+  const statusPillY = logoY + 1;
+  canvas.fillRoundRect(statusPillX, statusPillY, statusPillW, statusPillH, 21, theme.pillBg, 0.98, {
+    color: theme.pillBorder,
+    width: 1.5,
+    alpha: 0.92,
+  });
+  canvas.fillCircle(statusPillX + 20, statusPillY + statusPillH / 2, 5.2, theme.dot, 1);
+  canvas.drawText(
+    truncateTextToWidth(statusLabel, statusSize, statusPillW - 44, 0.07),
+    statusPillX + 34,
+    statusPillY + 12,
+    statusSize,
+    theme.pillText,
+    { weight: 0.07, tracking: 0.07 },
+  );
+
+  // Optional small eyebrow above hero
+  let heroTop = cardY + 126;
+  if (card.eyebrow) {
+    canvas.drawText(truncateTextToWidth(card.eyebrow.toUpperCase(), 18, rightX - padX, 0.08), padX, cardY + 106, 18, MUTED, {
+      weight: 0.065,
+      tracking: 0.08,
+    });
+    heroTop = cardY + 140;
+  }
+
+  // Optional domain avatar on left of hero
+  let heroStartX = padX;
+  const avatar = assets?.avatar ?? null;
+  if (avatar && avatar.width > 0 && avatar.height > 0) {
+    const avSize = 118;
+    const avY = heroTop + 20;
+    canvas.fillCircle(padX + avSize / 2, avY + avSize / 2, avSize / 2 + 4, theme.pillBorder, 0.85);
+    canvas.fillCircle(padX + avSize / 2, avY + avSize / 2, avSize / 2 + 1, CARD_BG, 1);
+    canvas.blitRgba(avatar, padX, avY, avSize, avSize, { circle: true });
+    heroStartX = padX + avSize + 34;
+  }
+
+  const maxHeroW = rightX - heroStartX;
+  const isSingleEmojiOnly =
+    card.heroRuns.length === 1 && card.heroRuns[0]!.kind === "emoji" && Boolean(card.heroCaption);
+
+  if (isSingleEmojiOnly) {
+    // Iconic single-emoji showcase layout: large glowing emoji tile + crisp Unicode name
+    const tileSize = 152;
+    const tileY = heroTop + 8;
+    canvas.fillRoundRect(heroStartX, tileY, tileSize, tileSize, 32, { r: 15, g: 37, b: 53 }, 0.96, {
+      color: theme.pillBorder,
+      width: 2,
+      alpha: 0.78,
+    });
+    const emojiImg = assets?.emojis?.get(card.heroRuns[0]!.value) ?? null;
+    if (emojiImg) {
+      canvas.blitRgba(emojiImg, heroStartX + 18, tileY + 18, tileSize - 36, tileSize - 36);
+    } else {
+      drawFallbackEmojiTile(canvas, heroStartX + 18, tileY + 18, tileSize - 36, theme.highlight);
+    }
+    const textX = heroStartX + tileSize + 38;
+    const textMaxW = rightX - textX;
+    const caption = card.heroCaption!.toUpperCase();
+    let capSize = 62;
+    while (capSize > 34 && measureTextWidth(caption, capSize, 0.03) > textMaxW) capSize -= 4;
+    canvas.drawText(truncateTextToWidth(caption, capSize, textMaxW, 0.03), textX, tileY + 34, capSize, WHITE, {
+      weight: 0.068,
+      tracking: 0.03,
+    });
+    canvas.drawText("SINGLE EMOJI DOMAIN", textX, tileY + 106, 22, theme.highlight, {
+      weight: 0.064,
+      tracking: 0.08,
+    });
+  } else {
+    // Auto-sized multi-run hero (supports words, numbers, subdomains, multi-emoji, hybrid word+emoji)
+    const hasEmojiMap = Boolean(assets?.emojis && assets.emojis.size > 0);
+    let heroSize = 118;
+    while (heroSize > 42 && measureHeroRuns(card.heroRuns, heroSize, hasEmojiMap) > maxHeroW) {
+      heroSize -= 4;
+    }
+    const heroY = heroTop + Math.round((152 - heroSize) * 0.45);
+    let cx = heroStartX;
+    const totalW = measureHeroRuns(card.heroRuns, heroSize, hasEmojiMap);
+    const overflow = totalW > maxHeroW;
+
+    for (let i = 0; i < card.heroRuns.length; i++) {
+      const run = card.heroRuns[i]!;
+      const remain = rightX - cx;
+      if (remain <= 24) break;
+      if (run.kind === "text") {
+        const txt = overflow ? truncateTextToWidth(run.value, heroSize, remain, 0.025) : run.value;
+        const w = canvas.drawText(txt, cx, heroY, heroSize, run.accent ? theme.highlight : WHITE, {
+          weight: 0.068,
+          tracking: 0.025,
+        });
+        cx += w;
+      } else {
+        const eSize = Math.round(heroSize * 0.92);
+        const eY = heroY + Math.round((heroSize - eSize) * 0.42);
+        const emojiImg = assets?.emojis?.get(run.value) ?? null;
+        if (emojiImg) {
+          canvas.blitRgba(emojiImg, cx, eY, eSize, eSize);
+        } else {
+          drawFallbackEmojiTile(canvas, cx, eY, eSize, theme.highlight);
+        }
+        cx += eSize;
+      }
+      if (i < card.heroRuns.length - 1) cx += interRunGap(run, card.heroRuns[i + 1]!, heroSize);
+    }
+    if (card.heroCaption) {
+      canvas.drawText(
+        truncateTextToWidth(card.heroCaption.toUpperCase(), 20, maxHeroW, 0.06),
+        heroStartX,
+        heroTop + 152,
+        20,
+        theme.highlight,
+        { weight: 0.062, tracking: 0.06 },
+      );
+    }
+  }
+
+  // Badges row
+  const badgeY = cardY + 324;
+  const badgeH = 44;
+  const badgeFontSize = 20;
+  let bx = padX;
+  for (const badge of card.badges) {
+    const label = badge.text.trim();
+    if (!label) continue;
+    const labelW = measureTextWidth(label, badgeFontSize, 0.04);
+    const pillW = Math.round(labelW + 38);
+    if (bx + pillW > rightX) break;
+    const cols = badgeColors(badge.tone, theme);
+    canvas.fillRoundRect(bx, badgeY, pillW, badgeH, 14, cols.bg, 0.96, {
+      color: cols.border,
+      width: 1.5,
+      alpha: 0.85,
+    });
+    canvas.drawText(label, bx + 19, badgeY + 12, badgeFontSize, cols.text, {
+      weight: 0.064,
+      tracking: 0.04,
+    });
+    bx += pillW + 14;
+  }
+
+  // Subtitle / owner / bio line
+  const subY = cardY + 394;
+  const subText = truncateTextToWidth(card.subtitle, 24, rightX - padX, 0.022);
+  if (subText) {
+    canvas.drawText(subText, padX, subY, 24, MUTED, { weight: 0.056, tracking: 0.022 });
+  }
+
+  // Footer divider + bar
+  const divY = cardY + cardH - 72;
+  canvas.fillHLine(padX, divY, rightX - padX, CARD_BORDER, 0.85);
+  const footY = divY + 24;
+  const footRightW = measureTextWidth(card.footerRight, 18, 0.07);
+  const footLeftMaxW = rightX - padX - footRightW - 36;
+  canvas.drawText(truncateTextToWidth(card.footerLeft, 20, Math.max(120, footLeftMaxW), 0.025), padX, footY - 1, 20, WHITE, {
+    weight: 0.058,
+    tracking: 0.025,
+    alpha: 0.9,
+  });
+  canvas.drawText(card.footerRight, rightX - footRightW, footY, 18, SUBTLE, {
+    weight: 0.065,
+    tracking: 0.07,
+  });
+
+  return encodePngRgb(OG_WIDTH, OG_HEIGHT, canvas.rgb);
+}

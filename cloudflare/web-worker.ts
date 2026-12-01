@@ -7,6 +7,7 @@
 import { UI_SECURITY, secureUiResponse } from "../src/ui-policy.js";
 import { discoveryDocument } from "../src/discovery.js";
 import { handleAgentReadinessStatic, handleNegotiablePage, readEscrowSnapshot } from "./agent-readiness-http.js";
+import { handleOgImageRequest, warmOgImage } from "./og-http.js";
 import {
   canonicalEdgeCacheKey,
   computeEdgeEtag,
@@ -91,24 +92,66 @@ export async function handleWebRequest(
 
     const origin = registryOrigin(u, env);
     const fetchRegistry = (req: Request) => env.REGISTRY_API.fetch(req);
-    const readPublicState = async () => {
-      const stateUrl = new URL("/v1/state", u.origin);
-      const stateReq = new Request(stateUrl.toString(), {
+    const readCachedRegistryJson = async (path: string) => {
+      const targetUrl = new URL(path, u.origin);
+      const edgeReq = new Request(targetUrl.toString(), {
         method: "GET",
         headers: { accept: "application/json", "x-request-id": requestId },
       });
-      const rule = edgeCachePolicy(stateUrl, stateReq);
+      const rule = edgeCachePolicy(targetUrl, edgeReq);
       const originReq = () =>
         fetchRegistry(
-          new Request(new URL("/v1/state", origin), {
+          new Request(new URL(path, origin), {
             method: "GET",
             headers: { accept: "application/json", "x-request-id": requestId },
           }),
         );
       const res = rule
-        ? await fetchWithEdgeCache(stateReq, stateUrl, rule, originReq, { ctx, cache })
+        ? await fetchWithEdgeCache(edgeReq, targetUrl, rule, originReq, { ctx, cache })
         : await originReq();
       return res.status === 200 ? await res.json() : null;
+    };
+    const readPublicState = () => readCachedRegistryJson("/v1/state");
+    const readEscrowAll = async () => {
+      const toItems = (data: any) => (Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []);
+      const [mData, sData] = await Promise.all([
+        readCachedRegistryJson("/v1/escrow/market").catch(() => null),
+        readCachedRegistryJson("/v1/escrow/subnames").catch(() => null),
+      ]);
+      return { market: toItems(mData), subnames: toItems(sData) };
+    };
+    const readName = async (encoded: string) => {
+      const res = await fetchRegistry(
+        new Request(new URL("/v1/names/" + encoded, origin), {
+          method: "GET",
+          headers: { accept: "application/json", "x-request-id": requestId },
+        }),
+      );
+      return { status: res.status, body: await res.json() };
+    };
+    const readDomainAvatar = async (encoded: string) => {
+      const res = await fetchRegistry(
+        new Request(new URL("/v1/media/domain/" + encoded, origin), {
+          method: "GET",
+          headers: { accept: "image/png", "x-request-id": requestId },
+        }),
+      );
+      if (res.status !== 200) return null;
+      const contentType = res.headers.get("content-type") ?? "";
+      if (!/^image\/png\b/i.test(contentType)) return null;
+      return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
+    };
+    const ogDeps = {
+      security: SECURITY,
+      fail,
+      publicOrigin: env.PUBLIC_EXPLORER_URL,
+      readState: readPublicState,
+      readName,
+      readEscrow: readEscrowAll,
+      readDomainAvatar,
+      fetchEmoji: host === "localhost" || host === "127.0.0.1" ? null : fetch,
+      ctx,
+      cache,
     };
 
     const agentStatic = await handleAgentReadinessStatic(request, u, {
@@ -117,6 +160,11 @@ export async function handleWebRequest(
       readState: readPublicState,
     });
     if (agentStatic) return agentStatic;
+
+    if (u.pathname.startsWith("/og/")) {
+      const ogRes = await handleOgImageRequest(request, u, ogDeps);
+      if (ogRes) return ogRes;
+    }
 
     if (u.pathname === "/healthz" || u.pathname === "/mcp" || u.pathname.startsWith("/v1/")) {
       const cacheRule = edgeCachePolicy(u, request);
@@ -140,17 +188,14 @@ export async function handleWebRequest(
       security: SECURITY,
       fetchAsset: (req) => env.ASSETS.fetch(req),
       readState: readPublicState,
-      readName: async (encoded) => {
-        const res = await fetchRegistry(
-          new Request(new URL("/v1/names/" + encoded, origin), {
-            method: "GET",
-            headers: { accept: "application/json", "x-request-id": requestId },
-          }),
-        );
-        return { status: res.status, body: await res.json() };
-      },
+      readName,
       readEscrow: (segment, kind) =>
         readEscrowSnapshot(true, origin, segment, kind, fetchRegistry),
+      readEscrowAll,
+      publicOrigin: env.PUBLIC_EXPLORER_URL,
+      onOgSpec: (spec) => {
+        if (ctx?.waitUntil) ctx.waitUntil(warmOgImage(spec, ogDeps));
+      },
     });
     return pageRes ?? (await env.ASSETS.fetch(request));
   } catch (error) {
