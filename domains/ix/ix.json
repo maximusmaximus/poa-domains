@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreietqdriupetcnhiipz5flp3gduma6lftcmrob3b7mhakjtdf4avve",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreietqdriupetcnhiipz5flp3gduma6lftcmrob3b7mhakjtdf4avve",
+    "description": "PoA Domains metadata for ix",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9f96dca7926fb04ef2b8ef3aa327f772d581da68d583f8a9ebe6b6c4cde6e124",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ix/ix.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreietqdriupetcnhiipz5flp3gduma6lftcmrob3b7mhakjtdf4avve",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreietqdriupetcnhiipz5flp3gduma6lftcmrob3b7mhakjtdf4avve",
+      "document": {
+        "description": "PoA Domains metadata for ix",
+        "name": "ix",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ix",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

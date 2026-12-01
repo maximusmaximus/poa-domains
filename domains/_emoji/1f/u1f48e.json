@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreifpkvhvq7sau6px6qgvxpk5uv3c4lvedg7qhbd35gqkhpr5rkgcuu",
-  "capturedAt": "2026-12-01T00:08:05.748Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreifpkvhvq7sau6px6qgvxpk5uv3c4lvedg7qhbd35gqkhpr5rkgcuu",
-    "description": "Cut, polished, and deeded. Clarity: flawless title.",
-    "eth": null,
-    "extra": null,
-    "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/gem.png",
-    "poa": "poa16AAb4grv7Ab3BYBvkFFg3CK66YCAEsu1QD1TEo5m4Z8R",
-    "schema": "poa-domains.profile.v1",
-    "version": 1
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": null,
   "deedId": "b98b9c5014632c5e469d0db8232830be601d2ca7e9130ac0a0a02acd18782e25",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 2,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreifqh32j2nspmjsen3mutv5d3kz4232fj5dg2xz6ebpx433gjwykbq",
       "document": {
         "description": "PoA Domains metadata for 💎",
@@ -35,7 +25,7 @@
       "version": 1
     },
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreifpkvhvq7sau6px6qgvxpk5uv3c4lvedg7qhbd35gqkhpr5rkgcuu",
       "document": {
         "btc": null,
@@ -52,12 +42,33 @@
     }
   ],
   "name": "💎",
-  "owner": "poa16AAb4grv7Ab3BYBvkFFg3CK66YCAEsu1QD1TEo5m4Z8R",
-  "ownerVersion": 1,
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
-  "previousFields": [],
-  "profileResetAt": 0,
+  "previousFields": [
+    {
+      "owner": "poa16AAb4grv7Ab3BYBvkFFg3CK66YCAEsu1QD1TEo5m4Z8R",
+      "ownerVersion": 1,
+      "profile": {
+        "cid": "bafkreifpkvhvq7sau6px6qgvxpk5uv3c4lvedg7qhbd35gqkhpr5rkgcuu",
+        "document": {
+          "btc": null,
+          "description": "Cut, polished, and deeded. Clarity: flawless title.",
+          "eth": null,
+          "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/gem.png",
+          "name": "💎",
+          "poa": "poa16AAb4grv7Ab3BYBvkFFg3CK66YCAEsu1QD1TEo5m4Z8R",
+          "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+          "schema": "poa-domains.profile.v1",
+          "version": 1
+        }
+      },
+      "records": [],
+      "transferredAt": 1796088397
+    }
+  ],
+  "profileResetAt": 2,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -67,7 +78,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 1929,
-  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
-  "version": 2
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 3
 }

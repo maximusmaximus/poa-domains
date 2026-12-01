@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaxftqefzygeqhlfjpzu2vk7itx3cixcv4glz5fgcgb73cvrb43ze",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaxftqefzygeqhlfjpzu2vk7itx3cixcv4glz5fgcgb73cvrb43ze",
+    "description": "PoA Domains metadata for ta",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8e2e1f8082940d1af754425cf3ee027236b3f815878f750be2e2906c9cc22590",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ta/ta.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaxftqefzygeqhlfjpzu2vk7itx3cixcv4glz5fgcgb73cvrb43ze",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaxftqefzygeqhlfjpzu2vk7itx3cixcv4glz5fgcgb73cvrb43ze",
+      "document": {
+        "description": "PoA Domains metadata for ta",
+        "name": "ta",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ta",
+  "owner": "poa14hY6Jazf8WqRkSyBuLhj3nTT2raq722qetLyJkuoekzN",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

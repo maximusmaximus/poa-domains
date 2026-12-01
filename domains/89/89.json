@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihpojxjtkcfbg7a4kdeztv6qor3vifm7pg7ccrowyrylaaqjyjw3m",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihpojxjtkcfbg7a4kdeztv6qor3vifm7pg7ccrowyrylaaqjyjw3m",
+    "description": "PoA Domains metadata for 89",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ce05ccce411cda4cef1cefe87c67a8de6074f9e1826a6e8337685a63f5c1d58e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/89/89.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihpojxjtkcfbg7a4kdeztv6qor3vifm7pg7ccrowyrylaaqjyjw3m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihpojxjtkcfbg7a4kdeztv6qor3vifm7pg7ccrowyrylaaqjyjw3m",
+      "document": {
+        "description": "PoA Domains metadata for 89",
+        "name": "89",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "89",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

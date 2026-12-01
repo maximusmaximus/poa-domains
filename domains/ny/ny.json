@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie5ac3yvuwrzhcvdkzzbus4utyx2jcro3wvvjhrwlj6uixiub4jme",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie5ac3yvuwrzhcvdkzzbus4utyx2jcro3wvvjhrwlj6uixiub4jme",
+    "description": "PoA Domains metadata for ny",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5a203e75a386f724c4c846795cf39cae79b024f58aa6d08cb909df09ab5a59bf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ny/ny.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie5ac3yvuwrzhcvdkzzbus4utyx2jcro3wvvjhrwlj6uixiub4jme",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie5ac3yvuwrzhcvdkzzbus4utyx2jcro3wvvjhrwlj6uixiub4jme",
+      "document": {
+        "description": "PoA Domains metadata for ny",
+        "name": "ny",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ny",
+  "owner": "poa1Foabiw1wkUcSskqGa8gUpVZSXhP4FXVzN8FjGJdbrn5R",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

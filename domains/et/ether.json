@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiejhqhvqjgztt2vphjv5jsuxypopdshg56qlmkdgpxfv7umpu2vg4",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiejhqhvqjgztt2vphjv5jsuxypopdshg56qlmkdgpxfv7umpu2vg4",
+    "description": "PoA Domains metadata for ether",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "968929638b7672919e1085bc162dab8b377ea18901d299a58b95f7fa800a6069",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/et/ether.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiejhqhvqjgztt2vphjv5jsuxypopdshg56qlmkdgpxfv7umpu2vg4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiejhqhvqjgztt2vphjv5jsuxypopdshg56qlmkdgpxfv7umpu2vg4",
+      "document": {
+        "description": "PoA Domains metadata for ether",
+        "name": "ether",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ether",
+  "owner": "poa158qhKUzzLWtUUHzFU9oiZkqPafu3Djt9AjXUw2n3w3Vq",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

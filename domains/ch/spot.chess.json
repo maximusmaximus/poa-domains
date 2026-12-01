@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib2p7l2f7grztxhaxrtzb7gimyibtipom234lmt36sxgequdovbp4",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib2p7l2f7grztxhaxrtzb7gimyibtipom234lmt36sxgequdovbp4",
+    "description": "PoA Domains metadata for spot.chess",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "39160cc4a81b44afd5740e5cd6e285958c25dd8d329d88f27b1a51c6f2c8746a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ch/spot.chess.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreib2p7l2f7grztxhaxrtzb7gimyibtipom234lmt36sxgequdovbp4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib2p7l2f7grztxhaxrtzb7gimyibtipom234lmt36sxgequdovbp4",
+      "document": {
+        "description": "PoA Domains metadata for spot.chess",
+        "name": "spot.chess",
+        "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spot.chess",
+  "owner": "poa12F51S3Ui5VhaQpwaDSeYCTM7XYeWXA2WAuXLmDXwQd5z",
+  "ownerVersion": 1,
+  "parent": "chess",
+  "parentId": "cfdd1e9e1d75a527b569f1a318478c03120576e71667cf9db6be9423fb5240ca",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

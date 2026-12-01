@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiataantnqrsoijpgvnkmwcmd3tnydkj6rku3ioqybmo3es3dcvrgu",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiataantnqrsoijpgvnkmwcmd3tnydkj6rku3ioqybmo3es3dcvrgu",
+    "description": "PoA Domains metadata for pancakeswap",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "365e1616ead3bb30d0d1092f2f184011b545675ccc54090208ccc7e27d5fb0c3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pa/pancakeswap.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiataantnqrsoijpgvnkmwcmd3tnydkj6rku3ioqybmo3es3dcvrgu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiataantnqrsoijpgvnkmwcmd3tnydkj6rku3ioqybmo3es3dcvrgu",
+      "document": {
+        "description": "PoA Domains metadata for pancakeswap",
+        "name": "pancakeswap",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pancakeswap",
+  "owner": "poa1BVTxf1MP7VguVsdPL8g9o6B7E2AjjLnf5EHbp7wcVDjy",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

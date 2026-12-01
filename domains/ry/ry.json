@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihs64s7rummwqhc2ymn7hxyr4kue7bmee42ilxnehhdg2sh4mmwfe",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihs64s7rummwqhc2ymn7hxyr4kue7bmee42ilxnehhdg2sh4mmwfe",
+    "description": "PoA Domains metadata for ry",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "103ea623220e6be0f029738f1fc9279ea70f1e0d5b54037c1b6d0e8264f59bee",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ry/ry.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihs64s7rummwqhc2ymn7hxyr4kue7bmee42ilxnehhdg2sh4mmwfe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihs64s7rummwqhc2ymn7hxyr4kue7bmee42ilxnehhdg2sh4mmwfe",
+      "document": {
+        "description": "PoA Domains metadata for ry",
+        "name": "ry",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ry",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

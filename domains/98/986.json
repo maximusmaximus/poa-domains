@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiazx622s262fihrwgccoplbt5eingxecidfefjvtszl73forcscbu",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiazx622s262fihrwgccoplbt5eingxecidfefjvtszl73forcscbu",
+    "description": "PoA Domains metadata for 986",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "742cdcc56093463c037ca9a5deddaaaf24a52e981f7cf4dc7327caee43a2b043",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/98/986.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiazx622s262fihrwgccoplbt5eingxecidfefjvtszl73forcscbu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiazx622s262fihrwgccoplbt5eingxecidfefjvtszl73forcscbu",
+      "document": {
+        "description": "PoA Domains metadata for 986",
+        "name": "986",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "986",
+  "owner": "poa14hY6Jazf8WqRkSyBuLhj3nTT2raq722qetLyJkuoekzN",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifkjxqfh63irur5xh2p6bc6biefvmojguwoedudnfdsbzotmimrfy",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifkjxqfh63irur5xh2p6bc6biefvmojguwoedudnfdsbzotmimrfy",
+    "description": "PoA Domains metadata for ke",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c53e2ab6721d0db6c01a1cf74938c41b63a2c909c35025c3b1662c87ba3c8a21",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ke/ke.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifkjxqfh63irur5xh2p6bc6biefvmojguwoedudnfdsbzotmimrfy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifkjxqfh63irur5xh2p6bc6biefvmojguwoedudnfdsbzotmimrfy",
+      "document": {
+        "description": "PoA Domains metadata for ke",
+        "name": "ke",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ke",
+  "owner": "poa18aDzZNdEQJfjLAvgMEVEMNpAsjhccQH2c3hDFCqdPeBu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

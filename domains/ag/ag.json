@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifqprp4dq5lswnebutmaab2xovq44bgrfqh2r5vyfji6ogbu64ipu",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifqprp4dq5lswnebutmaab2xovq44bgrfqh2r5vyfji6ogbu64ipu",
+    "description": "PoA Domains metadata for ag",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "258105985175aba776205f88c8adaf04fa76fa439aeb36a0b2d90c65da41a79e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ag/ag.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifqprp4dq5lswnebutmaab2xovq44bgrfqh2r5vyfji6ogbu64ipu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifqprp4dq5lswnebutmaab2xovq44bgrfqh2r5vyfji6ogbu64ipu",
+      "document": {
+        "description": "PoA Domains metadata for ag",
+        "name": "ag",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ag",
+  "owner": "poa1BxDExcpDfukWULZdXQPRwc1z6Zozq3NQCjZGhkDZhpDt",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

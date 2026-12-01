@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": null,
+  "deedId": "d6f0ef56d4c9252f81f45ca075d3e1e2c06c9c2601467e30738432673462b045",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ka/kaldorhicks.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiairwactglsdwqub5jdms46ddm4kmdnstqpq4eubxytmshyxmopi4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiairwactglsdwqub5jdms46ddm4kmdnstqpq4eubxytmshyxmopi4",
+      "document": {
+        "description": "PoA Domains metadata for kaldorhicks",
+        "name": "kaldorhicks",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kaldorhicks",
+  "owner": "poa15SSZ5Zj2DH3b319jYLfFuCqw9eT7isYuFFpB72xcQ4Fh",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 2
+}

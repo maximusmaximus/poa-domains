@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiclfp5ywsw3fym6fpwemywizethe7yjunsru5ulrlzbg3fkpkbpli",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiclfp5ywsw3fym6fpwemywizethe7yjunsru5ulrlzbg3fkpkbpli",
+    "description": "PoA Domains metadata for 514",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0763f6b5d3c5bcbf68a5eae2ce4d035ba0d4d8e711bc8d4da72b3068d1ec69a7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/51/514.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiclfp5ywsw3fym6fpwemywizethe7yjunsru5ulrlzbg3fkpkbpli",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiclfp5ywsw3fym6fpwemywizethe7yjunsru5ulrlzbg3fkpkbpli",
+      "document": {
+        "description": "PoA Domains metadata for 514",
+        "name": "514",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "514",
+  "owner": "poa14EyjFKy81ijtLnfeLtVanP2Wtv6WcHdYz3GcqNF8Q83x",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

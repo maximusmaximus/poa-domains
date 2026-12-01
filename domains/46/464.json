@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif4kfd4b7tvhnzipw4cxqbfe5fznxxecgn7yarftfevdl6qh3dtma",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif4kfd4b7tvhnzipw4cxqbfe5fznxxecgn7yarftfevdl6qh3dtma",
+    "description": "PoA Domains metadata for 464",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5f1389d928aed2b448f42ab0a368f6db6c1cc3bc47fe432244cb7d0bf6a3b188",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/46/464.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif4kfd4b7tvhnzipw4cxqbfe5fznxxecgn7yarftfevdl6qh3dtma",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif4kfd4b7tvhnzipw4cxqbfe5fznxxecgn7yarftfevdl6qh3dtma",
+      "document": {
+        "description": "PoA Domains metadata for 464",
+        "name": "464",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "464",
+  "owner": "poa18aDzZNdEQJfjLAvgMEVEMNpAsjhccQH2c3hDFCqdPeBu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

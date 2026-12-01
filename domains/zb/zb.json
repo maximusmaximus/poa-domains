@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihuls6eskebu7b5m3oqyyetuvvrjrrrv5rvide3wexyu4j2m5xiga",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihuls6eskebu7b5m3oqyyetuvvrjrrrv5rvide3wexyu4j2m5xiga",
+    "description": "PoA Domains metadata for zb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b3d4522f4c458cd914d15702be05ac98bd82363d52d5874513fa2486833e53a8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zb/zb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihuls6eskebu7b5m3oqyyetuvvrjrrrv5rvide3wexyu4j2m5xiga",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihuls6eskebu7b5m3oqyyetuvvrjrrrv5rvide3wexyu4j2m5xiga",
+      "document": {
+        "description": "PoA Domains metadata for zb",
+        "name": "zb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zb",
+  "owner": "poa1C7k7fjpd33V5aiGiaBdhMPdQskVuMi9XHHhfgBvKvV9V",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

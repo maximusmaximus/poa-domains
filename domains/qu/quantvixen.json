@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": null,
+  "deedId": "3aa02aca75ad937a7d6fb60ac7db7d2eb7fd9e878b181b94f56fde1a6df92c82",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qu/quantvixen.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih4qu4z5kt6cjbcfvk5d5f7msbtzyf55fd6mavlrvtu5m3ojpovtu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreih4qu4z5kt6cjbcfvk5d5f7msbtzyf55fd6mavlrvtu5m3ojpovtu",
+      "document": {
+        "description": "PoA Domains metadata for quantvixen",
+        "name": "quantvixen",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "quantvixen",
+  "owner": "poa1A9BzVoXBafwctCUxL4QaDy2BHW96AwUvciwi4ftPgVJs",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 2
+}

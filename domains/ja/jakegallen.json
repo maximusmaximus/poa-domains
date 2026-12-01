@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": null,
+  "deedId": "8c7578a5fe2b3a5ad9a002c6cf3fbf8ff28736e15110115235f6c1ad9a6fa2cd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ja/jakegallen.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicbp7tb3js55fzsxxmr7ueplnv2r2luntncul7jo77u4lbunhj72a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreicbp7tb3js55fzsxxmr7ueplnv2r2luntncul7jo77u4lbunhj72a",
+      "document": {
+        "description": "PoA Domains metadata for jakegallen",
+        "name": "jakegallen",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jakegallen",
+  "owner": "poa169z9r55C33n8bhwUXJwTnMutdATCV8sVR7Lm2SMXXZBC",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 2
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigf3crleqe4koj2hsrziev7c53drreo2gdxno3azukwrkmnxsl6si",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigf3crleqe4koj2hsrziev7c53drreo2gdxno3azukwrkmnxsl6si",
+    "description": "PoA Domains metadata for ve",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "62c2a46206b150f94944e7b8f8eb21000636531cb57d4fa837e7042fd22ee1a9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ve/ve.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigf3crleqe4koj2hsrziev7c53drreo2gdxno3azukwrkmnxsl6si",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigf3crleqe4koj2hsrziev7c53drreo2gdxno3azukwrkmnxsl6si",
+      "document": {
+        "description": "PoA Domains metadata for ve",
+        "name": "ve",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ve",
+  "owner": "poa1BxDExcpDfukWULZdXQPRwc1z6Zozq3NQCjZGhkDZhpDt",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifjwztsxoe6ulzxkumttoqzbzkbiklfefipek6z2tscpvtduwezny",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifjwztsxoe6ulzxkumttoqzbzkbiklfefipek6z2tscpvtduwezny",
+    "description": "PoA Domains metadata for iw",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f578001efc602bc42e6ae6b1d7ae48f41a9a42ba7290a7aa154d59929e4657df",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/iw/iw.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifjwztsxoe6ulzxkumttoqzbzkbiklfefipek6z2tscpvtduwezny",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifjwztsxoe6ulzxkumttoqzbzkbiklfefipek6z2tscpvtduwezny",
+      "document": {
+        "description": "PoA Domains metadata for iw",
+        "name": "iw",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "iw",
+  "owner": "poa1CNAEy5AfJ8pZwmDghCWMUyLu9jhExztNgb76N7tbGXVX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

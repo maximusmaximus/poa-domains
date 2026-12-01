@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreierp7veuztptd7wcsjrfkmmcdqwkx2rwm4qwkoc24fb3tkmjf6abe",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreierp7veuztptd7wcsjrfkmmcdqwkx2rwm4qwkoc24fb3tkmjf6abe",
+    "description": "PoA Domains metadata for vq",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "93e41719bb78b865b7786fb069adc51dc05eb74cbf49267841e0aaa83fd8ae9b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vq/vq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreierp7veuztptd7wcsjrfkmmcdqwkx2rwm4qwkoc24fb3tkmjf6abe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreierp7veuztptd7wcsjrfkmmcdqwkx2rwm4qwkoc24fb3tkmjf6abe",
+      "document": {
+        "description": "PoA Domains metadata for vq",
+        "name": "vq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "vq",
+  "owner": "poa14gjrrGTsXPFd3z6CkHRKeNvZR2TaBQGAxi6FPubSNAPK",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid46kouvvas4tchgaarre2xjtgrqbwrpob4wlcqjzpydizwefldxq",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid46kouvvas4tchgaarre2xjtgrqbwrpob4wlcqjzpydizwefldxq",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "368e97b4d5e67080e16a391e94652ea09f07884941626369938a6922ee9574a1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ce/ceo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid46kouvvas4tchgaarre2xjtgrqbwrpob4wlcqjzpydizwefldxq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid46kouvvas4tchgaarre2xjtgrqbwrpob4wlcqjzpydizwefldxq",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "ceo",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ceo",
+  "owner": "poa13vsUnEVArkmX7U4qthH4Vfj9VBWcJRNpAkD54kCYBzro",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

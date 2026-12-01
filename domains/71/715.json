@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifknqxgp6dttdc5nnphpe24f2kb3bpodpfkpml5xzadq2j7jzqi7m",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifknqxgp6dttdc5nnphpe24f2kb3bpodpfkpml5xzadq2j7jzqi7m",
+    "description": "PoA Domains metadata for 715",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3ba6a65e7fdf525c4a66875dc7b643dfd8a49d00b8a7dbe2e18e7fbc35d5571c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/71/715.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifknqxgp6dttdc5nnphpe24f2kb3bpodpfkpml5xzadq2j7jzqi7m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifknqxgp6dttdc5nnphpe24f2kb3bpodpfkpml5xzadq2j7jzqi7m",
+      "document": {
+        "description": "PoA Domains metadata for 715",
+        "name": "715",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "715",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

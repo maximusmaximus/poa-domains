@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia74is5dlqlvzrxupqynpfzyk6iuk6h3mwixxuoeadruo62mtxrba",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia74is5dlqlvzrxupqynpfzyk6iuk6h3mwixxuoeadruo62mtxrba",
+    "description": "PoA Domains metadata for ab",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2d660547fbf9836dc2f7411432ab80faec1c1ddc51df6195c0206763b04fc4cb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ab/ab.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia74is5dlqlvzrxupqynpfzyk6iuk6h3mwixxuoeadruo62mtxrba",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia74is5dlqlvzrxupqynpfzyk6iuk6h3mwixxuoeadruo62mtxrba",
+      "document": {
+        "description": "PoA Domains metadata for ab",
+        "name": "ab",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ab",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

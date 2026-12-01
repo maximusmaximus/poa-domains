@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid4iokltpsj4ic2v45hu7ddn4gae6xlizlqbikgbkiwodzvqszivm",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid4iokltpsj4ic2v45hu7ddn4gae6xlizlqbikgbkiwodzvqszivm",
+    "description": "PoA Domains metadata for fl",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "97546d5ed8f934bd5726867caab8d91a60dca23cd3ac1591da5d61eabfa02f63",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/fl.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid4iokltpsj4ic2v45hu7ddn4gae6xlizlqbikgbkiwodzvqszivm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid4iokltpsj4ic2v45hu7ddn4gae6xlizlqbikgbkiwodzvqszivm",
+      "document": {
+        "description": "PoA Domains metadata for fl",
+        "name": "fl",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fl",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

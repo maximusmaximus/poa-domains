@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidenp2twgsr2foccf2rcywjmhvf4jxl3jhvfrjdsz5rdexvvfvvem",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidenp2twgsr2foccf2rcywjmhvf4jxl3jhvfrjdsz5rdexvvfvvem",
+    "description": "PoA Domains metadata for tn",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3391ec8cef90c7b0e3b04415f384d0b6fe34353b6a7775e68a46516211f60680",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tn/tn.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidenp2twgsr2foccf2rcywjmhvf4jxl3jhvfrjdsz5rdexvvfvvem",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidenp2twgsr2foccf2rcywjmhvf4jxl3jhvfrjdsz5rdexvvfvvem",
+      "document": {
+        "description": "PoA Domains metadata for tn",
+        "name": "tn",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tn",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

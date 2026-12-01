@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibfelhkcrmb4je46n7pdecwe5sqwekmdfms76sil7lcm4sojt2pcm",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibfelhkcrmb4je46n7pdecwe5sqwekmdfms76sil7lcm4sojt2pcm",
+    "description": "PoA Domains metadata for shop.soda",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "15bbd6a08a2ade602f962531c6ca693b3fd0cc8275e0246902a1e7aae4516591",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/shop.soda.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibfelhkcrmb4je46n7pdecwe5sqwekmdfms76sil7lcm4sojt2pcm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibfelhkcrmb4je46n7pdecwe5sqwekmdfms76sil7lcm4sojt2pcm",
+      "document": {
+        "description": "PoA Domains metadata for shop.soda",
+        "name": "shop.soda",
+        "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "shop.soda",
+  "owner": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+  "ownerVersion": 1,
+  "parent": "soda",
+  "parentId": "2cc6e92e51f69467fd9c030581f1f5ab92e3730c7514814066746af70f7a789a",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

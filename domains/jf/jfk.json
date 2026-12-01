@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie35rpzzvzecjjhv2r6fdvrwj5xztlvuzsmr2sedxlrj2m7ybnrhm",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie35rpzzvzecjjhv2r6fdvrwj5xztlvuzsmr2sedxlrj2m7ybnrhm",
+    "description": "PoA Domains metadata for jfk",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b9c5ec7ca753ddfc594feb0749de562c10d9ff8163c5ccbc6649408365716735",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/jf/jfk.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie35rpzzvzecjjhv2r6fdvrwj5xztlvuzsmr2sedxlrj2m7ybnrhm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie35rpzzvzecjjhv2r6fdvrwj5xztlvuzsmr2sedxlrj2m7ybnrhm",
+      "document": {
+        "description": "PoA Domains metadata for jfk",
+        "name": "jfk",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jfk",
+  "owner": "poa16GHH7p5adJfQC69MDtdCZkyKwuPwuu1sQzva3i1rVNU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

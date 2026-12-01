@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiayortycomj4tll5sbyw6dy6uiazhxmrp32m2tjvngv766sixjt3i",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiayortycomj4tll5sbyw6dy6uiazhxmrp32m2tjvngv766sixjt3i",
+    "description": "PoA Domains metadata for pyusd",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c3c000d54a544c095b4659c761191b658b0eaf833dd2e19c39e57cee13a24ce2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/py/pyusd.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiayortycomj4tll5sbyw6dy6uiazhxmrp32m2tjvngv766sixjt3i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiayortycomj4tll5sbyw6dy6uiazhxmrp32m2tjvngv766sixjt3i",
+      "document": {
+        "description": "PoA Domains metadata for pyusd",
+        "name": "pyusd",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pyusd",
+  "owner": "poa18aDzZNdEQJfjLAvgMEVEMNpAsjhccQH2c3hDFCqdPeBu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

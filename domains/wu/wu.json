@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidcoop2o7kpx6icsif5tmidtp6tda7ve3d5xpgwwdut6blplkrtwa",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidcoop2o7kpx6icsif5tmidtp6tda7ve3d5xpgwwdut6blplkrtwa",
+    "description": "PoA Domains metadata for wu",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b28b68b245c0b9a28f452a44ee09cc3815e1381818bd7eeac4f1ea220accca16",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wu/wu.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidcoop2o7kpx6icsif5tmidtp6tda7ve3d5xpgwwdut6blplkrtwa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidcoop2o7kpx6icsif5tmidtp6tda7ve3d5xpgwwdut6blplkrtwa",
+      "document": {
+        "description": "PoA Domains metadata for wu",
+        "name": "wu",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wu",
+  "owner": "poa1Cq5gi8UAa3tL3bARLM8tQTN8P9JM7G1siTU2uAYy1ui5",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

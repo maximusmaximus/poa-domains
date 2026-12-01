@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicinqls4rfn2vdiibjvc4ljokf6zmhjkxuwvbs2mrhnm4xrkxj5sq",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicinqls4rfn2vdiibjvc4ljokf6zmhjkxuwvbs2mrhnm4xrkxj5sq",
+    "description": "PoA Domains metadata for world.soda",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "812c6217bcb7bba167267dfcf00e012f456b943d6773ae689c89c551f108502c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/world.soda.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreicinqls4rfn2vdiibjvc4ljokf6zmhjkxuwvbs2mrhnm4xrkxj5sq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicinqls4rfn2vdiibjvc4ljokf6zmhjkxuwvbs2mrhnm4xrkxj5sq",
+      "document": {
+        "description": "PoA Domains metadata for world.soda",
+        "name": "world.soda",
+        "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "world.soda",
+  "owner": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+  "ownerVersion": 1,
+  "parent": "soda",
+  "parentId": "2cc6e92e51f69467fd9c030581f1f5ab92e3730c7514814066746af70f7a789a",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

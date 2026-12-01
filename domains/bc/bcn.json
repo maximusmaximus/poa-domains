@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic6weppwexzjilhqf3e7kpxz74pzxfopfqhjufm6ulyosvivmh24u",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic6weppwexzjilhqf3e7kpxz74pzxfopfqhjufm6ulyosvivmh24u",
+    "description": "PoA Domains metadata for bcn",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "09dd957298f2caa04762e620d11b44ff07635598cb2deca58d626893e067dceb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bc/bcn.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic6weppwexzjilhqf3e7kpxz74pzxfopfqhjufm6ulyosvivmh24u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic6weppwexzjilhqf3e7kpxz74pzxfopfqhjufm6ulyosvivmh24u",
+      "document": {
+        "description": "PoA Domains metadata for bcn",
+        "name": "bcn",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bcn",
+  "owner": "poa1BTorBFui2XTS7i6hNRBhtvcxW4owiAGYktd7eoL1roBt",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

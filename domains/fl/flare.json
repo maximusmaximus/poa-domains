@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihoqh5iwrjkp6al26oxbnsstyyskxzjmnxbge32g3cemig4xeq6f4",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihoqh5iwrjkp6al26oxbnsstyyskxzjmnxbge32g3cemig4xeq6f4",
+    "description": "PoA Domains metadata for flare",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8a83058422daf0766944a4f3ecea3d327e0ad20c735a87aec0e7eddd59f6b7ad",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/flare.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihoqh5iwrjkp6al26oxbnsstyyskxzjmnxbge32g3cemig4xeq6f4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihoqh5iwrjkp6al26oxbnsstyyskxzjmnxbge32g3cemig4xeq6f4",
+      "document": {
+        "description": "PoA Domains metadata for flare",
+        "name": "flare",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "flare",
+  "owner": "poa17SnUkNu44vbwNsEKBQfxGXPQJJLxb9MQUkN6vtDpfqzn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidqk4p56oy4writspmzmr6iytmep5uegfs3deuxwgg3ni2c7tectm",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidqk4p56oy4writspmzmr6iytmep5uegfs3deuxwgg3ni2c7tectm",
+    "description": "PoA Domains metadata for zora",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e67352e75924167950e59112c339783ed1928697b6f42067162ae67e7cde6364",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zo/zora.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidqk4p56oy4writspmzmr6iytmep5uegfs3deuxwgg3ni2c7tectm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidqk4p56oy4writspmzmr6iytmep5uegfs3deuxwgg3ni2c7tectm",
+      "document": {
+        "description": "PoA Domains metadata for zora",
+        "name": "zora",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zora",
+  "owner": "poa1GyPXdjVsuTGKsBAsPVJe3NTni7HDhuACXY3LpZCBV2ow",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

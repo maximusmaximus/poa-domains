@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia5s4py4rjbpbffgwt2gq6x2ekpyoqsdh2grfufdhjplwulwnzpcu",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia5s4py4rjbpbffgwt2gq6x2ekpyoqsdh2grfufdhjplwulwnzpcu",
+    "description": "PoA Domains metadata for 453",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "98fcaa61208b6a1e4ac91ee2ac468d40344097ab611a6afd6eebd530a75a0826",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/45/453.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia5s4py4rjbpbffgwt2gq6x2ekpyoqsdh2grfufdhjplwulwnzpcu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia5s4py4rjbpbffgwt2gq6x2ekpyoqsdh2grfufdhjplwulwnzpcu",
+      "document": {
+        "description": "PoA Domains metadata for 453",
+        "name": "453",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "453",
+  "owner": "poa1HQeMhhwNXiK8orJQCNjmFLwnKCM24xoALCuVNzdLKKW3",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

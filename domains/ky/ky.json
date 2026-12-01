@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaeqbuqv2lww65t7q7bjsrpuqorbb4mrymx6xv3glta524bcii7d4",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaeqbuqv2lww65t7q7bjsrpuqorbb4mrymx6xv3glta524bcii7d4",
+    "description": "PoA Domains metadata for ky",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "24f3a1cb0f5d8d85fffd0770e4ea6a5cbf18d700fd7830cbad7e5f4b5109d1b8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ky/ky.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaeqbuqv2lww65t7q7bjsrpuqorbb4mrymx6xv3glta524bcii7d4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaeqbuqv2lww65t7q7bjsrpuqorbb4mrymx6xv3glta524bcii7d4",
+      "document": {
+        "description": "PoA Domains metadata for ky",
+        "name": "ky",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ky",
+  "owner": "poa19N7Bwn9nqHbk1eEid4qL4nkUV1KMDyVpx7jmyEs4isJ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

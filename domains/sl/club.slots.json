@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif6e4x6vxkrraolhzc5etxpab4pubdhnhejwokwhdkwxqvh23bjje",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif6e4x6vxkrraolhzc5etxpab4pubdhnhejwokwhdkwxqvh23bjje",
+    "description": "PoA Domains metadata for club.slots",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bf60e6139b8360586fadf208eefbc10fedb307ee24a11b110cffd4025c60ca42",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sl/club.slots.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreif6e4x6vxkrraolhzc5etxpab4pubdhnhejwokwhdkwxqvh23bjje",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif6e4x6vxkrraolhzc5etxpab4pubdhnhejwokwhdkwxqvh23bjje",
+      "document": {
+        "description": "PoA Domains metadata for club.slots",
+        "name": "club.slots",
+        "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "club.slots",
+  "owner": "poa1vG3gDfogxQC7vZ8UPz2hVJk7a7WAkStxb54GYiwBM2B",
+  "ownerVersion": 1,
+  "parent": "slots",
+  "parentId": "56ae55992f2c1b7bd077b675a1469cf250a03b2a2ab7261fbaf0a6cab8f5cef0",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

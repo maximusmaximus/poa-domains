@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibgpadfoj3b35dfjl7th5qi7lys7kqxlvhxzutuoogzncdbwhjkve",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibgpadfoj3b35dfjl7th5qi7lys7kqxlvhxzutuoogzncdbwhjkve",
+    "description": "PoA Domains metadata for ma",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5978bb5af79aef3fb999b040c3093e90da2179613622b7d2ad5ad1775a04c374",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ma/ma.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibgpadfoj3b35dfjl7th5qi7lys7kqxlvhxzutuoogzncdbwhjkve",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibgpadfoj3b35dfjl7th5qi7lys7kqxlvhxzutuoogzncdbwhjkve",
+      "document": {
+        "description": "PoA Domains metadata for ma",
+        "name": "ma",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ma",
+  "owner": "poa1C7k7fjpd33V5aiGiaBdhMPdQskVuMi9XHHhfgBvKvV9V",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

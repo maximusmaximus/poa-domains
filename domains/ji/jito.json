@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihzbdnxvkb6gubpy3an6iermmg2ynxo4pfo2oetbexdbxwxhzbl3a",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihzbdnxvkb6gubpy3an6iermmg2ynxo4pfo2oetbexdbxwxhzbl3a",
+    "description": "PoA Domains metadata for jito",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6c7d4ce502f494ab9e618069288644389968010b1ac72d2d10c8daba6cdb3081",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ji/jito.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihzbdnxvkb6gubpy3an6iermmg2ynxo4pfo2oetbexdbxwxhzbl3a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihzbdnxvkb6gubpy3an6iermmg2ynxo4pfo2oetbexdbxwxhzbl3a",
+      "document": {
+        "description": "PoA Domains metadata for jito",
+        "name": "jito",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jito",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

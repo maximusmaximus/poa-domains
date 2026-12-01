@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihgow6a4jsly72qpuluyrhe3nhcaza5mnxu3w42fyd7rzxdpc7vvy",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihgow6a4jsly72qpuluyrhe3nhcaza5mnxu3w42fyd7rzxdpc7vvy",
+    "description": "PoA Domains metadata for cbdc",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "10d7897f9bd2e786ffb0ce5a12c1b5b06d506dec2778fc403be06b50c9411369",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cb/cbdc.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihgow6a4jsly72qpuluyrhe3nhcaza5mnxu3w42fyd7rzxdpc7vvy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihgow6a4jsly72qpuluyrhe3nhcaza5mnxu3w42fyd7rzxdpc7vvy",
+      "document": {
+        "description": "PoA Domains metadata for cbdc",
+        "name": "cbdc",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cbdc",
+  "owner": "poa158qhKUzzLWtUUHzFU9oiZkqPafu3Djt9AjXUw2n3w3Vq",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

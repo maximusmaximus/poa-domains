@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigqvvv6ncy4i7tgu4kekl7vrkbn2xdwdijrgimbynox73s2pt5isi",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigqvvv6ncy4i7tgu4kekl7vrkbn2xdwdijrgimbynox73s2pt5isi",
+    "description": "PoA Domains metadata for 336",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8f7872f7f640d6e49bd4c915eb2bf7330f4fbaa96d504471c636b2f938581aef",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/33/336.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigqvvv6ncy4i7tgu4kekl7vrkbn2xdwdijrgimbynox73s2pt5isi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigqvvv6ncy4i7tgu4kekl7vrkbn2xdwdijrgimbynox73s2pt5isi",
+      "document": {
+        "description": "PoA Domains metadata for 336",
+        "name": "336",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "336",
+  "owner": "poa1HQeMhhwNXiK8orJQCNjmFLwnKCM24xoALCuVNzdLKKW3",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

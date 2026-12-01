@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibsta4he4ebtlk2gsy3mmchq3ld2dgdpfupxsptoqmvl7em45tu2m",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibsta4he4ebtlk2gsy3mmchq3ld2dgdpfupxsptoqmvl7em45tu2m",
+    "description": "PoA Domains metadata for wei",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cb9ce13824908a859ecd2c81f193ec52d0b051d169c5e4c213833aa922297fce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/we/wei.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibsta4he4ebtlk2gsy3mmchq3ld2dgdpfupxsptoqmvl7em45tu2m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibsta4he4ebtlk2gsy3mmchq3ld2dgdpfupxsptoqmvl7em45tu2m",
+      "document": {
+        "description": "PoA Domains metadata for wei",
+        "name": "wei",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wei",
+  "owner": "poa14gjrrGTsXPFd3z6CkHRKeNvZR2TaBQGAxi6FPubSNAPK",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

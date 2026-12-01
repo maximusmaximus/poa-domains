@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieqkxe6xqf2456kifbb3ptzru64vsebygau5qar7s3u5sbvtd4uxe",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieqkxe6xqf2456kifbb3ptzru64vsebygau5qar7s3u5sbvtd4uxe",
+    "description": "PoA Domains metadata for 764",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b3203ef0a050b1827046d74b0995f216a7e0c275454519deca48fdf6380389c1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/76/764.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieqkxe6xqf2456kifbb3ptzru64vsebygau5qar7s3u5sbvtd4uxe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieqkxe6xqf2456kifbb3ptzru64vsebygau5qar7s3u5sbvtd4uxe",
+      "document": {
+        "description": "PoA Domains metadata for 764",
+        "name": "764",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "764",
+  "owner": "poa1Cq5gi8UAa3tL3bARLM8tQTN8P9JM7G1siTU2uAYy1ui5",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

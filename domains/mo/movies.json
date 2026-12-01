@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidco7uhdft3mdd2e4pvrinbwqp2gsuodj3i262hhfw3m5prmkazba",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidco7uhdft3mdd2e4pvrinbwqp2gsuodj3i262hhfw3m5prmkazba",
+    "description": "PoA Domains metadata for movies",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4e3dcf63c475c2413cd5aa0748d2122f5484a54f6ba38e28da8085ca8bfe3f7a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/movies.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidco7uhdft3mdd2e4pvrinbwqp2gsuodj3i262hhfw3m5prmkazba",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidco7uhdft3mdd2e4pvrinbwqp2gsuodj3i262hhfw3m5prmkazba",
+      "document": {
+        "description": "PoA Domains metadata for movies",
+        "name": "movies",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "movies",
+  "owner": "poa19N7Bwn9nqHbk1eEid4qL4nkUV1KMDyVpx7jmyEs4isJ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

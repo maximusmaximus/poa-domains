@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreichi2d4vgyaxqwcsd4jolf7wkehhspbougglkwauxyyjdt3cx6i74",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreichi2d4vgyaxqwcsd4jolf7wkehhspbougglkwauxyyjdt3cx6i74",
+    "description": "PoA Domains metadata for universe",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "50df2c6b8bae48b07d452e1e17c9807ce83407b77465752352e1204ac2920cb6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/un/universe.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreichi2d4vgyaxqwcsd4jolf7wkehhspbougglkwauxyyjdt3cx6i74",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreichi2d4vgyaxqwcsd4jolf7wkehhspbougglkwauxyyjdt3cx6i74",
+      "document": {
+        "description": "PoA Domains metadata for universe",
+        "name": "universe",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "universe",
+  "owner": "poa12pPiLeLBrjj7FHGr2z9XA1wbjMW7SBYwZBzW2hfHS84q",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibeny3sdgg5xqs4sndbpzdesciwx5xqnho5p2mxxyeza5shz5ovgm",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibeny3sdgg5xqs4sndbpzdesciwx5xqnho5p2mxxyeza5shz5ovgm",
+    "description": "PoA Domains metadata for 725",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a7797d3a2a220c27e4bcce61ef877e1117bc146860087d94ec2dd26a395be461",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/72/725.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibeny3sdgg5xqs4sndbpzdesciwx5xqnho5p2mxxyeza5shz5ovgm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibeny3sdgg5xqs4sndbpzdesciwx5xqnho5p2mxxyeza5shz5ovgm",
+      "document": {
+        "description": "PoA Domains metadata for 725",
+        "name": "725",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "725",
+  "owner": "poa1BVTxf1MP7VguVsdPL8g9o6B7E2AjjLnf5EHbp7wcVDjy",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib32evctrv7ynvfaczjy4zd574optmttr4zfbpeg2dyz3dhttidla",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib32evctrv7ynvfaczjy4zd574optmttr4zfbpeg2dyz3dhttidla",
+    "description": "PoA Domains metadata for creativegrace",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "89dcd12857a9f6b0ffd506a948f3e9ce359bea7418c95721a5554b423b3bcddc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cr/creativegrace.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib32evctrv7ynvfaczjy4zd574optmttr4zfbpeg2dyz3dhttidla",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib32evctrv7ynvfaczjy4zd574optmttr4zfbpeg2dyz3dhttidla",
+      "document": {
+        "description": "PoA Domains metadata for creativegrace",
+        "name": "creativegrace",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "creativegrace",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

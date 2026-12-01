@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieetzigv5zv6gvjgcgrct6wcr3jhslfimhqskthruff7ut6myo4hi",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieetzigv5zv6gvjgcgrct6wcr3jhslfimhqskthruff7ut6myo4hi",
+    "description": "PoA Domains metadata for liquidation",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d44d2a650c2ae02135cce20e6fd40f4c60b1f221d66f580ca5b57f902aeb1b8c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/li/liquidation.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieetzigv5zv6gvjgcgrct6wcr3jhslfimhqskthruff7ut6myo4hi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieetzigv5zv6gvjgcgrct6wcr3jhslfimhqskthruff7ut6myo4hi",
+      "document": {
+        "description": "PoA Domains metadata for liquidation",
+        "name": "liquidation",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "liquidation",
+  "owner": "poa1BVTxf1MP7VguVsdPL8g9o6B7E2AjjLnf5EHbp7wcVDjy",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreielxeiohi7jn2agysuo7khrdztj3nlobn66pmtin5y2zcuvmtdgqa",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreielxeiohi7jn2agysuo7khrdztj3nlobn66pmtin5y2zcuvmtdgqa",
+    "description": "PoA Domains metadata for usd1",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "06b093c8d5819b5826e1ee69e270b75550db2d0182c4e3ab32a0a8667e21fd88",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/us/usd1.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreielxeiohi7jn2agysuo7khrdztj3nlobn66pmtin5y2zcuvmtdgqa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreielxeiohi7jn2agysuo7khrdztj3nlobn66pmtin5y2zcuvmtdgqa",
+      "document": {
+        "description": "PoA Domains metadata for usd1",
+        "name": "usd1",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "usd1",
+  "owner": "poa124tF6sMYrwtVLwYtX6nbU9md2N5EemnDPRyJxwg8FSP2",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

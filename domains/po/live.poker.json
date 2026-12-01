@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic47ne35bnm5rxgikqr424csmrrqo26x5ikp4h4xhez43vgol5wcq",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic47ne35bnm5rxgikqr424csmrrqo26x5ikp4h4xhez43vgol5wcq",
+    "description": "PoA Domains metadata for live.poker",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d4f6787f8d567c42d4f2cc7ce73a68595e40bbe35d912ddedea87b6e183cf14a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/po/live.poker.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreic47ne35bnm5rxgikqr424csmrrqo26x5ikp4h4xhez43vgol5wcq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic47ne35bnm5rxgikqr424csmrrqo26x5ikp4h4xhez43vgol5wcq",
+      "document": {
+        "description": "PoA Domains metadata for live.poker",
+        "name": "live.poker",
+        "rightsHash": "52a28e8689a665d8fe260a5030ebd374a796207d3e948cca8db341a07dc4fce5",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "live.poker",
+  "owner": "poa14xKpH7LzbS7iUqvACrPt2qni1QV5ciy4SbwHvgffHN1u",
+  "ownerVersion": 1,
+  "parent": "poker",
+  "parentId": "74252272ce9e9b1e8a56889858808e7f94b040c6e057697449c3bac9d4e094bd",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "52a28e8689a665d8fe260a5030ebd374a796207d3e948cca8db341a07dc4fce5",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

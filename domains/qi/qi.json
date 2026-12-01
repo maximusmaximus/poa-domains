@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidearckhhuquprfjjvlqoj3luuvw6witwplkaczi4lnpmjofcjwjq",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidearckhhuquprfjjvlqoj3luuvw6witwplkaczi4lnpmjofcjwjq",
+    "description": "PoA Domains metadata for qi",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cc8f0593f8fd30b4d9a3cf54e9f0e4452c1a8aa1b62323915614b5acb8c7f379",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qi/qi.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidearckhhuquprfjjvlqoj3luuvw6witwplkaczi4lnpmjofcjwjq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidearckhhuquprfjjvlqoj3luuvw6witwplkaczi4lnpmjofcjwjq",
+      "document": {
+        "description": "PoA Domains metadata for qi",
+        "name": "qi",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "qi",
+  "owner": "poa1C7k7fjpd33V5aiGiaBdhMPdQskVuMi9XHHhfgBvKvV9V",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

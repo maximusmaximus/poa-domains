@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih5rj7swhmjr3wcw4snaosuw3lyqyhajyf545lklgasqmhgz2yi2a",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih5rj7swhmjr3wcw4snaosuw3lyqyhajyf545lklgasqmhgz2yi2a",
+    "description": "PoA Domains metadata for sf",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "afb3118da5ade2b7278fd04a308cf75b5443b5dba85bfec4d5d1f7e7ae27acb7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sf/sf.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih5rj7swhmjr3wcw4snaosuw3lyqyhajyf545lklgasqmhgz2yi2a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih5rj7swhmjr3wcw4snaosuw3lyqyhajyf545lklgasqmhgz2yi2a",
+      "document": {
+        "description": "PoA Domains metadata for sf",
+        "name": "sf",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sf",
+  "owner": "poa1AWki71UbBrf36Jg2ArzTrvzvXpBK6igoBBNx3FQeCJB2",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiap6jmtnjh6snbybcwoj3ad4khv3pkpog3m5pxo7ik6oxdbtwctp4",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiap6jmtnjh6snbybcwoj3ad4khv3pkpog3m5pxo7ik6oxdbtwctp4",
+    "description": "PoA Domains metadata for memeticx",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6307f1ee5750dc8a7a904580bab8f3bd10ede92ebcc8f46ac3fbf4984bf0fe1f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/memeticx.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiap6jmtnjh6snbybcwoj3ad4khv3pkpog3m5pxo7ik6oxdbtwctp4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiap6jmtnjh6snbybcwoj3ad4khv3pkpog3m5pxo7ik6oxdbtwctp4",
+      "document": {
+        "description": "PoA Domains metadata for memeticx",
+        "name": "memeticx",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "memeticx",
+  "owner": "poa1E8sCtA2eYFdV6fSEabcWZiSv5J7VEk3ASb8XASKJKenS",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

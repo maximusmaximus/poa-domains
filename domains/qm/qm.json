@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigliuxvium477natpldlu2pmvfiwnpctk2x6sukhtea45pf7zodce",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigliuxvium477natpldlu2pmvfiwnpctk2x6sukhtea45pf7zodce",
+    "description": "PoA Domains metadata for qm",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "adb6c5822ebfaf88ee627797045b15c71e5bf6bdaf7c962cdd0f757496ce1462",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qm/qm.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigliuxvium477natpldlu2pmvfiwnpctk2x6sukhtea45pf7zodce",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigliuxvium477natpldlu2pmvfiwnpctk2x6sukhtea45pf7zodce",
+      "document": {
+        "description": "PoA Domains metadata for qm",
+        "name": "qm",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "qm",
+  "owner": "poa14hY6Jazf8WqRkSyBuLhj3nTT2raq722qetLyJkuoekzN",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihyc6qst5wf2nvunxdf2xb7v3lh3iuibuf6y4ywi2v5rgrta5ht2a",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihyc6qst5wf2nvunxdf2xb7v3lh3iuibuf6y4ywi2v5rgrta5ht2a",
+    "description": "PoA Domains metadata for wbtc",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b09169eb91f4da7371c4141175bca9f097b11ff754bd19f3c7b4b08dd079845c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wb/wbtc.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihyc6qst5wf2nvunxdf2xb7v3lh3iuibuf6y4ywi2v5rgrta5ht2a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihyc6qst5wf2nvunxdf2xb7v3lh3iuibuf6y4ywi2v5rgrta5ht2a",
+      "document": {
+        "description": "PoA Domains metadata for wbtc",
+        "name": "wbtc",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wbtc",
+  "owner": "poa14EyjFKy81ijtLnfeLtVanP2Wtv6WcHdYz3GcqNF8Q83x",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

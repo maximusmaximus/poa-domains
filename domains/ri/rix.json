@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiefuuv5pw2wkd2wrb2xox45n2l2byrx32w3vyoxoi6m2nvihgwqpq",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiefuuv5pw2wkd2wrb2xox45n2l2byrx32w3vyoxoi6m2nvihgwqpq",
+    "description": "PoA Domains metadata for rix",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "27aad1f87d1c30d65d2055b33f65bba9f572e368e6dcecb0213bfbffcf257201",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ri/rix.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiefuuv5pw2wkd2wrb2xox45n2l2byrx32w3vyoxoi6m2nvihgwqpq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiefuuv5pw2wkd2wrb2xox45n2l2byrx32w3vyoxoi6m2nvihgwqpq",
+      "document": {
+        "description": "PoA Domains metadata for rix",
+        "name": "rix",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rix",
+  "owner": "poa1EQZ6tmn3rdj6rYUm1cMZvo5AmnPizm2TNV5oRCHR4mFb",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

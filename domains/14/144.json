@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibpfsc4j3kirvybl6ezjui5fd3n4xelloy2r5t77u5ueqm3djqwke",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibpfsc4j3kirvybl6ezjui5fd3n4xelloy2r5t77u5ueqm3djqwke",
+    "description": "PoA Domains metadata for 144",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e7dc6f20c2d28a46ac3d433399773e2eec21226b37f7db7e76ab00e22196ab92",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/14/144.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibpfsc4j3kirvybl6ezjui5fd3n4xelloy2r5t77u5ueqm3djqwke",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibpfsc4j3kirvybl6ezjui5fd3n4xelloy2r5t77u5ueqm3djqwke",
+      "document": {
+        "description": "PoA Domains metadata for 144",
+        "name": "144",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "144",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

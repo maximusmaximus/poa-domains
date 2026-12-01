@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihrxdmxfru5wn2nesw5xygx7iq7vb7ihezlfccbjgno5am7fs4xni",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihrxdmxfru5wn2nesw5xygx7iq7vb7ihezlfccbjgno5am7fs4xni",
+    "description": "PoA Domains metadata for 649",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b58153fd68eb241fed512686a1ba4de8df9d58f6371ea3a4c7d0475eaa73eba8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/64/649.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihrxdmxfru5wn2nesw5xygx7iq7vb7ihezlfccbjgno5am7fs4xni",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihrxdmxfru5wn2nesw5xygx7iq7vb7ihezlfccbjgno5am7fs4xni",
+      "document": {
+        "description": "PoA Domains metadata for 649",
+        "name": "649",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "649",
+  "owner": "poa19N7Bwn9nqHbk1eEid4qL4nkUV1KMDyVpx7jmyEs4isJ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

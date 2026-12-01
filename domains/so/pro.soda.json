@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihr66j5ixtkap76ypewhwuvlne5hfntxidrk2zvcqcsly6epnqudi",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihr66j5ixtkap76ypewhwuvlne5hfntxidrk2zvcqcsly6epnqudi",
+    "description": "PoA Domains metadata for pro.soda",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "eb7f2782d189930926fb03eb14c091c9437fff47298f8bbce3833b8924debb85",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/pro.soda.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihr66j5ixtkap76ypewhwuvlne5hfntxidrk2zvcqcsly6epnqudi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihr66j5ixtkap76ypewhwuvlne5hfntxidrk2zvcqcsly6epnqudi",
+      "document": {
+        "description": "PoA Domains metadata for pro.soda",
+        "name": "pro.soda",
+        "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pro.soda",
+  "owner": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+  "ownerVersion": 1,
+  "parent": "soda",
+  "parentId": "2cc6e92e51f69467fd9c030581f1f5ab92e3730c7514814066746af70f7a789a",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

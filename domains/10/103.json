@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifup267puaty7hca3tg6sl3jhvrcplewuw7y5fg52e7puvc5n4hja",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifup267puaty7hca3tg6sl3jhvrcplewuw7y5fg52e7puvc5n4hja",
+    "description": "PoA Domains metadata for 103",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1301415b284dc82ad31704ad39d9b4b1bdea862774a6d96c4801fc69031d91a7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/10/103.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifup267puaty7hca3tg6sl3jhvrcplewuw7y5fg52e7puvc5n4hja",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifup267puaty7hca3tg6sl3jhvrcplewuw7y5fg52e7puvc5n4hja",
+      "document": {
+        "description": "PoA Domains metadata for 103",
+        "name": "103",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "103",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}

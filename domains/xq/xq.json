@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifl6zj33ofv4slph5k7foci4qk7xvgnmuxn6n2a6m2ur7wbdxydfq",
+  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifl6zj33ofv4slph5k7foci4qk7xvgnmuxn6n2a6m2ur7wbdxydfq",
+    "description": "PoA Domains metadata for xq",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "690a355f1ec6d0bb80ce56b13b72eafb00c63378c036a31722b204d7613f89f2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/xq/xq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifl6zj33ofv4slph5k7foci4qk7xvgnmuxn6n2a6m2ur7wbdxydfq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifl6zj33ofv4slph5k7foci4qk7xvgnmuxn6n2a6m2ur7wbdxydfq",
+      "document": {
+        "description": "PoA Domains metadata for xq",
+        "name": "xq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "xq",
+  "owner": "poa1Cq5gi8UAa3tL3bARLM8tQTN8P9JM7G1siTU2uAYy1ui5",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 3128,
+  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "version": 1
+}
