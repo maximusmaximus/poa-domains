@@ -15,6 +15,7 @@ import {
   IDEA_EMOJI,
   masonryRows,
   inspectName,
+  describeDomainInfo,
   classifyAuction,
   partitionAuctions,
   shapeLiveActions,
@@ -1359,3 +1360,75 @@ test("partitionPurchasedCartItems, cart notice persistence/formatting, and top/b
   assert.match(html, /id="floatingCartNotice"/);
   assert.match(html, /id="clearCartBottom"/);
 });
+
+test("describeDomainInfo classifies emoji, number, word, hybrid, and subdomain names with Standard/Premium tier", () => {
+  const baseCap = capabilities(profileEngine("mainnet"));
+  const poaCap = {
+    ...baseCap,
+    poaOnly: { status: "on", newNames: { standard: "100.000000", premium: "1000.000000" } },
+  };
+  const singleEmoji = describeDomainInfo("🚀", poaCap);
+  assert.equal(singleEmoji.category, "emoji");
+  assert.equal(singleEmoji.tier, "premium");
+  assert.match(singleEmoji.typeLabel, /Emoji \(single emoji\)/);
+  assert.match(singleEmoji.tierLabel, /Premium \(1000 POA\)/);
+
+  // Keycap emoji contains ASCII '9' codepoint but must classify as single emoji, NOT number/hybrid
+  const keycap = describeDomainInfo("9️⃣", poaCap);
+  assert.equal(keycap.category, "emoji");
+  assert.equal(keycap.tier, "premium");
+  assert.equal(keycap.digits, 0);
+  assert.equal(keycap.emojis, 1);
+
+  const multiEmoji = describeDomainInfo("🚀🔥", poaCap);
+  assert.equal(multiEmoji.category, "multi-emoji");
+  assert.equal(multiEmoji.tier, "standard");
+  assert.match(multiEmoji.typeLabel, /Multi-emoji \(2 emojis\)/);
+  assert.match(multiEmoji.tierLabel, /Standard \(100 POA\)/);
+
+  const num = describeDomainInfo("214", poaCap);
+  assert.equal(num.category, "number");
+  assert.equal(num.tier, "standard");
+  assert.match(num.typeLabel, /Number \(3 digits\)/);
+  assert.match(num.tierLabel, /Standard \(100 POA\)/);
+
+  const word = describeDomainInfo("stacks", poaCap);
+  assert.equal(word.category, "word");
+  assert.equal(word.tier, "standard");
+  assert.match(word.typeLabel, /Word \(6 letters\)/);
+
+  const alphaNum = describeDomainInfo("0x", poaCap);
+  assert.equal(alphaNum.category, "alphanumeric");
+  assert.equal(alphaNum.tier, "standard");
+  assert.match(alphaNum.typeLabel, /Hybrid \(word \+ number\)/);
+
+  const hybridWordEmoji = describeDomainInfo("🚀moon", poaCap);
+  assert.equal(hybridWordEmoji.category, "hybrid-word-emoji");
+  assert.equal(hybridWordEmoji.tier, "standard");
+  assert.match(hybridWordEmoji.typeLabel, /Hybrid \(word \+ emoji\)/);
+
+  const hybridNumEmoji = describeDomainInfo("🚀99", poaCap);
+  assert.equal(hybridNumEmoji.category, "hybrid-number-emoji");
+  assert.equal(hybridNumEmoji.tier, "standard");
+  assert.match(hybridNumEmoji.typeLabel, /Hybrid \(number \+ emoji\)/);
+
+  const hybridAll = describeDomainInfo("web3🚀", poaCap);
+  assert.equal(hybridAll.category, "hybrid-all");
+  assert.equal(hybridAll.tier, "standard");
+  assert.match(hybridAll.typeLabel, /Hybrid \(word \+ number \+ emoji\)/);
+
+  const sub = describeDomainInfo("chat.ai", poaCap);
+  assert.equal(sub.isRoot, false);
+  assert.equal(sub.parent, "ai");
+  assert.equal(sub.tier, "subdomain");
+  assert.match(sub.typeLabel, /Subdomain · .*Word \(4 letters\)/);
+  assert.match(sub.tierLabel, /Subdomain \(parent-priced\)/);
+
+  assert.equal(describeDomainInfo("not!valid", poaCap), null);
+
+  // Offline/demo fallback (no poaOnly price suffix)
+  const demoEmoji = describeDomainInfo("🚀", baseCap);
+  assert.equal(demoEmoji.tier, "premium");
+  assert.equal(demoEmoji.tierLabel, "💎 Premium");
+});
+

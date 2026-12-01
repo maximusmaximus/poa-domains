@@ -4292,6 +4292,29 @@ try {
         await expect(pageLst.locator("#exploreActivityCopyLink")).toBeVisible();
         await auditUiGeometry(pageLst, `${vp.name}:explore-activity`);
 
+        // Domain window top-right ℹ️ popover shows domain type (emoji, number, word, hybrid, subdomain) + Standard/Premium tier
+        for (const check of [
+          { path: "/d/" + encodeURIComponent("💎"), type: /Emoji \(single emoji\)/, tier: /Premium \(1000 POA\)/ },
+          { path: "/d/214", type: /Number \(3 digits\)/, tier: /Standard \(100 POA\)/ },
+          { path: "/d/0x", type: /Hybrid \(word \+ number\)/, tier: /Standard \(100 POA\)/ },
+          { path: "/d/" + encodeURIComponent("🚀moon"), type: /Hybrid \(word \+ emoji\)/, tier: /Standard \(100 POA\)/ },
+          { path: "/d/trade.otherroot", type: /Subdomain · .*Word \(5 letters\)/, tier: /Subdomain \(parent-priced\)/ },
+        ]) {
+          await pageLst.goto(h.url + check.path, { waitUntil: "domcontentloaded" });
+          await expect(pageLst.locator("#domainMain")).toBeVisible();
+          await pageLst.locator("#help-domainSection").click();
+          const infoPop = pageLst.locator("#info-domainSection");
+          await expect(infoPop).toBeVisible();
+          const summary = infoPop.locator("#domainInfoSummary");
+          await expect(summary).toBeVisible();
+          assert.equal(await infoPop.evaluate((el) => el.firstElementChild?.id), "domainInfoSummary");
+          await expect(summary).toContainText(check.type);
+          await expect(summary).toContainText(check.tier);
+          await infoPop.locator(".info-close").click();
+          await expect(infoPop).toBeHidden();
+        }
+        await auditUiGeometry(pageLst, `${vp.name}:domain-info-popover`);
+
         assert.deepEqual(lstErrors, []);
         await ctxLst.close();
       }
