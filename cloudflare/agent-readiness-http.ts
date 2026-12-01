@@ -11,6 +11,14 @@ import {
   renderSitemapXml,
   renderTermsMarkdown,
 } from "../src/agent-readiness.js";
+import { API_ORIGIN } from "../src/api-contract.js";
+import {
+  buildSiteOgPreview,
+  injectOgMetaIntoHtml,
+  type OgEscrowSnapshot,
+  type OgPreviewSpec,
+} from "../src/og-preview.js";
+import { resolveDomainOgSpec, resolveOwnerOgSpec } from "./og-http.js";
 
 export interface AgentStaticDeps {
   security: Record<string, string>;
@@ -24,6 +32,9 @@ export interface NegotiablePageDeps {
   readState: () => Promise<any>;
   readName: (encodedSegment: string) => Promise<{ status: number; body: any } | null>;
   readEscrow?: (segment: string, kind: "d" | "p") => Promise<{ market?: any[]; subnames?: any[] } | null>;
+  readEscrowAll?: () => Promise<OgEscrowSnapshot | null>;
+  publicOrigin?: string;
+  onOgSpec?: (spec: OgPreviewSpec) => void;
 }
 
 export async function handleAgentReadinessStatic(
@@ -121,7 +132,30 @@ export async function handleNegotiablePage(
     headers.set("link", AGENT_LINK_HEADER);
     headers.set("vary", "Accept");
     headers.set("cache-control", "no-cache, no-store, must-revalidate");
-    return new Response(request.method === "HEAD" ? null : assetRes.body, {
+    if (request.method === "HEAD") {
+      return new Response(null, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers,
+      });
+    }
+    const html = await assetRes.text();
+    if (!/<\/head>/i.test(html)) {
+      return new Response(html, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers,
+      });
+    }
+    const statePayload = u.pathname === "/" ? await deps.readState().catch(() => null) : null;
+    const spec = buildSiteOgPreview(
+      u.pathname === "/terms" ? "terms" : "home",
+      statePayload,
+      deps.publicOrigin || API_ORIGIN,
+    );
+    deps.onOgSpec?.(spec);
+    headers.delete("content-length");
+    return new Response(injectOgMetaIntoHtml(html, spec), {
       status: assetRes.status,
       statusText: assetRes.statusText,
       headers,
@@ -130,13 +164,13 @@ export async function handleNegotiablePage(
   const deepMatch = /^\/(d|p)\/([^/]+)\/?$/.exec(u.pathname);
   if (!deepMatch) return null;
   const kind = deepMatch[1] as "d" | "p";
+  let segment = deepMatch[2]!;
+  try {
+    segment = decodeURIComponent(segment);
+  } catch {
+    /* Preserve raw segment when malformed percent-encoding is sent. */
+  }
   if (wantMarkdown) {
-    let segment = deepMatch[2]!;
-    try {
-      segment = decodeURIComponent(segment);
-    } catch {
-      /* Preserve raw segment when malformed percent-encoding is sent. */
-    }
     let statePayload: any = null;
     let nameLookup: { status?: number; body?: any } | null = null;
     let escrowData: { market?: any[]; subnames?: any[] } | null = null;
@@ -166,5 +200,26 @@ export async function handleNegotiablePage(
   headers.set("cache-control", "no-cache, no-store, must-revalidate");
   headers.set("link", AGENT_LINK_HEADER);
   headers.set("vary", "Accept");
-  return new Response(request.method === "HEAD" ? null : shell.body, { status: 200, headers });
+  if (request.method === "HEAD") {
+    return new Response(null, { status: 200, headers });
+  }
+  const html = await shell.text();
+  if (!/<\/head>/i.test(html)) {
+    return new Response(html, { status: 200, headers });
+  }
+  const ogDeps = {
+    readState: deps.readState,
+    readName: deps.readName,
+    readEscrow:
+      deps.readEscrowAll ??
+      (deps.readEscrow ? () => deps.readEscrow!(segment, kind) : undefined),
+    publicOrigin: deps.publicOrigin || API_ORIGIN,
+  };
+  const spec =
+    kind === "d"
+      ? await resolveDomainOgSpec(segment, ogDeps)
+      : await resolveOwnerOgSpec(segment, ogDeps);
+  deps.onOgSpec?.(spec);
+  headers.delete("content-length");
+  return new Response(injectOgMetaIntoHtml(html, spec), { status: 200, headers });
 }

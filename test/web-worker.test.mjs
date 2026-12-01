@@ -11,6 +11,8 @@ import webWorker, {
   handleWebRequest,
   shouldBypassEdgeCache,
 } from "../dist/web-worker.mjs";
+import { handleOgImageRequest, warmOgImage } from "../dist/og-http.mjs";
+import { encodePngRgb, OG_WIDTH, OG_HEIGHT } from "../dist/src/og-png.js";
 import { parseConfig } from "../scripts/worker-deploy.mjs";
 import {
   WEB_WORKER,
@@ -535,4 +537,209 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
   assert.equal(viaHandler1.status, 200);
   const viaHandler2 = await handleWebRequest(new Request("https://poadomains.link/v1/capabilities"), env, ctx, mockCache);
   assert.equal(viaHandler2.headers.get("x-edge-cache"), "HIT");
+});
+
+test("poadomains-web injects per-domain OG/X tags, pre-warms PNG on visit, serves cached /og/* PNGs with ETag/304, emojis and avatars", async () => {
+  const owner = "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8";
+  const tinyPng = encodePngRgb(2, 2, new Uint8Array([255, 100, 50, 50, 200, 255, 80, 220, 120, 255, 220, 60]));
+  const statePayload = {
+    stateHash: "oghash1",
+    state: {
+      sequence: 50,
+      primaryNames: { [owner]: "maxi" },
+      names: {
+        maxi: { activeId: "d-maxi" },
+        "💯": { activeId: "d-100" },
+      },
+      deeds: {
+        "d-maxi": {
+          id: "d-maxi",
+          name: "maxi",
+          owner,
+          retired: false,
+          metadata: [{ cid: "bafymaxi", document: { description: "PoA builder", image: "ipfs://bafyavatar" } }],
+        },
+        "d-100": { id: "d-100", name: "💯", owner, retired: false, metadata: [] },
+      },
+    },
+  };
+  const marketPayload = {
+    items: [
+      {
+        name: "💯",
+        kind: "auction",
+        status: "OPEN",
+        price: "3000.000000",
+        high: { amount: "3300.000000", payer: owner },
+        seller: owner,
+      },
+    ],
+  };
+  const subnamesPayload = {
+    items: [{ parent: "maxi", status: "OPEN", price: "150.000000", seller: owner }],
+  };
+
+  const cacheMap = new Map();
+  const mockCache = {
+    async match(req) {
+      const stored = cacheMap.get(req.url);
+      if (!stored) return undefined;
+      return new Response(stored.body.slice(0), { status: stored.status, headers: new Headers(stored.headers) });
+    },
+    async put(req, res) {
+      cacheMap.set(req.url, {
+        status: res.status,
+        headers: [...res.headers.entries()],
+        body: await res.arrayBuffer(),
+      });
+    },
+  };
+  const pending = [];
+  const ctx = { waitUntil: (p) => pending.push(p) };
+
+  const { env } = makeEnv({
+    ASSETS: {
+      async fetch() {
+        return new Response(
+          '<!doctype html><html><head><title>PoA domains</title><link rel="stylesheet" href="/style.css?v=0123456789ab" /></head><body>ok</body></html>',
+          { status: 200, headers: { "content-type": "text/html; charset=utf-8" } },
+        );
+      },
+    },
+    REGISTRY_API: {
+      async fetch(req) {
+        const p = new URL(req.url).pathname;
+        if (p === "/v1/state") return Response.json(statePayload);
+        if (p === "/v1/escrow/market") return Response.json(marketPayload);
+        if (p === "/v1/escrow/subnames") return Response.json(subnamesPayload);
+        if (p === "/v1/names/secret") return Response.json({ code: "PUBLIC_RECORD_WITHHELD" }, { status: 404 });
+        if (p.startsWith("/v1/names/")) return Response.json({ code: "NAME_NOT_FOUND" }, { status: 404 });
+        if (p === "/v1/media/domain/maxi") return new Response(tinyPng, { status: 200, headers: { "content-type": "image/png" } });
+        return Response.json({ ok: true });
+      },
+    },
+  });
+
+  // 1. Visiting /d/maxi injects OG + X Card tags and pre-warms the exact versioned PNG via ctx.waitUntil
+  const pageRes = await handleWebRequest(new Request("https://poadomains.link/d/maxi"), env, ctx, mockCache);
+  assert.equal(pageRes.status, 200);
+  const pageHtml = await pageRes.text();
+  assert.match(pageHtml, /<title>maxi · PoA domains<\/title>/);
+  assert.match(pageHtml, /<meta property="og:title" content="maxi · PoA domains" \/>/);
+  assert.match(pageHtml, /<meta property="og:description" content="PoA builder Subdomains open to mint at 150 POA\." \/>/);
+  assert.match(pageHtml, /<meta name="twitter:card" content="summary_large_image" \/>/);
+  const ogMatch = /<meta property="og:image" content="https:\/\/poadomains\.link(\/og\/d\/maxi\.png\?v=[0-9a-f]{10})" \/>/.exec(pageHtml);
+  assert.ok(ogMatch, "page HTML carries versioned og:image");
+  await Promise.all(pending.splice(0));
+
+  // 2. Fetching the exact og:image URL is now an immediate Edge Cache HIT with valid 1200x630 PNG bytes
+  const hitRes = await handleWebRequest(new Request(`https://poadomains.link${ogMatch[1]}`), env, ctx, mockCache);
+  assert.equal(hitRes.status, 200);
+  assert.equal(hitRes.headers.get("content-type"), "image/png");
+  assert.equal(hitRes.headers.get("x-edge-cache"), "HIT");
+  assert.equal(hitRes.headers.get("access-control-allow-origin"), "*");
+  const hitEtag = hitRes.headers.get("etag");
+  assert.match(hitEtag, /^W\/"og-[0-9a-f]{10}"$/);
+  const pngBytes = new Uint8Array(await hitRes.arrayBuffer());
+  assert.equal(new DataView(pngBytes.buffer).getUint32(16, false), OG_WIDTH);
+  assert.equal(new DataView(pngBytes.buffer).getUint32(20, false), OG_HEIGHT);
+
+  // 3. Matching If-None-Match returns 304 Not Modified; HEAD returns empty body with PNG headers
+  const res304 = await handleWebRequest(
+    new Request(`https://poadomains.link${ogMatch[1]}`, { headers: { "if-none-match": hitEtag } }),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(res304.status, 304);
+  const headHit = await handleWebRequest(
+    new Request(`https://poadomains.link${ogMatch[1]}`, { method: "HEAD" }),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(headHit.status, 200);
+  assert.equal(headHit.headers.get("content-type"), "image/png");
+  assert.equal(await headHit.text(), "");
+
+  // 4. Withheld domain returns neutral Unavailable tags and image
+  const secretHtml = await (await handleWebRequest(new Request("https://poadomains.link/d/secret"), env, ctx, mockCache)).text();
+  assert.match(secretHtml, /<title>Unavailable · PoA domains<\/title>/);
+  assert.ok(!secretHtml.includes("PoA builder"));
+
+  // 5. Direct handleOgImageRequest tests emoji fetch + edge cache + avatar + cold ETag 304 + 404/405
+  let emojiFetchCalls = 0;
+  const mockEmojiFetch = async () => {
+    emojiFetchCalls++;
+    return new Response(tinyPng, { status: 200, headers: { "content-type": "image/png" } });
+  };
+  const ogDeps = {
+    security: { "x-content-type-options": "nosniff" },
+    fail: (status, body) => Response.json(body, { status }),
+    publicOrigin: "https://poadomains.link",
+    readState: async () => statePayload,
+    readName: async () => ({ status: 404, body: { code: "NAME_NOT_FOUND" } }),
+    readEscrow: async () => ({ market: marketPayload.items, subnames: subnamesPayload.items }),
+    readDomainAvatar: async () => ({ contentType: "image/png", bytes: tinyPng }),
+    fetchEmoji: mockEmojiFetch,
+    ctx,
+    cache: mockCache,
+  };
+  const emojiOg = await handleOgImageRequest(
+    new Request("https://poadomains.link/og/d/%F0%9F%92%AF.png"),
+    new URL("https://poadomains.link/og/d/%F0%9F%92%AF.png"),
+    ogDeps,
+  );
+  assert.equal(emojiOg.status, 200);
+  assert.equal(emojiOg.headers.get("content-type"), "image/png");
+  assert.equal(emojiFetchCalls, 1);
+  await Promise.all(pending.splice(0));
+
+  const siteOg = await handleOgImageRequest(
+    new Request("https://poadomains.link/og/site.png"),
+    new URL("https://poadomains.link/og/site.png"),
+    ogDeps,
+  );
+  assert.equal(siteOg.status, 200);
+  const ownerOg = await handleOgImageRequest(
+    new Request(`https://poadomains.link/og/p/${owner}.png`),
+    new URL(`https://poadomains.link/og/p/${owner}.png`),
+    ogDeps,
+  );
+  assert.equal(ownerOg.status, 200);
+  const cold304 = await handleOgImageRequest(
+    new Request("https://poadomains.link/og/site.png", { headers: { "x-poa-fresh": "1", "if-none-match": siteOg.headers.get("etag") } }),
+    new URL("https://poadomains.link/og/site.png"),
+    ogDeps,
+  );
+  assert.equal(cold304.status, 304);
+  const badMethod = await handleOgImageRequest(
+    new Request("https://poadomains.link/og/site.png", { method: "POST" }),
+    new URL("https://poadomains.link/og/site.png"),
+    ogDeps,
+  );
+  assert.equal(badMethod.status, 405);
+  const badPath = await handleOgImageRequest(
+    new Request("https://poadomains.link/og/invalid/extra/path.png"),
+    new URL("https://poadomains.link/og/invalid/extra/path.png"),
+    ogDeps,
+  );
+  assert.equal(badPath.status, 404);
+  // Warm already-cached spec is a fast no-op
+  await warmOgImage(
+    {
+      kind: "site",
+      title: "PoA domains",
+      description: "",
+      canonicalUrl: "https://poadomains.link/",
+      imagePath: ogMatch[1],
+      imageUrl: `https://poadomains.link${ogMatch[1]}`,
+      imageAlt: "PoA domains",
+      version: ogMatch[1].split("v=")[1],
+      card: { accent: "cyan", statusText: "OK", heroRuns: [], badges: [], subtitle: "", footerLeft: "", footerRight: "" },
+      emojiGraphemes: [],
+      avatarDomain: null,
+    },
+    ogDeps,
+  );
 });

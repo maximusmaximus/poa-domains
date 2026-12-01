@@ -10,7 +10,7 @@ import { ACCOUNT, WORKER, REPO, parseConfig, assertGitHub, assertProductionEnvir
 export const WEB_WORKER = "poadomains-web";
 export const WEB_HOST = "poadomains-web.maxinfeld-artshow.workers.dev";
 export const WEB_URL = `https://${WEB_HOST}`;
-const REQUIRED_WORKER_FIRST = ["/", "/terms", "/robots.txt", "/sitemap.xml", "/auth.md", "/healthz", "/v1/*", "/d/*", "/p/*", "/mcp", "/.well-known/*", "/llms.txt"];
+const REQUIRED_WORKER_FIRST = ["/", "/terms", "/robots.txt", "/sitemap.xml", "/auth.md", "/healthz", "/v1/*", "/d/*", "/p/*", "/og/*", "/mcp", "/.well-known/*", "/llms.txt"];
 const fail = code => { throw Error(code); };
 
 export function validateWebConfig(config) {

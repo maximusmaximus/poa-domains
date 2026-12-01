@@ -7,6 +7,7 @@ import { handleTermsAgree, handleTermsInfo, handleTermsStatus } from "./terms.js
 import { UI_SECURITY, secureUiResponse } from "../src/ui-policy.js";
 import { discoveryDocument } from "../src/discovery.js";
 import { handleAgentReadinessStatic, handleNegotiablePage, readEscrowSnapshot } from "./agent-readiness-http.js";
+import { handleOgImageRequest, warmOgImage } from "./og-http.js";
 import {mcpHttp} from "./mcp-http.js";
 import { correlationId, errorReply, envelopeResponse } from '../src/errors.js';
 import { escrowHttp } from "./escrow-http.js";
@@ -214,15 +215,61 @@ const gateway = {
       }
 
       if (u.pathname !== "/healthz" && !u.pathname.startsWith("/v1/")) {
+        const readName = async (encoded: string) => {
+          const reply = await env.REGISTRY.getByName(SINGLETON).handle({ method: "GET", path: "/v1/names/" + encoded, query: {}, requestId });
+          return { status: reply.status, body: JSON.parse(reply.jsonText) };
+        };
+        const readEscrowAll = async () => {
+          if (String(env.POA_ESCROW_ENABLED) !== "true") return null;
+          const toItems = async (res: Response) => {
+            if (res.status !== 200) return [];
+            const data: any = await res.json();
+            return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+          };
+          const [mRes, sRes] = await Promise.all([
+            escrowHttp(new Request(new URL("/v1/escrow/market", u.origin), { method: "GET" }), env, () => env.REGISTRY.getByName(SINGLETON)),
+            escrowHttp(new Request(new URL("/v1/escrow/subnames", u.origin), { method: "GET" }), env, () => env.REGISTRY.getByName(SINGLETON)),
+          ]);
+          return { market: await toItems(mRes), subnames: await toItems(sRes) };
+        };
+        const readDomainAvatar = async (encoded: string) => {
+          const stub = env.REGISTRY.getByName(SINGLETON);
+          const res = await handleDomainAvatarGet(
+            new Request(new URL("/v1/media/domain/" + encoded, u.origin), { method: "GET" }),
+            env,
+            encoded,
+            async (nameSeg, reqId) => {
+              const reply = await stub.handle({ method: "GET", path: "/v1/names/" + nameSeg, query: {}, requestId: reqId });
+              const parsed = JSON.parse(reply.jsonText);
+              return reply.status >= 400 ? { status: reply.status, code: parsed?.code } : { status: 200, deed: parsed?.deed };
+            },
+          );
+          if (res.status !== 200) return null;
+          const contentType = res.headers.get("content-type") ?? "";
+          if (!/^image\/png\b/i.test(contentType)) return null;
+          return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
+        };
+        const ogDeps = {
+          security: SECURITY,
+          fail,
+          publicOrigin: env.PUBLIC_EXPLORER_URL,
+          readState: readPublicState,
+          readName,
+          readEscrow: readEscrowAll,
+          readDomainAvatar,
+          fetchEmoji: host === "localhost" || host === "127.0.0.1" ? null : fetch,
+          ctx,
+        };
+        if (u.pathname.startsWith("/og/")) {
+          const ogRes = await handleOgImageRequest(request, u, ogDeps);
+          if (ogRes) return ogRes;
+        }
         if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
         const pageRes = await handleNegotiablePage(request, u, {
           security: SECURITY,
           fetchAsset: (req) => env.ASSETS.fetch(req),
           readState: readPublicState,
-          readName: async (encoded) => {
-            const reply = await env.REGISTRY.getByName(SINGLETON).handle({ method: "GET", path: "/v1/names/" + encoded, query: {}, requestId });
-            return { status: reply.status, body: JSON.parse(reply.jsonText) };
-          },
+          readName,
           readEscrow: (segment, kind) =>
             readEscrowSnapshot(
               String(env.POA_ESCROW_ENABLED) === "true",
@@ -231,6 +278,11 @@ const gateway = {
               kind,
               (req) => escrowHttp(req, env, () => env.REGISTRY.getByName(SINGLETON)),
             ),
+          readEscrowAll,
+          publicOrigin: env.PUBLIC_EXPLORER_URL,
+          onOgSpec: (spec) => {
+            if (ctx?.waitUntil) ctx.waitUntil(warmOgImage(spec, ogDeps));
+          },
         });
         return pageRes ?? env.ASSETS.fetch(request);
       }

@@ -22,6 +22,9 @@ import { principal } from "./auth.js";
 import { buildTermsInfo, TERMS_HASH, TERMS_VERSION, verifyTermsAgreement } from "./terms.js";
 import { buildActivityFeed, parseActivityQuery } from "./activity.js";
 import { parseMcpJSON } from "./mcp-json.js";
+import { API_ORIGIN } from "./api-contract.js";
+import { buildDomainOgPreview, buildOwnerOgPreview, buildSiteOgPreview, injectOgMetaIntoHtml } from "./og-preview.js";
+import { renderOgCardPng } from "./og-png.js";
 const files: Record<string, [string, string]> = {
   "/icon.svg": ["icon.svg", "image/svg+xml"],
   "/": ["index.html", "text/html; charset=utf-8"],
@@ -174,9 +177,58 @@ export async function startReferenceServer(
         }
         return send(503, { code: "ESCROW_DISABLED", accepted: false });
       }
+      if (u.pathname.startsWith("/og/")) {
+        if (req.method !== "GET" && req.method !== "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
+        const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
+        const entityMatch = /^\/og\/(d|p)\/([^/]+?)(?:\.png)?$/.exec(u.pathname);
+        if (!siteMatch && !entityMatch) return send(404, { code: "NOT_FOUND" });
+        const publicOrigin = options.publicUrl || API_ORIGIN;
+        let statePayload: any = null;
+        try {
+          const stateReply = registryRoute(engine, { method: "GET", path: "/v1/state", query: {}, requestId }, options.routes);
+          if (stateReply.status === 200) statePayload = JSON.parse(stateReply.jsonText);
+        } catch {}
+        let spec;
+        if (siteMatch) {
+          spec = buildSiteOgPreview("home", statePayload, publicOrigin);
+        } else {
+          let segment = entityMatch![2]!;
+          try { segment = decodeURIComponent(segment); } catch {}
+          let nameLookup: { status?: number; body?: any } | null = null;
+          try {
+            const nameReply = registryRoute(engine, { method: "GET", path: "/v1/names/" + encodeURIComponent(segment), query: {}, requestId }, options.routes);
+            nameLookup = { status: nameReply.status, body: JSON.parse(nameReply.jsonText) };
+          } catch {}
+          spec = entityMatch![1] === "d"
+            ? buildDomainOgPreview(segment, statePayload, nameLookup, null, publicOrigin)
+            : buildOwnerOgPreview(segment, statePayload, nameLookup, null, publicOrigin);
+        }
+        const png = renderOgCardPng(spec.card);
+        res.statusCode = 200;
+        res.setHeader("content-type", "image/png");
+        res.setHeader("content-length", String(png.byteLength));
+        res.setHeader("cache-control", u.searchParams.has("v") ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" : "public, max-age=120, s-maxage=300, stale-while-revalidate=3600");
+        res.setHeader("etag", `W/"og-${spec.version}"`);
+        res.setHeader("access-control-allow-origin", "*");
+        res.setHeader("x-og-version", spec.version);
+        return void res.end(req.method === "HEAD" ? undefined : png);
+      }
       if (req.method === "GET" || req.method === "HEAD") {
         const deepMatch = /^\/(d|p)\/([^/]+)\/?$/.exec(u.pathname);
         const negotiable = u.pathname === "/" || u.pathname === "/terms" || Boolean(deepMatch);
+        const readStateAndName = (seg: string) => {
+          let statePayload: any = null;
+          let nameLookup: { status?: number; body?: any } | null = null;
+          try {
+            const stateReply = registryRoute(engine, { method: "GET", path: "/v1/state", query: {}, requestId }, options.routes);
+            if (stateReply.status === 200) statePayload = JSON.parse(stateReply.jsonText);
+          } catch {}
+          try {
+            const nameReply = registryRoute(engine, { method: "GET", path: "/v1/names/" + encodeURIComponent(seg), query: {}, requestId }, options.routes);
+            nameLookup = { status: nameReply.status, body: JSON.parse(nameReply.jsonText) };
+          } catch {}
+          return { statePayload, nameLookup };
+        };
         if (negotiable && prefersMarkdown(typeof req.headers.accept === "string" ? req.headers.accept : null)) {
           let md: string;
           if (u.pathname === "/") md = renderHomeMarkdown();
@@ -184,16 +236,7 @@ export async function startReferenceServer(
           else {
             let segment = deepMatch![2]!;
             try { segment = decodeURIComponent(segment); } catch {}
-            let statePayload: any = null;
-            let nameLookup: { status?: number; body?: any } | null = null;
-            try {
-              const stateReply = registryRoute(engine, { method: "GET", path: "/v1/state", query: {}, requestId }, options.routes);
-              if (stateReply.status === 200) statePayload = JSON.parse(stateReply.jsonText);
-            } catch {}
-            try {
-              const nameReply = registryRoute(engine, { method: "GET", path: "/v1/names/" + encodeURIComponent(segment), query: {}, requestId }, options.routes);
-              nameLookup = { status: nameReply.status, body: JSON.parse(nameReply.jsonText) };
-            } catch {}
+            const { statePayload, nameLookup } = readStateAndName(segment);
             md = deepMatch![1] === "d"
               ? buildDomainMarkdownFromState(segment, statePayload, nameLookup)
               : buildOwnerMarkdownFromState(segment, statePayload, nameLookup);
@@ -218,13 +261,31 @@ export async function startReferenceServer(
             }
           }
           if (path === DOMAIN_FONT_FILE) res.setHeader("cache-control", IMMUTABLE_FONT_CACHE);
-          return void res.end(
-            req.method === "HEAD"
-              ? undefined
-              : readFileSync(
-                  new URL("../../reference-web/" + path, import.meta.url),
-                ),
-          );
+          if (req.method === "HEAD") return void res.end();
+          const rawBuf = readFileSync(new URL("../../reference-web/" + path, import.meta.url));
+          if (type.startsWith("text/html") && negotiable) {
+            const publicOrigin = options.publicUrl || API_ORIGIN;
+            let spec;
+            if (u.pathname === "/" || u.pathname === "/terms") {
+              let statePayload: any = null;
+              if (u.pathname === "/") {
+                try {
+                  const stateReply = registryRoute(engine, { method: "GET", path: "/v1/state", query: {}, requestId }, options.routes);
+                  if (stateReply.status === 200) statePayload = JSON.parse(stateReply.jsonText);
+                } catch {}
+              }
+              spec = buildSiteOgPreview(u.pathname === "/terms" ? "terms" : "home", statePayload, publicOrigin);
+            } else {
+              let segment = deepMatch![2]!;
+              try { segment = decodeURIComponent(segment); } catch {}
+              const { statePayload, nameLookup } = readStateAndName(segment);
+              spec = deepMatch![1] === "d"
+                ? buildDomainOgPreview(segment, statePayload, nameLookup, null, publicOrigin)
+                : buildOwnerOgPreview(segment, statePayload, nameLookup, null, publicOrigin);
+            }
+            return void res.end(injectOgMetaIntoHtml(rawBuf.toString("utf8"), spec));
+          }
+          return void res.end(rawBuf);
         }
         if (req.method === "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
         const reply = registryRoute(engine, {method:"GET",path:u.pathname,query:Object.fromEntries(u.searchParams),requestId},options.routes);
