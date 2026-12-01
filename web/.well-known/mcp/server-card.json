@@ -94,7 +94,7 @@
     },
     {
       "name": "quote_domain",
-      "description": "Read the live POA price, availability, price source (treasury, listing, subname_offer, or auction), and checkout status for a new root name, new subname (pass name + optional parent, or label.parent), or open listing/auction. Returns the same result as GET /v1/quote. Optionally pass action for an unsigned title-action params template (transfer, setRecords, setMetadata, setPrimaryName, revokeChild). This is not authorization."
+      "description": "Read the live POA price, availability, price source (treasury, listing, subname_offer, or auction), and checkout status for a new root name, new subname (pass name + optional parent, or label.parent), or open listing/auction. Returns the same result as GET /v1/quote. Taken names with no open listing or auction return isError: true with structuredContent.code=\"NAME_TAKEN\", owner, and any open subnameOffer. Optionally pass action for an unsigned title-action params template (transfer, setRecords, setMetadata, setPrimaryName, revokeChild). This is not authorization."
     },
     {
       "name": "simulate_intent",

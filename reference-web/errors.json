@@ -1282,7 +1282,7 @@
     {
       "code": "MCP_BAD_PARAMS",
       "httpStatus": 400,
-      "message": "Mcp bad params. Check the documented inputs and current state.",
+      "message": "MCP tool or method arguments failed schema validation (for example, a missing required field like name or an unsupported action). Check tools/list or /schemas/mcp-tools.json.",
       "retryable": false
     },
     {

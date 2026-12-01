@@ -864,7 +864,7 @@ HTTP 400; retryable: false. Mcp already initialized. Check the documented inputs
 
 ## MCP_BAD_PARAMS
 
-HTTP 400; retryable: false. Mcp bad params. Check the documented inputs and current state.
+HTTP 400; retryable: false. MCP tool or method arguments failed schema validation (for example, a missing required field like name or an unsupported action). Check tools/list or /schemas/mcp-tools.json.
 
 ## MCP_NOT_INITIALIZED
 

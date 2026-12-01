@@ -8,6 +8,7 @@ import {
   ESCROW_COMMAND_SCHEMA,
   PACKET_SCHEMA,
   PROFILE_DOC,
+  TITLE_QUOTE_ACTIONS,
   ID,
   NAME,
   PRINCIPAL,
@@ -53,7 +54,11 @@ const packet = (args: any) => {
   }
   return args;
 };
-export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: (args: any) => Promise<void>): McpProfile {
+export function registryMcpProfile(
+  backend: McpRegistryBackend,
+  beforeWitness?: (args: any) => Promise<void>,
+  options?: { legacyActionQuotes?: boolean },
+): McpProfile {
   const read = (path: string, query: Record<string, string> = {}) =>
     backend("GET", path, query);
   const witness = async (args: any) => {
@@ -319,19 +324,28 @@ export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: 
     {
       name: "quote_domain",
       description:
-        "Read the live POA price, availability, price source (treasury, listing, subname_offer, or auction), and checkout status for a new root name, new subname (pass name + optional parent, or label.parent), or open listing/auction. Returns the same result as GET /v1/quote. Optionally pass action for an unsigned title-action params template (transfer, setRecords, setMetadata, setPrimaryName, revokeChild). This is not authorization.",
-      inputSchema: objectSchema(
-        {
-          name: NAME,
-          parent: NAME,
-          action: { type: "string", enum: Object.keys(ACTION_SCHEMAS) },
-          signer: PRINCIPAL,
-          asset: S,
-          auctionId: ID,
-          offerId: ID,
-        },
-        ["name"],
-      ),
+        "Read the live POA price, availability, price source (treasury, listing, subname_offer, or auction), and checkout status for a new root name, new subname (pass name + optional parent, or label.parent), or open listing/auction. Returns the same result as GET /v1/quote. Taken names with no open listing or auction return isError: true with structuredContent.code=\"NAME_TAKEN\", owner, and any open subnameOffer. Optionally pass action for an unsigned title-action params template (transfer, setRecords, setMetadata, setPrimaryName, revokeChild). This is not authorization.",
+      inputSchema: options?.legacyActionQuotes
+        ? objectSchema(
+            {
+              name: NAME,
+              parent: NAME,
+              action: { type: "string", enum: Object.keys(ACTION_SCHEMAS) },
+              signer: PRINCIPAL,
+              asset: S,
+              auctionId: ID,
+              offerId: ID,
+            },
+            ["name"],
+          )
+        : objectSchema(
+            {
+              name: NAME,
+              parent: NAME,
+              action: { type: "string", enum: [...TITLE_QUOTE_ACTIONS] },
+            },
+            ["name"],
+          ),
       outputSchema: {
         type: "object",
         anyOf: [

@@ -27,7 +27,7 @@ import {
   API_SCHEMA_VERSION,
 } from "../dist/src/api-contract.js";
 import { REGISTRY_ROUTES } from "../dist/src/registry-routes.js";
-import { PACKET_SCHEMA, ACTION_SCHEMAS } from "../dist/src/mcp-schema.js";
+import { PACKET_SCHEMA, ACTION_SCHEMAS, TITLE_QUOTE_ACTIONS } from "../dist/src/mcp-schema.js";
 import { registryMcpProfile } from "../dist/src/mcp-registry.js";
 import {
   buildProductionBundle,
@@ -182,6 +182,19 @@ test("MCP catalog is a useful JSON Schema and reuses every PR8 tool input and ou
   assert.ok(!v({ name: "submit_intent", arguments: { body: {} } }));
   assert.deepEqual(signedPacketDocument().properties, PACKET_SCHEMA.properties);
   assert.equal(Object.keys(ACTION_SCHEMAS).length, 16);
+  const quoteTool = tools.find((t) => t.name === "quote_domain");
+  assert.deepEqual(Object.keys(quoteTool.inputSchema.properties), ["name", "parent", "action"]);
+  assert.deepEqual(quoteTool.inputSchema.required, ["name"]);
+  assert.deepEqual(quoteTool.inputSchema.properties.action.enum, [...TITLE_QUOTE_ACTIONS]);
+  const openApiQuote = openApiDocument().paths["/v1/quote"].get;
+  assert.deepEqual(openApiQuote.parameters.map((p) => p.name), ["name", "parent", "action"]);
+  assert.deepEqual(openApiQuote.parameters.find((p) => p.name === "action").schema.enum, [...TITLE_QUOTE_ACTIONS]);
+  assert.doesNotMatch(openApiQuote.responses["400"].description, /UNSUPPORTED_ACTION/);
+  assert.ok(!v({ name: "quote_domain", arguments: { name: "ai", action: "announceAuction" } }));
+  assert.ok(!v({ name: "quote_domain", arguments: {} }));
+  assert.ok(v({ name: "quote_domain", arguments: { name: "ai" } }));
+  assert.ok(v({ name: "quote_domain", arguments: { name: "demo", parent: "ai" } }));
+  assert.ok(v({ name: "quote_domain", arguments: { name: "ai", action: "transfer" } }));
   assert.equal(API_LIMITS.bodyBytes, 65536);
   assert.equal(API_LIMITS.timeoutMs, 5000);
   assert.equal(API_LIMITS.workerExecutionTimeoutMs, null);

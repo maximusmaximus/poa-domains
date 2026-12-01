@@ -13,9 +13,9 @@ import { REGISTRY_ROUTES } from "./registry-routes.js";
 import { POA_CHECKOUT_STEPS } from "./new-name-prices.js";
 import { registryMcpProfile } from "./mcp-registry.js";
 import {
-  ACTION_SCHEMAS,
   PACKET_SCHEMA,
   PROFILE_DOC,
+  TITLE_QUOTE_ACTIONS,
   ID,
   NAME,
   PRINCIPAL,
@@ -106,7 +106,8 @@ const parameter = (
   where: string,
   schema: Schema,
   required = false,
-) => ({ name, in: where, required, schema });
+  description?: string,
+) => ({ name, in: where, required, ...(description ? { description } : {}), schema });
 const response = (
   description: string,
   schema: Schema = O,
@@ -190,16 +191,24 @@ function params(method: string, path: string): any[] {
     );
   if (path === "/v1/nonce")
     list.push(parameter("signer", "query", PRINCIPAL, true));
-  if (path === "/v1/quote")
-    for (const [name, schema] of Object.entries({
-      parent: NAME,
-      action: { enum: Object.keys(ACTION_SCHEMAS) },
-      signer: PRINCIPAL,
-      asset: S,
-      auctionId: ID,
-      offerId: ID,
-    }))
-      list.push(parameter(name, "query", schema, false));
+  if (path === "/v1/quote") {
+    list.push(
+      parameter(
+        "parent",
+        "query",
+        NAME,
+        false,
+        "Optional parent root name when quoting a new subname (e.g. name=shop&parent=ai).",
+      ),
+      parameter(
+        "action",
+        "query",
+        { enum: [...TITLE_QUOTE_ACTIONS] },
+        false,
+        "Optional title action for an unsigned params template; omit for live POA price quotes.",
+      ),
+    );
+  }
   if (["/v1/auctions", "/v1/offers"].includes(path))
     list.push(
       parameter("limit", "query", {
@@ -273,12 +282,12 @@ export function openApiDocument(): any {
       );
     if (path === "/v1/quote") {
       operation.description =
-        "Live POA price quote for a root name, subname (name + optional parent, or label.parent), or open listing/auction, matching GET /v1/escrow/capabilities. Optionally pass action for a title-action template.";
+        "Live POA price quote for a root name, subname (name + optional parent, or label.parent), or open listing/auction, matching GET /v1/escrow/capabilities. Optionally pass action for an unsigned title-action template.";
       operation.responses = {
         "200": response("Live POA quote (or unsigned title-action template when action is passed)", ref("QuoteResponse")),
-        "400": response("NAME_INVALID, QUERY_NOT_ALLOWED, or UNSUPPORTED_ACTION", ref("Error")),
+        "400": response("NAME_INVALID or QUERY_NOT_ALLOWED", ref("Error")),
         "404": response("OFFER_NOT_FOUND (no open subname offer for parent)", ref("Error")),
-        "409": response("NAME_TAKEN (includes owner, listing, auction, subnameOffer), PUBLIC_RECORD_WITHHELD, or QUOTE_AMBIGUOUS", ref("Error")),
+        "409": response("NAME_TAKEN (includes owner, listing, auction, subnameOffer) or PUBLIC_RECORD_WITHHELD", ref("Error")),
         "503": response("CHECKOUT_PAUSED or NETWORK_HOLD (retryable; checkoutEnabled:false)", ref("Error")),
         default: response("Fail-closed error", ref("Error")),
       };
@@ -763,7 +772,7 @@ export function discoveryDocuments(): Record<
         API_ORIGIN +
         "/mcp): stateless Streamable HTTP, protocol 2025-11-25. POST only; Accept: application/json, text/event-stream. No browser Origin.\n- [REST OpenAPI](" +
         API_ORIGIN +
-        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/activity, /v1/quote?name={name} (optional &parent={parent} for subnames; live POA price, availability, priceSource [treasury|listing|subname_offer|auction], checkoutEnabled matching /v1/escrow/capabilities; errors: NAME_INVALID, NAME_TAKEN, OFFER_NOT_FOUND, CHECKOUT_PAUSED, NETWORK_HOLD, PUBLIC_RECORD_WITHHELD; same result as MCP `quote_domain`), and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Live Activity Poll Feed](" +
+        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/activity, /v1/quote?name={name} (optional &parent={parent} for subnames; live POA price, availability, priceSource [treasury|listing|subname_offer|auction], checkoutEnabled matching /v1/escrow/capabilities; errors: NAME_INVALID, NAME_TAKEN, OFFER_NOT_FOUND, CHECKOUT_PAUSED, NETWORK_HOLD, PUBLIC_RECORD_WITHHELD; same payload on MCP `quote_domain`, where missing `name` fails JSON-RPC schema validation with `-32602 MCP_BAD_PARAMS` and `NAME_TAKEN` returns `isError: true` with `structuredContent.code=\"NAME_TAKEN\"`), and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Live Activity Poll Feed](" +
         API_ORIGIN +
         "/v1/activity): poll latest public registrations, transfers, profiles, listings, bids and sales as JSON (`category`, `sort`, `q`, `limit`, `sinceMs`, `sinceSequence`, and `nextPollUrl` for incremental polling).\n- [Capabilities](" +
         API_ORIGIN +

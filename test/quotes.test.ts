@@ -368,6 +368,13 @@ test("live /v1/quote and MCP quote_domain handle available roots, taken names, l
   const badMcp = await runMcp({ name: "bad!name" });
   assert.equal(badMcp.result.isError, true);
   assert.equal(badMcp.result.structuredContent.code, "NAME_INVALID");
+  // Missing required name or unsupported legacy market action fails MCP JSON-RPC schema validation (-32602 MCP_BAD_PARAMS).
+  const missingMcp = await runMcp({});
+  assert.equal(missingMcp.error.code, -32602);
+  assert.equal(missingMcp.error.data.code, "MCP_BAD_PARAMS");
+  const legacyActionMcp = await runMcp({ name: "freshroot", action: "announceAuction" });
+  assert.equal(legacyActionMcp.error.code, -32602);
+  assert.equal(legacyActionMcp.error.data.code, "MCP_BAD_PARAMS");
 
   // 6. Checkout paused -> 503 CHECKOUT_PAUSED (retryable, checkoutEnabled: false, retains live price context)
   currentLive = {
