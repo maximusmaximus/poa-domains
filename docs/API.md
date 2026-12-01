@@ -173,7 +173,7 @@ disarmed; adding these routes to source does not deploy them.
 | `GET /v1/offers/:id` | Offer and its parent deed (including rights/metadata context) |
 | `GET /v1/auctions?limit=50&cursor=...` | Deterministic ID-sorted `items` and `nextCursor` |
 | `GET /v1/offers?limit=50&cursor=...` | Same paging contract, including historical offers |
-| `GET /v1/quote?name=NAME&action=ACTION` | Current planning data and exact action-params template |
+| `GET /v1/quote?name=NAME[&parent=PARENT]` | Live POA price quote (new root, new subname, open listing, or open auction) with availability, `pricePoa`, `priceSource`, and `checkoutEnabled`; pass `&action=ACTION` for an unsigned title-action params template |
 | `POST /v1/intents/preview` | Hypothetical receipt for a complete signed packet, without committing it |
 
 Targeted missing resources return 404. Collection limits are whole numbers 1–100
@@ -185,12 +185,46 @@ sequence, nonce or state. `observedServerTime` is separate from committed time.
 
 ### Quote contract
 
-Optional `signer`, `asset`, `auctionId` and `offerId` query fields disambiguate the
-plan. The native asset default is POA. Explicit auction/offer IDs must match the
-canonical name; ambiguous offers fail with 409 `QUOTE_AMBIGUOUS` rather than
-picking a price. A child-fill name is the full child name, not just its parent.
+#### Live POA price quotes (`GET /v1/quote?name=<name>[&parent=<parent>]` & MCP `quote_domain`)
 
-Quotes return `available` (unowned/unreserved for new registration), `owner`,
+Omitting `action` returns the current live POA price quote from the **same source
+as `GET /v1/escrow/capabilities`** (so prices, pause state, and hold status can
+never disagree):
+
+- **New root name** (`?name=freshname` or `?name=🦊`): HTTP `200`, `available: true`,
+  `purchasable: true`, `priceSource: "treasury"`, `pricePoa` / `poaPrice` (`100.000000`
+  standard or `1000.000000` single-emoji premium), `priceMicros`, `checkoutEnabled: true`.
+- **New subname** (`?name=shop&parent=ai` or `?name=shop.ai`): HTTP `200`,
+  `available: true`, `priceSource: "subname_offer"`, `pricePoa`, `subnameOffer`,
+  `checkoutEnabled: true` when the parent holds an open POA subname listing;
+  otherwise HTTP `404 OFFER_NOT_FOUND`.
+- **Existing listing or auction** (`?name=listedname`): HTTP `200`, `available: false`,
+  `purchasable: true`, `priceSource: "listing"` (with `listing`) or `"auction"`
+  (with `auction`, `pricePoa` set to `minimumNextBidPoa`), `checkoutEnabled: true`.
+- **Clear error responses**:
+  - `400 NAME_INVALID`: missing, malformed, or mismatched `name` / `parent`.
+  - `404 OFFER_NOT_FOUND`: subname parent is unregistered or has no open subname offer.
+  - `409 NAME_TAKEN`: domain is already registered (or reserved / emoji ownership-class
+    taken) with no open listing or auction (includes `owner`, `ownershipConflict`,
+    `listing`, `auction`, and any open `subnameOffer` on that root).
+  - `409 PUBLIC_RECORD_WITHHELD`: hidden stored record; remains unavailable.
+  - `503 CHECKOUT_PAUSED`: checkout is paused/disabled/off (retryable; includes
+    `checkoutEnabled: false`, `pauseReason`, and the quoted `pricePoa` / `priceSource`).
+  - `503 NETWORK_HOLD`: upstream PoA network reads are held (retryable, `Retry-After: 30`).
+
+#### Title-action templates (`&action=<action>`)
+
+Passing `action` (for enabled title actions such as `transfer`, `setRecords`,
+`setMetadata`, `setPrimaryName`, `revokeChild`, or local-fixture registry actions)
+plus optional `signer`, `asset`, `auctionId`, and `offerId` returns the unsigned
+action-params template (`expectedVersion`, `params`, `requiredInputs`, and read
+context). Production closed unit-moving actions (`announceAuction`, `bid`, `buyFixed`,
+`createChildOffer`, `fillChildOffer`, `finalize`, `sellFixed`, `withdrawRefund`) are
+not signable on production (`blockedBy: "POA_ONLY"`). Ambiguous offers fail with
+409 `QUOTE_AMBIGUOUS` rather than picking a price. A child-fill name is the full
+child name, not just its parent.
+
+Quotes with `action` return `available` (unowned/unreserved for new registration), `owner`,
 `ownershipConflict`, `reserve`, `minimumNextBid`, `price`, `fee`, `feeBps`,
 `requiredMaxTotal`, `expectedVersion`, `params`, `requiredInputs`, and read
 context. An emoji ownership-class conflict returns `blockedBy`, the conflicting

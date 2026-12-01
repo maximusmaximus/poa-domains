@@ -2,12 +2,13 @@
 import { Engine } from "./engine.js";
 import { ACTIONS } from "./actions.js";
 import { principal } from "./auth.js";
-import { amount, hash, need } from "./core.js";
+import { amount, Fault, hash, need } from "./core.js";
 import { minimumNext } from "./config.js";
 import { normalizeName } from "./names.js";
 import { buildMetadataWitness } from "./interface.js";
 import { Auction, Offer, canManage } from "./model.js";
-import { poaNewNamePriceDecimal } from "./new-name-prices.js";
+import { POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICES, poaNewNamePriceDecimal } from "./new-name-prices.js";
+import { poaOnlyRegistry } from "./engine.js";
 
 export function readContext(e: Engine) {
   const state=e.snapshot();
@@ -161,4 +162,478 @@ export function quote(e: Engine, q:Record<string,string>) {
     feeBps:e.config.feeBps,feeIncludedInPrice:true,feeChargedNow,requiredMaxTotal,expectedVersion,params,requiredInputs,blockedBy:null,
     // A quote is a plan, not permission: balance, signatures, time and co-signers still need preview.
     requiresSignedPreview:true,...readContext(e)};
+}
+
+export interface LiveQuoteEscrowCapabilities {
+  enabled: boolean;
+  paused: boolean;
+  held: boolean;
+  holdReason: string | null;
+  networkFreshnessHeld?: boolean;
+  address: string | null;
+  newNameCheckout: {
+    status: "on" | "off";
+    prices: {
+      standard: string;
+      premium: string;
+      micros: { standard: string; premium: string };
+    };
+  };
+  subnameSales: {
+    status: "on" | "off";
+    minPrice: string;
+  };
+}
+
+export interface LiveQuoteMarketItem {
+  id: string;
+  name: string;
+  seller: string;
+  kind: "auction" | "fixed";
+  price: string;
+  minimumNextBid: string;
+  status: string;
+  closes: number;
+  window: number;
+  quiet: number;
+  awaitingFirstBid: boolean;
+  autoSettle: boolean;
+  high: { payer: string; amount: string } | null;
+}
+
+export interface LiveQuoteSubnameOffer {
+  id: string;
+  parent: string;
+  parentDeedId: string;
+  ownerVersion: number;
+  seller: string;
+  price: string;
+  status: string;
+}
+
+export interface LiveQuoteContext {
+  escrowCapabilities: LiveQuoteEscrowCapabilities;
+  marketItems?: LiveQuoteMarketItem[];
+  subnameOffers?: LiveQuoteSubnameOffer[];
+  networkHold?: boolean;
+  networkHoldReason?: string | null;
+  nowMs?: number;
+}
+
+export interface ParsedLiveQuoteTarget {
+  name: string;
+  parent: string | null;
+  isRoot: boolean;
+  tier: "standard" | "premium" | "subname";
+}
+
+function poaDecimalToMicros(value: string): string {
+  const m = /^([0-9]+)(?:\.([0-9]{1,6}))?$/.exec(value.trim());
+  if (!m) return "0";
+  const whole = BigInt(m[1]!);
+  const frac = BigInt((m[2] ?? "").padEnd(6, "0"));
+  return (whole * 1_000_000n + frac).toString();
+}
+
+export function parseLiveQuoteTarget(e: Engine, q: Record<string, string>): ParsedLiveQuoteTarget {
+  need(Object.keys(q).every((k) => k === "name" || k === "parent"), "QUERY_NOT_ALLOWED");
+  const rawName = typeof q.name === "string" ? q.name.trim() : "";
+  if (!rawName) throw new Fault("NAME_INVALID");
+  const hasParent = q.parent !== undefined;
+  let fullRaw = rawName;
+  if (hasParent) {
+    const rawParent = typeof q.parent === "string" ? q.parent.trim() : "";
+    if (!rawParent) throw new Fault("NAME_INVALID");
+    let parentNorm: ReturnType<typeof normalizeName>;
+    try {
+      parentNorm = normalizeName(rawParent, e.normalizationMode);
+    } catch {
+      throw new Fault("NAME_INVALID");
+    }
+    if (parentNorm.labels.length !== 1) throw new Fault("NAME_INVALID");
+    const stripped = rawName.startsWith("poa:") ? rawName.slice(4) : rawName;
+    if (stripped.includes(".")) {
+      let combinedNorm: ReturnType<typeof normalizeName>;
+      try {
+        combinedNorm = normalizeName(rawName, e.normalizationMode);
+      } catch {
+        throw new Fault("NAME_INVALID");
+      }
+      if (combinedNorm.labels.length !== 2 || combinedNorm.labels[1]!.canonical !== parentNorm.canonical) {
+        throw new Fault("NAME_INVALID");
+      }
+      return {
+        name: combinedNorm.canonical,
+        parent: parentNorm.canonical,
+        isRoot: false,
+        tier: "subname",
+      };
+    }
+    fullRaw = `${stripped}.${parentNorm.canonical}`;
+  }
+  let normalized: ReturnType<typeof normalizeName>;
+  try {
+    normalized = normalizeName(fullRaw, e.normalizationMode);
+  } catch {
+    throw new Fault("NAME_INVALID");
+  }
+  const isRoot = normalized.labels.length === 1;
+  return {
+    name: normalized.canonical,
+    parent: isRoot ? null : normalized.labels[1]!.canonical,
+    isRoot,
+    tier: isRoot ? (normalized.tier === "premium" ? "premium" : "standard") : "subname",
+  };
+}
+
+function defaultLiveEscrowCapabilities(e: Engine): LiveQuoteEscrowCapabilities {
+  const prod = poaOnlyRegistry(e.registryId);
+  return {
+    enabled: !prod,
+    paused: prod,
+    held: prod,
+    holdReason: prod ? "POA payments not open" : null,
+    address: null,
+    newNameCheckout: {
+      status: prod ? "off" : "on",
+      prices: POA_NEW_NAME_PRICES,
+    },
+    subnameSales: {
+      status: prod ? "off" : "on",
+      minPrice: POA_MIN_LISTING_PRICE,
+    },
+  };
+}
+
+export function buildLivePriceQuote(
+  e: Engine,
+  q: Record<string, string>,
+  live?: LiveQuoteContext,
+): { status: number; body: Record<string, unknown> } {
+  const target = parseLiveQuoteTarget(e, q);
+  const ctx = readContext(e);
+  const s = e.snapshot();
+  const nowMs = live?.nowMs ?? Date.now();
+  const caps = live?.escrowCapabilities ?? defaultLiveEscrowCapabilities(e);
+  const isNetworkHold = Boolean(live?.networkHold || caps.networkFreshnessHeld);
+  const checkout = {
+    capabilities: "/v1/escrow/capabilities",
+    command: "/v1/escrow/command",
+    enabled: caps.enabled,
+    paused: caps.paused,
+    held: caps.held || Boolean(live?.networkHold),
+    holdReason: live?.networkHold ? (live.networkHoldReason ?? "PoA network reads are currently held") : caps.holdReason,
+    newNameCheckout: caps.newNameCheckout.status,
+    subnameSales: caps.subnameSales.status,
+  };
+
+  if (isNetworkHold) {
+    return {
+      status: 503,
+      body: {
+        code: "NETWORK_HOLD",
+        ...(checkout.holdReason ? { holdReason: checkout.holdReason } : {}),
+        name: target.name,
+        parent: target.parent,
+        kind: target.isRoot ? "root" : "child",
+        tier: target.tier,
+        available: false,
+        purchasable: false,
+        pricePoa: null,
+        poaPrice: null,
+        priceMicros: null,
+        currency: "POA",
+        priceSource: null,
+        checkoutEnabled: false,
+        owner: null,
+        ownershipConflict: null,
+        reserved: false,
+        listing: null,
+        auction: null,
+        subnameOffer: null,
+        escrowAddress: caps.address,
+        checkout,
+        ...ctx,
+      },
+    };
+  }
+
+  const entry = s.names[target.name];
+  const rawDeed = entry?.activeId ? s.deeds[entry.activeId] : null;
+  const deed = rawDeed && !rawDeed.retired ? rawDeed : null;
+  const conflict = e.ownershipConflict(target.name);
+  const reserved = target.isRoot && e.config.reserved.includes(target.name);
+  const escrowOperational = caps.enabled && !caps.paused && !caps.held;
+  const marketItems = live?.marketItems ?? [];
+  const subOffers = live?.subnameOffers ?? [];
+
+  const openFixedOf = (lookupName: string) =>
+    marketItems.find((item) => item.name === lookupName && item.kind === "fixed" && item.status === "OPEN" && item.high === null) ?? null;
+  const openAuctionOf = (lookupName: string) =>
+    marketItems.find(
+      (item) =>
+        item.name === lookupName &&
+        item.kind !== "fixed" &&
+        item.status === "OPEN" &&
+        (item.awaitingFirstBid || !item.closes || nowMs < item.closes),
+    ) ?? null;
+  const formatListing = (item: LiveQuoteMarketItem) => ({
+    id: item.id,
+    seller: item.seller,
+    pricePoa: item.price,
+    priceMicros: poaDecimalToMicros(item.price),
+    status: item.status,
+    autoSettle: item.autoSettle,
+  });
+  const formatAuction = (item: LiveQuoteMarketItem) => ({
+    id: item.id,
+    seller: item.seller,
+    reservePoa: item.price,
+    minimumNextBidPoa: item.minimumNextBid,
+    high: item.high,
+    status: item.status,
+    awaitingFirstBid: item.awaitingFirstBid,
+    closes: item.closes,
+    window: item.window,
+    quiet: item.quiet,
+    autoSettle: item.autoSettle,
+  });
+  const formatSubOffer = (offer: LiveQuoteSubnameOffer) => ({
+    id: offer.id,
+    parent: offer.parent,
+    parentDeedId: offer.parentDeedId,
+    ownerVersion: offer.ownerVersion,
+    seller: offer.seller,
+    pricePoa: offer.price,
+    priceMicros: poaDecimalToMicros(offer.price),
+    status: offer.status,
+  });
+  const pauseReason = () =>
+    caps.holdReason ??
+    (caps.paused ? "POA payments paused" : !caps.enabled ? "POA payments not open" : "POA checkout temporarily unavailable");
+
+  // 1. Taken / reserved / conflicting domain
+  if (deed || entry?.auctionId || conflict || reserved) {
+    const openFixed = deed ? openFixedOf(target.name) : null;
+    const openAuction = deed ? openAuctionOf(target.name) : null;
+    if (openFixed) {
+      const pricePoa = openFixed.price;
+      const priceMicros = poaDecimalToMicros(pricePoa);
+      const listing = formatListing(openFixed);
+      const body = {
+        name: target.name,
+        parent: target.parent,
+        kind: target.isRoot ? "root" : "child",
+        tier: target.tier,
+        available: false,
+        purchasable: escrowOperational,
+        pricePoa,
+        poaPrice: pricePoa,
+        priceMicros,
+        currency: "POA",
+        priceSource: "listing",
+        checkoutEnabled: escrowOperational,
+        owner: deed!.owner,
+        ownershipConflict: conflict,
+        reserved,
+        listing,
+        auction: null,
+        subnameOffer: null,
+        escrowAddress: caps.address,
+        checkout,
+        ...ctx,
+      };
+      return escrowOperational
+        ? { status: 200, body }
+        : { status: 503, body: { code: "CHECKOUT_PAUSED", pauseReason: pauseReason(), ...body } };
+    }
+    if (openAuction) {
+      const pricePoa = openAuction.minimumNextBid;
+      const priceMicros = poaDecimalToMicros(pricePoa);
+      const auction = formatAuction(openAuction);
+      const body = {
+        name: target.name,
+        parent: target.parent,
+        kind: target.isRoot ? "root" : "child",
+        tier: target.tier,
+        available: false,
+        purchasable: escrowOperational,
+        pricePoa,
+        poaPrice: pricePoa,
+        priceMicros,
+        currency: "POA",
+        priceSource: "auction",
+        checkoutEnabled: escrowOperational,
+        owner: deed!.owner,
+        ownershipConflict: conflict,
+        reserved,
+        listing: null,
+        auction,
+        subnameOffer: null,
+        escrowAddress: caps.address,
+        checkout,
+        ...ctx,
+      };
+      return escrowOperational
+        ? { status: 200, body }
+        : { status: 503, body: { code: "CHECKOUT_PAUSED", pauseReason: pauseReason(), ...body } };
+    }
+
+    const conflictFixed = conflict ? openFixedOf(conflict) : null;
+    const conflictAuction = conflict ? openAuctionOf(conflict) : null;
+    const rootSub = target.isRoot && deed
+      ? subOffers.find((offer) => offer.parent === target.name && offer.status === "OPEN") ?? null
+      : null;
+    const message = reserved
+      ? "This domain is reserved and cannot be registered."
+      : conflict
+        ? `This emoji ownership class is already held under ${conflict}.`
+        : "This domain is already registered and has no open listing or auction.";
+    return {
+      status: 409,
+      body: {
+        code: "NAME_TAKEN",
+        message,
+        name: target.name,
+        parent: target.parent,
+        kind: target.isRoot ? "root" : "child",
+        tier: target.tier,
+        available: false,
+        purchasable: false,
+        pricePoa: null,
+        poaPrice: null,
+        priceMicros: null,
+        currency: "POA",
+        priceSource: null,
+        checkoutEnabled: escrowOperational,
+        owner: deed?.owner ?? null,
+        ownershipConflict: conflict,
+        reserved,
+        listing: conflictFixed ? formatListing(conflictFixed) : null,
+        auction: conflictAuction ? formatAuction(conflictAuction) : null,
+        subnameOffer: rootSub ? formatSubOffer(rootSub) : null,
+        escrowAddress: caps.address,
+        checkout,
+        ...ctx,
+      },
+    };
+  }
+
+  // 2. Available new root domain (priced from the exact same source as GET /v1/escrow/capabilities)
+  if (target.isRoot) {
+    const tierKey = target.tier === "premium" ? "premium" : "standard";
+    const pricePoa = caps.newNameCheckout.prices[tierKey];
+    const priceMicros = caps.newNameCheckout.prices.micros[tierKey];
+    const checkoutEnabled = escrowOperational && caps.newNameCheckout.status === "on";
+    const body = {
+      name: target.name,
+      parent: null,
+      kind: "root",
+      tier: tierKey,
+      available: true,
+      purchasable: checkoutEnabled,
+      pricePoa,
+      poaPrice: pricePoa,
+      priceMicros,
+      currency: "POA",
+      priceSource: "treasury",
+      checkoutEnabled,
+      owner: null,
+      ownershipConflict: null,
+      reserved: false,
+      listing: null,
+      auction: null,
+      subnameOffer: null,
+      escrowAddress: caps.address,
+      checkout,
+      ...ctx,
+    };
+    return checkoutEnabled
+      ? { status: 200, body }
+      : {
+          status: 503,
+          body: {
+            code: "CHECKOUT_PAUSED",
+            pauseReason: caps.newNameCheckout.status !== "on" ? "POA new-name checkout is currently off" : pauseReason(),
+            ...body,
+          },
+        };
+  }
+
+  // 3. Available new subname (priced from the parent's open POA subname offer)
+  const parentEntry = s.names[target.parent!];
+  const rawParentDeed = parentEntry?.activeId ? s.deeds[parentEntry.activeId] : null;
+  const activeParent = rawParentDeed && !rawParentDeed.retired && !rawParentDeed.parentId ? rawParentDeed : null;
+  const openSub = activeParent
+    ? subOffers.find((offer) => offer.parent === target.parent && offer.status === "OPEN") ?? null
+    : null;
+  if (!openSub) {
+    return {
+      status: 404,
+      body: {
+        code: "OFFER_NOT_FOUND",
+        message: activeParent
+          ? "No open subname offer is currently available for this parent domain."
+          : "Parent domain is not registered or has no open subname offer.",
+        name: target.name,
+        parent: target.parent,
+        kind: "child",
+        tier: "subname",
+        available: false,
+        purchasable: false,
+        pricePoa: null,
+        poaPrice: null,
+        priceMicros: null,
+        currency: "POA",
+        priceSource: null,
+        checkoutEnabled: escrowOperational && caps.subnameSales.status === "on",
+        owner: null,
+        ownershipConflict: null,
+        reserved: false,
+        listing: null,
+        auction: null,
+        subnameOffer: null,
+        escrowAddress: caps.address,
+        checkout,
+        ...ctx,
+      },
+    };
+  }
+  const pricePoa = openSub.price;
+  const priceMicros = poaDecimalToMicros(pricePoa);
+  const subnameOffer = formatSubOffer(openSub);
+  const checkoutEnabled = escrowOperational && caps.subnameSales.status === "on";
+  const body = {
+    name: target.name,
+    parent: target.parent,
+    kind: "child",
+    tier: "subname",
+    available: true,
+    purchasable: checkoutEnabled,
+    pricePoa,
+    poaPrice: pricePoa,
+    priceMicros,
+    currency: "POA",
+    priceSource: "subname_offer",
+    checkoutEnabled,
+    owner: null,
+    ownershipConflict: null,
+    reserved: false,
+    listing: null,
+    auction: null,
+    subnameOffer,
+    escrowAddress: caps.address,
+    checkout,
+    ...ctx,
+  };
+  return checkoutEnabled
+    ? { status: 200, body }
+    : {
+        status: 503,
+        body: {
+          code: "CHECKOUT_PAUSED",
+          pauseReason: caps.subnameSales.status !== "on" ? "POA subname sales are currently off" : pauseReason(),
+          ...body,
+        },
+      };
 }

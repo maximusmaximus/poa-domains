@@ -90,6 +90,10 @@ HTTP 400; retryable: false. Build directory. Check the documented inputs and cur
 
 HTTP 400; retryable: false. Cancel window. Check the documented inputs and current state.
 
+## CHECKOUT_PAUSED
+
+HTTP 503; retryable: true. POA checkout is currently paused or disabled. Read /v1/escrow/capabilities and try again once checkout reopens.
+
 ## CID
 
 HTTP 400; retryable: false. Cid. Check the documented inputs and current state.
@@ -938,6 +942,10 @@ HTTP 400; retryable: false. Name. Check the documented inputs and current state.
 
 HTTP 400; retryable: false. Name depth. Check the documented inputs and current state.
 
+## NAME_INVALID
+
+HTTP 400; retryable: false. Invalid domain or parent name. Use lowercase ASCII letters/digits or supported emoji sequences (root or label.parent).
+
 ## NAME_LENGTH
 
 HTTP 400; retryable: false. Name length. Check the documented inputs and current state.
@@ -956,7 +964,7 @@ HTTP 400; retryable: false. Name size. Check the documented inputs and current s
 
 ## NAME_TAKEN
 
-HTTP 400; retryable: false. Name taken. Check the documented inputs and current state.
+HTTP 409; retryable: false. This domain is already registered and has no open listing or auction.
 
 ## NATIVE_ADDRESS
 
@@ -1126,6 +1134,10 @@ HTTP 400; retryable: false. Network fee policy. Check the documented inputs and 
 
 HTTP 503; retryable: true. The network is held. No registry write was accepted. Try again after recovery.
 
+## NETWORK_HOLD
+
+HTTP 503; retryable: true. POA checkout is temporarily held while upstream PoA network reads recover. Try again shortly.
+
 ## NONCE
 
 HTTP 400; retryable: false. The nonce is not current. Query the existing receipt before preparing another request.
@@ -1200,7 +1212,7 @@ HTTP 400; retryable: false. Offer expiry. Check the documented inputs and curren
 
 ## OFFER_NOT_FOUND
 
-HTTP 400; retryable: false. Offer not found. Check the documented inputs and current state.
+HTTP 404; retryable: false. Offer not found. Check the documented inputs and current state.
 
 ## OFFER_PRICE
 

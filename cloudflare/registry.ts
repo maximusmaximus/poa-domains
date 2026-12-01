@@ -1,6 +1,13 @@
-import { AUDITED_REGISTRY, publicRegistryRoute } from "./public-registry-view.js";
+import { AUDITED_REGISTRY, hiddenName, publicRegistryRoute } from "./public-registry-view.js";
 import { buildActivityFeed, type ActivityQueryOptions } from "../src/activity.js";
 import { registryRoute, type RegistryCall, type RegistryReply } from "../src/registry-routes.js";
+import {
+  type LiveQuoteContext,
+  type LiveQuoteEscrowCapabilities,
+  type LiveQuoteMarketItem,
+  type LiveQuoteSubnameOffer,
+  parseLiveQuoteTarget,
+} from "../src/registry-reads.js";
 import { marketView, publicCommand, subnameView, waitTimeTelemetry } from "./escrow-public.js";
 import { escrowPacketBlocked, registryTitles, STANDARD_POA_AUCTION_MS } from "./escrow-titles.js";
 import { backupCommittedProfile } from "./profiles-storage.js";
@@ -15,7 +22,7 @@ import { mainnetConfig, Config } from "../src/config.js";
 import { POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICE_RULE, POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
 import { Engine } from "../src/engine.js";
 import { Fault, exact, need, parseJSON } from "../src/core.js";
-import { parseEscrowFault } from "../src/errors.js";
+import { errorReply, parseEscrowFault } from "../src/errors.js";
 import { capabilities } from "../src/interface.js";
 import { normalizeName } from "../src/names.js";
 import { PUBLIC_PROTOCOL_DOMAIN_NAMES, provisionProtocolDomains, type ProvisionedProtocolDomain } from "../src/protocol-domains.js";
@@ -508,18 +515,80 @@ export class PoaRegistry extends DurableObject<Env> {
       undefined, () => newNameCheckout(this.env).status === "on", () => subnameSales(this.env).status === "on", this.surplusStore());
     return this.escrowService;
   }
+  private async readEscrowCapabilities(): Promise<{
+    publicCaps: Record<string, unknown>;
+    quoteCaps: LiveQuoteEscrowCapabilities;
+  }> {
+    const newNames = newNameCheckout(this.env);
+    const subnames = subnameSales(this.env);
+    if (String(this.env.POA_ESCROW_ENABLED) !== "true") {
+      const publicCaps = {
+        enabled: false,
+        paused: true,
+        held: true,
+        holdReason: "POA payments not open",
+        address: null,
+        limits: {
+          perTransaction: this.env.POA_ESCROW_PER_TX ?? PILOT_PER_TX,
+          daily: this.env.POA_ESCROW_DAILY ?? PILOT_DAILY,
+        },
+      };
+      return {
+        publicCaps,
+        quoteCaps: {
+          enabled: false,
+          paused: true,
+          held: true,
+          holdReason: "POA payments not open",
+          networkFreshnessHeld: false,
+          address: null,
+          newNameCheckout: { status: newNames.status, prices: newNames.prices },
+          subnameSales: { status: subnames.status, minPrice: subnames.minPrice },
+        },
+      };
+    }
+    const escrow = this.escrow();
+    const freshness = await escrow.readiness(), s = escrow.state(), capacity = escrow.capacity();
+    const configured = String(this.env.POA_ESCROW_NETWORK_WRITES) === "approved-v1" && !!this.env.POA_ESCROW_KEY && (this.env.ESCROW_ADMIN_TOKEN?.length ?? 0) >= 32;
+    const held = s.paused || !!s.halt || freshness.held || !configured || !capacity.admissionOpen;
+    const holdReason = s.halt ?? (s.paused ? "POA payments paused" : !configured ? "POA payments held for operator setup" : !capacity.admissionOpen ? "POA checkout temporarily at capacity; withdrawals remain open" : freshness.reason);
+    const networkFreshnessHeld = !s.paused && !s.halt && configured && capacity.admissionOpen && freshness.held;
+    const publicCaps = {
+      enabled: true,
+      paused: s.paused,
+      held,
+      holdReason,
+      instantSettlement: escrow.instantSettlement(),
+      capacity,
+      address: escrow.policy.wallet,
+      minListingPrice: POA_MIN_LISTING_PRICE,
+      limits: { perTransaction: escrow.policy.perTx, daily: escrow.policy.daily },
+      newNameCheckout: newNames,
+      subnameSales: subnames,
+      freshness,
+      serverTime: Date.now(),
+      registryId: this.engine.registryId,
+    };
+    return {
+      publicCaps,
+      quoteCaps: {
+        enabled: true,
+        paused: s.paused,
+        held,
+        holdReason,
+        networkFreshnessHeld,
+        address: escrow.policy.wallet,
+        newNameCheckout: { status: newNames.status, prices: newNames.prices },
+        subnameSales: { status: subnames.status, minPrice: subnames.minPrice },
+      },
+    };
+  }
   async escrowRead(path:string,query:Record<string,string>):Promise<unknown>{
     need(String(this.env.POA_ESCROW_ENABLED)==="true","ESCROW_DISABLED");
-    const escrow=this.escrow();
     if(path==="capabilities"){
-      const freshness=await escrow.readiness(),s=escrow.state(),capacity=escrow.capacity();
-      const configured=String(this.env.POA_ESCROW_NETWORK_WRITES)==="approved-v1"&&!!this.env.POA_ESCROW_KEY&&(this.env.ESCROW_ADMIN_TOKEN?.length??0)>=32;
-      return {enabled:true,paused:s.paused,held:s.paused||!!s.halt||freshness.held||!configured||!capacity.admissionOpen,
-        holdReason:s.halt??(s.paused?"POA payments paused":!configured?"POA payments held for operator setup":!capacity.admissionOpen?"POA checkout temporarily at capacity; withdrawals remain open":freshness.reason),
-        instantSettlement:escrow.instantSettlement(),
-        capacity,
-        address:escrow.policy.wallet,minListingPrice:POA_MIN_LISTING_PRICE,limits:{perTransaction:escrow.policy.perTx,daily:escrow.policy.daily},newNameCheckout:newNameCheckout(this.env),subnameSales:subnameSales(this.env),freshness,serverTime:Date.now(),registryId:this.engine.registryId};
+      return (await this.readEscrowCapabilities()).publicCaps;
     }
+    const escrow=this.escrow();
     if(path==="intent")return escrow.depositView(query.id!,query.txid);
     if(path==="market"||path==="domain"){
       const es=escrow.state();
@@ -532,6 +601,58 @@ export class PoaRegistry extends DurableObject<Env> {
     }
     if(path==="subnames")return {items:subnameView(escrow.state(),query.parent,(l)=>escrow.isSubListingLive(l)),serverTime:Date.now()};
     need(false,"ESCROW_ROUTE");
+  }
+  /** Live POA price quote shared by REST GET /v1/quote and MCP quote_domain.
+   * Reads prices and checkout readiness from the exact same source as GET /v1/escrow/capabilities. */
+  async liveQuote(
+    query: Record<string, string>,
+    opts: { networkHold?: boolean; networkHoldReason?: string | null } = {},
+    requestId?: string,
+  ): Promise<RegistryReply> {
+    const e = this.engine;
+    try {
+      const target = parseLiveQuoteTarget(e, query);
+      if (e.registryId === AUDITED_REGISTRY) {
+        if (hiddenName(e, target.name) || (target.parent && hiddenName(e, target.parent))) {
+          const r = errorReply(409, { code: "PUBLIC_RECORD_WITHHELD", accepted: false }, requestId ?? "registry");
+          return { status: r.status, jsonText: JSON.stringify(r.body) };
+        }
+      }
+      const { quoteCaps } = await this.readEscrowCapabilities();
+      const marketItems: LiveQuoteMarketItem[] = [];
+      let subnameOffers: LiveQuoteSubnameOffer[] = [];
+      if (String(this.env.POA_ESCROW_ENABLED) === "true") {
+        const esc = this.escrow();
+        const es = esc.state();
+        const autoSettle = esc.instantSettlement();
+        const conflict = e.ownershipConflict(target.name);
+        const namesToInspect = conflict ? [target.name, conflict] : [target.name];
+        for (const nm of namesToInspect) {
+          marketItems.push(...(marketView(es, nm, autoSettle, STANDARD_POA_AUCTION_MS) as LiveQuoteMarketItem[]));
+        }
+        const subParent = target.isRoot ? target.name : target.parent!;
+        subnameOffers = subnameView(es, subParent, (l) => esc.isSubListingLive(l)) as LiveQuoteSubnameOffer[];
+      }
+      const liveQuote: LiveQuoteContext = {
+        escrowCapabilities: quoteCaps,
+        marketItems,
+        subnameOffers,
+        networkHold: Boolean(opts.networkHold),
+        networkHoldReason: opts.networkHoldReason ?? null,
+        nowMs: Date.now(),
+      };
+      return publicRegistryRoute(
+        e,
+        { method: "GET", path: "/v1/quote", query, requestId },
+        { liveQuote },
+      );
+    } catch (error) {
+      if (error instanceof Fault) {
+        const r = errorReply(400, { code: error.code, accepted: false }, requestId ?? "registry");
+        return { status: r.status, jsonText: JSON.stringify(r.body) };
+      }
+      throw new Error("REGISTRY_UNAVAILABLE");
+    }
   }
   async escrowCommand(packet:string,endpoint:string):Promise<unknown>{
     need(String(this.env.POA_ESCROW_ENABLED)==="true","ESCROW_DISABLED");

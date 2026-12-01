@@ -12,12 +12,12 @@ try{for(const host of ['poadomains.link','poadomains-registry.maxinfeld-artshow.
  assert.equal((await rpc(host,'tools/list')).result.tools.length,18);
  const state=await tool(host,'read_state');assert.equal(state.stateHash,snapshot.stateHash);assert.equal(state.state.sequence,16);for(const k of ['names','deeds','auctions','offers','bids','balances','credits','receipts','requests','nonces'])assert.deepEqual(state.state[k],{});
  for(const name of [...HIDDEN.names,'👩🏿‍🦰','child.nexus']){
-  await tool(host,'resolve_domain',{name},'PUBLIC_RECORD_WITHHELD');await tool(host,'quote_domain',{name,action:'announceAuction'},'PUBLIC_RECORD_WITHHELD');await tool(host,'build_metadata_witness',{name},'PUBLIC_RECORD_WITHHELD');
+  await tool(host,'resolve_domain',{name},'PUBLIC_RECORD_WITHHELD');await tool(host,'quote_domain',{name},'PUBLIC_RECORD_WITHHELD');await tool(host,'quote_domain',{name,action:'announceAuction'},'PUBLIC_RECORD_WITHHELD');await tool(host,'build_metadata_witness',{name},'PUBLIC_RECORD_WITHHELD');
  }
  for(const key of HIDDEN.receipts)await tool(host,'get_receipt',{id:key},'PUBLIC_RECORD_WITHHELD');
  for(const signer of HIDDEN.accounts)await tool(host,'get_nonce',{signer},'PUBLIC_RECORD_WITHHELD');
  for(const [method,params]of [['resources/read',{uri:'poa://names/nexus'}],['resources/read',{uri:'poa://receipts/'+HIDDEN.receipts[0]}],['prompts/get',{name:'buy_a_domain',arguments:{name:'nexus'}}]]){const r=await rpc(host,method,params);assert.ok(r.error);assert.ok(!JSON.stringify(r).includes(HIDDEN.deeds[0]));}
- const q=await tool(host,'quote_domain',{name:'newpublicname',action:'announceAuction'});assert.equal(q.poaPrice,'100.000000');assert.equal(q.blockedBy,'POA_ONLY');assert.equal(q.params,null);assert.ok((await tool(host,'build_metadata_witness',{name:'newpublicname'})).cid);
+ const q=await tool(host,'quote_domain',{name:'newpublicname',action:'announceAuction'});assert.equal(q.poaPrice,'100.000000');assert.equal(q.blockedBy,'POA_ONLY');assert.equal(q.params,null);const qp=await rpc(host,'tools/call',{name:'quote_domain',arguments:{name:'newpublicname'}});assert.equal(qp.result.isError,true);assert.equal(qp.result.structuredContent.code,'CHECKOUT_PAUSED');assert.equal(qp.result.structuredContent.checkoutEnabled,false);assert.ok(!qp.result.structuredContent.deed&&!qp.result.structuredContent.owner);assert.ok((await tool(host,'build_metadata_witness',{name:'newpublicname'})).cid);
  // No signature is manufactured: malformed signed-tool inputs fail before dispatch.
  for(const name of ['simulate_intent','submit_intent']){const r=await rpc(host,'tools/call',{name,arguments:{}});assert.equal(r.error.code,-32602);}
  const after=await tool(host,'read_state');assert.equal(after.stateHash,snapshot.stateHash);
