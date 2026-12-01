@@ -12,7 +12,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import Ajv2020 from "ajv/dist/2020.js";
 import { fixtureConfig } from "../../dist/src/config.js";
 import { publicPrincipal, signBody } from "../../dist/src/auth.js";
-import { capabilities, prepare } from "../../dist/src/interface.js";
+import { buildMetadataWitness, capabilities, prepare } from "../../dist/src/interface.js";
 import {
   contractEngine,
   CONTRACT_OPTIONS,
@@ -134,8 +134,6 @@ try {
       name: "quote_domain",
       arguments: {
         name: "mcpfixture",
-        action: "announceAuction",
-        signer: issuer,
       },
     }),
     rpc("tools/call", { name: "get_nonce", arguments: { signer: issuer } }),
@@ -198,13 +196,12 @@ try {
       name: "quote_domain",
       arguments: {
         name: "mcpfixture",
-        action: "announceAuction",
-        signer: issuer,
       },
     })
   ).structuredContent;
-  assert.equal(quote.reserve, "100");
-  assert.equal(quote.requiredMaxTotal, "0");
+  assert.equal(quote.available, true);
+  assert.equal(quote.pricePoa, "100.000000");
+  assert.equal(quote.priceSource, "treasury");
   const body = prepare(
     {
       signer: issuer,
@@ -216,7 +213,15 @@ try {
       maxTotal: "0",
       maxNetworkFee: "0",
       action: "announceAuction",
-      params: quote.params,
+      params: {
+        name: "mcpfixture",
+        expectedDeedId: null,
+        expectedVersion: 0,
+        asset: "POA",
+        reserve: "100",
+        openAt: 0,
+        metadata: buildMetadataWitness("mcpfixture"),
+      },
     },
     capabilities(engine),
   );

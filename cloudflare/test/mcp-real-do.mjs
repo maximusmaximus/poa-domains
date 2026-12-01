@@ -6,7 +6,7 @@ import {Miniflare,convertV4MiniflareOptions,Log,LogLevel} from 'miniflare';
 import {resolve} from 'node:path';
 import {generateKeyPairSync} from 'node:crypto';
 import {nativePrincipal,signBody} from '../../dist/src/auth.js';
-import {prepare} from '../../dist/src/interface.js';
+import {buildMetadataWitness,prepare} from '../../dist/src/interface.js';
 const root=resolve(import.meta.dirname,'../..');
 const bundle=await build({entryPoints:[resolve(root,'cloudflare/worker.ts')],bundle:true,write:false,format:'esm',platform:'node',target:'es2022',external:['cloudflare:workers','node:*'],alias:{'#poa-unicode-data':resolve(root,'cloudflare/unicode-data.ts')},loader:{'.txt':'text'}});
 let outbound=0,counter=0,calls=0;
@@ -23,17 +23,22 @@ try{
   const cap=await tool(host,'read_capabilities');assert.equal(cap.livePoA,false);
   assert.equal((await tool(host,'resolve_domain',{name:'nexus'})).name,'nexus');
   assert.ok((await tool(host,'build_metadata_witness',{name:'mcpboundarytest'})).cid);
-  for(const name of ['mcpboundarytest','🚀']){
-   const quote=await tool(host,'quote_domain',{name,action:'announceAuction',signer});assert.equal(quote.name,name);assert.match(quote.reserve,/^[0-9]+$/);assert.equal(quote.params.reserve,quote.reserve);assert.ok(quote.params);
-   const rest=await(await mf.dispatchFetch('https://'+host+'/v1/quote?'+new URLSearchParams({name,action:'announceAuction',signer}))).json();assert.deepEqual(quote,rest,'MCP quote must equal REST across real DO RPC');
+  const tq=await tool(host,'quote_domain',{name:'nexus',action:'transfer'});assert.equal(tq.name,'nexus');assert.equal(tq.action,'transfer');assert.ok(tq.params);
+  const trest=await(await mf.dispatchFetch('https://'+host+'/v1/quote?'+new URLSearchParams({name:'nexus',action:'transfer'}))).json();assert.deepEqual(tq,trest,'MCP title-action quote must equal REST across real DO RPC');
+  for(const [name,expectedPrice] of [['mcpboundarytest','100.000000'],['🚀','1000.000000']]){
+   const mcpRes=await rpc(host,'tools/call',{name:'quote_domain',arguments:{name}});assert.equal(mcpRes.isError,true);assert.equal(mcpRes.structuredContent.code,'CHECKOUT_PAUSED');assert.equal(mcpRes.structuredContent.pricePoa,expectedPrice);
+   const rest=await(await mf.dispatchFetch('https://'+host+'/v1/quote?'+new URLSearchParams({name}))).json();
+   const {requestId:_a,observedServerTime:_b,...mcpClean}=mcpRes.structuredContent;
+   const {requestId:_c,observedServerTime:_d,...restClean}=rest;
+   assert.deepEqual(mcpClean,restClean,'MCP live quote must equal REST across real DO RPC');
   }
   assert.equal((await tool(host,'get_nonce',{signer})).nonce,0);
   assert.equal((await tool(host,'get_receipt',{id:receipt})).intentId,receipt);
-  const q=await tool(host,'quote_domain',{name:'mcpboundarypreview',action:'announceAuction',signer}),now=before.observedServerTime;
-  const body=prepare({signer,coSigners:[],requestId:'local-real-do-preview',nonce:0,notBefore:now,deadline:now+300,maxTotal:q.requiredMaxTotal,maxNetworkFee:'0',action:'announceAuction',params:q.params},cap);
+  const now=before.observedServerTime;
+  const body=prepare({signer,coSigners:[],requestId:'local-real-do-preview',nonce:0,notBefore:now,deadline:now+300,maxTotal:'0',maxNetworkFee:'0',action:'announceAuction',params:{name:'mcpboundarypreview',expectedDeedId:null,expectedVersion:0,asset:'POA',reserve:cap.assets.POA.standardReserve,openAt:0,metadata:buildMetadataWitness('mcpboundarypreview')}},cap);
   const preview=await tool(host,'simulate_intent',signBody(body,[key]));assert.equal(preview.previewOnly,true);assert.equal(preview.accepted,false);assert.equal(preview.committed,false);assert.equal(preview.wouldSucceed,true);
-  // Public parser/schema protections remain before the plain-record RPC boundary.
-  for(const args of [{name:'x',action:'announceAuction',privateKey:'synthetic-never-a-key'},{name:'x',action:'announceAuction',__proto__:null,extra:{nested:true}}]){
+  // Public parser/schema protections remain before the plain-record RPC boundary, and legacy market actions are rejected by schema.
+  for(const args of [{},{name:'x',action:'announceAuction'},{name:'x',action:'transfer',privateKey:'synthetic-never-a-key'},{name:'x',action:'transfer',__proto__:null,extra:{nested:true}}]){
    await rpc(host,'tools/call',{name:'quote_domain',arguments:args},true);
   }
  }

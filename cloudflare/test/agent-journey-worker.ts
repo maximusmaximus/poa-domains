@@ -7,7 +7,7 @@ let attempts=0;
 // Install BEFORE dynamically initializing the production network monitor (it captures fetch).
 globalThis.fetch=async()=>{attempts++;throw Error("TEST_OUTBOUND_FORBIDDEN");};
 const clock=new ManualClock(CONTRACT_TIME),hidden=new Set<string>();
-let engine:Engine, runtime:Promise<typeof import("../worker.js")>;
+let engine:Engine, runtime:Promise<typeof import("../worker.js")>, mcpRuntime:Promise<typeof import("../mcp-http.js")>;
 export default {
  async fetch(request:Request,env:Env&{CONTRACT_CONFIG:string}){
   if(new URL(request.url).hostname!=="127.0.0.1")throw Error("LOOPBACK_ONLY");
@@ -32,8 +32,15 @@ export default {
    }
    return reply;
   }};
-  runtime??=import("../worker.js");
-  const response=await(await runtime).default.fetch(request,{...env,REGISTRY:{getByName:()=>registry}} as unknown as Env);
+  const testEnv={...env,REGISTRY:{getByName:()=>registry}} as unknown as Env;
+  let response:Response;
+  if(path==="/mcp"){
+   mcpRuntime??=import("../mcp-http.js");
+   response=await(await mcpRuntime).mcpHttp(request,testEnv,undefined,{legacyActionQuotes:true});
+  }else{
+   runtime??=import("../worker.js");
+   response=await(await runtime).default.fetch(request,testEnv);
+  }
   const headers=new Headers(response.headers);headers.set("x-test-outbound-attempts",String(attempts));
   return new Response(response.body,{status:response.status,headers});
  }

@@ -202,11 +202,13 @@ never disagree):
   `purchasable: true`, `priceSource: "listing"` (with `listing`) or `"auction"`
   (with `auction`, `pricePoa` set to `minimumNextBidPoa`), `checkoutEnabled: true`.
 - **Clear error responses**:
-  - `400 NAME_INVALID`: missing, malformed, or mismatched `name` / `parent`.
+  - `400 NAME_INVALID`: missing, malformed, or mismatched `name` / `parent` on REST, or malformed `name` / `parent` syntax on MCP. On MCP, omitting required `name` or passing wrong types fails JSON-RPC schema validation with `-32602` (`data.code: "MCP_BAD_PARAMS"`), matching every other MCP tool.
   - `404 OFFER_NOT_FOUND`: subname parent is unregistered or has no open subname offer.
   - `409 NAME_TAKEN`: domain is already registered (or reserved / emoji ownership-class
     taken) with no open listing or auction (includes `owner`, `ownershipConflict`,
-    `listing`, `auction`, and any open `subnameOffer` on that root).
+    `listing`, `auction`, and any open `subnameOffer` on that root). On MCP, this
+    returns `isError: true` with the same payload in `structuredContent` — inspect
+    `structuredContent.code === "NAME_TAKEN"` rather than treating it as a transport failure.
   - `409 PUBLIC_RECORD_WITHHELD`: hidden stored record; remains unavailable.
   - `503 CHECKOUT_PAUSED`: checkout is paused/disabled/off (retryable; includes
     `checkoutEnabled: false`, `pauseReason`, and the quoted `pricePoa` / `priceSource`).
@@ -214,15 +216,13 @@ never disagree):
 
 #### Title-action templates (`&action=<action>`)
 
-Passing `action` (for enabled title actions such as `transfer`, `setRecords`,
-`setMetadata`, `setPrimaryName`, `revokeChild`, or local-fixture registry actions)
-plus optional `signer`, `asset`, `auctionId`, and `offerId` returns the unsigned
+Passing `action` for one of the five enabled production title actions (`transfer`,
+`setRecords`, `setMetadata`, `setPrimaryName`, `revokeChild`) returns the unsigned
 action-params template (`expectedVersion`, `params`, `requiredInputs`, and read
-context). Production closed unit-moving actions (`announceAuction`, `bid`, `buyFixed`,
-`createChildOffer`, `fillChildOffer`, `finalize`, `sellFixed`, `withdrawRefund`) are
-not signable on production (`blockedBy: "POA_ONLY"`). Ambiguous offers fail with
-409 `QUOTE_AMBIGUOUS` rather than picking a price. A child-fill name is the full
-child name, not just its parent.
+context). All marketplace purchases, auctions, bids, listings, and subname sales
+use POA checkout (`/v1/escrow/*`) rather than registry `action` quotes; quoting
+or submitting closed unit-moving actions returns `POA_ONLY` (`409` on submit;
+`blockedBy: "POA_ONLY"` with `params: null` on legacy REST quotes).
 
 Quotes with `action` return `available` (unowned/unreserved for new registration), `owner`,
 `ownershipConflict`, `reserve`, `minimumNextBid`, `price`, `fee`, `feeBps`,

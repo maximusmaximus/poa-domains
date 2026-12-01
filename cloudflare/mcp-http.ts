@@ -53,7 +53,12 @@ async function bodyText(request: Request): Promise<string> {
   }
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
-export async function mcpHttp(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+export async function mcpHttp(
+  request: Request,
+  env: Env,
+  ctx?: ExecutionContext,
+  options?: { legacyActionQuotes?: boolean },
+): Promise<Response> {
   const requestId = correlationId(request.headers.get("x-request-id"));
   const fail = (status: number, code: string, rpcCode = -32600) =>
     new Response(
@@ -297,10 +302,14 @@ export async function mcpHttp(request: Request, env: Env, ctx?: ExecutionContext
       return data;
     };
     const response = await new McpCore(
-      registryMcpProfile(backend, async args => {
-        await backend("GET", "/v1/resolve", {name: args.name});
-        if(args.parentId && (HIDDEN.deeds as readonly string[]).includes(args.parentId)) throw new Fault("PUBLIC_RECORD_WITHHELD");
-      }),
+      registryMcpProfile(
+        backend,
+        async args => {
+          await backend("GET", "/v1/resolve", {name: args.name});
+          if(args.parentId && (HIDDEN.deeds as readonly string[]).includes(args.parentId)) throw new Fault("PUBLIC_RECORD_WITHHELD");
+        },
+        options,
+      ),
       true,
     ).handle(raw);
     return response === null

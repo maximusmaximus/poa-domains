@@ -149,6 +149,13 @@ export const ACTION_SCHEMAS: Record<string, Schema> = {
   }),
   revokeChild: objectSchema({ ...deed, parentOwnerVersion: UINT }),
 };
+export const TITLE_QUOTE_ACTIONS = [
+  "transfer",
+  "setRecords",
+  "setMetadata",
+  "setPrimaryName",
+  "revokeChild",
+] as const;
 const common = {
   domain: { const: "poa-domains.local.intent.v1" },
   revision: STRING,
