@@ -319,25 +319,67 @@ export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: 
     {
       name: "quote_domain",
       description:
-        "Read the POA price (poaPrice) and availability for a name, or the exact params template for a title action. This is not authorization.",
+        "Read the live POA price, availability, price source (treasury, listing, subname_offer, or auction), and checkout status for a new root name, new subname (pass name + optional parent, or label.parent), or open listing/auction. Returns the same result as GET /v1/quote. Optionally pass action for an unsigned title-action params template (transfer, setRecords, setMetadata, setPrimaryName, revokeChild). This is not authorization.",
       inputSchema: objectSchema(
         {
           name: NAME,
+          parent: NAME,
           action: { type: "string", enum: Object.keys(ACTION_SCHEMAS) },
           signer: PRINCIPAL,
           asset: S,
           auctionId: ID,
           offerId: ID,
         },
-        ["name", "action"],
+        ["name"],
       ),
-      outputSchema: output({
-        name: S,
-        action: S,
-        requiredMaxTotal: { anyOf: [S, { type: "null" }] },
-        params: { anyOf: [O, { type: "null" }] },
-        requiredInputs: { type: "array", items: S },
-      }),
+      outputSchema: {
+        type: "object",
+        anyOf: [
+          {
+            type: "object",
+            required: ["name", "available", "pricePoa", "currency", "priceSource", "checkoutEnabled"],
+            properties: {
+              name: S,
+              parent: { anyOf: [S, { type: "null" }] },
+              kind: { type: "string", enum: ["root", "child"] },
+              tier: { type: "string", enum: ["standard", "premium", "subname"] },
+              available: { type: "boolean" },
+              purchasable: { type: "boolean" },
+              pricePoa: { anyOf: [S, { type: "null" }] },
+              poaPrice: { anyOf: [S, { type: "null" }] },
+              priceMicros: { anyOf: [S, { type: "null" }] },
+              currency: { const: "POA" },
+              priceSource: {
+                anyOf: [
+                  { type: "string", enum: ["treasury", "listing", "subname_offer", "auction"] },
+                  { type: "null" },
+                ],
+              },
+              checkoutEnabled: { type: "boolean" },
+              owner: { anyOf: [S, { type: "null" }] },
+              ownershipConflict: { anyOf: [S, { type: "null" }] },
+              reserved: { type: "boolean" },
+              listing: { anyOf: [O, { type: "null" }] },
+              auction: { anyOf: [O, { type: "null" }] },
+              subnameOffer: { anyOf: [O, { type: "null" }] },
+              escrowAddress: { anyOf: [S, { type: "null" }] },
+              checkout: O,
+            },
+          },
+          {
+            type: "object",
+            required: ["name", "action", "requiredMaxTotal", "params", "requiredInputs"],
+            properties: {
+              name: S,
+              action: S,
+              requiredMaxTotal: { anyOf: [S, { type: "null" }] },
+              params: { anyOf: [O, { type: "null" }] },
+              requiredInputs: { type: "array", items: S },
+            },
+          },
+          ERROR,
+        ],
+      },
       call: (a: any) => read("/v1/quote", a),
     },
     {
@@ -655,7 +697,7 @@ export function registryMcpProfile(backend: McpRegistryBackend, beforeWitness?: 
             ? "\nCall resolve_domain and quote_domain with action:\"setPrimaryName\" to verify the user's key owns this active domain and get exact expectedDeedId and expectedVersion. Confirm with the user, sign locally with action:\"setPrimaryName\" (maxTotal \"0\", maxNetworkFee \"0\", coSigners []), run simulate_intent, submit_intent, and verify via get_receipt and get_owner_profile. Setting a main domain binds it to the owner's public key across Owner Profiles; transferring or retiring the domain automatically clears it."
             : name === "bid_on_poa_auction"
             ? "\nCall get_escrow_capabilities (abort if held/paused; note instantSettlement), then list_poa_auctions with { name } to inspect id, awaitingFirstBid, autoSettle, price (reserve), high, minimumNextBid (strict >10%), closes, window, and quiet. Queued auctions have closes=0 and start their timer on the first bid; bids near close extend by the anti-sniping quiet window. Call submit_escrow_command with action:\"view\" to check existing available escrow balance (including instant credits from outbid auctions). Deposit only the shortfall via intent -> finalized POA transfer -> detect. Confirm the maximum bid ceiling with the user, sign locally, and call submit_escrow_command with action:\"bid\". When instantSettlement/autoSettle is enabled, winning a closed auction settles automatically (escrow pays seller + fee to finality and commits title transfer with zero second seller step). Unused or outbid POA stays in available balance for instant re-bidding or withdraw back only to the original wallet."
-            : "\nCheck identity and the explicitly approved POA amount; quote each name (poaPrice), abort/reconfirm changes, then follow the POA checkout steps above. Never send more POA than approved. Unknown outcome: keep and resend only identical signed bytes; never create a new request key or payment.";
+            : "\nCheck identity and the explicitly approved POA amount; call quote_domain({ name }) (or { name, parent } for subnames) to read the live POA price, priceSource, and checkoutEnabled status, abort/reconfirm changes, then follow the POA checkout steps above. Never send more POA than approved. Unknown outcome: keep and resend only identical signed bytes; never create a new request key or payment.";
       return {
         description: prompt.description,
         messages: [

@@ -234,16 +234,31 @@ export async function mcpHttp(request: Request, env: Env, ctx?: ExecutionContext
         });
       let reply, data;
       try {
-        reply = await env.REGISTRY.getByName(SINGLETON).handle({
-          method,
-          path,
-          // The hardened MCP parser intentionally returns null-prototype records.
-          // DO RPC accepts ordinary records, not those parser objects. These are
-          // schema-validated flat string filters; signed packets stay JSON text.
-          query: { ...query },
-          requestId,
-          ...(packet !== undefined ? { packet: JSON.stringify(packet) } : {}),
-        });
+        const stub = env.REGISTRY.getByName(SINGLETON);
+        if (
+          method === "GET" &&
+          path === "/v1/quote" &&
+          query.action === undefined &&
+          typeof (stub as { liveQuote?: unknown }).liveQuote === "function"
+        ) {
+          const net = networkStatusMonitor.peekStatus();
+          reply = await stub.liveQuote(
+            { ...query },
+            { networkHold: net.hold, networkHoldReason: net.message },
+            requestId,
+          );
+        } else {
+          reply = await stub.handle({
+            method,
+            path,
+            // The hardened MCP parser intentionally returns null-prototype records.
+            // DO RPC accepts ordinary records, not those parser objects. These are
+            // schema-validated flat string filters; signed packets stay JSON text.
+            query: { ...query },
+            requestId,
+            ...(packet !== undefined ? { packet: JSON.stringify(packet) } : {}),
+          });
+        }
         data = JSON.parse(reply.jsonText);
         if (!data || typeof data !== "object" || Array.isArray(data))
           throw Error("Malformed RPC reply");

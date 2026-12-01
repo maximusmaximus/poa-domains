@@ -122,6 +122,12 @@
       "retryable": false
     },
     {
+      "code": "CHECKOUT_PAUSED",
+      "httpStatus": 503,
+      "message": "POA checkout is currently paused or disabled. Read /v1/escrow/capabilities and try again once checkout reopens.",
+      "retryable": true
+    },
+    {
       "code": "CID",
       "httpStatus": 400,
       "message": "Cid. Check the documented inputs and current state.",
@@ -1394,6 +1400,12 @@
       "retryable": false
     },
     {
+      "code": "NAME_INVALID",
+      "httpStatus": 400,
+      "message": "Invalid domain or parent name. Use lowercase ASCII letters/digits or supported emoji sequences (root or label.parent).",
+      "retryable": false
+    },
+    {
       "code": "NAME_LENGTH",
       "httpStatus": 400,
       "message": "Name length. Check the documented inputs and current state.",
@@ -1419,8 +1431,8 @@
     },
     {
       "code": "NAME_TAKEN",
-      "httpStatus": 400,
-      "message": "Name taken. Check the documented inputs and current state.",
+      "httpStatus": 409,
+      "message": "This domain is already registered and has no open listing or auction.",
       "retryable": false
     },
     {
@@ -1676,6 +1688,12 @@
       "retryable": true
     },
     {
+      "code": "NETWORK_HOLD",
+      "httpStatus": 503,
+      "message": "POA checkout is temporarily held while upstream PoA network reads recover. Try again shortly.",
+      "retryable": true
+    },
+    {
       "code": "NONCE",
       "httpStatus": 400,
       "message": "The nonce is not current. Query the existing receipt before preparing another request.",
@@ -1785,7 +1803,7 @@
     },
     {
       "code": "OFFER_NOT_FOUND",
-      "httpStatus": 400,
+      "httpStatus": 404,
       "message": "Offer not found. Check the documented inputs and current state.",
       "retryable": false
     },

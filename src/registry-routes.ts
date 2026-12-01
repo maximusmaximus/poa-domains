@@ -3,7 +3,7 @@ import { errorReply, errorEnvelope } from './errors.js';
 import { Engine } from './engine.js';
 import { capabilities } from './interface.js';
 import { need, parseJSON } from './core.js';
-import { quote, readContext, readName, readAuction, readOffer, readPage } from './registry-reads.js';
+import { buildLivePriceQuote, LiveQuoteContext, quote, readContext, readName, readAuction, readOffer, readPage } from './registry-reads.js';
 import { normalizeName } from './names.js';
 export interface RegistryCall { method: string; path: string; query: Record<string,string>; packet?: string; requestId?:string }
 export interface RegistryReply { status: number; jsonText: string }
@@ -11,6 +11,7 @@ export interface RegistryRouteOptions {
   health?: Record<string,unknown>;
   capabilities?: Record<string,unknown>;
   beforeSubmit?: (packet?: unknown) => void;
+  liveQuote?: LiveQuoteContext;
 }
 export const REGISTRY_ROUTES = Object.freeze([
   ['GET','/healthz'], ['GET','/v1/capabilities'], ['GET','/v1/state'], ['GET','/v1/resolve'],
@@ -33,7 +34,13 @@ export function registryRoute(e: Engine, call: RegistryCall, options: RegistryRo
       return ok({...cap,emojiData:'/v1/capabilities?include=emoji'});
     }
     if(call.path==='/v1/time') return ok(readContext(e));
-    if(call.path==='/v1/quote') return ok(quote(e,call.query));
+    if(call.path==='/v1/quote') {
+      if(call.query.action===undefined) {
+        const res=buildLivePriceQuote(e,call.query,options.liveQuote);
+        return reply(res.status,res.body);
+      }
+      return ok(quote(e,call.query));
+    }
     if(call.path==='/v1/auctions'||call.path==='/v1/offers') return ok(readPage(e,call.path.endsWith('auctions')?'auctions':'offers',call.query));
     if(call.path.startsWith('/v1/names/')) return ok(readName(e,call.path.slice('/v1/names/'.length)));
     if(call.path.startsWith('/v1/auctions/')) return ok(readAuction(e,call.path.slice('/v1/auctions/'.length)));

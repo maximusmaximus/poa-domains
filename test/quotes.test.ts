@@ -5,10 +5,14 @@ import {PRACTICE_POLICY,Engine} from "../src/engine.js";
 import {ACTIONS} from "../src/actions.js";
 import {mainnetConfig} from "../src/config.js";
 import {ManualClock} from "../src/clock.js";
-import {quote,readPage,readName,readAuction,readOffer} from "../src/registry-reads.js";
+import {buildLivePriceQuote,quote,readPage,readName,readAuction,readOffer,type LiveQuoteContext} from "../src/registry-reads.js";
 import {capabilities,prepare} from "../src/interface.js";
 import {registryRoute} from "../src/registry-routes.js";
 import {nativePrincipal,intentId,signBody} from "../src/auth.js";
+import {McpCore} from "../src/mcp-core.js";
+import {registryMcpProfile} from "../src/mcp-registry.js";
+import {POA_MIN_LISTING_PRICE,POA_NEW_NAME_PRICES} from "../src/new-name-prices.js";
+import {errorReply} from "../src/errors.js";
 
 const exercised=new Set<string>();
 function submitQuote(t:ReturnType<typeof setup>,action:string,name:string,input:Record<string,any>={},who=t.alice,co:typeof t.alice[]=[]) {
@@ -164,4 +168,240 @@ test("earliest-policy quote has no absolute clock race; explicit schedules and i
     const scheduled=signBody({...body,nonce:e.nextNonce(who),requestId:"explicit-future-clock",params:{...next.params,openAt:future}},[t.issuer.key]);
     const accepted=e.submit(scheduled);assert.equal(accepted.status,"succeeded");assert.equal(e.snapshot().auctions[accepted.result.auctionId]!.openAt,future);
   }
+});
+
+test("live /v1/quote and MCP quote_domain handle available roots, taken names, listings, auctions, subname offers, invalid names, paused checkout, and network holds", async () => {
+  const t = setup();
+  t.win("ai");
+  t.win("art");
+  t.win("wave");
+  const aiDeed = t.deed("ai");
+  const artDeed = t.deed("art");
+  const waveDeed = t.deed("wave");
+  const escrowAddress = "poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf";
+  const baseLive: LiveQuoteContext = {
+    escrowCapabilities: {
+      enabled: true,
+      paused: false,
+      held: false,
+      holdReason: null,
+      networkFreshnessHeld: false,
+      address: escrowAddress,
+      newNameCheckout: { status: "on", prices: POA_NEW_NAME_PRICES },
+      subnameSales: { status: "on", minPrice: POA_MIN_LISTING_PRICE },
+    },
+    marketItems: [
+      {
+        id: "a".repeat(64),
+        name: "art",
+        seller: artDeed.owner,
+        kind: "fixed",
+        price: "3000.000000",
+        minimumNextBid: "3000.000000",
+        status: "OPEN",
+        closes: 0,
+        window: 10800000,
+        quiet: 10800000,
+        awaitingFirstBid: false,
+        autoSettle: true,
+        high: null,
+      },
+      {
+        id: "b".repeat(64),
+        name: "wave",
+        seller: waveDeed.owner,
+        kind: "auction",
+        price: "500.000000",
+        minimumNextBid: "660.000001",
+        status: "OPEN",
+        closes: Date.now() + 3600000,
+        window: 10800000,
+        quiet: 10800000,
+        awaitingFirstBid: false,
+        autoSettle: true,
+        high: { payer: t.bob.id, amount: "600.000000" },
+      },
+    ],
+    subnameOffers: [
+      {
+        id: "c".repeat(64),
+        parent: "ai",
+        parentDeedId: aiDeed.id,
+        ownerVersion: aiDeed.ownerVersion,
+        seller: aiDeed.owner,
+        price: "400.000000",
+        status: "OPEN",
+      },
+    ],
+    nowMs: Date.now(),
+  };
+
+  let currentLive = baseLive;
+  const runRest = (query: Record<string, string>) => {
+    try {
+      const r = registryRoute(t.e, { method: "GET", path: "/v1/quote", query, requestId: "req-test" }, { liveQuote: currentLive });
+      return { status: r.status, body: JSON.parse(r.jsonText) };
+    } catch (err: any) {
+      const r = errorReply(400, { code: err.code, accepted: false }, "req-test");
+      return { status: r.status, body: r.body };
+    }
+  };
+  const mcp = new McpCore(
+    registryMcpProfile(async (method, path, query = {}) => {
+      const r = registryRoute(t.e, { method, path, query, requestId: "req-test" }, { liveQuote: currentLive });
+      const parsed = JSON.parse(r.jsonText);
+      if (r.status >= 400) throw Object.assign(new Error(parsed.code), { detail: parsed });
+      return parsed;
+    }),
+    true,
+  );
+  const runMcp = async (args: Record<string, unknown>) => {
+    const res = await mcp.handle(
+      JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "quote_domain", arguments: args } }),
+    );
+    return res;
+  };
+
+  // 1. Available root name (standard + single-emoji premium)
+  const freshRest = runRest({ name: "freshroot" });
+  assert.equal(freshRest.status, 200);
+  assert.equal(freshRest.body.available, true);
+  assert.equal(freshRest.body.purchasable, true);
+  assert.equal(freshRest.body.pricePoa, POA_NEW_NAME_PRICES.standard);
+  assert.equal(freshRest.body.poaPrice, POA_NEW_NAME_PRICES.standard);
+  assert.equal(freshRest.body.priceMicros, POA_NEW_NAME_PRICES.micros.standard);
+  assert.equal(freshRest.body.priceSource, "treasury");
+  assert.equal(freshRest.body.checkoutEnabled, true);
+  assert.equal(freshRest.body.escrowAddress, escrowAddress);
+  const freshMcp = await runMcp({ name: "freshroot" });
+  assert.equal(freshMcp.result.isError, false);
+  assert.deepEqual(freshMcp.result.structuredContent, freshRest.body);
+
+  // Single-emoji premium uses mainnet emoji17 rules; verify buildLivePriceQuote directly on a mainnet engine
+  const mainEngine = new Engine(mainnetConfig(nativePrincipal(t.issuer.key), nativePrincipal(t.treasury.key)), t.clock);
+  const emojiQuote = buildLivePriceQuote(mainEngine, { name: "🚀" }, baseLive);
+  assert.equal(emojiQuote.status, 200);
+  assert.equal(emojiQuote.body.tier, "premium");
+  assert.equal(emojiQuote.body.pricePoa, POA_NEW_NAME_PRICES.premium);
+  assert.equal(emojiQuote.body.priceMicros, POA_NEW_NAME_PRICES.micros.premium);
+  assert.equal(emojiQuote.body.priceSource, "treasury");
+
+  // 2. Taken name with no listing (ai has no open listing/auction, but exposes open subnameOffer for children)
+  const takenRest = runRest({ name: "ai" });
+  assert.equal(takenRest.status, 409);
+  assert.equal(takenRest.body.code, "NAME_TAKEN");
+  assert.equal(takenRest.body.available, false);
+  assert.equal(takenRest.body.purchasable, false);
+  assert.equal(takenRest.body.owner, aiDeed.owner);
+  assert.equal(takenRest.body.listing, null);
+  assert.equal(takenRest.body.auction, null);
+  assert.equal(takenRest.body.subnameOffer.pricePoa, "400.000000");
+  assert.equal(takenRest.body.checkoutEnabled, true);
+  const takenMcp = await runMcp({ name: "ai" });
+  assert.equal(takenMcp.result.isError, true);
+  assert.deepEqual(takenMcp.result.structuredContent, takenRest.body);
+
+  // 3. Listed name (fixed-price listing + open auction)
+  const listedRest = runRest({ name: "art" });
+  assert.equal(listedRest.status, 200);
+  assert.equal(listedRest.body.available, false);
+  assert.equal(listedRest.body.purchasable, true);
+  assert.equal(listedRest.body.pricePoa, "3000.000000");
+  assert.equal(listedRest.body.priceMicros, "3000000000");
+  assert.equal(listedRest.body.priceSource, "listing");
+  assert.equal(listedRest.body.listing.id, "a".repeat(64));
+  assert.equal(listedRest.body.checkoutEnabled, true);
+  const listedMcp = await runMcp({ name: "art" });
+  assert.equal(listedMcp.result.isError, false);
+  assert.deepEqual(listedMcp.result.structuredContent, listedRest.body);
+
+  const auctionRest = runRest({ name: "wave" });
+  assert.equal(auctionRest.status, 200);
+  assert.equal(auctionRest.body.available, false);
+  assert.equal(auctionRest.body.purchasable, true);
+  assert.equal(auctionRest.body.pricePoa, "660.000001");
+  assert.equal(auctionRest.body.priceSource, "auction");
+  assert.equal(auctionRest.body.auction.reservePoa, "500.000000");
+  assert.equal(auctionRest.body.auction.minimumNextBidPoa, "660.000001");
+  const auctionMcp = await runMcp({ name: "wave" });
+  assert.equal(auctionMcp.result.isError, false);
+  assert.deepEqual(auctionMcp.result.structuredContent, auctionRest.body);
+
+  // 4. Subname with a parent offer (?name=shop&parent=ai, ?name=shop.ai, ?name=shop.ai&parent=ai) + missing parent offer
+  const subByParent = runRest({ name: "shop", parent: "ai" });
+  assert.equal(subByParent.status, 200);
+  assert.equal(subByParent.body.name, "shop.ai");
+  assert.equal(subByParent.body.parent, "ai");
+  assert.equal(subByParent.body.kind, "child");
+  assert.equal(subByParent.body.available, true);
+  assert.equal(subByParent.body.purchasable, true);
+  assert.equal(subByParent.body.pricePoa, "400.000000");
+  assert.equal(subByParent.body.priceSource, "subname_offer");
+  assert.equal(subByParent.body.subnameOffer.id, "c".repeat(64));
+  const subByDot = runRest({ name: "shop.ai" });
+  assert.deepEqual(subByDot, subByParent);
+  const subBoth = runRest({ name: "shop.ai", parent: "ai" });
+  assert.deepEqual(subBoth, subByParent);
+  const subMcp = await runMcp({ name: "shop", parent: "ai" });
+  assert.equal(subMcp.result.isError, false);
+  assert.deepEqual(subMcp.result.structuredContent, subByParent.body);
+
+  const subNoOffer = runRest({ name: "shop", parent: "art" });
+  assert.equal(subNoOffer.status, 404);
+  assert.equal(subNoOffer.body.code, "OFFER_NOT_FOUND");
+  assert.equal(subNoOffer.body.available, false);
+
+  // 5. Invalid names -> 400 NAME_INVALID (never UNSUPPORTED_ACTION)
+  for (const badQuery of [
+    {},
+    { name: "" },
+    { name: "bad!name" },
+    { name: "a.b.c" },
+    { name: "shop.art", parent: "ai" },
+    { name: "shop", parent: "a.b" },
+    { name: "shop", parent: "" },
+  ] as Record<string, string>[]) {
+    const res = runRest(badQuery);
+    assert.equal(res.status, 400, JSON.stringify(badQuery));
+    assert.equal(res.body.code, "NAME_INVALID", JSON.stringify(badQuery));
+  }
+  const badMcp = await runMcp({ name: "bad!name" });
+  assert.equal(badMcp.result.isError, true);
+  assert.equal(badMcp.result.structuredContent.code, "NAME_INVALID");
+
+  // 6. Checkout paused -> 503 CHECKOUT_PAUSED (retryable, checkoutEnabled: false, retains live price context)
+  currentLive = {
+    ...baseLive,
+    escrowCapabilities: {
+      ...baseLive.escrowCapabilities,
+      paused: true,
+      held: true,
+      holdReason: "POA payments paused",
+    },
+  };
+  const pausedRest = runRest({ name: "freshroot" });
+  assert.equal(pausedRest.status, 503);
+  assert.equal(pausedRest.body.code, "CHECKOUT_PAUSED");
+  assert.equal(pausedRest.body.retryable, true);
+  assert.equal(pausedRest.body.checkoutEnabled, false);
+  assert.equal(pausedRest.body.pricePoa, POA_NEW_NAME_PRICES.standard);
+  assert.equal(pausedRest.body.priceSource, "treasury");
+  const pausedMcp = await runMcp({ name: "freshroot" });
+  assert.equal(pausedMcp.result.isError, true);
+  assert.deepEqual(pausedMcp.result.structuredContent, pausedRest.body);
+
+  // 7. Network hold -> 503 NETWORK_HOLD (retryable, checkoutEnabled: false)
+  currentLive = {
+    ...baseLive,
+    networkHold: true,
+    networkHoldReason: "PoA network status degraded",
+  };
+  const holdRest = runRest({ name: "freshroot" });
+  assert.equal(holdRest.status, 503);
+  assert.equal(holdRest.body.code, "NETWORK_HOLD");
+  assert.equal(holdRest.body.retryable, true);
+  assert.equal(holdRest.body.checkoutEnabled, false);
+  const holdMcp = await runMcp({ name: "freshroot" });
+  assert.equal(holdMcp.result.isError, true);
+  assert.deepEqual(holdMcp.result.structuredContent, holdRest.body);
 });

@@ -7,6 +7,7 @@ import { normalizeName } from "../src/names.js";
 import { parseJSON } from "../src/core.js";
 import { errorReply } from "../src/errors.js";
 import { registryRoute, RegistryCall, RegistryReply, RegistryRouteOptions } from "../src/registry-routes.js";
+import { parseLiveQuoteTarget } from "../src/registry-reads.js";
 import { PUBLIC_PROTOCOL_DOMAIN_NAMES } from "../src/protocol-domains.js";
 import { TREASURY_CRYPTO_AI_AUCTION_NAMES } from "../src/treasury-auctions.js";
 export const AUDITED_REGISTRY = "4c27c2d05c20f03e3ca1dfe90bb2cea4eb24c57b72a6a5d4074dbf15b6bbbed3";
@@ -202,11 +203,16 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
     ((call.path === "/v1/nonce" && q.signer === e.config.treasury) ||
       (call.path === "/v1/quote" && typeof q.name === "string" && protocolDomainSet.has(q.name) && q.signer === e.config.treasury));
   if(call.method==="GET") {
-    if(q.name!==undefined && hiddenName(e,q.name)) return denied(call);
-    if(call.path.startsWith("/v1/names/") && hiddenName(e,decodeURIComponent(call.path.slice(10)))) return denied(call);
-    if(!allowTreasuryQuery && Object.values(q).some(v => hiddenReference(v))) return denied(call);
-    const last=call.path.split("/").at(-1)!;
-    if(tokens.has(last)) return denied(call,call.path.startsWith("/v1/receipts/")?"unknown":false);
+    if(call.path==="/v1/quote" && q.action===undefined) {
+      const target = parseLiveQuoteTarget(e, q);
+      if(hiddenName(e, target.name) || (target.parent && hiddenName(e, target.parent))) return denied(call);
+    } else {
+      if(q.name!==undefined && hiddenName(e,q.name)) return denied(call);
+      if(call.path.startsWith("/v1/names/") && hiddenName(e,decodeURIComponent(call.path.slice(10)))) return denied(call);
+      if(!allowTreasuryQuery && Object.values(q).some(v => hiddenReference(v))) return denied(call);
+      const last=call.path.split("/").at(-1)!;
+      if(tokens.has(last)) return denied(call,call.path.startsWith("/v1/receipts/")?"unknown":false);
+    }
   } else if(call.packet!==undefined) {
     // Guard before preview/submit: no hidden title can become apparently free,
     // mutate through an ID, or return its old receipt through idempotent replay.
@@ -261,7 +267,7 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
       if(data.surface?.rest) data.surface.rest.enabledSigningActions=data.surface.rest.enabledSigningActions.filter((k:string)=>!POA_ONLY_CLOSED_ACTIONS.includes(k));
       data.poaOnly={status:"on",...POA_PRICING};
     }
-  } else if(call.path==="/v1/quote" && poaOnlyRegistry(e.registryId) && POA_ONLY_CLOSED_ACTIONS.includes(data.action)) {
+  } else if(call.path==="/v1/quote" && poaOnlyRegistry(e.registryId) && typeof data.action==="string" && POA_ONLY_CLOSED_ACTIONS.includes(data.action)) {
     const q=poaQuote(data,e);q.pricing=POA_PRICING;return {status:original.status,jsonText:JSON.stringify(q)};
   } else if(call.path==="/v1/auctions" || call.path==="/v1/offers") {
     // Page over the public collection, not a private page: no hidden-ID cursors.

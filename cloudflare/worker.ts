@@ -130,7 +130,7 @@ const gateway = {
   },
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const requestId=correlationId(request.headers.get("x-request-id"));
-    const fail=(status:number,body:unknown)=>{const reply=errorReply(status,body,requestId);const r=json(reply.status,reply.body);if(reply.body.code==="NETWORK_HELD")r.headers.set("retry-after","30");return r;};
+    const fail=(status:number,body:unknown)=>{const reply=errorReply(status,body,requestId);const r=json(reply.status,reply.body);if(reply.body.code==="NETWORK_HELD"||reply.body.code==="NETWORK_HOLD")r.headers.set("retry-after","30");return r;};
     let submitting = false, dispatched = false;
     try {
       need(request.url.length <= 8192, "URL_SIZE");
@@ -267,6 +267,25 @@ const gateway = {
       }
 
       if(request.method === "POST") need(u.search === "", "QUERY_NOT_ALLOWED");
+      if (request.method === "GET" && u.pathname === "/v1/quote" && !u.searchParams.has("action")) {
+        const keys = [...u.searchParams.keys()];
+        need(new Set(keys).size === keys.length, "DUPLICATE_QUERY");
+        const query = Object.fromEntries(u.searchParams);
+        dispatched = true;
+        const stub = env.REGISTRY.getByName(SINGLETON);
+        const net = networkStatusMonitor.peekStatus();
+        const reply =
+          typeof (stub as { liveQuote?: unknown }).liveQuote === "function"
+            ? await stub.liveQuote(query, { networkHold: net.hold, networkHoldReason: net.message }, requestId)
+            : await stub.handle({ method: "GET", path: u.pathname, query, requestId });
+        return envelopeResponse(
+          new Response(reply.jsonText, {
+            status: reply.status,
+            headers: { ...SECURITY, "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" },
+          }),
+          requestId,
+        );
+      }
       const packet = request.method === "POST" ? await readPacket(request) : undefined;
       submitting = request.method === "POST" && u.pathname === "/v1/intents";
       dispatched = true;

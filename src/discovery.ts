@@ -15,6 +15,7 @@ import { registryMcpProfile } from "./mcp-registry.js";
 import {
   ACTION_SCHEMAS,
   PACKET_SCHEMA,
+  PROFILE_DOC,
   ID,
   NAME,
   PRINCIPAL,
@@ -191,13 +192,14 @@ function params(method: string, path: string): any[] {
     list.push(parameter("signer", "query", PRINCIPAL, true));
   if (path === "/v1/quote")
     for (const [name, schema] of Object.entries({
+      parent: NAME,
       action: { enum: Object.keys(ACTION_SCHEMAS) },
       signer: PRINCIPAL,
       asset: S,
       auctionId: ID,
       offerId: ID,
     }))
-      list.push(parameter(name, "query", schema, name === "action"));
+      list.push(parameter(name, "query", schema, false));
   if (["/v1/auctions", "/v1/offers"].includes(path))
     list.push(
       parameter("limit", "query", {
@@ -253,10 +255,7 @@ export function openApiDocument(): any {
         "200": response(
           "Success; signed business rejection may still be a durable accepted receipt",
         ),
-        default: response(
-          "Fail-closed error; accepted unknown requires exact-packet receipt lookup/retry",
-          ref("Error"),
-        ),
+        default: { $ref: "#/components/responses/ErrorResponse" },
       },
       "x-browser-writes": isEscrow
         ? "Exact same-origin signed command only; never keys"
@@ -272,6 +271,18 @@ export function openApiDocument(): any {
         "Committed registry state; publicView is present when the view is filtered",
         ref("RegistryState"),
       );
+    if (path === "/v1/quote") {
+      operation.description =
+        "Live POA price quote for a root name, subname (name + optional parent, or label.parent), or open listing/auction, matching GET /v1/escrow/capabilities. Optionally pass action for a title-action template.";
+      operation.responses = {
+        "200": response("Live POA quote (or unsigned title-action template when action is passed)", ref("QuoteResponse")),
+        "400": response("NAME_INVALID, QUERY_NOT_ALLOWED, or UNSUPPORTED_ACTION", ref("Error")),
+        "404": response("OFFER_NOT_FOUND (no open subname offer for parent)", ref("Error")),
+        "409": response("NAME_TAKEN (includes owner, listing, auction, subnameOffer), PUBLIC_RECORD_WITHHELD, or QUOTE_AMBIGUOUS", ref("Error")),
+        "503": response("CHECKOUT_PAUSED or NETWORK_HOLD (retryable; checkoutEnabled:false)", ref("Error")),
+        default: response("Fail-closed error", ref("Error")),
+      };
+    }
     if (path === "/v1/search-log") {
       operation.description = "Explicit browser search telemetry only, never a registry or escrow action. Requires an approved same-site Origin. Private daily-partitioned R2 JSONL shards store a bounded canonical query, server timestamp, host, browser-reported coarse result and source only. Contact/wallet/key-like input is rejected. No IP, account, cookie, user agent or personal-identifier hashes are stored. No public log-reading endpoint.";
       operation["x-browser-writes"] = "Anonymous search telemetry only; no signed intent or payment";
@@ -544,6 +555,49 @@ export function openApiDocument(): any {
     components: {
       schemas: {
         SignedPacket: PACKET_SCHEMA,
+        ProfileDoc: PROFILE_DOC,
+        QuoteResponse: {
+          type: "object",
+          anyOf: [
+            {
+              type: "object",
+              required: ["name", "available", "pricePoa", "currency", "priceSource", "checkoutEnabled"],
+              properties: {
+                name: S,
+                parent: { anyOf: [S, { type: "null" }] },
+                kind: { type: "string", enum: ["root", "child"] },
+                tier: { type: "string", enum: ["standard", "premium", "subname"] },
+                available: { type: "boolean" },
+                purchasable: { type: "boolean" },
+                pricePoa: { anyOf: [S, { type: "null" }] },
+                poaPrice: { anyOf: [S, { type: "null" }] },
+                priceMicros: { anyOf: [S, { type: "null" }] },
+                currency: { const: "POA" },
+                priceSource: { anyOf: [{ type: "string", enum: ["treasury", "listing", "subname_offer", "auction"] }, { type: "null" }] },
+                checkoutEnabled: { type: "boolean" },
+                owner: { anyOf: [S, { type: "null" }] },
+                ownershipConflict: { anyOf: [S, { type: "null" }] },
+                reserved: { type: "boolean" },
+                listing: { anyOf: [O, { type: "null" }] },
+                auction: { anyOf: [O, { type: "null" }] },
+                subnameOffer: { anyOf: [O, { type: "null" }] },
+                escrowAddress: { anyOf: [S, { type: "null" }] },
+                checkout: O,
+              },
+            },
+            {
+              type: "object",
+              required: ["name", "action", "requiredMaxTotal", "params", "requiredInputs"],
+              properties: {
+                name: S,
+                action: S,
+                requiredMaxTotal: { anyOf: [S, { type: "null" }] },
+                params: { anyOf: [O, { type: "null" }] },
+                requiredInputs: { type: "array", items: S },
+              },
+            },
+          ],
+        },
         Error: ERROR_SCHEMA,
         PublicView: PUBLIC_VIEW_SCHEMA,
         Capabilities: {
@@ -606,6 +660,12 @@ export function openApiDocument(): any {
           oneOf: [{ required: ["result"] }, { required: ["error"] }],
         },
       },
+      responses: {
+        ErrorResponse: response(
+          "Fail-closed error; accepted unknown requires exact-packet receipt lookup/retry",
+          ref("Error"),
+        ),
+      },
       securitySchemes: {
         OperatorBearer: {
           type: "http",
@@ -618,9 +678,9 @@ export function openApiDocument(): any {
     "x-surface": API_SURFACE,
     "x-limits": API_LIMITS,
     "x-mcp-tools": toolDefinitions().map((t: any) => {
-      const replaceError = (node: any): any => {
+      const replaceShared = (node: any): any => {
         if (!node || typeof node !== "object") return node;
-        if (Array.isArray(node)) return node.map(replaceError);
+        if (Array.isArray(node)) return node.map(replaceShared);
         if (
           node.type === "object" &&
           Array.isArray(node.required) &&
@@ -631,8 +691,14 @@ export function openApiDocument(): any {
         ) {
           return ref("Error");
         }
+        if (
+          node.type === "object" &&
+          node.properties?.schema?.const === "poa-domains.profile.v1"
+        ) {
+          return ref("ProfileDoc");
+        }
         const out: Record<string, any> = {};
-        for (const [k, v] of Object.entries(node)) out[k] = replaceError(v);
+        for (const [k, v] of Object.entries(node)) out[k] = replaceShared(v);
         return out;
       };
       return {
@@ -642,7 +708,9 @@ export function openApiDocument(): any {
           : t.name === "submit_escrow_command"
             ? ref("EscrowSignedCommand")
             : t.inputSchema,
-        outputSchema: replaceError(t.outputSchema),
+        outputSchema: t.name === "quote_domain"
+          ? { anyOf: [ref("QuoteResponse"), ref("Error")] }
+          : replaceShared(t.outputSchema),
       };
     }),
   };
@@ -695,7 +763,7 @@ export function discoveryDocuments(): Record<
         API_ORIGIN +
         "/mcp): stateless Streamable HTTP, protocol 2025-11-25. POST only; Accept: application/json, text/event-stream. No browser Origin.\n- [REST OpenAPI](" +
         API_ORIGIN +
-        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/activity, /v1/quote and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Live Activity Poll Feed](" +
+        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/activity, /v1/quote?name={name} (optional &parent={parent} for subnames; live POA price, availability, priceSource [treasury|listing|subname_offer|auction], checkoutEnabled matching /v1/escrow/capabilities; errors: NAME_INVALID, NAME_TAKEN, OFFER_NOT_FOUND, CHECKOUT_PAUSED, NETWORK_HOLD, PUBLIC_RECORD_WITHHELD; same result as MCP `quote_domain`), and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Live Activity Poll Feed](" +
         API_ORIGIN +
         "/v1/activity): poll latest public registrations, transfers, profiles, listings, bids and sales as JSON (`category`, `sort`, `q`, `limit`, `sinceMs`, `sinceSequence`, and `nextPollUrl` for incremental polling).\n- [Capabilities](" +
         API_ORIGIN +
