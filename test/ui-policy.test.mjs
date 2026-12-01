@@ -48,10 +48,11 @@ test('header boundary preserves all response bytes/status/CORS for JSON and MCP;
  const unstampedJs=secureUiResponse(new Response('js',{headers:{'cache-control':'public, max-age=0'}}),new URL('https://poadomains.link/app.js'));assert.equal(unstampedJs.headers.get('cache-control'),'public, max-age=0');
 });
 
-test('escrow domain font selector includes listing titles but excludes account and deposit headings',()=>{
+test('escrow domain font selector includes listing titles, puts text font before emoji font so ASCII digits render visibly, and excludes account/deposit headings',()=>{
  const css=readFileSync('reference-web/style.css','utf8');
- const block=css.match(/([^{}]+)\{[^{}]*font-family:\s*var\(--emoji-font\)[^{}]*\}/g);
+ const block=css.match(/([^{}]+)\{[^{}]*font-family:[^;{}]*var\(--emoji-font\)[^;{}]*[^{}]*\}/g);
  assert.equal(block.length,1);
+ assert.match(block[0],/font-family:\s*var\(--tf\),\s*var\(--emoji-font\)/);
  assert.match(block[0],/#escrowMarket article\.card > h3/);
  assert.match(block[0],/#escrowDomain article\.card > h3/);
  assert.doesNotMatch(block[0],/#escrowSection article|#escrowAccount|#escrowDeposit/);
