@@ -1118,6 +1118,16 @@ try {
   await expect(treasuryManageCard.locator('textarea[data-profile-field="description"]')).toHaveValue(/Official PoA Domains Treasury wallet/);
   await expect(treasuryManageCard.locator('input[data-profile-field="poa"]')).toHaveValue(treasuryWallet);
 
+  // Verify footer Mine POA, Swap POA, Advanced, and Bug/Feature emoji buttons
+  await expect(pageFooter.locator("#footerMinePoaLink")).toHaveAttribute("href", "https://minepoa.com/?ref=poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U");
+  await expect(pageFooter.locator("#footerMinePoaLink")).toHaveAttribute("target", "_blank");
+  await expect(pageFooter.locator("#footerMinePoaLink")).toHaveText("⛏️ Mine POA");
+  await expect(pageFooter.locator("#footerSwapPoaLink")).toHaveAttribute("href", "https://poaswap.io/");
+  await expect(pageFooter.locator("#footerSwapPoaLink")).toHaveAttribute("target", "_blank");
+  await expect(pageFooter.locator("#footerSwapPoaLink")).toHaveText("🔄 Swap POA");
+  await expect(pageFooter.locator("#advancedLink")).toHaveText("🛠️ Advanced");
+  await expect(pageFooter.locator("#openFeedbackBtn")).toHaveText("🐛 Bug / ✨ Feature");
+
   // Set user's POA address in Manage domains, then open Bug/Feature modal -> prefilled automatically
   await pageFooter.locator("#tabEscrow").click();
   await pageFooter.locator("#manageOwner").fill(buyerOwner);
