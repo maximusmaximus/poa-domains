@@ -44,9 +44,16 @@ try{
    for(const id of ['probeMarketName','probeDomainName'])assert.match(await page.locator('#'+id).evaluate(e=>getComputedStyle(e).fontFamily),/Xero/,name+' listing title must keep domain glyphs');
    assert.equal(requests.filter(x=>x.url.includes('.woff2')).length,0,name+' ordinary glyphs caused a font download');
    const shellBytes=await bytes(page);assert.ok(shellBytes<65000,name+' shell byte budget '+shellBytes);
+   // Plain ASCII numeric domains (e.g. "93") must stay visible and must not trigger .woff2 download.
+   const asciiDigitW=await page.evaluate(()=>{const p=document.querySelector('#probeName');p.textContent='93';const r=document.createRange();r.selectNodeContents(p);return r.getBoundingClientRect().width;});
+   assert.ok(asciiDigitW>10,name+' ASCII digit domain width before font load '+asciiDigitW);
+   assert.equal(requests.filter(x=>x.url.includes('.woff2')).length,0,name+' ASCII digits caused a font download');
    await page.evaluate(()=>{document.querySelector('#probeName').textContent='👩‍🦰';});
    await page.waitForFunction(()=>[...document.fonts].some(f=>f.family.replaceAll('"','')==='Xero Emoji'&&f.status==='loaded'));
    await page.evaluate(()=>document.fonts.ready);
+   // Even after Xero Emoji is loaded, plain ASCII digits must render visibly (never zero-width keycap stubs), while keycap emojis still render.
+   const postLoadWidths=await page.evaluate(()=>{const p=document.querySelector('#probeName'),m=s=>{p.textContent=s;const r=document.createRange();r.selectNodeContents(p);return r.getBoundingClientRect().width;};return {digits:m('93'),mixed:m('sid9000'),keycap:m('9️⃣')};});
+   assert.ok(postLoadWidths.digits>10&&postLoadWidths.mixed>postLoadWidths.digits&&postLoadWidths.keycap>10,name+' post-load widths '+JSON.stringify(postLoadWidths));
    const fonts=requests.filter(x=>x.url.includes('.woff2'));assert.equal(fonts.length,1);assert.ok(fonts[0].url.endsWith('/'+DOMAIN_FONT_FILE));
    const response=await page.request.get(base+'/'+DOMAIN_FONT_FILE);assert.equal(response.headers()['cache-control'],IMMUTABLE_FONT_CACHE);
    // A fresh document in the same ordinary browser context reuses immutable bytes.
