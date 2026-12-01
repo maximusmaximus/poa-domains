@@ -53,10 +53,11 @@ jobs:
         run: env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 GITHUB_TOKEN="$GITHUB_TOKEN" bash scripts/gitleaks.sh
       - name: Embed latest verified public ownership backup into GitHub Pages bundle
         if: github.event_name != 'pull_request'
+        shell: bash
         run: |
           set -euo pipefail
           if git ls-remote --exit-code --heads origin registry-backups >/dev/null 2>&1; then
-            git fetch --no-tags --depth=1 origin refs/heads/registry-backups:refs/remotes/origin/registry-backups
+            git fetch --no-tags --depth=1 origin +refs/heads/registry-backups:refs/remotes/origin/registry-backups
             BACKUP_DIR="$RUNNER_TEMP/registry-backup"
             rm -rf "$BACKUP_DIR"
             mkdir -p "$BACKUP_DIR"
