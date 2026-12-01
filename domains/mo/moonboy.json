@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiawpotorhilgzx55yq3de6peyimtnsozlqcolloj2mh4nt2p5eklu",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiawpotorhilgzx55yq3de6peyimtnsozlqcolloj2mh4nt2p5eklu",
+    "description": "PoA Domains metadata for moonboy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4557ecc08a190c4421dc1f4cd948fe525a9f8f31bd7834fa10f45a9fc149faeb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/moonboy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiawpotorhilgzx55yq3de6peyimtnsozlqcolloj2mh4nt2p5eklu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiawpotorhilgzx55yq3de6peyimtnsozlqcolloj2mh4nt2p5eklu",
+      "document": {
+        "description": "PoA Domains metadata for moonboy",
+        "name": "moonboy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "moonboy",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

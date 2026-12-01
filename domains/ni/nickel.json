@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig73qw5uslw3ik56yldgbl75vwxwvx7uctwzfdeuos6tqykju5tpe",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig73qw5uslw3ik56yldgbl75vwxwvx7uctwzfdeuos6tqykju5tpe",
+    "description": "PoA Domains metadata for nickel",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c1edbcc596c956835c318180b06363c80d386dbb4164e83b26f4e789ec6456cf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ni/nickel.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig73qw5uslw3ik56yldgbl75vwxwvx7uctwzfdeuos6tqykju5tpe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig73qw5uslw3ik56yldgbl75vwxwvx7uctwzfdeuos6tqykju5tpe",
+      "document": {
+        "description": "PoA Domains metadata for nickel",
+        "name": "nickel",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nickel",
+  "owner": "poa1mB3bxoeu5oS66cWcioMRySJGJUuxKUVefT2RAyAU8Uz",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihz6exz4jhjy2ocw2ohrybdpcdoh6u3ugv6zgaxaimslariikbm7a",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihz6exz4jhjy2ocw2ohrybdpcdoh6u3ugv6zgaxaimslariikbm7a",
+    "description": "PoA Domains metadata for mail.aquarius",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1111806e8e51700aefdbfe6b08fb5f492fd34eb56dc43479d94cef9f52d371a2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/aq/mail.aquarius.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihz6exz4jhjy2ocw2ohrybdpcdoh6u3ugv6zgaxaimslariikbm7a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihz6exz4jhjy2ocw2ohrybdpcdoh6u3ugv6zgaxaimslariikbm7a",
+      "document": {
+        "description": "PoA Domains metadata for mail.aquarius",
+        "name": "mail.aquarius",
+        "rightsHash": "bc50d8eb665813bcc91cea98e47817803137fadd2ddce829e21e39be0e432c00",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mail.aquarius",
+  "owner": "poa1BTorBFui2XTS7i6hNRBhtvcxW4owiAGYktd7eoL1roBt",
+  "ownerVersion": 1,
+  "parent": "aquarius",
+  "parentId": "509a8e7c41ad2ef5d7e6a52755990b4a724a174121498d01bc65440ec104bed6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "bc50d8eb665813bcc91cea98e47817803137fadd2ddce829e21e39be0e432c00",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

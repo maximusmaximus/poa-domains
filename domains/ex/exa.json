@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif7b5bocjucqdz46m6shgfprqy4ugvqy33patzhzpwqxa26rgqsci",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif7b5bocjucqdz46m6shgfprqy4ugvqy33patzhzpwqxa26rgqsci",
+    "description": "PoA Domains metadata for exa",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5558d8eaf4ae941161aa9a440a5d657a3f0cd48ac383493f282ed11b1da1c175",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ex/exa.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif7b5bocjucqdz46m6shgfprqy4ugvqy33patzhzpwqxa26rgqsci",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif7b5bocjucqdz46m6shgfprqy4ugvqy33patzhzpwqxa26rgqsci",
+      "document": {
+        "description": "PoA Domains metadata for exa",
+        "name": "exa",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "exa",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

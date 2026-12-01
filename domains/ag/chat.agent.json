@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihzalbe4itnebhpwsgljph375lxm5l3n3xix5vayhurxusbsw4fki",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihzalbe4itnebhpwsgljph375lxm5l3n3xix5vayhurxusbsw4fki",
+    "description": "PoA Domains metadata for chat.agent",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "76b095d1f8d63b72bf68ec25d56f3bf337367a4f8019d6f08560a382ad843382",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ag/chat.agent.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihzalbe4itnebhpwsgljph375lxm5l3n3xix5vayhurxusbsw4fki",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihzalbe4itnebhpwsgljph375lxm5l3n3xix5vayhurxusbsw4fki",
+      "document": {
+        "description": "PoA Domains metadata for chat.agent",
+        "name": "chat.agent",
+        "rightsHash": "0d398e2f65b64ee648a28f36a5ab736c89b38c1a60caf5bcd0d4239fecb7333a",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "chat.agent",
+  "owner": "poa1C4hsezBSkSrsoLGPyAWgFrWyTL92FVz5bW4V85z1UNQ1",
+  "ownerVersion": 1,
+  "parent": "agent",
+  "parentId": "64fd5f1bacf165fbea8bb92e86bd4d82492f279053e1705d3091d4f0e6d55013",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "0d398e2f65b64ee648a28f36a5ab736c89b38c1a60caf5bcd0d4239fecb7333a",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

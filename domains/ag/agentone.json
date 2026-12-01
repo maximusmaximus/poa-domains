@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihulus4jpgi2gv56q3mkzrfdmzexfee3aoy4ez4u5lc25hswk6u4u",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihulus4jpgi2gv56q3mkzrfdmzexfee3aoy4ez4u5lc25hswk6u4u",
+    "description": "PoA Domains metadata for agentone",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2b67f8f653ad6481f94ccbda5ff2f3b9b5fdbaa6a28f2ab617a5a7a46f8b7480",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ag/agentone.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihulus4jpgi2gv56q3mkzrfdmzexfee3aoy4ez4u5lc25hswk6u4u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihulus4jpgi2gv56q3mkzrfdmzexfee3aoy4ez4u5lc25hswk6u4u",
+      "document": {
+        "description": "PoA Domains metadata for agentone",
+        "name": "agentone",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "agentone",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

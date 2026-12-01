@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicoskhjbhnzymayxkfh46g5s2vbkccxmw3v5x5hvq4cgmqxvc2rku",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicoskhjbhnzymayxkfh46g5s2vbkccxmw3v5x5hvq4cgmqxvc2rku",
+    "description": "PoA Domains metadata for kajillion",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dbd0a83d15d5697b651497f5c0a9d441568f6b7bd3d3aa701f29d01014a4a34f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ka/kajillion.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicoskhjbhnzymayxkfh46g5s2vbkccxmw3v5x5hvq4cgmqxvc2rku",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicoskhjbhnzymayxkfh46g5s2vbkccxmw3v5x5hvq4cgmqxvc2rku",
+      "document": {
+        "description": "PoA Domains metadata for kajillion",
+        "name": "kajillion",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kajillion",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

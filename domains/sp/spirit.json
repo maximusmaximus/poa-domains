@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidqvrgplztwxfroae7x5beb3u7lrtclxvxy44fmdklctrtvrsois4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidqvrgplztwxfroae7x5beb3u7lrtclxvxy44fmdklctrtvrsois4",
+    "description": "PoA Domains metadata for spirit",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b37a5a38fd9ec7cfb4a2c1b513151f01c56148ce425b19601f793884d1bad056",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/spirit.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidqvrgplztwxfroae7x5beb3u7lrtclxvxy44fmdklctrtvrsois4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidqvrgplztwxfroae7x5beb3u7lrtclxvxy44fmdklctrtvrsois4",
+      "document": {
+        "description": "PoA Domains metadata for spirit",
+        "name": "spirit",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spirit",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

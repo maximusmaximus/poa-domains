@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifnv6e7b54w2p3uufnsnli2tw5xvhkhvd7ceuib6ey5oakjnkly4a",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifnv6e7b54w2p3uufnsnli2tw5xvhkhvd7ceuib6ey5oakjnkly4a",
+    "description": "PoA Domains metadata for bank",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b15c5ed2282a0d42af4bfc8a23cc55c7f0074c21903fd8384def68df339c0a4f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ba/bank.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifnv6e7b54w2p3uufnsnli2tw5xvhkhvd7ceuib6ey5oakjnkly4a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifnv6e7b54w2p3uufnsnli2tw5xvhkhvd7ceuib6ey5oakjnkly4a",
+      "document": {
+        "description": "PoA Domains metadata for bank",
+        "name": "bank",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bank",
+  "owner": "poa1DrFeBdUs9HGojNihccLUYBvpLmSGx3ySjLyiCfRbzQqA",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

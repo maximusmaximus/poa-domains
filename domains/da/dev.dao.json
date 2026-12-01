@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibkdrayudjsswymu4v45seqrw4beu7ybp33qrtvs4wzki5tpmwdj4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibkdrayudjsswymu4v45seqrw4beu7ybp33qrtvs4wzki5tpmwdj4",
+    "description": "PoA Domains metadata for dev.dao",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fa428250654de5254fcee0dda8d993ac20529407cb5dc6070bd51f953f490930",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/dev.dao.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibkdrayudjsswymu4v45seqrw4beu7ybp33qrtvs4wzki5tpmwdj4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibkdrayudjsswymu4v45seqrw4beu7ybp33qrtvs4wzki5tpmwdj4",
+      "document": {
+        "description": "PoA Domains metadata for dev.dao",
+        "name": "dev.dao",
+        "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dev.dao",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": "dao",
+  "parentId": "ae19b9e2e778a9042dcbfd7939e033f2a2a473f2b8d2a6cc7ec944e79b4e8502",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

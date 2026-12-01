@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib2tbn7rbnzvnq6x23mzx73odbmvebqmgfept3fyauatjhtihk3pi",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib2tbn7rbnzvnq6x23mzx73odbmvebqmgfept3fyauatjhtihk3pi",
+    "description": "PoA Domains metadata for club.chess",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1c34d255451e1e35ca71749fd729246edc9e8af01b90fd88590d39f1dc24885b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ch/club.chess.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreib2tbn7rbnzvnq6x23mzx73odbmvebqmgfept3fyauatjhtihk3pi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib2tbn7rbnzvnq6x23mzx73odbmvebqmgfept3fyauatjhtihk3pi",
+      "document": {
+        "description": "PoA Domains metadata for club.chess",
+        "name": "club.chess",
+        "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "club.chess",
+  "owner": "poa15VfZ8YkCxa1hq4za9r91piiBSmV2hb2xqqE8YP6GUYoz",
+  "ownerVersion": 1,
+  "parent": "chess",
+  "parentId": "cfdd1e9e1d75a527b569f1a318478c03120576e71667cf9db6be9423fb5240ca",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidztmpkva6uqr7fgjymc5e5bvtixqd3a4ihzzshfpbaopmtbs5az4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidztmpkva6uqr7fgjymc5e5bvtixqd3a4ihzzshfpbaopmtbs5az4",
+    "description": "PoA Domains metadata for spin.slots",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0b90d45d5ff8787175503183bb35d05f73eb602c6acf95e3dcbd5289e25a46b0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sl/spin.slots.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreidztmpkva6uqr7fgjymc5e5bvtixqd3a4ihzzshfpbaopmtbs5az4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidztmpkva6uqr7fgjymc5e5bvtixqd3a4ihzzshfpbaopmtbs5az4",
+      "document": {
+        "description": "PoA Domains metadata for spin.slots",
+        "name": "spin.slots",
+        "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spin.slots",
+  "owner": "poa16GHH7p5adJfQC69MDtdCZkyKwuPwuu1sQzva3i1rVNU",
+  "ownerVersion": 1,
+  "parent": "slots",
+  "parentId": "56ae55992f2c1b7bd077b675a1469cf250a03b2a2ab7261fbaf0a6cab8f5cef0",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

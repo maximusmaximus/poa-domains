@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie66xmu7m7obqn7g6fs756beiwihd4cfk2gwm5vmwykvqlwx6yciq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie66xmu7m7obqn7g6fs756beiwihd4cfk2gwm5vmwykvqlwx6yciq",
+    "description": "PoA Domains metadata for trumpet",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e5129e43d7824cbc87f3c5871ded97a257454fec36fc8a33aaa2ab32da3809a1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tr/trumpet.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie66xmu7m7obqn7g6fs756beiwihd4cfk2gwm5vmwykvqlwx6yciq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie66xmu7m7obqn7g6fs756beiwihd4cfk2gwm5vmwykvqlwx6yciq",
+      "document": {
+        "description": "PoA Domains metadata for trumpet",
+        "name": "trumpet",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "trumpet",
+  "owner": "poa1EQZ6tmn3rdj6rYUm1cMZvo5AmnPizm2TNV5oRCHR4mFb",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

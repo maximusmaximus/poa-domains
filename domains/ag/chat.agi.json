@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibg5jllbu2w2jydn4ogkgupddkxh2n6dk5udo7jhqysliws7isr2u",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibg5jllbu2w2jydn4ogkgupddkxh2n6dk5udo7jhqysliws7isr2u",
+    "description": "PoA Domains metadata for chat.agi",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "59982e5d3418680dde8f4120ea0051914dc352bb18eb72b4b642ac44b9a7754e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ag/chat.agi.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibg5jllbu2w2jydn4ogkgupddkxh2n6dk5udo7jhqysliws7isr2u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibg5jllbu2w2jydn4ogkgupddkxh2n6dk5udo7jhqysliws7isr2u",
+      "document": {
+        "description": "PoA Domains metadata for chat.agi",
+        "name": "chat.agi",
+        "rightsHash": "3a8b937d8da3e382be2665165f2862748b759535a22e1c6f377b4f55a73b1ef0",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "chat.agi",
+  "owner": "poa1C4hsezBSkSrsoLGPyAWgFrWyTL92FVz5bW4V85z1UNQ1",
+  "ownerVersion": 1,
+  "parent": "agi",
+  "parentId": "389291ed0e3819790a671504c50818d74d20c87b0b61f73ca18c291922005ce1",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "3a8b937d8da3e382be2665165f2862748b759535a22e1c6f377b4f55a73b1ef0",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

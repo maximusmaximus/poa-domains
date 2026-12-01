@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih6ttqtcnocbuead3shc5322zutui42ihgjrzk3fy2wkc72efkwte",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih6ttqtcnocbuead3shc5322zutui42ihgjrzk3fy2wkc72efkwte",
+    "description": "PoA Domains metadata for pioneer",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "79db3dfffb976a60a0aba6dd3425fee6ce7e14c8db089548141b9ff84da88966",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/pioneer.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih6ttqtcnocbuead3shc5322zutui42ihgjrzk3fy2wkc72efkwte",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih6ttqtcnocbuead3shc5322zutui42ihgjrzk3fy2wkc72efkwte",
+      "document": {
+        "description": "PoA Domains metadata for pioneer",
+        "name": "pioneer",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pioneer",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

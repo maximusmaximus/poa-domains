@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifuyww6zyjymmw676b5gt4xkf24lplfnc4ihvdfze7krgj76kpsti",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifuyww6zyjymmw676b5gt4xkf24lplfnc4ihvdfze7krgj76kpsti",
+    "description": "PoA Domains metadata for kingdom",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "416389a7cfca280deee1ce428edbeea50670c583fb0c7a4120b2e42b90bb9780",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ki/kingdom.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifuyww6zyjymmw676b5gt4xkf24lplfnc4ihvdfze7krgj76kpsti",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifuyww6zyjymmw676b5gt4xkf24lplfnc4ihvdfze7krgj76kpsti",
+      "document": {
+        "description": "PoA Domains metadata for kingdom",
+        "name": "kingdom",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kingdom",
+  "owner": "poa13FT7tC3qP2TKnWk4MFzBu4PKwBRtiGFgXS6FpEHjXozr",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

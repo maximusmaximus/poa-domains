@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicdxemqw5xnfm4dlipbs5hnokdvdlgniadx4kwjz53qo7myexqlti",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicdxemqw5xnfm4dlipbs5hnokdvdlgniadx4kwjz53qo7myexqlti",
+    "description": "PoA Domains metadata for cyberspace",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a87f0d9e6aaa2b0613b93a61ef14db6a3ce2934b8e56e95efcf339ecea94c84a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cy/cyberspace.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicdxemqw5xnfm4dlipbs5hnokdvdlgniadx4kwjz53qo7myexqlti",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicdxemqw5xnfm4dlipbs5hnokdvdlgniadx4kwjz53qo7myexqlti",
+      "document": {
+        "description": "PoA Domains metadata for cyberspace",
+        "name": "cyberspace",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cyberspace",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibdcdghyy5e34folwsenbzwvvienuxiglzub6a22i3362mxga4nfq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibdcdghyy5e34folwsenbzwvvienuxiglzub6a22i3362mxga4nfq",
+    "description": "PoA Domains metadata for pebi",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "56f353bcb9af3df04bfdc172c70cfe342b468907330a12d4ecbd520c3d8282bb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pe/pebi.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibdcdghyy5e34folwsenbzwvvienuxiglzub6a22i3362mxga4nfq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibdcdghyy5e34folwsenbzwvvienuxiglzub6a22i3362mxga4nfq",
+      "document": {
+        "description": "PoA Domains metadata for pebi",
+        "name": "pebi",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pebi",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

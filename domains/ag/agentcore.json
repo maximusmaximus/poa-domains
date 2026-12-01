@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibp3sx4hj3cxxz7ylg2rws4wqhywrn6jgtukx3zbps4dwd5l4grcm",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibp3sx4hj3cxxz7ylg2rws4wqhywrn6jgtukx3zbps4dwd5l4grcm",
+    "description": "PoA Domains metadata for agentcore",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7c8a3a2e496588026fe70cb8f4702953493f9c3e5f644e2af7ed167c7c5ae5e1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ag/agentcore.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibp3sx4hj3cxxz7ylg2rws4wqhywrn6jgtukx3zbps4dwd5l4grcm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibp3sx4hj3cxxz7ylg2rws4wqhywrn6jgtukx3zbps4dwd5l4grcm",
+      "document": {
+        "description": "PoA Domains metadata for agentcore",
+        "name": "agentcore",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "agentcore",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

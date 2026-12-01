@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiev6lhk4gnlnqkzddyi5dsxrgnfzbm3cpae43e3zh2qz4azlqczni",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiev6lhk4gnlnqkzddyi5dsxrgnfzbm3cpae43e3zh2qz4azlqczni",
+    "description": "PoA Domains metadata for 😩",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "65f38800bed9fde960b6d0d4cd335d6afd38e32b66f831033f7f8eca7c1e6fd5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/_emoji/1f/u1f629.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiev6lhk4gnlnqkzddyi5dsxrgnfzbm3cpae43e3zh2qz4azlqczni",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiev6lhk4gnlnqkzddyi5dsxrgnfzbm3cpae43e3zh2qz4azlqczni",
+      "document": {
+        "description": "PoA Domains metadata for 😩",
+        "name": "😩",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "😩",
+  "owner": "poa1mB3bxoeu5oS66cWcioMRySJGJUuxKUVefT2RAyAU8Uz",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

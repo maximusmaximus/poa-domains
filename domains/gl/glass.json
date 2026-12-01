@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihkh4yqbdvlxhvuhseykikolfhezxjmm65lewpzalz5cdvbba7kzy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihkh4yqbdvlxhvuhseykikolfhezxjmm65lewpzalz5cdvbba7kzy",
+    "description": "PoA Domains metadata for glass",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8b72b9b4a756caabd58d4b2c33bbb96c272f6dff52ddb09d2fda8ac68f282c32",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gl/glass.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihkh4yqbdvlxhvuhseykikolfhezxjmm65lewpzalz5cdvbba7kzy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihkh4yqbdvlxhvuhseykikolfhezxjmm65lewpzalz5cdvbba7kzy",
+      "document": {
+        "description": "PoA Domains metadata for glass",
+        "name": "glass",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "glass",
+  "owner": "poa17RF14kzyn15hmwBZokQ9CchmRDPb2qk1Mnpdhu7U9tH7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

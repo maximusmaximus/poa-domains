@@ -1,0 +1,89 @@
+{
+  "activeCid": "bafkreib35c4ud7ttjaoz3gwpd2gp2ar3ae2f73jtdrgkcxlusfxomlhmri",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib35c4ud7ttjaoz3gwpd2gp2ar3ae2f73jtdrgkcxlusfxomlhmri",
+    "description": "relay node operational",
+    "eth": null,
+    "extra": null,
+    "image": "ipfs://bafkreifrqsoykcnpzoctih6tuikuo7nbpylb2upi2sd3zwlakxccn4p6k4",
+    "poa": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "b21f7e3a1529f73f63e30585103488477e0e49a25fdf97f77285ba12f527303c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/relay.json",
+  "generation": 1,
+  "isPrimary": true,
+  "kind": "root",
+  "latestCid": "bafkreib35c4ud7ttjaoz3gwpd2gp2ar3ae2f73jtdrgkcxlusfxomlhmri",
+  "lock": null,
+  "metadataCount": 3,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif3cpo3atd5kqhlnfnebhptwdboeon2r37qmhna7aeni5vwklvg54",
+      "document": {
+        "description": "PoA Domains metadata for relay",
+        "name": "relay",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreie7egavtwjqx5wozf6brgbdwveahc4aljy33c2pvzknzxywdt34vm",
+      "document": {
+        "btc": null,
+        "description": "PoA Domains metadata for relay",
+        "eth": null,
+        "image": "ipfs://bafkreihik5ipvdxga4mcqsvfg42mt266jkwv7kctfjb2kxv42kdhxyt4aa",
+        "name": "relay",
+        "poa": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    },
+    {
+      "archived": false,
+      "cid": "bafkreib35c4ud7ttjaoz3gwpd2gp2ar3ae2f73jtdrgkcxlusfxomlhmri",
+      "document": {
+        "btc": null,
+        "description": "relay node operational",
+        "eth": null,
+        "image": "ipfs://bafkreifrqsoykcnpzoctih6tuikuo7nbpylb2upi2sd3zwlakxccn4p6k4",
+        "name": "relay",
+        "poa": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 3
+    }
+  ],
+  "name": "relay",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 3
+}

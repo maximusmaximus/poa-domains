@@ -1,0 +1,73 @@
+{
+  "activeCid": "bafkreibkpir2aoyux2qrat7yd6bs4bmhyrbquesb2h35oyns6xkvzfef4m",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibkpir2aoyux2qrat7yd6bs4bmhyrbquesb2h35oyns6xkvzfef4m",
+    "description": "One small step for a name. One giant leap for the deed.",
+    "eth": null,
+    "extra": null,
+    "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/moon.png",
+    "poa": "poa16AAb4grv7Ab3BYBvkFFg3CK66YCAEsu1QD1TEo5m4Z8R",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "c09f093aafbc0f3b2edee5551c5bcaeb6dd89b887d258597f350854aec1a576b",
+  "encumbranceVersion": 12,
+  "expiry": null,
+  "file": "domains/mo/moon.json",
+  "generation": 1,
+  "isPrimary": true,
+  "kind": "root",
+  "latestCid": "bafkreibkpir2aoyux2qrat7yd6bs4bmhyrbquesb2h35oyns6xkvzfef4m",
+  "lock": null,
+  "metadataCount": 2,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifdmtuvw4pw7symg43nlm6d6vu7ef6r2caq4uerrn2thhcqaoww5q",
+      "document": {
+        "description": "PoA Domains metadata for moon",
+        "name": "moon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreibkpir2aoyux2qrat7yd6bs4bmhyrbquesb2h35oyns6xkvzfef4m",
+      "document": {
+        "btc": null,
+        "description": "One small step for a name. One giant leap for the deed.",
+        "eth": null,
+        "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/moon.png",
+        "name": "moon",
+        "poa": "poa16AAb4grv7Ab3BYBvkFFg3CK66YCAEsu1QD1TEo5m4Z8R",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    }
+  ],
+  "name": "moon",
+  "owner": "poa16AAb4grv7Ab3BYBvkFFg3CK66YCAEsu1QD1TEo5m4Z8R",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 14
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibvsoedu73pvozd2yz6be7ijjh3yabn5y6dyxfveidn56eujwwjf4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibvsoedu73pvozd2yz6be7ijjh3yabn5y6dyxfveidn56eujwwjf4",
+    "description": "PoA Domains metadata for jurylab",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "93814b20cd7d1358b20ad3248a3492c0bb15609536ead19fae0b0313f98d8141",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ju/jurylab.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibvsoedu73pvozd2yz6be7ijjh3yabn5y6dyxfveidn56eujwwjf4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibvsoedu73pvozd2yz6be7ijjh3yabn5y6dyxfveidn56eujwwjf4",
+      "document": {
+        "description": "PoA Domains metadata for jurylab",
+        "name": "jurylab",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jurylab",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

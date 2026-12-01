@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid33i4ipzzusnw5ss32iz77epky7y5dttw6lvrdnv6z7ddk3spwfy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid33i4ipzzusnw5ss32iz77epky7y5dttw6lvrdnv6z7ddk3spwfy",
+    "description": "PoA Domains metadata for be",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "49afe7a66bb2451eb05410e2c80e6f59bb4ca8ef4048876cdd31e019d3d4070b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/be.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid33i4ipzzusnw5ss32iz77epky7y5dttw6lvrdnv6z7ddk3spwfy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid33i4ipzzusnw5ss32iz77epky7y5dttw6lvrdnv6z7ddk3spwfy",
+      "document": {
+        "description": "PoA Domains metadata for be",
+        "name": "be",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "be",
+  "owner": "poa1DrFeBdUs9HGojNihccLUYBvpLmSGx3ySjLyiCfRbzQqA",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

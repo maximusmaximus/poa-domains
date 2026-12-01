@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibla3o4yzrffudjq6pbg53vt6gqbavvydvtaz5zpfgo44kmtcl54a",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibla3o4yzrffudjq6pbg53vt6gqbavvydvtaz5zpfgo44kmtcl54a",
+    "description": "PoA Domains metadata for nightcity",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "63eaf664cab1618092730fcad89410ed310461c843ad32fe4bb935816b38ba03",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ni/nightcity.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibla3o4yzrffudjq6pbg53vt6gqbavvydvtaz5zpfgo44kmtcl54a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibla3o4yzrffudjq6pbg53vt6gqbavvydvtaz5zpfgo44kmtcl54a",
+      "document": {
+        "description": "PoA Domains metadata for nightcity",
+        "name": "nightcity",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nightcity",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

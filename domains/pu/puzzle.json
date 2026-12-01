@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaubjent7nbj7syl7pxehcwzx46ijciln7rdsf4vdubvgs3vvwjta",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaubjent7nbj7syl7pxehcwzx46ijciln7rdsf4vdubvgs3vvwjta",
+    "description": "PoA Domains metadata for puzzle",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c053e99d09d4ada17d6707196895cc1925ee36c10cf9a7cbe9256d39da21ecf4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pu/puzzle.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaubjent7nbj7syl7pxehcwzx46ijciln7rdsf4vdubvgs3vvwjta",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaubjent7nbj7syl7pxehcwzx46ijciln7rdsf4vdubvgs3vvwjta",
+      "document": {
+        "description": "PoA Domains metadata for puzzle",
+        "name": "puzzle",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "puzzle",
+  "owner": "poa14C1SavqC1YkzJycwe8ZnNw2i3w1KMrHXopMknXdbLNzZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

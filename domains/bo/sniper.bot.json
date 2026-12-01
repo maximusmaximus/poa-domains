@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigmyqwevidus466cmieeybn3c4s6nqhaxokvtowq6dmv7ai66ckra",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigmyqwevidus466cmieeybn3c4s6nqhaxokvtowq6dmv7ai66ckra",
+    "description": "PoA Domains metadata for sniper.bot",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "25fee9e93aac01744268ab4c1870d5b84a972b1a1e5f0e6700f50ada313175b4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bo/sniper.bot.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigmyqwevidus466cmieeybn3c4s6nqhaxokvtowq6dmv7ai66ckra",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigmyqwevidus466cmieeybn3c4s6nqhaxokvtowq6dmv7ai66ckra",
+      "document": {
+        "description": "PoA Domains metadata for sniper.bot",
+        "name": "sniper.bot",
+        "rightsHash": "d8c373a7b3fc7a7f768ba0578b67dbcc2a0d5f14d357b8aca5c970f938180d26",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sniper.bot",
+  "owner": "poa1mB3bxoeu5oS66cWcioMRySJGJUuxKUVefT2RAyAU8Uz",
+  "ownerVersion": 1,
+  "parent": "bot",
+  "parentId": "d374f730b93c350d8a718e75a7be1a7a0a2f9cc232daa589876c49086abc8f88",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "d8c373a7b3fc7a7f768ba0578b67dbcc2a0d5f14d357b8aca5c970f938180d26",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

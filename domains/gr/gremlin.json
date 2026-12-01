@@ -1,0 +1,73 @@
+{
+  "activeCid": "bafkreihu6wnzgjz4yd4iwhusdrye2mpvmyhpkibh5rnio4e4pipclobsva",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihu6wnzgjz4yd4iwhusdrye2mpvmyhpkibh5rnio4e4pipclobsva",
+    "description": "Collector of really funny domains. Investing in domains since 2026. Do not feed after midnight or ask what we paid for them.",
+    "eth": null,
+    "extra": null,
+    "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/gremlin-pepe-poa.png",
+    "poa": "poa1Gv9vrA6J69prC8sxYjMgs1oRDdsnQdHhdkXMGUobQBmz",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "3c3c03dc418ee64a68e9f81b239ae6b1135030576bcb3380407451d4e8efcca0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/gremlin.json",
+  "generation": 1,
+  "isPrimary": true,
+  "kind": "root",
+  "latestCid": "bafkreihu6wnzgjz4yd4iwhusdrye2mpvmyhpkibh5rnio4e4pipclobsva",
+  "lock": null,
+  "metadataCount": 2,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigl6hddkirmoh3yj5y3als6jdbzegis4usyql4yevge5nz2xg2vya",
+      "document": {
+        "description": "PoA Domains metadata for gremlin",
+        "name": "gremlin",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreihu6wnzgjz4yd4iwhusdrye2mpvmyhpkibh5rnio4e4pipclobsva",
+      "document": {
+        "btc": null,
+        "description": "Collector of really funny domains. Investing in domains since 2026. Do not feed after midnight or ask what we paid for them.",
+        "eth": null,
+        "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/gremlin-pepe-poa.png",
+        "name": "gremlin",
+        "poa": "poa1Gv9vrA6J69prC8sxYjMgs1oRDdsnQdHhdkXMGUobQBmz",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    }
+  ],
+  "name": "gremlin",
+  "owner": "poa1Gv9vrA6J69prC8sxYjMgs1oRDdsnQdHhdkXMGUobQBmz",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 2
+}

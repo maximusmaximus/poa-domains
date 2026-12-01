@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigrzyhvaciblj2uw3rwskyi4uktzsygkcwrwq3lpi3zsna47tv22y",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigrzyhvaciblj2uw3rwskyi4uktzsygkcwrwq3lpi3zsna47tv22y",
+    "description": "PoA Domains metadata for protocolone",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b2a464ba149017721c91a3e51f207181bff66eaae8a9869305b6942d9dfea64e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/protocolone.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigrzyhvaciblj2uw3rwskyi4uktzsygkcwrwq3lpi3zsna47tv22y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigrzyhvaciblj2uw3rwskyi4uktzsygkcwrwq3lpi3zsna47tv22y",
+      "document": {
+        "description": "PoA Domains metadata for protocolone",
+        "name": "protocolone",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "protocolone",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib54dsur2jixccjssh727hihqquaoaay4vfqb2nlqkkcrllz5mimm",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib54dsur2jixccjssh727hihqquaoaay4vfqb2nlqkkcrllz5mimm",
+    "description": "PoA Domains metadata for red",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4a5fafc96f6381b23aae14c5c0003c599d76443a971ba3fe46135c78101231f9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/red.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib54dsur2jixccjssh727hihqquaoaay4vfqb2nlqkkcrllz5mimm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib54dsur2jixccjssh727hihqquaoaay4vfqb2nlqkkcrllz5mimm",
+      "document": {
+        "description": "PoA Domains metadata for red",
+        "name": "red",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "red",
+  "owner": "poa17RF14kzyn15hmwBZokQ9CchmRDPb2qk1Mnpdhu7U9tH7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih65rbo3rtthcenvj5yuge2lkgxmmvr6k26jaxx25epiggq7dz2ia",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih65rbo3rtthcenvj5yuge2lkgxmmvr6k26jaxx25epiggq7dz2ia",
+    "description": "PoA Domains metadata for orbit",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "039a217b5744f5a79b70497325bf5f33965cd007ad239845bea6aa32f006b0c4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/or/orbit.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih65rbo3rtthcenvj5yuge2lkgxmmvr6k26jaxx25epiggq7dz2ia",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih65rbo3rtthcenvj5yuge2lkgxmmvr6k26jaxx25epiggq7dz2ia",
+      "document": {
+        "description": "PoA Domains metadata for orbit",
+        "name": "orbit",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "orbit",
+  "owner": "poa15kUYz7V59rd1zY12bp1Kvnx5HWjYhTeS6o74uu9KUXCC",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

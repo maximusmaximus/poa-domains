@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie6lixdbshmobeo3sjeqbkthn5aykohscyz6z7px42t2pvqdb7m3q",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie6lixdbshmobeo3sjeqbkthn5aykohscyz6z7px42t2pvqdb7m3q",
+    "description": "PoA Domains metadata for titan",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3277a14c14bd2ad750f36394c14157f990b5bae844437c621e80793ca98b5f18",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ti/titan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie6lixdbshmobeo3sjeqbkthn5aykohscyz6z7px42t2pvqdb7m3q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie6lixdbshmobeo3sjeqbkthn5aykohscyz6z7px42t2pvqdb7m3q",
+      "document": {
+        "description": "PoA Domains metadata for titan",
+        "name": "titan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "titan",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

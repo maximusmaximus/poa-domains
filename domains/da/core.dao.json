@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigdj56b2syznse7mx2mupji4mtz7fkq6rdzhjsjvl4d2mkc4nf6zy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigdj56b2syznse7mx2mupji4mtz7fkq6rdzhjsjvl4d2mkc4nf6zy",
+    "description": "PoA Domains metadata for core.dao",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b092c034621847fe93499baa5686f0659ce4820b8c03210a98aac49dbf635ed0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/core.dao.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigdj56b2syznse7mx2mupji4mtz7fkq6rdzhjsjvl4d2mkc4nf6zy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigdj56b2syznse7mx2mupji4mtz7fkq6rdzhjsjvl4d2mkc4nf6zy",
+      "document": {
+        "description": "PoA Domains metadata for core.dao",
+        "name": "core.dao",
+        "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "core.dao",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": "dao",
+  "parentId": "ae19b9e2e778a9042dcbfd7939e033f2a2a473f2b8d2a6cc7ec944e79b4e8502",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

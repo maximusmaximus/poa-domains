@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie4toabnp63yk5sqw7dy2ehctb2qn5eyvs7yt2cla3aiiv5l375ai",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie4toabnp63yk5sqw7dy2ehctb2qn5eyvs7yt2cla3aiiv5l375ai",
+    "description": "PoA Domains metadata for mail.chess",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "11691e4d5af952fafa004e9dcb9c1c677ca2e7174b37ac737e44211bb6448d7b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ch/mail.chess.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreie4toabnp63yk5sqw7dy2ehctb2qn5eyvs7yt2cla3aiiv5l375ai",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie4toabnp63yk5sqw7dy2ehctb2qn5eyvs7yt2cla3aiiv5l375ai",
+      "document": {
+        "description": "PoA Domains metadata for mail.chess",
+        "name": "mail.chess",
+        "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mail.chess",
+  "owner": "poa1GUvrQYU46xgWmoFRQnaHmDqENdGWW4uKj3UfUWRDyPdj",
+  "ownerVersion": 1,
+  "parent": "chess",
+  "parentId": "cfdd1e9e1d75a527b569f1a318478c03120576e71667cf9db6be9423fb5240ca",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

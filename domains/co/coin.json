@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifzdaruo3pmh4t6nufi6qb77w5i4y6zxbdoitmjnefcxlrdq7vrzy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifzdaruo3pmh4t6nufi6qb77w5i4y6zxbdoitmjnefcxlrdq7vrzy",
+    "description": "PoA Domains Treasury auction inventory for coin.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5948b67ea4e313d8cf19187de7f302d5dbd30fc90b05bb995bed00ea938bc03b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/coin.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifzdaruo3pmh4t6nufi6qb77w5i4y6zxbdoitmjnefcxlrdq7vrzy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifzdaruo3pmh4t6nufi6qb77w5i4y6zxbdoitmjnefcxlrdq7vrzy",
+      "document": {
+        "description": "PoA Domains Treasury auction inventory for coin.",
+        "name": "coin",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "coin",
+  "owner": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

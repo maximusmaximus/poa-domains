@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidispb3vzrqvncz54kp4ocs6jxqxy6lwf3tu5xkmxvqmsixoxmydi",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidispb3vzrqvncz54kp4ocs6jxqxy6lwf3tu5xkmxvqmsixoxmydi",
+    "description": "PoA Domains metadata for maxi.million",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "64c0bbeaa4165739c52e66544510ba41cdce7417389708adf3a7e15166ddd123",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mi/maxi.million.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreidispb3vzrqvncz54kp4ocs6jxqxy6lwf3tu5xkmxvqmsixoxmydi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidispb3vzrqvncz54kp4ocs6jxqxy6lwf3tu5xkmxvqmsixoxmydi",
+      "document": {
+        "description": "PoA Domains metadata for maxi.million",
+        "name": "maxi.million",
+        "rightsHash": "2c11822028955709f04ad658ff76967ff92452addd8c2318377b70e49c28e12f",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "maxi.million",
+  "owner": "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U",
+  "ownerVersion": 1,
+  "parent": "million",
+  "parentId": "e5dac3e5afc0c621b6dffcb75679f636a201c267c3b3b2197f3af613ba2c8cbc",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "2c11822028955709f04ad658ff76967ff92452addd8c2318377b70e49c28e12f",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

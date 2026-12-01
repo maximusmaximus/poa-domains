@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": null,
+  "deedId": "750ee8f4791186575dc7e36e9ac0f17d1e270de481c0b32f47c645a5f22047d2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/melody.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiczishloa6ibgwtra4ubqy2ohnlcebufyppg4xu5kq73pkwvfgh4m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiczishloa6ibgwtra4ubqy2ohnlcebufyppg4xu5kq73pkwvfgh4m",
+      "document": {
+        "description": "PoA Domains metadata for melody",
+        "name": "melody",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "melody",
+  "owner": "poa13TjSp8CEks7kv6X8xTDu3BzSqdtyV4GkXsbgJ3JdANgs",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 2
+}

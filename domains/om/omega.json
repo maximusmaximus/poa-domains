@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigqh4ubhpmow4iyeijsmxjsdfflbkjmhwa6sejeyfzakh5nnvdp3i",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigqh4ubhpmow4iyeijsmxjsdfflbkjmhwa6sejeyfzakh5nnvdp3i",
+    "description": "PoA Domains metadata for omega",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "90e506b1c1dae67c6bddaf62c5d02cfe93d076b89aa9a77a405d6da0374dd0ee",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/om/omega.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigqh4ubhpmow4iyeijsmxjsdfflbkjmhwa6sejeyfzakh5nnvdp3i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigqh4ubhpmow4iyeijsmxjsdfflbkjmhwa6sejeyfzakh5nnvdp3i",
+      "document": {
+        "description": "PoA Domains metadata for omega",
+        "name": "omega",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "omega",
+  "owner": "poa14y7y9gHdEpTPuMa6nmkDj8CKBNmb5m7avy7YmDVx8Wph",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

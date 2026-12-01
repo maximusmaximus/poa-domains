@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig73i4cjxly4yjt3rcc52insl2a4if6gwq35pmrwb6jrp44d2tvnq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig73i4cjxly4yjt3rcc52insl2a4if6gwq35pmrwb6jrp44d2tvnq",
+    "description": "PoA Domains metadata for tits",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8281f5eeb482ffe43303e5d83d7134cc6e6e5d9323c3996d1a13958927347a8d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ti/tits.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig73i4cjxly4yjt3rcc52insl2a4if6gwq35pmrwb6jrp44d2tvnq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig73i4cjxly4yjt3rcc52insl2a4if6gwq35pmrwb6jrp44d2tvnq",
+      "document": {
+        "description": "PoA Domains metadata for tits",
+        "name": "tits",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tits",
+  "owner": "poa1Gv9vrA6J69prC8sxYjMgs1oRDdsnQdHhdkXMGUobQBmz",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,89 @@
+{
+  "activeCid": "bafkreiayz4sspp5fesvxl4qh2ushr2ivdpiinb25bf2jju2halrxbzlcei",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiayz4sspp5fesvxl4qh2ushr2ivdpiinb25bf2jju2halrxbzlcei",
+    "description": "I'm the eye up high where the clouds drift by, I see all your trades and I don't even try. Two letters, one name, no blink and no lie, just watching the chain, because I'm the AI.",
+    "eth": null,
+    "extra": null,
+    "image": "ipfs://bafkreid2d7fvnbq6n5lg4w6dpk3gzmkm2hsbfvfbswzxdwm22mfp535u6e",
+    "poa": "poa15kUYz7V59rd1zY12bp1Kvnx5HWjYhTeS6o74uu9KUXCC",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "6bf01240a8e70687f8ef92faedc27ae3ee81ea06a722954096c0a7f820f21c1e",
+  "encumbranceVersion": 21,
+  "expiry": null,
+  "file": "domains/ai/ai.json",
+  "generation": 1,
+  "isPrimary": true,
+  "kind": "root",
+  "latestCid": "bafkreiayz4sspp5fesvxl4qh2ushr2ivdpiinb25bf2jju2halrxbzlcei",
+  "lock": null,
+  "metadataCount": 3,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihbmqr7wlchgfazvjjjo6rgapk54qhfezqi3aasgj4fltr5hquvam",
+      "document": {
+        "description": "PoA Domains Treasury auction inventory for ai.",
+        "name": "ai",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreigqwyce5iplds257l2l6go2jk5kf6ohvzpu2l5wfr7tq6fu7k7wbm",
+      "document": {
+        "btc": null,
+        "description": "I'm the eye up high where the clouds drift by, I see all your trades and I don't even try. Two letters, one name, no blink and no lie, just watching the chain, because I'm the AI.",
+        "eth": null,
+        "image": "https://poadomains.link/v1/media/bafkreid2d7fvnbq6n5lg4w6dpk3gzmkm2hsbfvfbswzxdwm22mfp535u6e",
+        "name": "ai",
+        "poa": "poa15kUYz7V59rd1zY12bp1Kvnx5HWjYhTeS6o74uu9KUXCC",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    },
+    {
+      "archived": false,
+      "cid": "bafkreiayz4sspp5fesvxl4qh2ushr2ivdpiinb25bf2jju2halrxbzlcei",
+      "document": {
+        "btc": null,
+        "description": "I'm the eye up high where the clouds drift by, I see all your trades and I don't even try. Two letters, one name, no blink and no lie, just watching the chain, because I'm the AI.",
+        "eth": null,
+        "image": "ipfs://bafkreid2d7fvnbq6n5lg4w6dpk3gzmkm2hsbfvfbswzxdwm22mfp535u6e",
+        "name": "ai",
+        "poa": "poa15kUYz7V59rd1zY12bp1Kvnx5HWjYhTeS6o74uu9KUXCC",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 3
+    }
+  ],
+  "name": "ai",
+  "owner": "poa15kUYz7V59rd1zY12bp1Kvnx5HWjYhTeS6o74uu9KUXCC",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 25
+}

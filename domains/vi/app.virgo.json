@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidup3yf3rigvzzouiqkwvzfbkxfzhfjkuxuyfem2p6kiugj5wvtby",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidup3yf3rigvzzouiqkwvzfbkxfzhfjkuxuyfem2p6kiugj5wvtby",
+    "description": "PoA Domains metadata for app.virgo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2850368f51379aba1ff2b5314a34f6bac3114daf4bb44511c62b18e92a33a2c1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vi/app.virgo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreidup3yf3rigvzzouiqkwvzfbkxfzhfjkuxuyfem2p6kiugj5wvtby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidup3yf3rigvzzouiqkwvzfbkxfzhfjkuxuyfem2p6kiugj5wvtby",
+      "document": {
+        "description": "PoA Domains metadata for app.virgo",
+        "name": "app.virgo",
+        "rightsHash": "9f0cb2f402cedfd227e4aa87e0db747894a11a9c1295b34ad18af6a3bb191886",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "app.virgo",
+  "owner": "poa1BTorBFui2XTS7i6hNRBhtvcxW4owiAGYktd7eoL1roBt",
+  "ownerVersion": 1,
+  "parent": "virgo",
+  "parentId": "c0c5d2aa1312e5b376c788040f4712c8bd8ee4412eff73a7c5bed562715be43c",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9f0cb2f402cedfd227e4aa87e0db747894a11a9c1295b34ad18af6a3bb191886",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

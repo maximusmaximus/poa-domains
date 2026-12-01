@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": null,
+  "deedId": "51067a8e14d8747c9db15a66bc51af52e67977da801257772999078ae7e0a90d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ll/llm.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihoggrzadizlsrafpicm4uldwhavnhx2y4wg63cxgpfmopy6mzydi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihoggrzadizlsrafpicm4uldwhavnhx2y4wg63cxgpfmopy6mzydi",
+      "document": {
+        "description": "PoA Domains Treasury auction inventory for llm.",
+        "name": "llm",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "llm",
+  "owner": "poa17w5GU5goqfJHFLi215CuNQU36fJR1pH5vSFgbEC1a3po",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 2
+}

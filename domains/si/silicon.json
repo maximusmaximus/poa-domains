@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiab52cemjtr7dhllcpwxym2blnrl7cypouggyk2k4spp5ovkx6bye",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiab52cemjtr7dhllcpwxym2blnrl7cypouggyk2k4spp5ovkx6bye",
+    "description": "PoA Domains metadata for silicon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fd62568347155549f8a838d1d38baba83aee6ceeda1a704c496df16641171a85",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/silicon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiab52cemjtr7dhllcpwxym2blnrl7cypouggyk2k4spp5ovkx6bye",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiab52cemjtr7dhllcpwxym2blnrl7cypouggyk2k4spp5ovkx6bye",
+      "document": {
+        "description": "PoA Domains metadata for silicon",
+        "name": "silicon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "silicon",
+  "owner": "poa18HYDZGbmGqg9JWHfJ4ewXrbS8aakoLQcgfTqArG5KyD4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiepjcrm5lbouwa2ftcnuibb63o7ocjooi55eqxqr76726oyf5lui4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiepjcrm5lbouwa2ftcnuibb63o7ocjooi55eqxqr76726oyf5lui4",
+    "description": "PoA Domains metadata for vinyl",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0e40f26d9f8eb2f8d86271dbc34cfc186f506f9401aaca178401559f51b7c92e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vi/vinyl.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiepjcrm5lbouwa2ftcnuibb63o7ocjooi55eqxqr76726oyf5lui4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiepjcrm5lbouwa2ftcnuibb63o7ocjooi55eqxqr76726oyf5lui4",
+      "document": {
+        "description": "PoA Domains metadata for vinyl",
+        "name": "vinyl",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "vinyl",
+  "owner": "poa18bxDCoK2cX7De4rsuHM4kxQ2WCtu4BhE19c3HmHp4e9r",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

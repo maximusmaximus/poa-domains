@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihlos25kgnnwl5vo5vop73lhluuqkt75pvobzibeg644kmdzlczbm",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihlos25kgnnwl5vo5vop73lhluuqkt75pvobzibeg644kmdzlczbm",
+    "description": "PoA Domains metadata for wiki.taurus",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6914979bbcd8df1ba9845af6d64f2c0ed0577631dbac7d2813ba00109645d2eb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ta/wiki.taurus.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihlos25kgnnwl5vo5vop73lhluuqkt75pvobzibeg644kmdzlczbm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihlos25kgnnwl5vo5vop73lhluuqkt75pvobzibeg644kmdzlczbm",
+      "document": {
+        "description": "PoA Domains metadata for wiki.taurus",
+        "name": "wiki.taurus",
+        "rightsHash": "cf93c41c02ccf62488e73a96a8650fc028a79eaebd148eb8533fc38d6ac4480c",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wiki.taurus",
+  "owner": "poa1vG3gDfogxQC7vZ8UPz2hVJk7a7WAkStxb54GYiwBM2B",
+  "ownerVersion": 1,
+  "parent": "taurus",
+  "parentId": "7e85b0ded8a29355e4d5ffab4525e54585de25d6c3703cf58dd4f729d3d24fac",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "cf93c41c02ccf62488e73a96a8650fc028a79eaebd148eb8533fc38d6ac4480c",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

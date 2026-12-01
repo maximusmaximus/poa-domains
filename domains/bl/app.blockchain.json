@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid2qynp7kithxhzybibrmo3q4aivl5p26rbetar43uq7qndrta65e",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid2qynp7kithxhzybibrmo3q4aivl5p26rbetar43uq7qndrta65e",
+    "description": "PoA Domains metadata for app.blockchain",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1def52df89e5e85733f92cfea5c11e39d53caec89b966bcea7ca07a47c9af84a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bl/app.blockchain.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreid2qynp7kithxhzybibrmo3q4aivl5p26rbetar43uq7qndrta65e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid2qynp7kithxhzybibrmo3q4aivl5p26rbetar43uq7qndrta65e",
+      "document": {
+        "description": "PoA Domains metadata for app.blockchain",
+        "name": "app.blockchain",
+        "rightsHash": "3024ec9e4cb71031007285ef482785dd9833b7f07d343ae5aa075b9963466987",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "app.blockchain",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": "blockchain",
+  "parentId": "49de90a598149c15fe84ad7ade2a40624e5e5703a1b03a2ee33097a3ac5538f4",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "3024ec9e4cb71031007285ef482785dd9833b7f07d343ae5aa075b9963466987",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

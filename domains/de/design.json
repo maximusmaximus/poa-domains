@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidkllgi4wabushhvsdkmh7pceo364pj4wkcit3t5l2ofuochrxtka",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidkllgi4wabushhvsdkmh7pceo364pj4wkcit3t5l2ofuochrxtka",
+    "description": "PoA Domains metadata for design",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5e896aee31849c43737339d5c4222e4726c005d7d52d8c287546044d8de0f058",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/de/design.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidkllgi4wabushhvsdkmh7pceo364pj4wkcit3t5l2ofuochrxtka",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidkllgi4wabushhvsdkmh7pceo364pj4wkcit3t5l2ofuochrxtka",
+      "document": {
+        "description": "PoA Domains metadata for design",
+        "name": "design",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "design",
+  "owner": "poa18HYDZGbmGqg9JWHfJ4ewXrbS8aakoLQcgfTqArG5KyD4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

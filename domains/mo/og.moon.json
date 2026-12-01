@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihrjxriry3lhewgzfdow4chktvln5z6fpwbovijm4zoxhq352zxte",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihrjxriry3lhewgzfdow4chktvln5z6fpwbovijm4zoxhq352zxte",
+    "description": "PoA Domains metadata for og.moon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f29a892baf048554ce1c88ab331aeba32c8fb8627e3e2a9a64c0b3bcaa1ab949",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/og.moon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihrjxriry3lhewgzfdow4chktvln5z6fpwbovijm4zoxhq352zxte",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihrjxriry3lhewgzfdow4chktvln5z6fpwbovijm4zoxhq352zxte",
+      "document": {
+        "description": "PoA Domains metadata for og.moon",
+        "name": "og.moon",
+        "rightsHash": "2614da92ca4aaf8904d3ea142470a6efb817048c9dd0d2c08d7281e1733ae277",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "og.moon",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": "moon",
+  "parentId": "c09f093aafbc0f3b2edee5551c5bcaeb6dd89b887d258597f350854aec1a576b",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "2614da92ca4aaf8904d3ea142470a6efb817048c9dd0d2c08d7281e1733ae277",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

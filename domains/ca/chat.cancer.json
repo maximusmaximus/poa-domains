@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig2y5mx6lrh5ctyygkbeji6hiqihuqrn2hcm3wmckht2cito2o3vi",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig2y5mx6lrh5ctyygkbeji6hiqihuqrn2hcm3wmckht2cito2o3vi",
+    "description": "PoA Domains metadata for chat.cancer",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "791c3add8e2f038febe4b68ace10bfe63a6e1ca435ffa41767486680b036a29e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/chat.cancer.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreig2y5mx6lrh5ctyygkbeji6hiqihuqrn2hcm3wmckht2cito2o3vi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig2y5mx6lrh5ctyygkbeji6hiqihuqrn2hcm3wmckht2cito2o3vi",
+      "document": {
+        "description": "PoA Domains metadata for chat.cancer",
+        "name": "chat.cancer",
+        "rightsHash": "5ca1d9ba87ef2130069363fae03469a862f6911e7ad0c925e9174a97f187e561",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "chat.cancer",
+  "owner": "poa18bxDCoK2cX7De4rsuHM4kxQ2WCtu4BhE19c3HmHp4e9r",
+  "ownerVersion": 1,
+  "parent": "cancer",
+  "parentId": "b449d278dcf4b24adafe596d65578286412bbcaf54b077b6a571ac5c08398a84",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "5ca1d9ba87ef2130069363fae03469a862f6911e7ad0c925e9174a97f187e561",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

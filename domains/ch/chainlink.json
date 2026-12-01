@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidnhvj4zbaju7eccpci7msqj6vhajuh22eyraixps3n4x66piqg5i",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidnhvj4zbaju7eccpci7msqj6vhajuh22eyraixps3n4x66piqg5i",
+    "description": "PoA Domains metadata for chainlink",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c4ef46fe480c66bdc457d3ee61a670f6c4bd4f3e6ec748c296533af33596e115",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ch/chainlink.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidnhvj4zbaju7eccpci7msqj6vhajuh22eyraixps3n4x66piqg5i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidnhvj4zbaju7eccpci7msqj6vhajuh22eyraixps3n4x66piqg5i",
+      "document": {
+        "description": "PoA Domains metadata for chainlink",
+        "name": "chainlink",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "chainlink",
+  "owner": "poa15CZ2kvPokVyH7Sofspzxk1YEuUYLY8FDpcEjeqsvjF26",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": null,
+  "deedId": "c80ec284ee55dc0dff655b81a7e0f47ecf22bf3dcb85b0ca331898658772ab8c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ag/x.agi.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiarwxbiwfwdmypuxnbimuqwnrjlel4epbraho3rl2c474mm66egi4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiarwxbiwfwdmypuxnbimuqwnrjlel4epbraho3rl2c474mm66egi4",
+      "document": {
+        "description": "PoA Domains metadata for x.agi",
+        "name": "x.agi",
+        "rightsHash": "3a8b937d8da3e382be2665165f2862748b759535a22e1c6f377b4f55a73b1ef0",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "x.agi",
+  "owner": "poa1AAW24qNLkVyhmkFHvE4DJAmjAQ8wyrVMwv2BtmoDj7iH",
+  "ownerVersion": 2,
+  "parent": "agi",
+  "parentId": "389291ed0e3819790a671504c50818d74d20c87b0b61f73ca18c291922005ce1",
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "3a8b937d8da3e382be2665165f2862748b759535a22e1c6f377b4f55a73b1ef0",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 2
+}

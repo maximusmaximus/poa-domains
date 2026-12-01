@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibecfp2d6rbii7hvj366vstjkx6kv3fqxinxbgeraaw25wwzitaay",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibecfp2d6rbii7hvj366vstjkx6kv3fqxinxbgeraaw25wwzitaay",
+    "description": "PoA Domains metadata for fm.radio",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ffcfb80603317db21219d189fd65d89fb690ed518e94aa770da87b77362f3601",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/fm.radio.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibecfp2d6rbii7hvj366vstjkx6kv3fqxinxbgeraaw25wwzitaay",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibecfp2d6rbii7hvj366vstjkx6kv3fqxinxbgeraaw25wwzitaay",
+      "document": {
+        "description": "PoA Domains metadata for fm.radio",
+        "name": "fm.radio",
+        "rightsHash": "9ccd2441e00c4e9e27cfa6ce1f10d7cda6693d336e12ecd43adbe6e2badbebc0",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fm.radio",
+  "owner": "poa122BNVfiUZTm4PipRQtiu9EEdRHpo9hn8xsMH9tLJo8P1",
+  "ownerVersion": 1,
+  "parent": "radio",
+  "parentId": "18ad6977919728f445726aecee7333309cf819e1054c0fa8e74870757cd48c27",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ccd2441e00c4e9e27cfa6ce1f10d7cda6693d336e12ecd43adbe6e2badbebc0",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

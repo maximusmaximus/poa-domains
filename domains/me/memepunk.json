@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibust77j6rzcyic2qcyvx47rpvldrv6gxowdlsdj7j764gmqx6gdy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibust77j6rzcyic2qcyvx47rpvldrv6gxowdlsdj7j764gmqx6gdy",
+    "description": "PoA Domains metadata for memepunk",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "eacf0992495bdf27220266bf1dc5bb61c83b6ab3ff90b8806f06e5ecf71481d5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/memepunk.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibust77j6rzcyic2qcyvx47rpvldrv6gxowdlsdj7j764gmqx6gdy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibust77j6rzcyic2qcyvx47rpvldrv6gxowdlsdj7j764gmqx6gdy",
+      "document": {
+        "description": "PoA Domains metadata for memepunk",
+        "name": "memepunk",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "memepunk",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

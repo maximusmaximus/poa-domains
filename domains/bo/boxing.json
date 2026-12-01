@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicsx6zmzcm5iw5d3ffv2gbfovy2v6pcpyivdtiii4q425mrgyl6xa",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicsx6zmzcm5iw5d3ffv2gbfovy2v6pcpyivdtiii4q425mrgyl6xa",
+    "description": "PoA Domains metadata for boxing",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "23fa23d22a811204e8a3fd180158c5e43be3cc3e26d008ee8c400e0a88f41700",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bo/boxing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicsx6zmzcm5iw5d3ffv2gbfovy2v6pcpyivdtiii4q425mrgyl6xa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicsx6zmzcm5iw5d3ffv2gbfovy2v6pcpyivdtiii4q425mrgyl6xa",
+      "document": {
+        "description": "PoA Domains metadata for boxing",
+        "name": "boxing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "boxing",
+  "owner": "poa1DrFeBdUs9HGojNihccLUYBvpLmSGx3ySjLyiCfRbzQqA",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

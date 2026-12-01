@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidixucymdmwhdrquvqkxo6q6sseattptq4e4se5mf4kopy6ryawoy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidixucymdmwhdrquvqkxo6q6sseattptq4e4se5mf4kopy6ryawoy",
+    "description": "PoA Domains metadata for llm.ai",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "36e395382b0c3752fae1d595ee496c3295a1e925644a64113229cd02a5bd8e3c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ai/llm.ai.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreidixucymdmwhdrquvqkxo6q6sseattptq4e4se5mf4kopy6ryawoy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidixucymdmwhdrquvqkxo6q6sseattptq4e4se5mf4kopy6ryawoy",
+      "document": {
+        "description": "PoA Domains metadata for llm.ai",
+        "name": "llm.ai",
+        "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "llm.ai",
+  "owner": "poa1AE4vpyNh7yu1hmzStd8qAeAwLkvCVqxTjakgRcgRh25d",
+  "ownerVersion": 1,
+  "parent": "ai",
+  "parentId": "6bf01240a8e70687f8ef92faedc27ae3ee81ea06a722954096c0a7f820f21c1e",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

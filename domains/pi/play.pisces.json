@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicvw3wveworptqqvgym2cvbipqrmwndyr3qehfnfowwiyt6ot6ri4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicvw3wveworptqqvgym2cvbipqrmwndyr3qehfnfowwiyt6ot6ri4",
+    "description": "PoA Domains metadata for play.pisces",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5245d4889ccb44c4354ee907706a0a79eb62bf606be967a5b49cb6b0de1c2faf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/play.pisces.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreicvw3wveworptqqvgym2cvbipqrmwndyr3qehfnfowwiyt6ot6ri4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicvw3wveworptqqvgym2cvbipqrmwndyr3qehfnfowwiyt6ot6ri4",
+      "document": {
+        "description": "PoA Domains metadata for play.pisces",
+        "name": "play.pisces",
+        "rightsHash": "1ac7f8a470b0b4bdd4a0d9fb3ae32bdca15b48ccec6e149f4ff0c05b71aef448",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "play.pisces",
+  "owner": "poa1BTorBFui2XTS7i6hNRBhtvcxW4owiAGYktd7eoL1roBt",
+  "ownerVersion": 1,
+  "parent": "pisces",
+  "parentId": "fe1c7bf199ddff162947a4e2e3bc803715d858c703272dfd5bb5c2a4aec5a338",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "1ac7f8a470b0b4bdd4a0d9fb3ae32bdca15b48ccec6e149f4ff0c05b71aef448",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

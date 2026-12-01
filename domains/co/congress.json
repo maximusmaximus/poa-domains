@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieqisqxtrols3hhwsut5pxst3j4c7dg6jancsnyc7versmdyqdltm",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieqisqxtrols3hhwsut5pxst3j4c7dg6jancsnyc7versmdyqdltm",
+    "description": "PoA Domains metadata for congress",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b16dd2fe3eff37905edc3bf8ede09eb256a619d84ad5b2b3e53ab3533fdbb29c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/congress.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieqisqxtrols3hhwsut5pxst3j4c7dg6jancsnyc7versmdyqdltm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieqisqxtrols3hhwsut5pxst3j4c7dg6jancsnyc7versmdyqdltm",
+      "document": {
+        "description": "PoA Domains metadata for congress",
+        "name": "congress",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "congress",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

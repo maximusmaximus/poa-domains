@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiasqocqy5pqrk4egbtd34tigiekwj5gvdp7svyulnvs3mu2racpg4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiasqocqy5pqrk4egbtd34tigiekwj5gvdp7svyulnvs3mu2racpg4",
+    "description": "PoA Domains metadata for protocol1",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e00b3d37903d4223392db2d59aa9ad6de8a2ca0c7bda649292a82abcc60671f1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/protocol1.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiasqocqy5pqrk4egbtd34tigiekwj5gvdp7svyulnvs3mu2racpg4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiasqocqy5pqrk4egbtd34tigiekwj5gvdp7svyulnvs3mu2racpg4",
+      "document": {
+        "description": "PoA Domains metadata for protocol1",
+        "name": "protocol1",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "protocol1",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

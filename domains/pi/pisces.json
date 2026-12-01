@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidy2inm2wjopw4ixdhkcridtj6zfpko4hjjtntlse3p3kmcioq6ji",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidy2inm2wjopw4ixdhkcridtj6zfpko4hjjtntlse3p3kmcioq6ji",
+    "description": "PoA Domains metadata for pisces",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fe1c7bf199ddff162947a4e2e3bc803715d858c703272dfd5bb5c2a4aec5a338",
+  "encumbranceVersion": 3,
+  "expiry": null,
+  "file": "domains/pi/pisces.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidy2inm2wjopw4ixdhkcridtj6zfpko4hjjtntlse3p3kmcioq6ji",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidy2inm2wjopw4ixdhkcridtj6zfpko4hjjtntlse3p3kmcioq6ji",
+      "document": {
+        "description": "PoA Domains metadata for pisces",
+        "name": "pisces",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pisces",
+  "owner": "poa1Foabiw1wkUcSskqGa8gUpVZSXhP4FXVzN8FjGJdbrn5R",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 4
+}

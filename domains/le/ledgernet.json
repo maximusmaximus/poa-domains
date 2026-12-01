@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiboc6otchds3ko6qcu2ryjt7rdx7hzeniye33h3jygzqtzijmrkde",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiboc6otchds3ko6qcu2ryjt7rdx7hzeniye33h3jygzqtzijmrkde",
+    "description": "PoA Domains metadata for ledgernet",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ab53b53de6bcf813c77effac419049b7dda9e3e883d2915d3eb5a3933869d1b8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/le/ledgernet.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiboc6otchds3ko6qcu2ryjt7rdx7hzeniye33h3jygzqtzijmrkde",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiboc6otchds3ko6qcu2ryjt7rdx7hzeniye33h3jygzqtzijmrkde",
+      "document": {
+        "description": "PoA Domains metadata for ledgernet",
+        "name": "ledgernet",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ledgernet",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

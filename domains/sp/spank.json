@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie24477mpevjjcvaze5vcehq6pn275gp3jcg72dytxise2motjveq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie24477mpevjjcvaze5vcehq6pn275gp3jcg72dytxise2motjveq",
+    "description": "PoA Domains metadata for spank",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "efdaf0747d3e2ea5bb8cc3ec965a25f0d86b05111a759d33378d5b7c66b57b5d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/spank.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie24477mpevjjcvaze5vcehq6pn275gp3jcg72dytxise2motjveq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie24477mpevjjcvaze5vcehq6pn275gp3jcg72dytxise2motjveq",
+      "document": {
+        "description": "PoA Domains metadata for spank",
+        "name": "spank",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spank",
+  "owner": "poa1Gv9vrA6J69prC8sxYjMgs1oRDdsnQdHhdkXMGUobQBmz",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

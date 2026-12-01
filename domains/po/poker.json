@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicw23hd6jkesvad5iib3xji3youjemg4ttwpxxzvu6boahm6irkly",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicw23hd6jkesvad5iib3xji3youjemg4ttwpxxzvu6boahm6irkly",
+    "description": "PoA Domains metadata for poker",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "74252272ce9e9b1e8a56889858808e7f94b040c6e057697449c3bac9d4e094bd",
+  "encumbranceVersion": 4,
+  "expiry": null,
+  "file": "domains/po/poker.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicw23hd6jkesvad5iib3xji3youjemg4ttwpxxzvu6boahm6irkly",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicw23hd6jkesvad5iib3xji3youjemg4ttwpxxzvu6boahm6irkly",
+      "document": {
+        "description": "PoA Domains metadata for poker",
+        "name": "poker",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "poker",
+  "owner": "poa19LSFprj2MPy4typPDeLLEtRdEKEkWMe3iHsZCdAGfbKG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 5
+}

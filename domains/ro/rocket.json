@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifzhknnqtqijfs2zg5ba4q2jy4vy2cn6gpw5nqrxfhem35263ckyu",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifzhknnqtqijfs2zg5ba4q2jy4vy2cn6gpw5nqrxfhem35263ckyu",
+    "description": "PoA Domains metadata for rocket",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9bfd22b3750dec1d1b4108a235bb100e2b0ff0c97f829a5b94f2b5cf3dafd505",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/rocket.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifzhknnqtqijfs2zg5ba4q2jy4vy2cn6gpw5nqrxfhem35263ckyu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifzhknnqtqijfs2zg5ba4q2jy4vy2cn6gpw5nqrxfhem35263ckyu",
+      "document": {
+        "description": "PoA Domains metadata for rocket",
+        "name": "rocket",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rocket",
+  "owner": "poa18HYDZGbmGqg9JWHfJ4ewXrbS8aakoLQcgfTqArG5KyD4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

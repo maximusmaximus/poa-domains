@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib7dxkpefowwdx5gv6s2rc6zkzxv5yyq6tmbew6sryie7nle5ppi4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib7dxkpefowwdx5gv6s2rc6zkzxv5yyq6tmbew6sryie7nle5ppi4",
+    "description": "PoA Domains metadata for blog.chess",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "89777d14599f84c506028726e77f7ad4e20266d2011031cab0848fed2aa88ba1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ch/blog.chess.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreib7dxkpefowwdx5gv6s2rc6zkzxv5yyq6tmbew6sryie7nle5ppi4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib7dxkpefowwdx5gv6s2rc6zkzxv5yyq6tmbew6sryie7nle5ppi4",
+      "document": {
+        "description": "PoA Domains metadata for blog.chess",
+        "name": "blog.chess",
+        "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "blog.chess",
+  "owner": "poa18bxDCoK2cX7De4rsuHM4kxQ2WCtu4BhE19c3HmHp4e9r",
+  "ownerVersion": 1,
+  "parent": "chess",
+  "parentId": "cfdd1e9e1d75a527b569f1a318478c03120576e71667cf9db6be9423fb5240ca",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "48008b3c4119d8b4d78225892d91db0c8d853ca7bcd491cf0a061a91c93cde34",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

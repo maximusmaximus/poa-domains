@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihobexhkpgna4egbud43mt2in2ninnmmlagclkbnhtkcsxs4auoru",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihobexhkpgna4egbud43mt2in2ninnmmlagclkbnhtkcsxs4auoru",
+    "description": "PoA Domains metadata for fud",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bced171543585d7f66ff5a75b8f93ed2f2e5792751d43841f72b19fe461a75bd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fu/fud.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihobexhkpgna4egbud43mt2in2ninnmmlagclkbnhtkcsxs4auoru",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihobexhkpgna4egbud43mt2in2ninnmmlagclkbnhtkcsxs4auoru",
+      "document": {
+        "description": "PoA Domains metadata for fud",
+        "name": "fud",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fud",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

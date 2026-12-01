@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigq6d4lbylvfywrciivb26fa6c4d5qador5gcy4bcsnvdhppaiite",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigq6d4lbylvfywrciivb26fa6c4d5qador5gcy4bcsnvdhppaiite",
+    "description": "PoA Domains metadata for hub.capricorn",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "87272063364d3c90dcee72b24c422c5e3641957eba1c8e7e92e6b11718c179a6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/hub.capricorn.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigq6d4lbylvfywrciivb26fa6c4d5qador5gcy4bcsnvdhppaiite",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigq6d4lbylvfywrciivb26fa6c4d5qador5gcy4bcsnvdhppaiite",
+      "document": {
+        "description": "PoA Domains metadata for hub.capricorn",
+        "name": "hub.capricorn",
+        "rightsHash": "dd192716717d457a4af53eb029c3ba07ed665f4256a9d0c6ee09ab0e2cf67a01",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hub.capricorn",
+  "owner": "poa1X5WQYczmdf5VAUTHD3MF4P97Zvm6xA1jxR7mgXRFCKw",
+  "ownerVersion": 1,
+  "parent": "capricorn",
+  "parentId": "d0468a8e29f845c4751f390dec61efcecf9a204986cf859c2db47e1d122b12c9",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "dd192716717d457a4af53eb029c3ba07ed665f4256a9d0c6ee09ab0e2cf67a01",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

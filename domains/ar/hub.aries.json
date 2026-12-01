@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidjvlkswrm6s26klk4vl3nhm4pyw7gfm6l5zmif636vxdcmzrerny",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidjvlkswrm6s26klk4vl3nhm4pyw7gfm6l5zmif636vxdcmzrerny",
+    "description": "PoA Domains metadata for hub.aries",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7e535007a474c1bd67417c49736384a6404866fa3534b687aa08c96746db4a93",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ar/hub.aries.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreidjvlkswrm6s26klk4vl3nhm4pyw7gfm6l5zmif636vxdcmzrerny",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidjvlkswrm6s26klk4vl3nhm4pyw7gfm6l5zmif636vxdcmzrerny",
+      "document": {
+        "description": "PoA Domains metadata for hub.aries",
+        "name": "hub.aries",
+        "rightsHash": "da67ecf3a46760c0125d227026b5385e1cb0218e48eea79785ca5bc93102a6a2",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hub.aries",
+  "owner": "poa18bxDCoK2cX7De4rsuHM4kxQ2WCtu4BhE19c3HmHp4e9r",
+  "ownerVersion": 1,
+  "parent": "aries",
+  "parentId": "0214a59e23ffccca0d00a9da5af0721556e3d620607359d647030a74d924d588",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "da67ecf3a46760c0125d227026b5385e1cb0218e48eea79785ca5bc93102a6a2",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

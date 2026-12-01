@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiefqb3qtuxntftlrdvsvemz76fvvivzrt6mpag3o732z2gd4gh2tu",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiefqb3qtuxntftlrdvsvemz76fvvivzrt6mpag3o732z2gd4gh2tu",
+    "description": "PoA Domains metadata for tothemoon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "674401a0b12bf50d294f8d6060dfdcf0b056320d2ded98dfd0938bc3730dc2e2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/to/tothemoon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiefqb3qtuxntftlrdvsvemz76fvvivzrt6mpag3o732z2gd4gh2tu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiefqb3qtuxntftlrdvsvemz76fvvivzrt6mpag3o732z2gd4gh2tu",
+      "document": {
+        "description": "PoA Domains metadata for tothemoon",
+        "name": "tothemoon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tothemoon",
+  "owner": "poa15CZ2kvPokVyH7Sofspzxk1YEuUYLY8FDpcEjeqsvjF26",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif6brsw6uyee3hg7uuqjr2vcspxd4kffufiqulz2avgl3cg4vz7na",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif6brsw6uyee3hg7uuqjr2vcspxd4kffufiqulz2avgl3cg4vz7na",
+    "description": "PoA Domains metadata for map.slots",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ba24af9ab183d08d80c6a234248f479e4fbf4486140a74a6d9e213d486935347",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sl/map.slots.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreif6brsw6uyee3hg7uuqjr2vcspxd4kffufiqulz2avgl3cg4vz7na",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif6brsw6uyee3hg7uuqjr2vcspxd4kffufiqulz2avgl3cg4vz7na",
+      "document": {
+        "description": "PoA Domains metadata for map.slots",
+        "name": "map.slots",
+        "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "map.slots",
+  "owner": "poa1BTorBFui2XTS7i6hNRBhtvcxW4owiAGYktd7eoL1roBt",
+  "ownerVersion": 1,
+  "parent": "slots",
+  "parentId": "56ae55992f2c1b7bd077b675a1469cf250a03b2a2ab7261fbaf0a6cab8f5cef0",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

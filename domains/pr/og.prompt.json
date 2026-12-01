@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": null,
+  "deedId": "85894f2216dc2313663a7ce9bbbb3a6c5ea5ef90d8cf2ea45bb252ccff2c335e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/og.prompt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihmlxlf6bh4ljemqwjap6xs7lqjoviqmjljbyqeeyvmckkf3yzb7e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihmlxlf6bh4ljemqwjap6xs7lqjoviqmjljbyqeeyvmckkf3yzb7e",
+      "document": {
+        "description": "PoA Domains metadata for og.prompt",
+        "name": "og.prompt",
+        "rightsHash": "7ee4fc25b8b2b7837dbf769caec015fdc734d033fce922f0f98dc443fc1a02f1",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "og.prompt",
+  "owner": "poa12F51S3Ui5VhaQpwaDSeYCTM7XYeWXA2WAuXLmDXwQd5z",
+  "ownerVersion": 2,
+  "parent": "prompt",
+  "parentId": "a1d2728729697148742f6f3bdacf34bf40fde7213a65a37851bbeadccbb5ce91",
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "7ee4fc25b8b2b7837dbf769caec015fdc734d033fce922f0f98dc443fc1a02f1",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 2
+}

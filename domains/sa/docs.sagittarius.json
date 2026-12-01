@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiebrq7xnwz5hr7xftl44l3u5d3bczxsyjhr4vgfwp3fzzrmyi7xxq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiebrq7xnwz5hr7xftl44l3u5d3bczxsyjhr4vgfwp3fzzrmyi7xxq",
+    "description": "PoA Domains metadata for docs.sagittarius",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ea815daf2bf975699a50b2046a0c7fd9b15e3df025fc0f6cf0dfdc00ccbc0664",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/docs.sagittarius.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiebrq7xnwz5hr7xftl44l3u5d3bczxsyjhr4vgfwp3fzzrmyi7xxq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiebrq7xnwz5hr7xftl44l3u5d3bczxsyjhr4vgfwp3fzzrmyi7xxq",
+      "document": {
+        "description": "PoA Domains metadata for docs.sagittarius",
+        "name": "docs.sagittarius",
+        "rightsHash": "bc780b8af1d0bdbec498f8b797211f9125a1479f4a520bac2f49f2052ce60058",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "docs.sagittarius",
+  "owner": "poa18bxDCoK2cX7De4rsuHM4kxQ2WCtu4BhE19c3HmHp4e9r",
+  "ownerVersion": 1,
+  "parent": "sagittarius",
+  "parentId": "72b4e18a30b01f5607b599306db62ffac045719672d793c71e51facc2d92aa94",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "bc780b8af1d0bdbec498f8b797211f9125a1479f4a520bac2f49f2052ce60058",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

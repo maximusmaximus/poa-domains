@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidii42s6cfk2jzk3w3lrufchlsrh52f3j366pxjob4qkzm6gusbpa",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidii42s6cfk2jzk3w3lrufchlsrh52f3j366pxjob4qkzm6gusbpa",
+    "description": "PoA Domains metadata for car",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "84fa23db67c078a958e0e66ab827749aa36d78e6e1b6e8aba2f7a59460320fd6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/car.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidii42s6cfk2jzk3w3lrufchlsrh52f3j366pxjob4qkzm6gusbpa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidii42s6cfk2jzk3w3lrufchlsrh52f3j366pxjob4qkzm6gusbpa",
+      "document": {
+        "description": "PoA Domains metadata for car",
+        "name": "car",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "car",
+  "owner": "poa17RF14kzyn15hmwBZokQ9CchmRDPb2qk1Mnpdhu7U9tH7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

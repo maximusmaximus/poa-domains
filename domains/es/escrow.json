@@ -1,0 +1,62 @@
+{
+  "activeCid": "bafkreigybxd7fvyuucyfmrjia5t5hodjcamfvhe35xci7t2n3jw64hnpfq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigybxd7fvyuucyfmrjia5t5hodjcamfvhe35xci7t2n3jw64hnpfq",
+    "description": "Official PoA Domains Escrow wallet. Holds buyer deposits, active POA auction bids, and checkout payouts for PoA Domains.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": "poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "9e61c3fee625fe303e4780ac1b43136cf7dfa29c2603006f8e3df34d567d46d3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/es/escrow.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigybxd7fvyuucyfmrjia5t5hodjcamfvhe35xci7t2n3jw64hnpfq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigybxd7fvyuucyfmrjia5t5hodjcamfvhe35xci7t2n3jw64hnpfq",
+      "document": {
+        "btc": null,
+        "description": "Official PoA Domains Escrow wallet. Holds buyer deposits, active POA auction bids, and checkout payouts for PoA Domains.",
+        "eth": null,
+        "image": null,
+        "name": "escrow",
+        "poa": "poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 1
+    }
+  ],
+  "name": "escrow",
+  "owner": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

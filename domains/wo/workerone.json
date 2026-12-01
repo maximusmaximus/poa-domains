@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiefff3mtko3z5ig5grv6muz4ugjvcse6iu7qbjc5uk65qznzlcmim",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiefff3mtko3z5ig5grv6muz4ugjvcse6iu7qbjc5uk65qznzlcmim",
+    "description": "PoA Domains metadata for workerone",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7dc1862e08b76ee4659f31b52d8c6395941b79bdfd6fc6bbc2feb342d31922ae",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wo/workerone.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiefff3mtko3z5ig5grv6muz4ugjvcse6iu7qbjc5uk65qznzlcmim",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiefff3mtko3z5ig5grv6muz4ugjvcse6iu7qbjc5uk65qznzlcmim",
+      "document": {
+        "description": "PoA Domains metadata for workerone",
+        "name": "workerone",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "workerone",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif2vqszj4cruc3frcand4zhkshvbsiuu33pfe3d5dvs2zzv4wm52i",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif2vqszj4cruc3frcand4zhkshvbsiuu33pfe3d5dvs2zzv4wm52i",
+    "description": "PoA Domains metadata for alpha.moon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "40364b18f921d87b395baaf48b0f8fdb469f9a687a00440e873f93d1c4a3642a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/alpha.moon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreif2vqszj4cruc3frcand4zhkshvbsiuu33pfe3d5dvs2zzv4wm52i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif2vqszj4cruc3frcand4zhkshvbsiuu33pfe3d5dvs2zzv4wm52i",
+      "document": {
+        "description": "PoA Domains metadata for alpha.moon",
+        "name": "alpha.moon",
+        "rightsHash": "2614da92ca4aaf8904d3ea142470a6efb817048c9dd0d2c08d7281e1733ae277",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "alpha.moon",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": "moon",
+  "parentId": "c09f093aafbc0f3b2edee5551c5bcaeb6dd89b887d258597f350854aec1a576b",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "2614da92ca4aaf8904d3ea142470a6efb817048c9dd0d2c08d7281e1733ae277",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

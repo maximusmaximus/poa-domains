@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiazmyidatk47hplcu77sztqygtn4zjw6b3st2gu63xecv2lmcqtsm",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiazmyidatk47hplcu77sztqygtn4zjw6b3st2gu63xecv2lmcqtsm",
+    "description": "PoA Domains metadata for mail.libra",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a0486f65c6821d885089f0a6029a24edf4d6e3139ed9dc2898eacf567d891527",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/li/mail.libra.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiazmyidatk47hplcu77sztqygtn4zjw6b3st2gu63xecv2lmcqtsm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiazmyidatk47hplcu77sztqygtn4zjw6b3st2gu63xecv2lmcqtsm",
+      "document": {
+        "description": "PoA Domains metadata for mail.libra",
+        "name": "mail.libra",
+        "rightsHash": "410b1291e19e3a750464e67abf5dd3972a1fe5a4eb31fd2be7287485d61a2828",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mail.libra",
+  "owner": "poa1vG3gDfogxQC7vZ8UPz2hVJk7a7WAkStxb54GYiwBM2B",
+  "ownerVersion": 1,
+  "parent": "libra",
+  "parentId": "4309473bcf8e65982ea29a7173e56680c5a96558c1e19e9c3ce6c3d4e1651da3",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "410b1291e19e3a750464e67abf5dd3972a1fe5a4eb31fd2be7287485d61a2828",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

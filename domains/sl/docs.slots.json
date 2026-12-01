@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih4oi2russ4ckmdlnwdlytn5n3sd7yfwlpobb5wwbww7sn4zjqtna",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih4oi2russ4ckmdlnwdlytn5n3sd7yfwlpobb5wwbww7sn4zjqtna",
+    "description": "PoA Domains metadata for docs.slots",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "675ff83bbb49ebb92b3e980f8e0acc2650cd7efd2cbdc57513f9aa67a95afc4d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sl/docs.slots.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreih4oi2russ4ckmdlnwdlytn5n3sd7yfwlpobb5wwbww7sn4zjqtna",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih4oi2russ4ckmdlnwdlytn5n3sd7yfwlpobb5wwbww7sn4zjqtna",
+      "document": {
+        "description": "PoA Domains metadata for docs.slots",
+        "name": "docs.slots",
+        "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "docs.slots",
+  "owner": "poa1X5WQYczmdf5VAUTHD3MF4P97Zvm6xA1jxR7mgXRFCKw",
+  "ownerVersion": 1,
+  "parent": "slots",
+  "parentId": "56ae55992f2c1b7bd077b675a1469cf250a03b2a2ab7261fbaf0a6cab8f5cef0",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "8527fe0fd461bb81985edd3de336fa47d9b97eec0786d968d68b63a2a6318168",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

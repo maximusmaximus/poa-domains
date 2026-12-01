@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieieuiuue5otftt4zslppjhbizruvmvc7syuk3ux4qoqbzhlucuvi",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieieuiuue5otftt4zslppjhbizruvmvc7syuk3ux4qoqbzhlucuvi",
+    "description": "PoA Domains metadata for dick",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "175d74d46198995d0407603f412ad7e3deb63ead97893fc3d86ecdd4e35c019d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/di/dick.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieieuiuue5otftt4zslppjhbizruvmvc7syuk3ux4qoqbzhlucuvi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieieuiuue5otftt4zslppjhbizruvmvc7syuk3ux4qoqbzhlucuvi",
+      "document": {
+        "description": "PoA Domains metadata for dick",
+        "name": "dick",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dick",
+  "owner": "poa1Gv9vrA6J69prC8sxYjMgs1oRDdsnQdHhdkXMGUobQBmz",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

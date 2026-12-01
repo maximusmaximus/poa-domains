@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiam6v67qn7m2kdthxpyyokuat6y6yqgp23ixrdkmu4cph5q4a7cdu",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiam6v67qn7m2kdthxpyyokuat6y6yqgp23ixrdkmu4cph5q4a7cdu",
+    "description": "PoA Domains metadata for sybau",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "43b3c27b13ea64bf207463606a6f8dc136def0a4e2b8a0c2bd9ece71f7cc8a8d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sy/sybau.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiam6v67qn7m2kdthxpyyokuat6y6yqgp23ixrdkmu4cph5q4a7cdu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiam6v67qn7m2kdthxpyyokuat6y6yqgp23ixrdkmu4cph5q4a7cdu",
+      "document": {
+        "description": "PoA Domains metadata for sybau",
+        "name": "sybau",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sybau",
+  "owner": "poa1D2XzgqVgHRAYyv68WpLDzFHcTwDPqmRxqybSXeUnTagr",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

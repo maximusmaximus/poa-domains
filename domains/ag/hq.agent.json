@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihmqjj72ctg5d52npwkzu4pca3elpa6akx42f3ayfwawkm5o4j56m",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihmqjj72ctg5d52npwkzu4pca3elpa6akx42f3ayfwawkm5o4j56m",
+    "description": "PoA Domains metadata for hq.agent",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c725ee650aaa532e8a0d6266f3723881d6c47972d6780c23023172f5bd8a3495",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ag/hq.agent.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihmqjj72ctg5d52npwkzu4pca3elpa6akx42f3ayfwawkm5o4j56m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihmqjj72ctg5d52npwkzu4pca3elpa6akx42f3ayfwawkm5o4j56m",
+      "document": {
+        "description": "PoA Domains metadata for hq.agent",
+        "name": "hq.agent",
+        "rightsHash": "0d398e2f65b64ee648a28f36a5ab736c89b38c1a60caf5bcd0d4239fecb7333a",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hq.agent",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": "agent",
+  "parentId": "64fd5f1bacf165fbea8bb92e86bd4d82492f279053e1705d3091d4f0e6d55013",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "0d398e2f65b64ee648a28f36a5ab736c89b38c1a60caf5bcd0d4239fecb7333a",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

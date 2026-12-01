@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibbacfm6k4lxluftosj7c3o3cndjqa2mqfkd7biz7pe2m7c5xguwm",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibbacfm6k4lxluftosj7c3o3cndjqa2mqfkd7biz7pe2m7c5xguwm",
+    "description": "PoA Domains metadata for nodestack",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ac3e5d27b74a382f951c0dfadd6f7b03c5dbc439fd2f55fc42ecd9e3e1905ad4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/no/nodestack.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibbacfm6k4lxluftosj7c3o3cndjqa2mqfkd7biz7pe2m7c5xguwm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibbacfm6k4lxluftosj7c3o3cndjqa2mqfkd7biz7pe2m7c5xguwm",
+      "document": {
+        "description": "PoA Domains metadata for nodestack",
+        "name": "nodestack",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nodestack",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

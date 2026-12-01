@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidsnhvsstlmqz5qowofzyoex22hagtrmiu7dyvzfebnvkxt3rebme",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidsnhvsstlmqz5qowofzyoex22hagtrmiu7dyvzfebnvkxt3rebme",
+    "description": "PoA Domains metadata for oakwood",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dcc68a7a6a25e1843cd1c1f076a682722e5f4073d88c346d2ac9d8c718cef8ce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/oa/oakwood.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidsnhvsstlmqz5qowofzyoex22hagtrmiu7dyvzfebnvkxt3rebme",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidsnhvsstlmqz5qowofzyoex22hagtrmiu7dyvzfebnvkxt3rebme",
+      "document": {
+        "description": "PoA Domains metadata for oakwood",
+        "name": "oakwood",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "oakwood",
+  "owner": "poa1C4hsezBSkSrsoLGPyAWgFrWyTL92FVz5bW4V85z1UNQ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

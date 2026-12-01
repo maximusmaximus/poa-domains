@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibg7etde6rbhsh54txsicab5avyfd3g5mucqvvttvdqow535tugim",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibg7etde6rbhsh54txsicab5avyfd3g5mucqvvttvdqow535tugim",
+    "description": "PoA Domains metadata for house",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "70689d1fd4aea2e20777f5e8757244f04085d2f1a0bed8c6ae032b6efba5fb77",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ho/house.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibg7etde6rbhsh54txsicab5avyfd3g5mucqvvttvdqow535tugim",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibg7etde6rbhsh54txsicab5avyfd3g5mucqvvttvdqow535tugim",
+      "document": {
+        "description": "PoA Domains metadata for house",
+        "name": "house",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "house",
+  "owner": "poa17RF14kzyn15hmwBZokQ9CchmRDPb2qk1Mnpdhu7U9tH7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

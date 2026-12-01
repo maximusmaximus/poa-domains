@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": null,
+  "deedId": "69d465fb9d1a904078e6612f8709a8d19e54614578c421ea9d2d5d3e2229bb58",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/vip.dao.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibipxla4tkcv2pwvfqoxelhmkoccxcdtxwna4zjo3tasdbcc3yfeq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibipxla4tkcv2pwvfqoxelhmkoccxcdtxwna4zjo3tasdbcc3yfeq",
+      "document": {
+        "description": "PoA Domains metadata for vip.dao",
+        "name": "vip.dao",
+        "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "vip.dao",
+  "owner": "poa1AAW24qNLkVyhmkFHvE4DJAmjAQ8wyrVMwv2BtmoDj7iH",
+  "ownerVersion": 2,
+  "parent": "dao",
+  "parentId": "ae19b9e2e778a9042dcbfd7939e033f2a2a473f2b8d2a6cc7ec944e79b4e8502",
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 2
+}

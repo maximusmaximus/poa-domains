@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifsouhggbazc6gxiujoy7cuwdlahpjg7zh27ydyk4fie36vxohkge",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifsouhggbazc6gxiujoy7cuwdlahpjg7zh27ydyk4fie36vxohkge",
+    "description": "PoA Domains metadata for pro.moon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f01a74b5832bf46c92b3fd161b7d821b53d5b1891347797eac3f00476541b1c7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/pro.moon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreifsouhggbazc6gxiujoy7cuwdlahpjg7zh27ydyk4fie36vxohkge",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifsouhggbazc6gxiujoy7cuwdlahpjg7zh27ydyk4fie36vxohkge",
+      "document": {
+        "description": "PoA Domains metadata for pro.moon",
+        "name": "pro.moon",
+        "rightsHash": "2614da92ca4aaf8904d3ea142470a6efb817048c9dd0d2c08d7281e1733ae277",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pro.moon",
+  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
+  "ownerVersion": 1,
+  "parent": "moon",
+  "parentId": "c09f093aafbc0f3b2edee5551c5bcaeb6dd89b887d258597f350854aec1a576b",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "2614da92ca4aaf8904d3ea142470a6efb817048c9dd0d2c08d7281e1733ae277",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

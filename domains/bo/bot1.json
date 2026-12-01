@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic5wm2cozsdgxpc5fk5nwzjpyypfm6h22vx4xiiyeuch4mx2whj5u",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic5wm2cozsdgxpc5fk5nwzjpyypfm6h22vx4xiiyeuch4mx2whj5u",
+    "description": "PoA Domains metadata for bot1",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "57029072a4853da6f9180e013c5576a1bc927303755a5fa23e1f154cbfd76e2f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bo/bot1.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic5wm2cozsdgxpc5fk5nwzjpyypfm6h22vx4xiiyeuch4mx2whj5u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic5wm2cozsdgxpc5fk5nwzjpyypfm6h22vx4xiiyeuch4mx2whj5u",
+      "document": {
+        "description": "PoA Domains metadata for bot1",
+        "name": "bot1",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bot1",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

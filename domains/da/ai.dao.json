@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia6me3batoyxadbhvagytkcc47eedzbubzqhyrtevm362ny6niyei",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia6me3batoyxadbhvagytkcc47eedzbubzqhyrtevm362ny6niyei",
+    "description": "PoA Domains metadata for ai.dao",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1282ecaae4d0dac691c64a828546f890c66b37472033e581de9e1e3235ea719d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/ai.dao.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreia6me3batoyxadbhvagytkcc47eedzbubzqhyrtevm362ny6niyei",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia6me3batoyxadbhvagytkcc47eedzbubzqhyrtevm362ny6niyei",
+      "document": {
+        "description": "PoA Domains metadata for ai.dao",
+        "name": "ai.dao",
+        "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ai.dao",
+  "owner": "poa1DrFeBdUs9HGojNihccLUYBvpLmSGx3ySjLyiCfRbzQqA",
+  "ownerVersion": 1,
+  "parent": "dao",
+  "parentId": "ae19b9e2e778a9042dcbfd7939e033f2a2a473f2b8d2a6cc7ec944e79b4e8502",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

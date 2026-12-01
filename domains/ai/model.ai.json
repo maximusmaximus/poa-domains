@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigjtg5rdmyam5z7wyna3le3xxjnifu3zp7edbse7p5msj5tq6v7zq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigjtg5rdmyam5z7wyna3le3xxjnifu3zp7edbse7p5msj5tq6v7zq",
+    "description": "PoA Domains metadata for model.ai",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "879c95ccbf9f37d52d4443a26e800e2042d578cc6b262641b0a04a826cb497ae",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ai/model.ai.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigjtg5rdmyam5z7wyna3le3xxjnifu3zp7edbse7p5msj5tq6v7zq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigjtg5rdmyam5z7wyna3le3xxjnifu3zp7edbse7p5msj5tq6v7zq",
+      "document": {
+        "description": "PoA Domains metadata for model.ai",
+        "name": "model.ai",
+        "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "model.ai",
+  "owner": "poa1AE4vpyNh7yu1hmzStd8qAeAwLkvCVqxTjakgRcgRh25d",
+  "ownerVersion": 1,
+  "parent": "ai",
+  "parentId": "6bf01240a8e70687f8ef92faedc27ae3ee81ea06a722954096c0a7f820f21c1e",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

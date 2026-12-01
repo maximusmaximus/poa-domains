@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic63fkpphr7ffxx2mmmtu6nhrt4whu6yvx7jfmqsqlbjrg5h4sdly",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic63fkpphr7ffxx2mmmtu6nhrt4whu6yvx7jfmqsqlbjrg5h4sdly",
+    "description": "PoA Domains metadata for racing",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "af089b13a874f06d14e2b0fc87badb368b756dcebb2fae9d8d2f07ef4bd33457",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/racing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic63fkpphr7ffxx2mmmtu6nhrt4whu6yvx7jfmqsqlbjrg5h4sdly",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic63fkpphr7ffxx2mmmtu6nhrt4whu6yvx7jfmqsqlbjrg5h4sdly",
+      "document": {
+        "description": "PoA Domains metadata for racing",
+        "name": "racing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "racing",
+  "owner": "poa1C4hsezBSkSrsoLGPyAWgFrWyTL92FVz5bW4V85z1UNQ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifh4qsh5cxnbcawdc3mbnanot5347pr44m5ephtrifcxqet3b4kqy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifh4qsh5cxnbcawdc3mbnanot5347pr44m5ephtrifcxqet3b4kqy",
+    "description": "PoA Domains metadata for ginger",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f4865a7b208b0f4d39297799e698a2ae0b36d99b88601240f1d298fef4544923",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gi/ginger.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifh4qsh5cxnbcawdc3mbnanot5347pr44m5ephtrifcxqet3b4kqy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifh4qsh5cxnbcawdc3mbnanot5347pr44m5ephtrifcxqet3b4kqy",
+      "document": {
+        "description": "PoA Domains metadata for ginger",
+        "name": "ginger",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ginger",
+  "owner": "poa13TjSp8CEks7kv6X8xTDu3BzSqdtyV4GkXsbgJ3JdANgs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

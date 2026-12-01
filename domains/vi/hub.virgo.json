@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia75lozj7ilk7qtpnzz5w2jig7knipabfte3lybq6b27ja4ufdblq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia75lozj7ilk7qtpnzz5w2jig7knipabfte3lybq6b27ja4ufdblq",
+    "description": "PoA Domains metadata for hub.virgo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "533019fdfd1827173639e22ea30fde850e0e8ca498aa16e0c124abb16cf33e28",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vi/hub.virgo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreia75lozj7ilk7qtpnzz5w2jig7knipabfte3lybq6b27ja4ufdblq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia75lozj7ilk7qtpnzz5w2jig7knipabfte3lybq6b27ja4ufdblq",
+      "document": {
+        "description": "PoA Domains metadata for hub.virgo",
+        "name": "hub.virgo",
+        "rightsHash": "9f0cb2f402cedfd227e4aa87e0db747894a11a9c1295b34ad18af6a3bb191886",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hub.virgo",
+  "owner": "poa14xKpH7LzbS7iUqvACrPt2qni1QV5ciy4SbwHvgffHN1u",
+  "ownerVersion": 1,
+  "parent": "virgo",
+  "parentId": "c0c5d2aa1312e5b376c788040f4712c8bd8ee4412eff73a7c5bed562715be43c",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9f0cb2f402cedfd227e4aa87e0db747894a11a9c1295b34ad18af6a3bb191886",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

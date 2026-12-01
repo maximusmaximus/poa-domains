@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieiiq2awfgpjxz63cn35mjuns5ivytairny4a5q6zexfnlxmb4eky",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieiiq2awfgpjxz63cn35mjuns5ivytairny4a5q6zexfnlxmb4eky",
+    "description": "PoA Domains metadata for ok",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0511f60cb3e764796e48aa8d73ae1628212c4aae7d63229888c24ee21e9d79dd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ok/ok.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieiiq2awfgpjxz63cn35mjuns5ivytairny4a5q6zexfnlxmb4eky",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieiiq2awfgpjxz63cn35mjuns5ivytairny4a5q6zexfnlxmb4eky",
+      "document": {
+        "description": "PoA Domains metadata for ok",
+        "name": "ok",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ok",
+  "owner": "poa1C4hsezBSkSrsoLGPyAWgFrWyTL92FVz5bW4V85z1UNQ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

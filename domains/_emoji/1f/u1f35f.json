@@ -1,0 +1,73 @@
+{
+  "activeCid": "bafkreieslpac3pr3bgirb2by5bkbdymtfj7gwpgdrlgb37ctlyuduwvlve",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieslpac3pr3bgirb2by5bkbdymtfj7gwpgdrlgb37ctlyuduwvlve",
+    "description": "I'm Mcfuckin' Hilarious!",
+    "eth": null,
+    "extra": null,
+    "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/fries-bloodshot-poa.png",
+    "poa": "poa18A9XYsyAhnmQHZnrq6xcc1XgdikAz9jMeBBUnXsFEcfG",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "1eada48f80a21d0e07bec42f3a6099fdedb98f8335ae8990c93e2f25ae538afb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/_emoji/1f/u1f35f.json",
+  "generation": 1,
+  "isPrimary": true,
+  "kind": "root",
+  "latestCid": "bafkreieslpac3pr3bgirb2by5bkbdymtfj7gwpgdrlgb37ctlyuduwvlve",
+  "lock": null,
+  "metadataCount": 2,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifxhnoc3aghgbeepmca2qaxzbgef7qxjv4j5ewurwcn2zfh2u534e",
+      "document": {
+        "description": "PoA Domains metadata for 🍟",
+        "name": "🍟",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreieslpac3pr3bgirb2by5bkbdymtfj7gwpgdrlgb37ctlyuduwvlve",
+      "document": {
+        "btc": null,
+        "description": "I'm Mcfuckin' Hilarious!",
+        "eth": null,
+        "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/fries-bloodshot-poa.png",
+        "name": "🍟",
+        "poa": "poa18A9XYsyAhnmQHZnrq6xcc1XgdikAz9jMeBBUnXsFEcfG",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    }
+  ],
+  "name": "🍟",
+  "owner": "poa18A9XYsyAhnmQHZnrq6xcc1XgdikAz9jMeBBUnXsFEcfG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 2
+}

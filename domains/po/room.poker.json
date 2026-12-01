@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiccbyaawtmuog2bqz6nudxo6bx6kth2nsb4k6jsusdvecaiidnobq",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiccbyaawtmuog2bqz6nudxo6bx6kth2nsb4k6jsusdvecaiidnobq",
+    "description": "PoA Domains metadata for room.poker",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "20d60fc18f704244dc0194714f595d57b9f69fa8716589b02d34bb30458473c3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/po/room.poker.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiccbyaawtmuog2bqz6nudxo6bx6kth2nsb4k6jsusdvecaiidnobq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiccbyaawtmuog2bqz6nudxo6bx6kth2nsb4k6jsusdvecaiidnobq",
+      "document": {
+        "description": "PoA Domains metadata for room.poker",
+        "name": "room.poker",
+        "rightsHash": "52a28e8689a665d8fe260a5030ebd374a796207d3e948cca8db341a07dc4fce5",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "room.poker",
+  "owner": "poa1CzF1aW83sXX35AD62bN6Kfjf4p1sHfLPSvPDY4SeXWcx",
+  "ownerVersion": 1,
+  "parent": "poker",
+  "parentId": "74252272ce9e9b1e8a56889858808e7f94b040c6e057697449c3bac9d4e094bd",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "52a28e8689a665d8fe260a5030ebd374a796207d3e948cca8db341a07dc4fce5",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

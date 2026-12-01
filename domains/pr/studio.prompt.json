@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihppfxdvjco5g5ve6nmvkumk4orwa6lvqgoe4t4uyy2676mvwgdgy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihppfxdvjco5g5ve6nmvkumk4orwa6lvqgoe4t4uyy2676mvwgdgy",
+    "description": "PoA Domains metadata for studio.prompt",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "657d45c789bbe18798be95831269517b2a696020d11eb6a32019eb4f370c46a0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/studio.prompt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihppfxdvjco5g5ve6nmvkumk4orwa6lvqgoe4t4uyy2676mvwgdgy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihppfxdvjco5g5ve6nmvkumk4orwa6lvqgoe4t4uyy2676mvwgdgy",
+      "document": {
+        "description": "PoA Domains metadata for studio.prompt",
+        "name": "studio.prompt",
+        "rightsHash": "7ee4fc25b8b2b7837dbf769caec015fdc734d033fce922f0f98dc443fc1a02f1",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "studio.prompt",
+  "owner": "poa17w5GU5goqfJHFLi215CuNQU36fJR1pH5vSFgbEC1a3po",
+  "ownerVersion": 1,
+  "parent": "prompt",
+  "parentId": "a1d2728729697148742f6f3bdacf34bf40fde7213a65a37851bbeadccbb5ce91",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "7ee4fc25b8b2b7837dbf769caec015fdc734d033fce922f0f98dc443fc1a02f1",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

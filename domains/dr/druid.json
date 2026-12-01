@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiet2up3utsbcvyo47xdxdnr3uhq7k3bcphurxah4k7evb5dlvkms4",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiet2up3utsbcvyo47xdxdnr3uhq7k3bcphurxah4k7evb5dlvkms4",
+    "description": "PoA Domains metadata for druid",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "08f5b54d137ba6ed62f5ee0f3ea9ebfa51adf7857971d11f041ec2a5816c5f9a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/dr/druid.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiet2up3utsbcvyo47xdxdnr3uhq7k3bcphurxah4k7evb5dlvkms4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiet2up3utsbcvyo47xdxdnr3uhq7k3bcphurxah4k7evb5dlvkms4",
+      "document": {
+        "description": "PoA Domains metadata for druid",
+        "name": "druid",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "druid",
+  "owner": "poa13FT7tC3qP2TKnWk4MFzBu4PKwBRtiGFgXS6FpEHjXozr",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

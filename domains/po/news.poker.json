@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigzyn4uyzngsowu5lxn2mrrhitkokkzfvrkz4jq23wkw6ulk2zd5m",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigzyn4uyzngsowu5lxn2mrrhitkokkzfvrkz4jq23wkw6ulk2zd5m",
+    "description": "PoA Domains metadata for news.poker",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "eaa892115a5efc12670ea4787c75b3a2b55b404e0cebe9702259e90dd5056713",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/po/news.poker.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigzyn4uyzngsowu5lxn2mrrhitkokkzfvrkz4jq23wkw6ulk2zd5m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigzyn4uyzngsowu5lxn2mrrhitkokkzfvrkz4jq23wkw6ulk2zd5m",
+      "document": {
+        "description": "PoA Domains metadata for news.poker",
+        "name": "news.poker",
+        "rightsHash": "52a28e8689a665d8fe260a5030ebd374a796207d3e948cca8db341a07dc4fce5",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "news.poker",
+  "owner": "poa1X5WQYczmdf5VAUTHD3MF4P97Zvm6xA1jxR7mgXRFCKw",
+  "ownerVersion": 1,
+  "parent": "poker",
+  "parentId": "74252272ce9e9b1e8a56889858808e7f94b040c6e057697449c3bac9d4e094bd",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "52a28e8689a665d8fe260a5030ebd374a796207d3e948cca8db341a07dc4fce5",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

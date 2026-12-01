@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidgd7nz5kkirxhrnjkdqbu3zgf5cyjyr6cgqnvpxlp7kw5p7cswdu",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidgd7nz5kkirxhrnjkdqbu3zgf5cyjyr6cgqnvpxlp7kw5p7cswdu",
+    "description": "PoA Domains metadata for sparrow",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2dab7461f1eb71b3f8c015c090b4a34be5660d96b6a5b3979b8417357413820f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/sparrow.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidgd7nz5kkirxhrnjkdqbu3zgf5cyjyr6cgqnvpxlp7kw5p7cswdu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidgd7nz5kkirxhrnjkdqbu3zgf5cyjyr6cgqnvpxlp7kw5p7cswdu",
+      "document": {
+        "description": "PoA Domains metadata for sparrow",
+        "name": "sparrow",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sparrow",
+  "owner": "poa13TjSp8CEks7kv6X8xTDu3BzSqdtyV4GkXsbgJ3JdANgs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

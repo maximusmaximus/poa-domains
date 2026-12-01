@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie7i3dhsvvwozysx7q543ugtvjhqhukud5gz57mmmmmmzwd2chuma",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie7i3dhsvvwozysx7q543ugtvjhqhukud5gz57mmmmmmzwd2chuma",
+    "description": "PoA Domains metadata for proofstack",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b53cd9061658d8bdf7219f301d6efec90aa25b3818fb6e5c407610757c3092d7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/proofstack.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie7i3dhsvvwozysx7q543ugtvjhqhukud5gz57mmmmmmzwd2chuma",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie7i3dhsvvwozysx7q543ugtvjhqhukud5gz57mmmmmmzwd2chuma",
+      "document": {
+        "description": "PoA Domains metadata for proofstack",
+        "name": "proofstack",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "proofstack",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia2bkvmf2l6pu2tzajd6s2hutct4l4hzren7ufe5jvpph4bmxjzqi",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia2bkvmf2l6pu2tzajd6s2hutct4l4hzren7ufe5jvpph4bmxjzqi",
+    "description": "PoA Domains metadata for rekt",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6f60a254c9bf0fa27c58c03fa874521815b26a5b178b8d0d8364a8adaecf3a12",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/rekt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia2bkvmf2l6pu2tzajd6s2hutct4l4hzren7ufe5jvpph4bmxjzqi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia2bkvmf2l6pu2tzajd6s2hutct4l4hzren7ufe5jvpph4bmxjzqi",
+      "document": {
+        "description": "PoA Domains metadata for rekt",
+        "name": "rekt",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rekt",
+  "owner": "poa1D2XzgqVgHRAYyv68WpLDzFHcTwDPqmRxqybSXeUnTagr",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

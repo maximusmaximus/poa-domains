@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibdyuxu7mv5ufhlnv5p5vtmfqeokdpfujekrdm2jpjo2quqvw7miu",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibdyuxu7mv5ufhlnv5p5vtmfqeokdpfujekrdm2jpjo2quqvw7miu",
+    "description": "PoA Domains metadata for play.soda",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6aa0e2f65bd99938c3204effe513214c6e80f2f31151a053f5d3a4406bce61f1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/play.soda.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibdyuxu7mv5ufhlnv5p5vtmfqeokdpfujekrdm2jpjo2quqvw7miu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibdyuxu7mv5ufhlnv5p5vtmfqeokdpfujekrdm2jpjo2quqvw7miu",
+      "document": {
+        "description": "PoA Domains metadata for play.soda",
+        "name": "play.soda",
+        "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "play.soda",
+  "owner": "poa1AWki71UbBrf36Jg2ArzTrvzvXpBK6igoBBNx3FQeCJB2",
+  "ownerVersion": 1,
+  "parent": "soda",
+  "parentId": "2cc6e92e51f69467fd9c030581f1f5ab92e3730c7514814066746af70f7a789a",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "db7f531178ce72e8df9c3cebb9ed7350f0fb5fb08477eaed91a55cab33965adc",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

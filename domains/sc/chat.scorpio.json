@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicmdpmfaziwepfuw5uriqdbemvjsxnogylvfr7tp3nxlb2o3dzlmy",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicmdpmfaziwepfuw5uriqdbemvjsxnogylvfr7tp3nxlb2o3dzlmy",
+    "description": "PoA Domains metadata for chat.scorpio",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a3051c99f0bf5d355e7bac9074cb2463d5d8cc0e43bc0887106bddbce53d784a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sc/chat.scorpio.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreicmdpmfaziwepfuw5uriqdbemvjsxnogylvfr7tp3nxlb2o3dzlmy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicmdpmfaziwepfuw5uriqdbemvjsxnogylvfr7tp3nxlb2o3dzlmy",
+      "document": {
+        "description": "PoA Domains metadata for chat.scorpio",
+        "name": "chat.scorpio",
+        "rightsHash": "9f63b21496a63a0e659133dd2da48066477e938992236d7e87252117da77dac2",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "chat.scorpio",
+  "owner": "poa14xKpH7LzbS7iUqvACrPt2qni1QV5ciy4SbwHvgffHN1u",
+  "ownerVersion": 1,
+  "parent": "scorpio",
+  "parentId": "38e3d84342f5e5d9c79a4c7e489fa6cf69329a3753edb4b4fc2913983ae5a534",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9f63b21496a63a0e659133dd2da48066477e938992236d7e87252117da77dac2",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

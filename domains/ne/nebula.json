@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidoyeo2vr2o64qwt7bcgxzerpxdeaqdyh7b7y7fj36th5gf4rakke",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidoyeo2vr2o64qwt7bcgxzerpxdeaqdyh7b7y7fj36th5gf4rakke",
+    "description": "PoA Domains metadata for nebula",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "82fc2559b9b78f25398c1200e682ec5fb5ffdd048554d8a9d6be67f76ac2e1a8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ne/nebula.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidoyeo2vr2o64qwt7bcgxzerpxdeaqdyh7b7y7fj36th5gf4rakke",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidoyeo2vr2o64qwt7bcgxzerpxdeaqdyh7b7y7fj36th5gf4rakke",
+      "document": {
+        "description": "PoA Domains metadata for nebula",
+        "name": "nebula",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nebula",
+  "owner": "poa13FT7tC3qP2TKnWk4MFzBu4PKwBRtiGFgXS6FpEHjXozr",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidkochv5l4f7r7jlkkw4sfrhmlwiw6y2bgdizhejomcirugjgptiu",
+  "capturedAt": "2026-12-01T00:08:05.748Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidkochv5l4f7r7jlkkw4sfrhmlwiw6y2bgdizhejomcirugjgptiu",
+    "description": "PoA Domains metadata for green",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b79c1a15482050cb5221e8f69e92d699c94e93c19824e5b6fff054bc4c4bbcf2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/green.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidkochv5l4f7r7jlkkw4sfrhmlwiw6y2bgdizhejomcirugjgptiu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidkochv5l4f7r7jlkkw4sfrhmlwiw6y2bgdizhejomcirugjgptiu",
+      "document": {
+        "description": "PoA Domains metadata for green",
+        "name": "green",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "green",
+  "owner": "poa17RF14kzyn15hmwBZokQ9CchmRDPb2qk1Mnpdhu7U9tH7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 1929,
+  "stateHash": "7b041b5886d647c266dc69ce32d1448aa01a67127962634aa3e2d7a4344d4fe0",
+  "version": 1
+}
