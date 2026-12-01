@@ -156,10 +156,10 @@ function stubRegistryBackupFiles(): Record<(typeof registryDataFiles)[number], s
 }
 function loadVerifiedRegistryBackupFiles(backupDir: string): Record<(typeof registryDataFiles)[number], string> {
   const dir = resolve(backupDir);
-  need(existsSync(dir) && lstatSync(dir).isDirectory() && !lstatSync(dir).isSymbolicLink(), "REGISTRY_BACKUP_DIR");
+  need(existsSync(dir) && lstatSync(dir).isDirectory() && !lstatSync(dir).isSymbolicLink(), "ARTIFACT_DIRECTORY");
   const readRaw = (name: string) => {
     const full = join(dir, name);
-    need(existsSync(full) && lstatSync(full).isFile() && !lstatSync(full).isSymbolicLink(), "REGISTRY_BACKUP_FILE");
+    need(existsSync(full) && lstatSync(full).isFile() && !lstatSync(full).isSymbolicLink(), "ARTIFACT_LINK");
     return readFileSync(full, "utf8");
   };
   const manifestRaw = readRaw("manifest.json");
@@ -167,21 +167,21 @@ function loadVerifiedRegistryBackupFiles(backupDir: string): Record<(typeof regi
   const csvRaw = readRaw("ownership.csv");
   const holdersRaw = readRaw("holders.json");
   const manifest = JSON.parse(manifestRaw) as { schemaVersion?: string; files?: Record<string, { bytes?: number; sha256?: string }> };
-  need(manifest.schemaVersion === "poa-domains.public-backup-manifest.v1" && !!manifest.files, "REGISTRY_BACKUP_MANIFEST");
+  need(manifest.schemaVersion === "poa-domains.public-backup-manifest.v1" && !!manifest.files, "SCHEMA");
   const ownership = JSON.parse(ownershipRaw) as { schemaVersion?: string; domains?: unknown[] };
   const holders = JSON.parse(holdersRaw) as { schemaVersion?: string; holders?: unknown[] };
-  need(ownership.schemaVersion === "poa-domains.public-ownership.v1" && Array.isArray(ownership.domains), "REGISTRY_BACKUP_OWNERSHIP");
-  need(holders.schemaVersion === "poa-domains.public-holders.v1" && Array.isArray(holders.holders), "REGISTRY_BACKUP_HOLDERS");
+  need(ownership.schemaVersion === "poa-domains.public-ownership.v1" && Array.isArray(ownership.domains), "SCHEMA");
+  need(holders.schemaVersion === "poa-domains.public-holders.v1" && Array.isArray(holders.holders), "SCHEMA");
   const secretRe = /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{30,}\b|\bAKIA[0-9A-Z]{16}\b/;
   for (const [name, raw] of [["manifest.json", manifestRaw], ["ownership.json", ownershipRaw], ["ownership.csv", csvRaw], ["holders.json", holdersRaw]] as const) {
-    need(!secretRe.test(raw), "REGISTRY_BACKUP_SECRET");
+    need(!secretRe.test(raw), "SECRET_FIELD");
     if (name === "manifest.json") continue;
     const expected = manifest.files[name];
     need(
       !!expected &&
         Buffer.byteLength(raw, "utf8") === expected.bytes &&
         createHash("sha256").update(raw).digest("hex") === expected.sha256,
-      "REGISTRY_BACKUP_DIGEST",
+      "PUBLIC_ARTIFACT",
     );
   }
   return {
@@ -191,7 +191,7 @@ function loadVerifiedRegistryBackupFiles(backupDir: string): Record<(typeof regi
     "registry/holders.json": holdersRaw,
   };
 }
-export function buildProductionBundle(directory = resolve("_site"), _unusedObservation?: unknown) {
+export function buildProductionBundle(directory = resolve("_site"), backupDir?: string) {
   const output = resolve(directory);
   need(
     output === resolve("_site") ||
@@ -248,8 +248,8 @@ export function buildProductionBundle(directory = resolve("_site"), _unusedObser
     need(!lstatSync(join("web", "registry")).isSymbolicLink(), "ARTIFACT_LINK");
     copyFileSync(source, file);
   }
-  const backupDir = process.env.POA_REGISTRY_BACKUP_DIR?.trim();
-  const registryData = backupDir ? loadVerifiedRegistryBackupFiles(backupDir) : stubRegistryBackupFiles();
+  const backupPath = typeof backupDir === "string" && backupDir.trim() ? backupDir.trim() : undefined;
+  const registryData = backupPath ? loadVerifiedRegistryBackupFiles(backupPath) : stubRegistryBackupFiles();
   for (const [rel, body] of Object.entries(registryData)) {
     writeFileSync(join(output, rel), body);
   }
@@ -317,5 +317,8 @@ export function buildProductionBundle(directory = resolve("_site"), _unusedObser
 if (
   process.argv[1] &&
   fileURLToPath(import.meta.url) === resolve(process.argv[1])
-)
-  console.log(JSON.stringify(buildProductionBundle(), null, 2));
+) {
+  const flagIdx = process.argv.indexOf("--registry-backup-dir");
+  const cliBackupDir = flagIdx >= 0 ? process.argv[flagIdx + 1] : undefined;
+  console.log(JSON.stringify(buildProductionBundle(resolve("_site"), cliBackupDir), null, 2));
+}

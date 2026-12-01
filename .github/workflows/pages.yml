@@ -62,7 +62,7 @@ jobs:
             mkdir -p "$BACKUP_DIR"
             git archive origin/registry-backups | tar -x -C "$BACKUP_DIR"
             node scripts/public-ownership-backup.mjs verify --dir "$BACKUP_DIR"
-            POA_REGISTRY_BACKUP_DIR="$BACKUP_DIR" node dist/src/pages-build.js
+            node dist/src/pages-build.js --registry-backup-dir "$BACKUP_DIR"
           else
             echo "registry-backups branch not created yet; publishing offline awaiting-first-snapshot stub."
           fi

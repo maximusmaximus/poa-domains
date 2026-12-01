@@ -240,15 +240,13 @@ test("buildPublicOwnershipBackup writes verifiable snapshot, honors profileReset
   // Write, verify, and detect tamper + unindexed extra file
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "poa-public-backup-test-"));
   const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), "poa-production-pages-test-"));
-  const prevEnv = process.env.POA_REGISTRY_BACKUP_DIR;
   try {
     const res = writePublicOwnershipBackup(dir, bundle);
     assert.equal(res.status, "verified");
     assert.equal(res.fileCount, 9);
 
-    // buildProductionBundle embeds and SHA-256-verifies live backup when POA_REGISTRY_BACKUP_DIR is set
-    process.env.POA_REGISTRY_BACKUP_DIR = dir;
-    buildProductionBundle(siteDir);
+    // buildProductionBundle embeds and SHA-256-verifies live backup when backupDir is passed
+    buildProductionBundle(siteDir, dir);
     const bundledOwnership = JSON.parse(fs.readFileSync(path.join(siteDir, "registry/ownership.json"), "utf8"));
     assert.equal(bundledOwnership.sequence, 100);
     assert.equal(bundledOwnership.domains.length, 5);
@@ -262,10 +260,8 @@ test("buildPublicOwnershipBackup writes verifiable snapshot, honors profileReset
     // Tampered ownership.json fails both verifyPublicOwnershipBackup and buildProductionBundle
     fs.appendFileSync(path.join(dir, "ownership.json"), " ");
     assert.throws(() => verifyPublicOwnershipBackup(dir), /BYTE_LENGTH_MISMATCH|SHA256_MISMATCH/);
-    assert.throws(() => buildProductionBundle(siteDir), /REGISTRY_BACKUP_DIGEST/);
+    assert.throws(() => buildProductionBundle(siteDir, dir), /PUBLIC_ARTIFACT/);
   } finally {
-    if (prevEnv === undefined) delete process.env.POA_REGISTRY_BACKUP_DIR;
-    else process.env.POA_REGISTRY_BACKUP_DIR = prevEnv;
     fs.rmSync(dir, { recursive: true, force: true });
     fs.rmSync(siteDir, { recursive: true, force: true });
   }
