@@ -2325,6 +2325,11 @@ test('leading-dot .word search, domain page .word checker with top options & cos
   assert.equal(byId.get('domainOwnerTools').dataset.manageLocked, 'false');
   assert.equal(byId.get('poaSellBtn').disabled, false);
   assert.equal(byId.get('domainActions').querySelectorAll('.manage-domain-gear').length, 1);
+
+  // Escrow list/auction buttons stay disabled on refresh() when manageLocked === "1"
+  const pollSrc = readFileSync('reference-web/ui-poll.js', 'utf8');
+  assert.match(pollSrc, /b\.dataset\.manageLocked=u\?"0":"1";const w=!u\|\|hd;b\.disabled!==w&&\(b\.disabled=w\)/);
+  assert.match(pollSrc, /attributeFilter:\["disabled"\]/);
  } finally {
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
