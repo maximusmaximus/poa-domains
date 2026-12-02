@@ -3123,3 +3123,67 @@ test("PoaHttpNetwork.cut enforces CUT_TOTAL_TIMEOUT_MS between batches while sti
  // First batch of 3 txs was persisted to cache before the timeout cut off batch 2!
  assert.equal(stored.size,3,"already-verified batch must survive cut timeout");
 });
+
+test("PoaHttpNetwork.observe treats dual-404 receipt as unseen even when read-node explorer/tx returns 503 origin busy",async()=>{
+ const W=policy.wallet;
+ const knownBody=signedV2(3,W,"10.000000","poadomains:known-dep",1,CUTOFF_V2-50),knownId=txid(knownBody);
+ const unseenId="d".repeat(64);
+ const makeNet=(mode:"dual-404-receipt"|"receipt-exists-tx-503"|"receipt-503-one-route")=>{
+  const req=(async(input:any)=>{
+   const p=new URL(input).pathname;
+   if(p==="/api/status")return Response.json(statusV2());
+   if(p==="/api/network/facts")return Response.json(factsV2);
+   if(p===`/api/explorer/address/${W}`)return Response.json({address:W,balance:"10.000000",balance_as_of:{checkpoint_height:10},txs:[]});
+   if(p===`/api/explorer/tx/${knownId}`)return Response.json(explorerV2(knownBody));
+   if(p===`/api/receipt/${knownId}`||p===`/chain/${CHAIN}/api/receipt/${knownId}`)return Response.json(receiptV2(knownId));
+   // Unseen tx: read-node v0.2 /api/explorer/tx returns 503 origin busy and /chain/.../explorer/tx is paused (503).
+   if(p===`/api/explorer/tx/${unseenId}`)return Response.json({error:"origin busy"},{status:503});
+   if(p===`/chain/${CHAIN}/api/explorer/tx/${unseenId}`)return Response.json({error:"paused"},{status:503});
+   if(p===`/chain/${CHAIN}/api/receipt/${unseenId}`){
+    if(mode==="receipt-exists-tx-503")return Response.json(receiptV2(unseenId));
+    if(mode==="receipt-503-one-route")return Response.json({error:"busy"},{status:503});
+    return Response.json({error:"unknown txid"},{status:404});
+   }
+   if(p===`/api/receipt/${unseenId}`){
+    if(mode==="receipt-exists-tx-503")return Response.json(receiptV2(unseenId));
+    return Response.json({error:"unknown txid"},{status:404});
+   }
+   return new Response("not found",{status:404});
+  }) as typeof fetch;
+  return new PoaHttpNetwork(()=>false,req,{engine:root,params:root},()=>NOW_V2);
+ };
+ // 1) Dual-404 receipt + 503 explorer/tx => unseen (null), and cut() reconciles cleanly without ESCROW_NODE_HTTP!
+ const netOk=makeNet("dual-404-receipt");
+ assert.equal(await netOk.lookup(unseenId),null,"authoritative dual-404 receipt must return null even if explorer/tx returns 503");
+ const st=await netOk.status();
+ const cut=await netOk.cut(W,[knownId,unseenId],st);
+ assert.deepEqual(cut.covered,[knownId],"cut includes covered tx and skips unseen UNKNOWN tx without throwing ESCROW_NODE_HTTP");
+ // 2) If receipt DOES exist (200) while explorer/tx returns 503 => fail closed (ESCROW_NODE_HTTP)!
+ await assert.rejects(makeNet("receipt-exists-tx-503").lookup(unseenId),/ESCROW_NODE_HTTP/);
+ // 3) If one receipt route fails with 503 while the other 404s => fail closed (ESCROW_NODE_HTTP)!
+ await assert.rejects(makeNet("receipt-503-one-route").lookup(unseenId),/ESCROW_NODE_HTTP/);
+});
+
+test("payout context 100-row snapshot fallback accepts synthetic checkpoint root from /chain/.../api/status and verifies cutoff",async()=>{
+ const W=policy.wallet;
+ const out=signedV2(1,who(3),"2.000000","poadomains:refund-synth",2360,CUTOFF_V2-500),outId=txid(out);
+ const p1="b".repeat(64),p2="c".repeat(64);
+ const row=(b:any)=>({id:txid(b),type:b.type,from_addr:b.from,to_addr:b.to,amount:b.amount,epoch:null,ts:b.ts,atts:5,final:1});
+ const incoming100=Array.from({length:100},(_,i)=>row(signedV2(3,W,"100.000000",`poadomains:syn-${i}`,i+1,CUTOFF_V2-101-i)));
+ const chainStatusNoStateRoot={chain_id:CHAIN,K:5,txs:100,final:100,epochs_closed:151,checkpoint:{height:10,cutoff_ts:CUTOFF_V2}};
+ const build=(snapCutoff:number)=>v2Net({
+  [`/chain/${CHAIN}/api/status`]:chainStatusNoStateRoot,
+  [`/chain/${CHAIN}/api/network-facts`]:{...factsV2,open_epoch:151},
+  [`/api/explorer/address/${W}`]:{address:W,balance:"511716.805648",balance_as_of:{checkpoint_height:10},txs:incoming100},
+  [`/api/explorer/tx/${outId}`]:explorerV2(out),
+  [`/api/receipt/${outId}`]:receiptV2(outId),
+  "/api/snapshot":{params:{chain_id:CHAIN},checkpoint:{height:10,state_root:"a".repeat(64),cutoff:{ts:snapCutoff},state:{nonces:{[W]:2360}}}},
+  "/api/explorer/txs":[{id:p1,final:1,atts:5},{id:p2,final:1,atts:6}],
+  [`/api/receipt/${p1}`]:receiptV2(p1),[`/api/receipt/${p2}`]:receiptV2(p2),
+ });
+ // Synthetic root from /chain/.../api/status + real state_root in snapshot with matching height & cutoff => nextNonce 2361!
+ const ctx=await build(CUTOFF_V2).context(W,outId);
+ assert.equal(ctx.nextNonce,2361);
+ // Snapshot cutoff mismatch must still fail closed with ESCROW_NONCE_CONTEXT!
+ await assert.rejects(build(CUTOFF_V2-1).context(W,outId),/ESCROW_NONCE_CONTEXT/);
+});
