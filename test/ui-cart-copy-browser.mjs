@@ -2998,6 +2998,34 @@ try {
     // Let ticker scroll away from x=0, then land a brand-new action and verify near-real-time auto-poll brings it to front
     await pageTicker.mouse.move(0, 0);
     await pageTicker.waitForFunction(() => document.querySelector("#liveTicker").scrollLeft > 10, { timeout: 5000 });
+    await pageTicker.evaluate(() => {
+      const t = document.getElementById("liveTicker");
+      const rec = { startedAt: 0, endedAt: 0, motionDuring: "", scrollLeftDuring: -1, firstTarget: "", maxScale: 1, sawActive: false, done: false };
+      window.__tickerSpotRec = rec;
+      const sample = () => {
+        if (t.dataset.spotlight !== "active") return;
+        const c = document.querySelector('.ticker-chip.is-new-highlight[data-target-value="brandnewlive"]');
+        if (c && c.offsetWidth > 0) rec.maxScale = Math.max(rec.maxScale, c.getBoundingClientRect().width / c.offsetWidth);
+        requestAnimationFrame(sample);
+      };
+      const mo = new MutationObserver(() => {
+        if (t.dataset.spotlight === "active" && !rec.sawActive) {
+          rec.sawActive = true;
+          rec.startedAt = performance.now();
+          rec.motionDuring = t.dataset.motion || "";
+          rec.scrollLeftDuring = Math.round(t.scrollLeft);
+          rec.firstTarget = document.querySelector("#liveTickerTrack .ticker-chip")?.dataset.targetValue || "";
+          requestAnimationFrame(sample);
+        } else if (rec.sawActive && t.dataset.spotlight !== "active" && !rec.done) {
+          rec.done = true;
+          rec.endedAt = performance.now();
+          rec.motionAfter = t.dataset.motion || "";
+          rec.stillHighlighted = !!document.querySelector(".ticker-chip.is-new-highlight");
+          mo.disconnect();
+        }
+      });
+      mo.observe(t, { attributes: true, attributeFilter: ["data-spotlight", "data-motion"] });
+    });
     const liveDeedId = "ticker-deed-live-116";
     h.payload.state.deeds[liveDeedId] = { id: liveDeedId, name: "brandnewlive", owner: peerOwner, parentId: null, retired: false, version: 1, ownerVersion: 1, rights: { kind: "permanent" }, records: [], metadata: [] };
     h.payload.state.names.brandnewlive = { name: "brandnewlive", key: "brandnewlive", activeId: liveDeedId, auctionId: null };
@@ -3006,7 +3034,24 @@ try {
     h.payload.state.sequence = 1117;
     h.payload.state.time = baseSec + 1200;
     h.payload.observedServerTime = baseSec + 1200;
-    await expect(pageTicker.locator("#liveTickerTrack .ticker-chip").first()).toContainText("brandnewlive", { timeout: 9000 });
+    await pageTicker.waitForFunction(() => Boolean(window.__tickerSpotRec?.done), { timeout: 10000 });
+    await pageTicker.waitForFunction(() => document.getElementById("liveTicker").scrollLeft > 0, { timeout: 3000 });
+    const spotRec = await pageTicker.evaluate(() => ({
+      ...window.__tickerSpotRec,
+      scrollLeftAfter: document.getElementById("liveTicker").scrollLeft,
+      hasHighlightNow: !!document.querySelector(".ticker-chip.is-new-highlight"),
+    }));
+    assert.equal(spotRec.sawActive, true);
+    assert.equal(spotRec.motionDuring, "paused");
+    assert.equal(spotRec.scrollLeftDuring, 0);
+    assert.equal(spotRec.firstTarget, "brandnewlive");
+    assert.ok(spotRec.endedAt - spotRec.startedAt >= 450, `Expected >=450ms spotlight hold, got ${Math.round(spotRec.endedAt - spotRec.startedAt)}ms`);
+    assert.equal(spotRec.motionAfter, "running");
+    assert.equal(spotRec.stillHighlighted, false);
+    assert.equal(spotRec.hasHighlightNow, false);
+    assert.ok(spotRec.maxScale > 1.08 && spotRec.maxScale < 1.16, `Expected ~1.12x zoom on new ticker action, got ${spotRec.maxScale.toFixed(3)}`);
+    assert.ok(spotRec.scrollLeftAfter > 0, "Ticker must resume scrolling after 0.5s spotlight hold");
+    await expect(pageTicker.locator("#liveTickerTrack .ticker-chip").first()).toContainText("brandnewlive");
     await expect(pageTicker.locator("#liveTickerTrack .ticker-chip")).toHaveCount(100);
     assert.ok((await pageTicker.locator("#liveTicker").evaluate((n) => n.scrollLeft)) < 60, "Ticker should jump back near x=0 when a new top action arrives");
     // Left/right gradient fade on populated #liveTicker

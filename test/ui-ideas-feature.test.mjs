@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createIdeaGenerator,ideaPools} from "../reference-web/ideas-generator.js";
-import {MAX_EXPLORE_ACTIONS,MAX_RECENT_ACTIONS,receiptDisplay,recentActions} from "../reference-web/ui-ticker.js";
+import {MAX_EXPLORE_ACTIONS,MAX_RECENT_ACTIONS,findNewTickerAction,receiptDisplay,recentActions} from "../reference-web/ui-ticker.js";
 import {ui} from "../reference-web/ui-state.js";
 import {actionLabel,buttonIcon,decorateEmojiButton} from "../reference-web/ui-copy.js";
 import {managedNames,managementPlan} from "../reference-web/ui-manage.js";
@@ -110,6 +110,16 @@ test('the ticker merges registry seconds and escrow milliseconds newest-first, l
  assert.equal(childRow.verb,'Child purchase');
  assert.equal(childRow.amount,'400 POA');
  assert.match(childRow.label,/400 POA/);
+ // findNewTickerAction detects genuine new live actions (including same-second ties & empty->first) while ignoring initial loads and cancelled-listing shifts
+ const prevSeen=new Set(['a2','a1']);
+ assert.equal(findNewTickerAction([{id:'a2',atMs:10000}],null,0),null);
+ assert.equal(findNewTickerAction([],prevSeen,10000),null);
+ assert.equal(findNewTickerAction([{id:'a2',atMs:10000},{id:'a1',atMs:9000}],prevSeen,10000),null);
+ assert.equal(findNewTickerAction([{id:'a3',atMs:15000},{id:'a2',atMs:10000}],prevSeen,10000)?.id,'a3');
+ assert.equal(findNewTickerAction([{id:'a2',atMs:10450},{id:'a3-tie',atMs:10000}],prevSeen,10450)?.id,'a3-tie');
+ assert.equal(findNewTickerAction([{id:'a2',atMs:10000},{id:'ancient',atMs:1000}],prevSeen,10000),null);
+ assert.equal(findNewTickerAction([{id:'a2',atMs:12000}],prevSeen,10000)?.id,'a2');
+ assert.equal(findNewTickerAction([{id:'first-ever',atMs:5000}],new Set(),0)?.id,'first-ever');
 });
 
 test('v3 keeps headerless masonry, flat closable status and always-visible corner help',()=>{
