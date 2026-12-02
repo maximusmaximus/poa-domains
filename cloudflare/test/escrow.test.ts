@@ -3220,3 +3220,221 @@ test("payout context 100-row snapshot fallback accepts synthetic checkpoint root
  // Snapshot cutoff mismatch must still fail closed with ESCROW_NONCE_CONTEXT!
  await assert.rejects(build(CUTOFF_V2-1).context(W,outId),/ESCROW_NONCE_CONTEXT/);
 });
+
+test("tick() recovers provably-dead pre-cutoff UNKNOWN payout at exact same nonce while staying lookup-only post-cutoff and enforcing guards",async()=>{
+ const f=fixture(),a=await auction(f);await settle(f,a);
+ let cutoff=Math.floor(f.net.now/1000)-60;
+ const origStatus=f.net.status.bind(f.net);
+ const origContext=f.net.context.bind(f.net);
+ f.net.status=async()=>({...(await origStatus()),cutoff});
+ f.net.context=async()=>({...(await origContext()),cutoff});
+
+ // 1) Initial submit times out -> UNKNOWN with body.ts > cutoff.
+ f.net.mode="before-timeout";
+ await f.e.tick();
+ const stuck=Object.values(f.e.state().payments).find(p=>p.status==="UNKNOWN")!;
+ assert.ok(stuck&&stuck.body&&stuck.txid);
+ const oldTxid=stuck.txid,oldBody=stuck.body;
+ assert.ok(oldBody.ts>cutoff);
+ assert.equal(f.net.calls,1);
+
+ // 2) While cutoff has NOT passed body.ts, repeated ticks stay strictly lookup-only (zero retries).
+ for(let i=0;i<3;i++)await f.e.tick();
+ assert.equal(f.net.calls,1,"must never retry while UNKNOWN body.ts >= cutoff");
+ assert.equal(f.e.state().payments[stuck.id]!.txid,oldTxid);
+
+ // 3) Advance checkpoint cutoff strictly past oldBody.ts.
+ cutoff=oldBody.ts+30;
+ f.net.now=(cutoff+10)*1000;
+ f.net.mode="normal";
+
+ // 3a) Nonce gap guard refuses re-sign when chain nextNonce !== oldBody.nonce.
+ f.net.nonce=oldBody.nonce+1;
+ await assert.rejects(f.e.tick(),/ESCROW_NONCE_GAP/);
+ assert.equal(f.e.state().payments[stuck.id]!.txid,oldTxid);
+ f.net.nonce=oldBody.nonce;
+
+ // 3b) Concurrent appearance guard skips re-sign if lookup sees tx on recheck.
+ let lookupCalls=0;
+ const origLookup=f.net.lookup.bind(f.net);
+ f.net.lookup=async(id:string)=>{
+  lookupCalls++;
+  if(id===oldTxid&&lookupCalls===2)return {id,body:oldBody,chain:CHAIN,valid:true,attestations:0,checkpoint:null};
+  return origLookup(id);
+ };
+ await f.e.tick();
+ assert.equal(f.e.state().payments[stuck.id]!.txid,oldTxid,"must not re-sign when recheck sees tx");
+ f.net.lookup=origLookup;
+
+ // 3c) Reconciliation deficit halts before re-signing.
+ const g=fixture(),ga=await auction(g);await settle(g,ga);
+ let gCut=Math.floor(g.net.now/1000)-60;
+ const gOrigSt=g.net.status.bind(g.net),gOrigCtx=g.net.context.bind(g.net);
+ g.net.status=async()=>({...(await gOrigSt()),cutoff:gCut});
+ g.net.context=async()=>({...(await gOrigCtx()),cutoff:gCut});
+ g.net.mode="before-timeout";await g.e.tick();
+ const gStuck=Object.values(g.e.state().payments).find(p=>p.status==="UNKNOWN")!;
+ gCut=gStuck.body!.ts+30;g.net.now=(gCut+10)*1000;g.net.mismatch=-1n;g.net.mode="normal";
+ await assert.rejects(g.e.tick(),/ESCROW_RECONCILIATION_MISMATCH/);
+ assert.equal(g.e.state().halt,"ASSET_LIABILITY_MISMATCH");
+ assert.equal(g.net.submitted.length,0,"deficit halt must prevent re-signing");
+
+ // 4) Happy path: tick() re-signs exact same (to, amount, memo, nonce=1) with fresh ts > cutoff and completes settlement!
+ await f.e.tick();
+ const resigned=f.e.state().payments[stuck.id]!;
+ assert.equal(resigned.status,"UNKNOWN");
+ assert.notEqual(resigned.txid,oldTxid,"new txid reflects fresh ts");
+ assert.equal(resigned.body!.nonce,oldBody.nonce,"must reuse exact same nonce");
+ assert.equal(resigned.body!.to,oldBody.to);
+ assert.equal(resigned.body!.amount,oldBody.amount);
+ assert.equal(resigned.body!.memo,oldBody.memo);
+ assert.ok(resigned.body!.ts>=cutoff+1,"fresh ts strictly post-cutoff");
+ assert.equal(f.e.state().nonce,oldBody.nonce+1,"state.nonce must not advance on same-nonce re-sign");
+
+ // Drain remaining fee payout and commit title transfer.
+ for(let i=0;i<5;i++)await f.e.tick();
+ assert.equal(f.owner(),who(3));
+ assert.equal(f.count(),1);
+ assert.deepEqual(f.net.submitted.map(b=>b.nonce),[1,2],"exact nonces [1,2] submitted, zero double-pay");
+ invariant(replay(f.journal.rows,policy));
+});
+
+test("pre-cutoff UNKNOWN recovery survives before-submit and after-submit crashes without duplicate nonce",async()=>{
+ for(const point of ["before-submit","after-submit"] as const){
+  let armCrash=false;
+  const f=fixture(p=>{if(armCrash&&p===point){armCrash=false;throw Error("RESIGN_CRASH");}});
+  const a=await auction(f);await settle(f,a);
+  let cutoff=Math.floor(f.net.now/1000)-60;
+  const origStatus=f.net.status.bind(f.net),origCtx=f.net.context.bind(f.net);
+  f.net.status=async()=>({...(await origStatus()),cutoff});
+  f.net.context=async()=>({...(await origCtx()),cutoff});
+  f.net.mode="before-timeout";await f.e.tick();
+  const stuck=Object.values(f.e.state().payments).find(p=>p.status==="UNKNOWN")!;
+  cutoff=stuck.body!.ts+30;f.net.now=(cutoff+10)*1000;f.net.mode="normal";armCrash=true;
+  await assert.rejects(f.e.tick(),/RESIGN_CRASH/,point);
+  const resumed=f.make();
+  for(let i=0;i<6;i++)await resumed.tick();
+  assert.equal(f.owner(),who(3),point);assert.equal(f.count(),1,point);
+  assert.deepEqual(f.net.submitted.map(b=>b.nonce),[1,2],point);
+  invariant(replay(f.journal.rows,policy));
+ }
+});
+
+test("rebroadcast() re-signs pre-cutoff UNKNOWN payout at same nonce via status.cutoff or fallback ctx.cutoff",async()=>{
+ for(const includeStatusCutoff of [true,false] as const){
+  const f=fixture(),a=await auction(f);await settle(f,a);
+  let cutoff=Math.floor(f.net.now/1000)-60;
+  const origStatus=f.net.status.bind(f.net),origCtx=f.net.context.bind(f.net);
+  f.net.status=async()=>{const s=await origStatus();return includeStatusCutoff?{...s,cutoff}:s;};
+  f.net.context=async()=>({...(await origCtx()),cutoff});
+  f.net.mode="before-timeout";await f.e.tick();
+  const stuck=Object.values(f.e.state().payments).find(p=>p.status==="UNKNOWN")!;
+  const oldTxid=stuck.txid!;
+  cutoff=stuck.body!.ts+30;f.net.now=(cutoff+10)*1000;f.net.mode="normal";
+  await f.e.rebroadcast();
+  const after=f.e.state().payments[stuck.id]!;
+  assert.notEqual(after.txid,oldTxid,`rebroadcast must re-sign pre-cutoff tx (statusCutoff=${includeStatusCutoff})`);
+  assert.equal(after.body!.nonce,stuck.body!.nonce);
+  for(let i=0;i<5;i++)await f.e.tick();
+  assert.equal(f.owner(),who(3));assert.equal(f.count(),1);
+  assert.deepEqual(f.net.submitted.map(b=>b.nonce),[1,2]);
+  invariant(replay(f.journal.rows,policy));
+ }
+});
+
+test("tick() drains SETTLING settlements one domain at a time (partially-paid first, then oldest closes first) ahead of other payouts",async()=>{
+ const journal=new MemoryJournal(policy),net=new MockNetwork();
+ const owners:Record<string,string>={d1:who(2),d2:who(2),d3:who(2)};
+ const committedOrder:string[]=[];
+ const titles={
+  terms:(name:string,seller:string)=>{if(owners[name]!==seller)throw Error("ESCROW_TITLE");return {reserve:"1.000000",window:1000,quiet:1000,deedId:"1".repeat(64),ownerVersion:1};},
+  validate:()=>{},commit:()=>{},
+  validateAutoSettle:(name:string,seller:string)=>{if(owners[name]!==seller)throw Error("ESCROW_TITLE");},
+  commitAutoSettle:(name:string,_seller:string,buyer:string)=>{owners[name]=buyer;committedOrder.push(name);},
+  issueTerms:()=>({price:"100000000"}),validateIssue:()=>{},issue:()=>{},
+ };
+ const e=new Escrow(journal,net,signer(),titles,policy,()=>net.now,()=>true,undefined,()=>true);
+ await e.pause(false);
+ await fund({e,journal,net} as any,3,"300.000000","burst");
+
+ // List and buy 3 fixed-price domains at staggered timestamps so d1 < d2 < d3.
+ const l1=await e.command(command(who(2),"l1","list",{name:"d1",price:"10.000000"})) as any;
+ const l2=await e.command(command(who(2),"l2","list",{name:"d2",price:"10.000000"})) as any;
+ const l3=await e.command(command(who(2),"l3","list",{name:"d3",price:"10.000000"})) as any;
+ net.now+=1000;await e.command(command(who(3),"b1","buy",{auction:l1.auction,amount:"10.000000"}));
+ net.now+=1000;await e.command(command(who(3),"b2","buy",{auction:l2.auction,amount:"10.000000"}));
+ net.now+=1000;await e.command(command(who(3),"b3","buy",{auction:l3.auction,amount:"10.000000"}));
+ // Queue a withdrawal refund too (must wait behind all SETTLING sales).
+ await e.command(command(who(3),"w-after","withdraw",{amount:"5.000000"}));
+
+ // Simulate d3 already having its seller leg FINAL before a stall (like live glow/core.prompt/trade.agents).
+ const d3Seller=e.state().payments[`seller-${l3.auction}`]!;
+ const d3SellerBody=signer().transfer({type:"transfer",cid:CHAIN,from:policy.wallet,to:d3Seller.to,amount:decimal(BigInt(d3Seller.amount)),memo:`poadomains:${digest(d3Seller.id)}`,nonce:1,parents,ts:Math.floor(net.now/1000)});
+ const d3SellerTx=net.add(d3SellerBody);net.nonce=2;
+ journal.append("test-half-paid",{},s=>{
+  const p=s.payments[d3Seller.id]!;
+  Object.assign(p,{status:"FINAL",body:d3SellerBody,txid:d3SellerTx,day:new Date(net.now).toISOString().slice(0,10)});
+  s.assets=String(BigInt(s.assets)-BigInt(p.amount));s.nonce=2;
+ });
+
+ // Tick 1+2: d3's fee leg runs FIRST (remaining=1 beats remaining=2) and completes d3 immediately!
+ await e.tick();
+ assert.equal(e.state().payments[`fee-${l3.auction}`]!.status,"UNKNOWN","partially-paid d3 fee runs first");
+ await e.tick();
+ assert.deepEqual(committedOrder,["d3"],"d3 title commits immediately after its fee finishes");
+ // That same tick also started d1's seller leg (oldest closes among remaining=2).
+ assert.equal(e.state().payments[`seller-${l1.auction}`]!.status,"UNKNOWN","oldest remaining settlement d1 starts next");
+ assert.equal(e.state().payments[`seller-${l2.auction}`]!.status,"READY","d2 waits for d1 to finish both legs");
+
+ // Tick 3+4: d1 finishes fee leg and commits title BEFORE d2 starts!
+ await e.tick();
+ assert.equal(e.state().payments[`fee-${l1.auction}`]!.status,"UNKNOWN","d1 fee runs immediately after d1 seller");
+ await e.tick();
+ assert.deepEqual(committedOrder,["d3","d1"],"d1 commits before d2 finishes");
+ assert.equal(e.state().payments[`seller-${l2.auction}`]!.status,"UNKNOWN");
+
+ // Tick 5+6: d2 finishes fee leg and commits, then withdrawal drains last.
+ await e.tick();await e.tick();
+ assert.deepEqual(committedOrder,["d3","d1","d2"]);
+ await e.tick();
+ assert.equal(Object.values(e.state().payments).every(p=>p.status==="FINAL"),true);
+ invariant(replay(journal.rows,policy));
+});
+
+test("PoaHttpNetwork.observe skips explorer/tx on 404/rejected receipt, and submit() logs sanitized non-2xx responses without throwing",async()=>{
+ const unseenId="a".repeat(64),rejId="b".repeat(64);
+ let explorerCalls=0;
+ const net=new PoaHttpNetwork(()=>true,(async(input:any,init:any)=>{
+  const u=new URL(input);
+  if(u.pathname.includes("/api/explorer/tx/")){explorerCalls++;return Response.json({error:"origin busy"},{status:503});}
+  if(u.pathname.includes(`/receipt/${unseenId}`))return Response.json({error:"unknown txid"},{status:404});
+  if(u.pathname.includes(`/receipt/${rejId}`))return Response.json({status:"rejected",code:"bad_ts"});
+  if(u.pathname===`/chain/${CHAIN}/api/submit`){
+   const parsed=JSON.parse(String(init?.body??"{}"));
+   if(parsed.body?.nonce===1)return Response.json({ok:true},{status:202});
+   if(parsed.body?.nonce===2)return Response.json({code:"bad_ts",error:"ts behind\ncheckpoint cutoff"},{status:400});
+   if(parsed.body?.nonce===3)return new Response("x".repeat(1024),{status:500});
+   return new Response(null,{status:302,headers:{location:"https://evil.example"}});
+  }
+  return new Response("not found",{status:404});
+ }) as typeof fetch,{engine:root,params:root},()=>NOW_V2);
+
+ assert.equal(await net.lookup(unseenId),null);
+ assert.equal(await net.lookup(rejId),null);
+ assert.equal(explorerCalls,0,"404 and rejected receipts must short-circuit before calling /api/explorer/tx");
+
+ const logged:string[]=[];
+ const origErr=console.error;
+ console.error=(...args:unknown[])=>{logged.push(args.map(String).join(" "));};
+ try{
+  await net.submit(depositBody(1,who(2),"1.000000","ok-202",1));
+  await net.submit(depositBody(1,who(2),"1.000000","bad-400",2));
+  await net.submit(depositBody(1,who(2),"1.000000","err-500",3));
+  await assert.rejects(net.submit(depositBody(1,who(2),"1.000000","redir-302",4)),/ESCROW_NODE_REDIRECT/);
+ }finally{console.error=origErr;}
+ const events=logged.map(l=>{try{return JSON.parse(l);}catch{return null;}}).filter(Boolean);
+ const e400=events.find((e:any)=>e.event==="escrow-submit-http"&&e.status===400);
+ const e500=events.find((e:any)=>e.event==="escrow-submit-http"&&e.status===500);
+ assert.ok(e400&&e400.code==="bad_ts"&&e400.error==="ts behind checkpoint cutoff"&&e400.nonce===2);
+ assert.ok(e500&&e500.nonce===3);
+});
