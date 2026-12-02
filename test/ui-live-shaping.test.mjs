@@ -39,6 +39,9 @@ import {
   buildActivityPollUrl,
   parseDomainPath,
   parseOwnerPath,
+  parseSubdomainLabelInput,
+  topAvailableSubdomainOptions,
+  TOP_SUBDOMAIN_LABELS,
   resolveDomainView,
   activeResaleOffers,
   buildListingPrompt,
@@ -1464,4 +1467,53 @@ test("describeDomainInfo classifies emoji, number, word, hybrid, and subdomain n
   assert.equal(demoEmoji.tier, "premium");
   assert.equal(demoEmoji.tierLabel, "💎 Premium");
 });
+
+test("parseSubdomainLabelInput accepts leading-period .word queries and topAvailableSubdomainOptions returns available options with costs", () => {
+  const e = profileEngine("poa-mainnet-1");
+  const cap = capabilities(e);
+  const manifest = cap.emojiManifest;
+
+  assert.equal(parseSubdomainLabelInput("", "ai", manifest).kind, "empty");
+  assert.equal(parseSubdomainLabelInput(".", "ai", manifest).kind, "browse");
+  assert.equal(parseSubdomainLabelInput("...", "ai", manifest).kind, "browse");
+  const dotWord = parseSubdomainLabelInput(".PRO", "ai", manifest);
+  assert.equal(dotWord.kind, "ok");
+  assert.equal(dotWord.canonical, "pro.ai");
+  assert.equal(dotWord.label, "pro");
+  const dotEmoji = parseSubdomainLabelInput(".🚀", "ai", manifest);
+  assert.equal(dotEmoji.kind, "ok");
+  assert.equal(dotEmoji.canonical, "🚀.ai");
+  assert.equal(parseSubdomainLabelInput("poa:.hub", "ai", manifest).canonical, "hub.ai");
+  assert.equal(parseSubdomainLabelInput("pay", "ai", manifest).canonical, "pay.ai");
+  assert.equal(parseSubdomainLabelInput("pay.ai", "ai", manifest).canonical, "pay.ai");
+  assert.equal(parseSubdomainLabelInput(".a.b", "ai", manifest).kind, "error");
+  assert.equal(parseSubdomainLabelInput("pay.other", "ai", manifest).kind, "error");
+  assert.equal(parseSubdomainLabelInput(".bad!", "ai", manifest).kind, "error");
+
+  assert.ok(TOP_SUBDOMAIN_LABELS.includes("app") && TOP_SUBDOMAIN_LABELS.includes("pro"));
+  const state = {
+    names: {
+      "app.ai": { activeId: "d1" },
+      "pro.ai": { activeId: "d2" },
+    },
+    deeds: {
+      d1: { id: "d1", name: "app.ai", retired: false },
+      d2: { id: "d2", name: "pro.ai", retired: false },
+    },
+  };
+  const poaOffer = { kind: "poa", price: "200.000000", priceText: "200 POA", listing: { id: "a".repeat(64) } };
+  const opts = topAvailableSubdomainOptions("ai", { state, cap, offer: poaOffer, limit: 4 });
+  assert.equal(opts.length, 4);
+  assert.ok(!opts.some((x) => x.name === "app.ai" || x.name === "pro.ai" || x.name === "ai.ai"));
+  assert.equal(opts[0].name, "pay.ai");
+  assert.equal(opts[0].priceText, "200 POA");
+  assert.equal(opts[0].listingId, "a".repeat(64));
+
+  // Respects restricted registry child-offer label allowlist
+  const regOffer = { kind: "registry", price: "150", priceText: "150 units", labels: ["app", "vip", "lab"], offer: { id: "o1" } };
+  const regOpts = topAvailableSubdomainOptions("ai", { state, cap, offer: regOffer, limit: 4 });
+  assert.deepEqual(regOpts.map((x) => x.name), ["vip.ai", "lab.ai"]);
+  assert.equal(regOpts[0].offerId, "o1");
+});
+
 

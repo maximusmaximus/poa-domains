@@ -1,6 +1,7 @@
 /** Pure-TypeScript 1200x630 PNG generator and decoder for Open Graph / X Card previews.
  * Uses only node:zlib (available in Node 22+ and Cloudflare Workers nodejs_compat); zero WASM or external fonts. */
 import { deflateSync, inflateSync } from "node:zlib";
+import { decodeJpeg } from "./og-jpeg.js";
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -27,6 +28,7 @@ export interface OgBadge {
 export interface OgRenderCard {
   accent: OgAccent;
   statusText: string;
+  headerLink?: string;
   eyebrow?: string;
   heroRuns: OgHeroRun[];
   heroCaption?: string;
@@ -375,6 +377,35 @@ export function truncateTextToWidth(text: string, size: number, maxWidth: number
   return out.trimEnd() + ell;
 }
 
+function wrapTextToLines(text: string, size: number, maxWidth: number, maxLines: number, tracking = 0.02): string[] {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean || maxLines <= 0) return [];
+  if (measureTextWidth(clean, size, tracking) <= maxWidth) return [clean];
+  const words = clean.split(" ");
+  const lines: string[] = [];
+  let cur = "";
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i]!;
+    const candidate = cur ? `${cur} ${word}` : word;
+    if (measureTextWidth(candidate, size, tracking) <= maxWidth) {
+      cur = candidate;
+    } else if (!cur) {
+      lines.push(truncateTextToWidth(word, size, maxWidth, tracking));
+      if (lines.length >= maxLines) return lines;
+    } else {
+      lines.push(cur.replace(/\s*[·•]\s*$/, ""));
+      if (lines.length >= maxLines - 1) {
+        const rest = words.slice(i).join(" ").replace(/^[·•]\s*/, "");
+        if (rest) lines.push(truncateTextToWidth(rest, size, maxWidth, tracking));
+        return lines;
+      }
+      cur = word === "·" || word === "•" ? "" : word;
+    }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  return lines;
+}
+
 /* ---------- RGB Canvas with Smooth SDF Primitives & Alpha Blending ---------- */
 class Canvas {
   readonly width: number;
@@ -615,7 +646,7 @@ class Canvas {
     dy: number,
     dw: number,
     dh: number,
-    options?: { circle?: boolean; radius?: number },
+    options?: { circle?: boolean; radius?: number; cover?: boolean },
   ): void {
     const x0 = Math.max(0, Math.floor(dx));
     const y0 = Math.max(0, Math.floor(dy));
@@ -628,11 +659,55 @@ class Canvas {
     const rbx = dw / 2 - rr;
     const rby = dh / 2 - rr;
 
-    for (let py = y0; py <= y1; py++) {
-      const sy = ((py + 0.5 - dy) / dh) * img.height - 0.5;
+    let cropX = 0;
+    let cropY = 0;
+    let cropW = img.width;
+    let cropH = img.height;
+    if (options?.cover && img.width > 0 && img.height > 0 && dw > 0 && dh > 0) {
+      const srcAspect = img.width / img.height;
+      const dstAspect = dw / dh;
+      if (srcAspect > dstAspect) {
+        cropW = img.height * dstAspect;
+        cropX = (img.width - cropW) / 2;
+      } else if (srcAspect < dstAspect) {
+        cropH = img.width / dstAspect;
+        cropY = (img.height - cropH) / 2;
+      }
+    }
+
+    const scaleX = cropW / dw;
+    const scaleY = cropH / dh;
+    const supersample = scaleX > 1.8 || scaleY > 1.8;
+    const sampleBilinear = (sx: number, sy: number): [number, number, number, number] => {
+      const ix0 = clampInt(Math.floor(sx), 0, img.width - 1);
+      const ix1 = clampInt(ix0 + 1, 0, img.width - 1);
       const iy0 = clampInt(Math.floor(sy), 0, img.height - 1);
       const iy1 = clampInt(iy0 + 1, 0, img.height - 1);
+      const fx = clamp01(sx - ix0);
       const fy = clamp01(sy - iy0);
+      const i00 = (iy0 * img.width + ix0) * 4;
+      const i10 = (iy0 * img.width + ix1) * 4;
+      const i01 = (iy1 * img.width + ix0) * 4;
+      const i11 = (iy1 * img.width + ix1) * 4;
+      const w00 = (1 - fx) * (1 - fy);
+      const w10 = fx * (1 - fy);
+      const w01 = (1 - fx) * fy;
+      const w11 = fx * fy;
+      const a00 = (img.rgba[i00 + 3]! / 255) * w00;
+      const a10 = (img.rgba[i10 + 3]! / 255) * w10;
+      const a01 = (img.rgba[i01 + 3]! / 255) * w01;
+      const a11 = (img.rgba[i11 + 3]! / 255) * w11;
+      const a = a00 + a10 + a01 + a11;
+      if (a <= 0.002) return [0, 0, 0, 0];
+      return [
+        img.rgba[i00]! * a00 + img.rgba[i10]! * a10 + img.rgba[i01]! * a01 + img.rgba[i11]! * a11,
+        img.rgba[i00 + 1]! * a00 + img.rgba[i10 + 1]! * a10 + img.rgba[i01 + 1]! * a01 + img.rgba[i11 + 1]! * a11,
+        img.rgba[i00 + 2]! * a00 + img.rgba[i10 + 2]! * a10 + img.rgba[i01 + 2]! * a01 + img.rgba[i11 + 2]! * a11,
+        a,
+      ];
+    };
+
+    for (let py = y0; py <= y1; py++) {
       for (let px = x0; px <= x1; px++) {
         let mask = 1;
         if (options?.circle) {
@@ -646,30 +721,35 @@ class Canvas {
           mask = clamp01(0.5 - sd);
           if (mask <= 0) continue;
         }
-        const sx = ((px + 0.5 - dx) / dw) * img.width - 0.5;
-        const ix0 = clampInt(Math.floor(sx), 0, img.width - 1);
-        const ix1 = clampInt(ix0 + 1, 0, img.width - 1);
-        const fx = clamp01(sx - ix0);
 
-        const i00 = (iy0 * img.width + ix0) * 4;
-        const i10 = (iy0 * img.width + ix1) * 4;
-        const i01 = (iy1 * img.width + ix0) * 4;
-        const i11 = (iy1 * img.width + ix1) * 4;
-        const w00 = (1 - fx) * (1 - fy);
-        const w10 = fx * (1 - fy);
-        const w01 = (1 - fx) * fy;
-        const w11 = fx * fy;
-
-        const a00 = img.rgba[i00 + 3]! / 255;
-        const a10 = img.rgba[i10 + 3]! / 255;
-        const a01 = img.rgba[i01 + 3]! / 255;
-        const a11 = img.rgba[i11 + 3]! / 255;
-        const a = a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11;
-        if (a <= 0.002) continue;
-        const r = (img.rgba[i00]! * a00 * w00 + img.rgba[i10]! * a10 * w10 + img.rgba[i01]! * a01 * w01 + img.rgba[i11]! * a11 * w11) / a;
-        const g = (img.rgba[i00 + 1]! * a00 * w00 + img.rgba[i10 + 1]! * a10 * w10 + img.rgba[i01 + 1]! * a01 * w01 + img.rgba[i11 + 1]! * a11 * w11) / a;
-        const b = (img.rgba[i00 + 2]! * a00 * w00 + img.rgba[i10 + 2]! * a10 * w10 + img.rgba[i01 + 2]! * a01 * w01 + img.rgba[i11 + 2]! * a11 * w11) / a;
-        this.blendPixel(px, py, Math.round(r), Math.round(g), Math.round(b), a * mask);
+        let pr = 0;
+        let pg = 0;
+        let pb = 0;
+        let pa = 0;
+        if (supersample) {
+          const sx0 = cropX + ((px + 0.25 - dx) / dw) * cropW - 0.5;
+          const sx1 = cropX + ((px + 0.75 - dx) / dw) * cropW - 0.5;
+          const sy0 = cropY + ((py + 0.25 - dy) / dh) * cropH - 0.5;
+          const sy1 = cropY + ((py + 0.75 - dy) / dh) * cropH - 0.5;
+          const s00 = sampleBilinear(sx0, sy0);
+          const s10 = sampleBilinear(sx1, sy0);
+          const s01 = sampleBilinear(sx0, sy1);
+          const s11 = sampleBilinear(sx1, sy1);
+          pr = (s00[0] + s10[0] + s01[0] + s11[0]) * 0.25;
+          pg = (s00[1] + s10[1] + s01[1] + s11[1]) * 0.25;
+          pb = (s00[2] + s10[2] + s01[2] + s11[2]) * 0.25;
+          pa = (s00[3] + s10[3] + s01[3] + s11[3]) * 0.25;
+        } else {
+          const sx = cropX + ((px + 0.5 - dx) / dw) * cropW - 0.5;
+          const sy = cropY + ((py + 0.5 - dy) / dh) * cropH - 0.5;
+          const s = sampleBilinear(sx, sy);
+          pr = s[0];
+          pg = s[1];
+          pb = s[2];
+          pa = s[3];
+        }
+        if (pa <= 0.002) continue;
+        this.blendPixel(px, py, Math.round(pr / pa), Math.round(pg / pa), Math.round(pb / pa), pa * mask);
       }
     }
   }
@@ -913,6 +993,20 @@ export function decodePng(bytes: Uint8Array): RgbaImage | null {
   return { width, height, rgba };
 }
 
+/** Decodes PNG or JPEG image bytes (auto-detected by magic bytes or content-type). */
+export function decodeImage(bytes: Uint8Array, contentType?: string): RgbaImage | null {
+  if (bytes.length < 4) return null;
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return decodePng(bytes);
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    return decodeJpeg(bytes);
+  }
+  if (contentType && /^image\/png\b/i.test(contentType)) return decodePng(bytes);
+  if (contentType && /^image\/jpe?g\b/i.test(contentType)) return decodeJpeg(bytes);
+  return null;
+}
+
 /* ---------- High-Level 1200x630 PoA Domains OG Card Composer ---------- */
 const WHITE: Color = { r: 244, g: 251, b: 255 };
 const MUTED: Color = { r: 150, g: 184, b: 204 };
@@ -974,6 +1068,36 @@ function badgeColors(
   return { bg: { r: 17, g: 35, b: 50 }, border: { r: 58, g: 93, b: 118 }, text: { r: 198, g: 222, b: 238 } };
 }
 
+function layoutBadges(
+  badges: readonly OgBadge[],
+  colX: number,
+  maxWidth: number,
+  badgeFontSize: number,
+  badgeH: number,
+  maxRows: number,
+): { badge: OgBadge; x: number; yOffset: number; w: number }[] {
+  const out: { badge: OgBadge; x: number; yOffset: number; w: number }[] = [];
+  const gapX = 12;
+  const gapY = 10;
+  let row = 0;
+  let bx = colX;
+  for (const badge of badges) {
+    const label = badge.text.trim();
+    if (!label) continue;
+    const labelW = measureTextWidth(label, badgeFontSize, 0.04);
+    const pillW = Math.min(maxWidth, Math.round(labelW + 34));
+    if (bx > colX && bx + pillW > colX + maxWidth) {
+      row++;
+      if (row >= maxRows) break;
+      bx = colX;
+    }
+    if (bx + pillW > colX + maxWidth) break;
+    out.push({ badge, x: bx, yOffset: row * (badgeH + gapY), w: pillW });
+    bx += pillW + gapX;
+  }
+  return out;
+}
+
 export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Uint8Array {
   const canvas = new Canvas(OG_WIDTH, OG_HEIGHT);
   const theme = ACCENTS[card.accent] ?? ACCENTS.cyan;
@@ -995,9 +1119,10 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
 
   const padX = cardX + 52;
   const rightX = cardX + cardW - 52;
+  const contentW = rightX - padX;
 
   // Header left: Brand badge + POA DOMAINS
-  const logoY = cardY + 38;
+  const logoY = cardY + 34;
   canvas.fillRoundRect(padX, logoY, 44, 44, 12, { r: 16, g: 64, b: 84 }, 1, {
     color: theme.pillBorder,
     width: 1.5,
@@ -1005,111 +1130,200 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
   });
   canvas.drawText("P", padX + 12, logoY + 8, 28, theme.pillText, { weight: 0.085 });
   canvas.fillCircle(padX + 35, logoY + 11, 3.6, { r: 251, g: 191, b: 36 }, 1);
-  canvas.drawText("POA DOMAINS", padX + 60, logoY + 11, 24, WHITE, { weight: 0.072, tracking: 0.09 });
+  const brandW = canvas.drawText("POA DOMAINS", padX + 60, logoY + 11, 24, WHITE, { weight: 0.072, tracking: 0.09 });
 
-  // Header right: Status pill
-  const statusLabel = card.statusText.toUpperCase();
-  const statusSize = 19;
-  const statusTextW = measureTextWidth(statusLabel, statusSize, 0.07);
-  const statusPillW = Math.min(460, Math.round(statusTextW + 56));
-  const statusPillH = 42;
-  const statusPillX = rightX - statusPillW;
-  const statusPillY = logoY + 1;
-  canvas.fillRoundRect(statusPillX, statusPillY, statusPillW, statusPillH, 21, theme.pillBg, 0.98, {
-    color: theme.pillBorder,
-    width: 1.5,
-    alpha: 0.92,
-  });
-  canvas.fillCircle(statusPillX + 20, statusPillY + statusPillH / 2, 5.2, theme.dot, 1);
-  canvas.drawText(
-    truncateTextToWidth(statusLabel, statusSize, statusPillW - 44, 0.07),
-    statusPillX + 34,
-    statusPillY + 12,
-    statusSize,
-    theme.pillText,
-    { weight: 0.07, tracking: 0.07 },
-  );
-
-  // Optional small eyebrow above hero
-  let heroTop = cardY + 126;
-  if (card.eyebrow) {
-    canvas.drawText(truncateTextToWidth(card.eyebrow.toUpperCase(), 18, rightX - padX, 0.08), padX, cardY + 106, 18, MUTED, {
-      weight: 0.065,
-      tracking: 0.08,
+  // Header right: Direct domain link (right-justified cleanly across from logo)
+  const headerLinkRaw = (card.headerLink ?? "").trim();
+  if (headerLinkRaw) {
+    const linkSize = 21;
+    const linkMaxW = Math.max(160, rightX - (padX + 60 + brandW + 32));
+    const linkText = truncateTextToWidth(headerLinkRaw, linkSize, linkMaxW, 0.024);
+    const linkW = measureTextWidth(linkText, linkSize, 0.024);
+    canvas.drawText(linkText, rightX - linkW, logoY + 13, linkSize, WHITE, {
+      weight: 0.058,
+      tracking: 0.024,
+      alpha: 0.92,
     });
-    heroTop = cardY + 140;
   }
 
-  // Optional domain avatar on left of hero
-  let heroStartX = padX;
-  const avatar = assets?.avatar ?? null;
-  if (avatar && avatar.width > 0 && avatar.height > 0) {
-    const avSize = 118;
-    const avY = heroTop + 20;
-    canvas.fillCircle(padX + avSize / 2, avY + avSize / 2, avSize / 2 + 4, theme.pillBorder, 0.85);
-    canvas.fillCircle(padX + avSize / 2, avY + avSize / 2, avSize / 2 + 1, CARD_BG, 1);
-    canvas.blitRgba(avatar, padX, avY, avSize, avSize, { circle: true });
-    heroStartX = padX + avSize + 34;
-  }
+  // Body area directly under POA DOMAINS logo
+  const bodyTop = cardY + 112;
+  const divY = cardY + cardH - 64;
+  const bodyBottom = divY - 26;
+  const bodyH = bodyBottom - bodyTop;
 
-  const maxHeroW = rightX - heroStartX;
+  const avatar = assets?.avatar && assets.avatar.width > 0 && assets.avatar.height > 0 ? assets.avatar : null;
   const isSingleEmojiOnly =
     card.heroRuns.length === 1 && card.heroRuns[0]!.kind === "emoji" && Boolean(card.heroCaption);
+  const hasLeftSquare = Boolean(avatar) || isSingleEmojiOnly;
 
-  if (isSingleEmojiOnly) {
-    // Iconic single-emoji showcase layout: large glowing emoji tile + crisp Unicode name
-    const tileSize = 152;
-    const tileY = heroTop + 8;
-    canvas.fillRoundRect(heroStartX, tileY, tileSize, tileSize, 32, { r: 15, g: 37, b: 53 }, 0.96, {
-      color: theme.pillBorder,
-      width: 2,
-      alpha: 0.78,
-    });
-    const emojiImg = assets?.emojis?.get(card.heroRuns[0]!.value) ?? null;
-    if (emojiImg) {
-      canvas.blitRgba(emojiImg, heroStartX + 18, tileY + 18, tileSize - 36, tileSize - 36);
+  let colX = padX;
+  let colMaxW = contentW;
+  let stackTop = bodyTop;
+  let stackMaxH = bodyH;
+
+  if (hasLeftSquare) {
+    // Perfectly fit square media directly under the POA DOMAINS logo on the left
+    const sqSize = Math.min(312, bodyH);
+    const sqX = padX;
+    const sqY = bodyTop + Math.round((bodyH - sqSize) / 2);
+    stackTop = sqY;
+    stackMaxH = sqSize;
+
+    if (avatar) {
+      canvas.fillRoundRect(sqX - 3, sqY - 3, sqSize + 6, sqSize + 6, 22, { r: 12, g: 29, b: 43 }, 0.98, {
+        color: theme.pillBorder,
+        width: 2,
+        alpha: 0.88,
+      });
+      canvas.blitRgba(avatar, sqX, sqY, sqSize, sqSize, { radius: 19, cover: true });
     } else {
-      drawFallbackEmojiTile(canvas, heroStartX + 18, tileY + 18, tileSize - 36, theme.highlight);
+      canvas.fillRoundRect(sqX, sqY, sqSize, sqSize, 26, { r: 15, g: 37, b: 53 }, 0.96, {
+        color: theme.pillBorder,
+        width: 2,
+        alpha: 0.82,
+      });
+      const emojiImg = assets?.emojis?.get(card.heroRuns[0]!.value) ?? null;
+      const emojiInset = 40;
+      if (emojiImg) {
+        canvas.blitRgba(emojiImg, sqX + emojiInset, sqY + emojiInset, sqSize - emojiInset * 2, sqSize - emojiInset * 2);
+      } else {
+        drawFallbackEmojiTile(canvas, sqX + emojiInset, sqY + emojiInset, sqSize - emojiInset * 2, theme.highlight);
+      }
     }
-    const textX = heroStartX + tileSize + 38;
-    const textMaxW = rightX - textX;
-    const caption = card.heroCaption!.toUpperCase();
-    let capSize = 62;
-    while (capSize > 34 && measureTextWidth(caption, capSize, 0.03) > textMaxW) capSize -= 4;
-    canvas.drawText(truncateTextToWidth(caption, capSize, textMaxW, 0.03), textX, tileY + 34, capSize, WHITE, {
+
+    colX = sqX + sqSize + 44;
+    colMaxW = rightX - colX;
+  }
+
+  // Right column (or full-width left-justified body when no left square):
+  // Clean left-justified stack: Status pill -> Domain hero -> Badges -> Subtitle/Bio
+  const hasEmojiMap = Boolean(assets?.emojis && assets.emojis.size > 0);
+  const statusLabel = card.statusText.trim().toUpperCase();
+  const statusSize = hasLeftSquare ? 17 : 18;
+  const statusPillH = hasLeftSquare ? 36 : 38;
+  const statusTextW = statusLabel ? measureTextWidth(statusLabel, statusSize, 0.07) : 0;
+  const statusPillW = statusLabel ? Math.min(colMaxW, Math.round(statusTextW + 48)) : 0;
+
+  // Measure hero block
+  let heroSize = hasLeftSquare ? 94 : 114;
+  let heroBlockH = 0;
+  let captionStr = "";
+  let singleEmojiSubline = false;
+  if (isSingleEmojiOnly && !avatar) {
+    captionStr = card.heroCaption!.toUpperCase();
+    heroSize = 64;
+    while (heroSize > 34 && measureTextWidth(captionStr, heroSize, 0.03) > colMaxW) heroSize -= 4;
+    singleEmojiSubline = true;
+    heroBlockH = Math.round(heroSize * 0.92) + 32;
+  } else if (isSingleEmojiOnly && avatar) {
+    captionStr = card.heroCaption!.toUpperCase();
+    heroSize = 64;
+    while (heroSize > 34 && measureTextWidth(captionStr, heroSize, 0.03) + Math.round(heroSize * 0.82) + 14 > colMaxW) {
+      heroSize -= 4;
+    }
+    heroBlockH = Math.round(heroSize * 0.96);
+  } else {
+    const minHero = hasLeftSquare ? 40 : 44;
+    while (heroSize > minHero && measureHeroRuns(card.heroRuns, heroSize, hasEmojiMap) > colMaxW) {
+      heroSize -= 4;
+    }
+    heroBlockH = Math.round(heroSize * 1.0);
+  }
+
+  // Measure badges (wrapping up to 2 clean left-justified rows)
+  const badgeFontSize = hasLeftSquare ? 17 : 19;
+  const badgeH = hasLeftSquare ? 38 : 42;
+  const placedBadges = layoutBadges(card.badges, colX, colMaxW, badgeFontSize, badgeH, 2);
+  const badgesBlockH = placedBadges.length ? placedBadges[placedBadges.length - 1]!.yOffset + badgeH : 0;
+
+  // Measure subtitle (1-2 clean wrapped lines)
+  const subFontSize = hasLeftSquare ? 21 : 23;
+  const subLineStep = hasLeftSquare ? 29 : 32;
+  const gapAfterStatus = statusLabel ? (hasLeftSquare ? 14 : 18) : 0;
+  const gapAfterHero = placedBadges.length ? (hasLeftSquare ? 18 : 22) : 0;
+  const gapAfterBadges = card.subtitle.trim() ? (hasLeftSquare ? 18 : 22) : 0;
+  const baseStackNoSub =
+    (statusLabel ? statusPillH : 0) + gapAfterStatus + heroBlockH + gapAfterHero + badgesBlockH + gapAfterBadges;
+  const maxSubLines = baseStackNoSub + subLineStep * 2 <= stackMaxH + 8 ? 2 : 1;
+  const subLines = wrapTextToLines(card.subtitle, subFontSize, colMaxW, maxSubLines, 0.022);
+  const subBlockH = subLines.length ? subFontSize + (subLines.length - 1) * subLineStep : 0;
+
+  const totalStackH =
+    (statusLabel ? statusPillH + gapAfterStatus : 0) +
+    heroBlockH +
+    (placedBadges.length ? gapAfterHero + badgesBlockH : 0) +
+    (subLines.length ? (placedBadges.length ? gapAfterBadges : 20) + subBlockH : 0);
+
+  // Vertically balance the left-justified text column cleanly alongside the square avatar
+  let curY = stackTop + Math.max(0, Math.round((stackMaxH - totalStackH) * 0.44));
+
+  // 1. Status pill (left-justified)
+  if (statusLabel) {
+    canvas.fillRoundRect(colX, curY, statusPillW, statusPillH, Math.round(statusPillH / 2), theme.pillBg, 0.98, {
+      color: theme.pillBorder,
+      width: 1.5,
+      alpha: 0.92,
+    });
+    canvas.fillCircle(colX + 18, curY + statusPillH / 2, 4.6, theme.dot, 1);
+    canvas.drawText(
+      truncateTextToWidth(statusLabel, statusSize, statusPillW - 40, 0.07),
+      colX + 30,
+      curY + Math.round((statusPillH - statusSize) / 2) + 1,
+      statusSize,
+      theme.pillText,
+      { weight: 0.07, tracking: 0.07 },
+    );
+    curY += statusPillH + gapAfterStatus;
+  }
+
+  // 2. Hero domain name (left-justified)
+  if (isSingleEmojiOnly && !avatar) {
+    canvas.drawText(truncateTextToWidth(captionStr, heroSize, colMaxW, 0.03), colX, curY, heroSize, WHITE, {
       weight: 0.068,
       tracking: 0.03,
     });
-    canvas.drawText("SINGLE EMOJI DOMAIN", textX, tileY + 106, 22, theme.highlight, {
-      weight: 0.064,
-      tracking: 0.08,
-    });
-  } else {
-    // Auto-sized multi-run hero (supports words, numbers, subdomains, multi-emoji, hybrid word+emoji)
-    const hasEmojiMap = Boolean(assets?.emojis && assets.emojis.size > 0);
-    let heroSize = 118;
-    while (heroSize > 42 && measureHeroRuns(card.heroRuns, heroSize, hasEmojiMap) > maxHeroW) {
-      heroSize -= 4;
+    if (singleEmojiSubline) {
+      canvas.drawText("SINGLE EMOJI DOMAIN", colX, curY + Math.round(heroSize * 0.92) + 6, 18, theme.highlight, {
+        weight: 0.064,
+        tracking: 0.08,
+      });
     }
-    const heroY = heroTop + Math.round((152 - heroSize) * 0.45);
-    let cx = heroStartX;
+  } else if (isSingleEmojiOnly && avatar) {
+    const eSize = Math.round(heroSize * 0.78);
+    const eY = curY + Math.round(heroSize * 0.47 - eSize * 0.5);
+    const emojiImg = assets?.emojis?.get(card.heroRuns[0]!.value) ?? null;
+    if (emojiImg) {
+      canvas.blitRgba(emojiImg, colX, eY, eSize, eSize);
+    } else {
+      drawFallbackEmojiTile(canvas, colX, eY, eSize, theme.highlight);
+    }
+    canvas.drawText(
+      truncateTextToWidth(captionStr, heroSize, colMaxW - eSize - 14, 0.03),
+      colX + eSize + 14,
+      curY,
+      heroSize,
+      WHITE,
+      { weight: 0.068, tracking: 0.03 },
+    );
+  } else {
+    let cx = colX;
     const totalW = measureHeroRuns(card.heroRuns, heroSize, hasEmojiMap);
-    const overflow = totalW > maxHeroW;
-
+    const overflow = totalW > colMaxW;
     for (let i = 0; i < card.heroRuns.length; i++) {
       const run = card.heroRuns[i]!;
       const remain = rightX - cx;
       if (remain <= 24) break;
       if (run.kind === "text") {
         const txt = overflow ? truncateTextToWidth(run.value, heroSize, remain, 0.025) : run.value;
-        const w = canvas.drawText(txt, cx, heroY, heroSize, run.accent ? theme.highlight : WHITE, {
+        const w = canvas.drawText(txt, cx, curY, heroSize, run.accent ? theme.highlight : WHITE, {
           weight: 0.068,
           tracking: 0.025,
         });
         cx += w;
       } else {
         const eSize = Math.round(heroSize * 0.92);
-        const eY = heroY + Math.round((heroSize - eSize) * 0.42);
+        const eY = curY + Math.round((heroSize - eSize) * 0.42);
         const emojiImg = assets?.emojis?.get(run.value) ?? null;
         if (emojiImg) {
           canvas.blitRgba(emojiImg, cx, eY, eSize, eSize);
@@ -1120,64 +1334,59 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
       }
       if (i < card.heroRuns.length - 1) cx += interRunGap(run, card.heroRuns[i + 1]!, heroSize);
     }
-    if (card.heroCaption) {
+  }
+  curY += heroBlockH;
+
+  // 3. Badges (left-justified, wrapping cleanly up to 2 rows)
+  if (placedBadges.length) {
+    curY += gapAfterHero;
+    for (const item of placedBadges) {
+      const cols = badgeColors(item.badge.tone, theme);
+      const by = curY + item.yOffset;
+      canvas.fillRoundRect(item.x, by, item.w, badgeH, 12, cols.bg, 0.96, {
+        color: cols.border,
+        width: 1.5,
+        alpha: 0.85,
+      });
       canvas.drawText(
-        truncateTextToWidth(card.heroCaption.toUpperCase(), 20, maxHeroW, 0.06),
-        heroStartX,
-        heroTop + 152,
-        20,
-        theme.highlight,
-        { weight: 0.062, tracking: 0.06 },
+        truncateTextToWidth(item.badge.text.trim(), badgeFontSize, item.w - 30, 0.04),
+        item.x + 17,
+        by + Math.round((badgeH - badgeFontSize) / 2) + 1,
+        badgeFontSize,
+        cols.text,
+        { weight: 0.064, tracking: 0.04 },
       );
+    }
+    curY += badgesBlockH;
+  }
+
+  // 4. Subtitle / Owner / Bio (left-justified, 1-2 crisp lines)
+  if (subLines.length) {
+    curY += placedBadges.length ? gapAfterBadges : 20;
+    for (let i = 0; i < subLines.length; i++) {
+      const ly = curY + i * subLineStep;
+      if (ly + subFontSize > bodyBottom + 10) break;
+      canvas.drawText(subLines[i]!, colX, ly, subFontSize, MUTED, { weight: 0.056, tracking: 0.022 });
     }
   }
 
-  // Badges row
-  const badgeY = cardY + 324;
-  const badgeH = 44;
-  const badgeFontSize = 20;
-  let bx = padX;
-  for (const badge of card.badges) {
-    const label = badge.text.trim();
-    if (!label) continue;
-    const labelW = measureTextWidth(label, badgeFontSize, 0.04);
-    const pillW = Math.round(labelW + 38);
-    if (bx + pillW > rightX) break;
-    const cols = badgeColors(badge.tone, theme);
-    canvas.fillRoundRect(bx, badgeY, pillW, badgeH, 14, cols.bg, 0.96, {
-      color: cols.border,
-      width: 1.5,
-      alpha: 0.85,
+  // Footer divider + subtle metadata bar
+  canvas.fillHLine(padX, divY, contentW, CARD_BORDER, 0.85);
+  const footY = divY + 22;
+  const footRightW = card.footerRight ? measureTextWidth(card.footerRight, 17, 0.07) : 0;
+  const footLeftMaxW = Math.max(120, contentW - footRightW - 32);
+  if (card.footerLeft) {
+    canvas.drawText(truncateTextToWidth(card.footerLeft, 17, footLeftMaxW, 0.07), padX, footY, 17, SUBTLE, {
+      weight: 0.065,
+      tracking: 0.07,
     });
-    canvas.drawText(label, bx + 19, badgeY + 12, badgeFontSize, cols.text, {
-      weight: 0.064,
-      tracking: 0.04,
+  }
+  if (card.footerRight) {
+    canvas.drawText(card.footerRight, rightX - footRightW, footY, 17, SUBTLE, {
+      weight: 0.065,
+      tracking: 0.07,
     });
-    bx += pillW + 14;
   }
-
-  // Subtitle / owner / bio line
-  const subY = cardY + 394;
-  const subText = truncateTextToWidth(card.subtitle, 24, rightX - padX, 0.022);
-  if (subText) {
-    canvas.drawText(subText, padX, subY, 24, MUTED, { weight: 0.056, tracking: 0.022 });
-  }
-
-  // Footer divider + bar
-  const divY = cardY + cardH - 72;
-  canvas.fillHLine(padX, divY, rightX - padX, CARD_BORDER, 0.85);
-  const footY = divY + 24;
-  const footRightW = measureTextWidth(card.footerRight, 18, 0.07);
-  const footLeftMaxW = rightX - padX - footRightW - 36;
-  canvas.drawText(truncateTextToWidth(card.footerLeft, 20, Math.max(120, footLeftMaxW), 0.025), padX, footY - 1, 20, WHITE, {
-    weight: 0.058,
-    tracking: 0.025,
-    alpha: 0.9,
-  });
-  canvas.drawText(card.footerRight, rightX - footRightW, footY, 18, SUBTLE, {
-    weight: 0.065,
-    tracking: 0.07,
-  });
 
   return encodePngRgb(OG_WIDTH, OG_HEIGHT, canvas.rgb);
 }

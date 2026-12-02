@@ -13,14 +13,14 @@
       "type": "skill-md",
       "description": "Execute POA escrow checkout to mint new domains, buy fixed-price listings, bid on POA auctions, purchase subdomains, or withdraw unused POA safely.",
       "url": "https://poadomains.link/.well-known/agent-skills/poa-domain-checkout/SKILL.md",
-      "digest": "sha256:936ae8d7163d9060c7217200efffc8312cafe1872b12f6cdba6757f68011d44e"
+      "digest": "sha256:85b837d065741a5b985653318f164e2064402c9388d171979cf8cb1de0248cc6"
     },
     {
       "name": "poa-domain-manage",
       "type": "skill-md",
       "description": "Manage owned permanent PoA Domains deeds: update public profiles and avatars, set a default primary domain, list domains or subdomains for POA sale/auction, or transfer ownership.",
       "url": "https://poadomains.link/.well-known/agent-skills/poa-domain-manage/SKILL.md",
-      "digest": "sha256:c6d99e4407572752dd2f570ceda23c4f88c6c42c6d314230d3831a64352376bf"
+      "digest": "sha256:3f45574a0f6fdb1fe81fced8b3cf2cce6b120fb274ecf8ee7c2cc600041fdbaf"
     }
   ]
 }

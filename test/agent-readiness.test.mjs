@@ -229,9 +229,14 @@ test("Markdown renderers and sitemap XML format home, terms, domains, owners, an
   assert.match(withheldMd, /PUBLIC_RECORD_WITHHELD/);
   assert.ok(!withheldMd.includes(ownerA));
 
-  // Unregistered & lookup-unavailable fallbacks
+  // Unregistered, reserved, & lookup-unavailable fallbacks
   assert.match(buildDomainMarkdownFromState("unclaimed", wrappedState, { status: 404, body: {} }), /Not currently registered/);
   assert.match(buildDomainMarkdownFromState("unclaimed", null, null), /temporarily unavailable/);
+  const reservedMd = buildDomainMarkdownFromState("poa", wrappedState, { status: 404, body: {} });
+  assert.match(reservedMd, /^# poa — Reserved/m);
+  assert.match(reservedMd, /Reserved root domain \(not open for public registration\)/);
+  assert.doesNotMatch(reservedMd, /100\.000000 POA/);
+  assert.match(buildDomainMarkdownFromState("POA", null, null), /^# poa — Reserved/m);
 
   // Full registered root domain with market listing, subname offer, profile, and subdomains
   const escrow = {
@@ -347,6 +352,16 @@ test("Node reference server serves all agent-readiness docs, dynamic sitemap, Li
     const mdDomain = await fetch(srv.url + "/d/alpha", { headers: { accept: "text/markdown" } });
     assert.equal(mdDomain.status, 200);
     assert.match(await mdDomain.text(), /# alpha — PoA Domain/);
+
+    const mdReserved = await fetch(srv.url + "/d/poa", { headers: { accept: "text/markdown" } });
+    assert.equal(mdReserved.status, 200);
+    const mdReservedText = await mdReserved.text();
+    assert.match(mdReservedText, /^# poa — Reserved/m);
+    assert.match(mdReservedText, /Reserved root domain/);
+    const resPoa = await (await fetch(srv.url + "/v1/resolve?name=poa")).json();
+    assert.equal(resPoa.reserved, true);
+    const resAlpha = await (await fetch(srv.url + "/v1/resolve?name=alpha")).json();
+    assert.equal(resAlpha.reserved, false);
 
     const mdOwner = await fetch(srv.url + "/p/alpha", { headers: { accept: "text/markdown" } });
     assert.equal(mdOwner.status, 200);

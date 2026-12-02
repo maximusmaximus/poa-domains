@@ -3,8 +3,12 @@
 import { createHash } from "node:crypto";
 import { API_LIMITS, API_ORIGIN, API_SCHEMA_VERSION, API_SURFACE } from "./api-contract.js";
 import { mcpToolsDocument } from "./discovery.js";
+import { normalizeName } from "./names.js";
 import { POA_CHECKOUT_STEPS, POA_NEW_NAME_PRICES } from "./new-name-prices.js";
+import { DEFAULT_RESERVED_NAMES } from "./reserved.js";
 import { TERMS_HASH, TERMS_URL, TERMS_VERSION } from "./terms.js";
+
+const RESERVED_ROOT_SET = new Set<string>(DEFAULT_RESERVED_NAMES);
 
 export interface AgentReadinessDoc {
   type: string;
@@ -158,7 +162,7 @@ const HOSTED_SKILLS: readonly HostedSkill[] = Object.freeze([
       "1. **Public Domain Profile (`setMetadata`)**: Build a `poa-domains.profile.v1` witness via MCP `build_profile_witness` (POA/BTC/ETH addresses, plain-text bio <= 280 chars, `https://` or `ipfs://` image). Optionally upload PNG/JPG/WebP/GIF avatars (<= 5 MB) via `POST /v1/media/upload` first. Note: all profile fields and avatars are public, backed up to R2, and pinned to IPFS.",
       "2. **Default / Main Domain (`setPrimaryName`)**: Bind one held domain to the owner address via `{ name, expectedDeedId, expectedVersion }` (or `{ name: null, expectedDeedId: null, expectedVersion: 0 }` to clear).",
       "3. **Sell or Auction (`escrow list` / `escrow open`)**: List an owned domain or subdomain for fixed-price POA sale or POA auction through `/v1/escrow/command` (minimum `100.000000 POA`; settlement is automatic once sold or closed).",
-      "4. **Sell Subdomains (`escrow list-sub` / `cancel-sub`)**: Set one fixed POA price (minimum `100.000000 POA`) for new subnames under an unlocked root domain you hold.",
+      "4. **Sell Subdomains (`escrow list-sub` / `cancel-sub`)**: Set one fixed POA price (minimum `100.000000 POA`) for new subnames under an unlocked root domain you hold. Updating the price (`cancel-sub` then `list-sub`) applies only to future subdomain mints and never affects already-minted permanent subdomains or past sale prices.",
       "5. **Transfer Title (`transfer`)**: Permanently transfer a deed to a new recipient; transferring resets attached profile fields/records (archived in history) and clears any default-domain binding on it.",
       "",
       "## Safe Execution Order",
@@ -540,6 +544,7 @@ export function renderSitemapXml(publicDomainNames: Iterable<string> = []): stri
 export interface DomainMarkdownInput {
   name: string;
   withheld?: boolean;
+  reserved?: boolean;
   deed?: {
     id?: string;
     name?: string;
@@ -577,6 +582,16 @@ export function renderDomainMarkdown(input: DomainMarkdownInput): string {
   }
   const deed = input.deed && !input.deed.retired ? input.deed : null;
   if (!deed) {
+    if (input.reserved) {
+      return [
+        `# ${safeName} — Reserved`,
+        "",
+        "- **Status**: Reserved root domain (not open for public registration).",
+        `- **Quote API**: \`GET ${API_ORIGIN}/v1/quote?name=${encoded}\``,
+        `- **Resolve API**: \`GET ${API_ORIGIN}/v1/resolve?name=${encoded}\``,
+        "",
+      ].join("\n");
+    }
     const lines = [
       `# ${safeName} — PoA Domain`,
       "",
@@ -740,7 +755,16 @@ export function buildDomainMarkdownFromState(
   const stateDeed = entry?.activeId ? state?.deeds?.[entry.activeId] : null;
   const deed = (nameLookup?.status === 200 && nameLookup?.body?.deed) || stateDeed || null;
   if (!deed || deed.retired) {
-    return renderDomainMarkdown({ name: rawName, lookupUnavailable: !state && !nameLookup });
+    let canonical = rawName.trim().toLowerCase();
+    try {
+      canonical = normalizeName(rawName, "emoji17-full").canonical;
+    } catch {}
+    const isReservedRoot = !canonical.includes(".") && RESERVED_ROOT_SET.has(canonical);
+    return renderDomainMarkdown({
+      name: isReservedRoot ? canonical : rawName,
+      reserved: isReservedRoot,
+      lookupUnavailable: !isReservedRoot && !state && !nameLookup,
+    });
   }
   const canonicalName = typeof deed.name === "string" && deed.name ? deed.name : rawName;
   const market = Array.isArray(escrow?.market) ? escrow!.market : [];

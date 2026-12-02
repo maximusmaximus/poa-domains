@@ -51,10 +51,17 @@ test("agent requests are unsigned, exact and POA-only", () => {
   assert.throws(() => buildSubnameListingPrompt({ parent: "maple", price: "99.999999", endpointUrl: "https://poadomains.link" }), /Minimum listing or auction price is 100 POA/);
   const sell = buildSubnameListingPrompt({ parent: "maple", price: "125.5", endpointUrl: "https://poadomains.link" });
   assert.match(sell, /list-sub \{parent:"maple", price:"125\.500000"\}/); assert.match(sell, /cancel-sub/); assert.match(sell, /Only after I approve/);
+  assert.match(sell, /Future mints only/i);
+  const oldId = "b".repeat(64);
+  const update = buildSubnameListingPrompt({ parent: "maple", price: "250", endpointUrl: "https://poadomains.link", replaceListingId: oldId });
+  assert.match(update, /Update future subname price of maple to 250\.000000 POA/);
+  assert.match(update, /Future mints only: never affects already-minted permanent subdomains or past sale prices/);
+  assert.ok(update.indexOf(`cancel-sub {listing:"${oldId}"}`) > 0 && update.indexOf(`cancel-sub {listing:"${oldId}"}`) < update.indexOf('list-sub {parent:"maple", price:"250.000000"}'));
+  assert.throws(() => buildSubnameListingPrompt({ parent: "maple", price: "50", endpointUrl: "https://poadomains.link", replaceListingId: oldId }), /Minimum listing or auction price is 100 POA/);
   const buy = buildSubnamePurchasePrompt({ name: "shop.maple", listing: "a".repeat(64), price: "12.500000", endpointUrl: "https://poadomains.link" });
   assert.match(buy, /Never send more than 12\.500000 POA/); assert.match(buy, /price:"12500000"/); assert.match(buy, /buy-sub \{listing:"a{64}", name:"shop\.maple", amount:"12\.500000"/);
   assert.match(buy, /Do not submit it to \/v1\/intents/);
-  for (const t of [sell, buy]) assert.doesNotMatch(t, /registry units|internal units|private key/i);
+  for (const t of [sell, update, buy]) assert.doesNotMatch(t, /registry units|internal units|private key/i);
   assert.throws(() => buildSubnamePurchasePrompt({ name: "x.y", listing: "nothex", price: "1", endpointUrl: "https://x" }));
 });
 test("owner UI: one emoji button, an ℹ️ description, 100 POA minimum, and no unit wording", () => {

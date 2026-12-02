@@ -181,12 +181,18 @@ export function marketView(s: State, name?: string, autoSettleDefault = false, m
   });
 }
 export function subnameView(s: State, parent?: string, isLive?: (listing: SubListing) => boolean) {
-  return Object.values(s.subListings??{}).filter(l=>parent===undefined||l.parent===parent).slice(-100).map(l=>({
-    id:l.id,parent:l.parent,parentDeedId:l.parentDeedId,ownerVersion:l.ownerVersion,seller:l.seller,price:decimal(BigInt(l.price)),
-    status:l.status==="OPEN"&&isLive&&!isLive(l)?"CANCELLED":l.status,
-    createdAt:l.createdAt,
-    sold:l.sold.slice(-100).map(x=>({name:x.name,buyer:x.buyer,at:x.at})),
-  }));
+  const mapped = Object.values(s.subListings??{})
+    .filter(l=>parent===undefined||l.parent===parent)
+    .map(l=>({
+      id:l.id,parent:l.parent,parentDeedId:l.parentDeedId,ownerVersion:l.ownerVersion,seller:l.seller,price:decimal(BigInt(l.price)),
+      status:l.status==="OPEN"&&isLive&&!isLive(l)?"CANCELLED":l.status,
+      createdAt:l.createdAt,
+      sold:l.sold.slice(-100).map(x=>({name:x.name,buyer:x.buyer,at:x.at})),
+    }));
+  const active = mapped.filter(l=>l.status==="OPEN");
+  const soldHistory = mapped.filter(l=>l.status!=="OPEN"&&l.sold.length>0).slice(-1000);
+  const emptyClosed = mapped.filter(l=>l.status!=="OPEN"&&l.sold.length===0).slice(-100);
+  return [...active,...soldHistory,...emptyClosed];
 }
 export function accountView(s:State,payer:string,archive?:EscrowArchiveStore){address(payer);
   const lockedMicros=Object.values(s.auctions).reduce((sum,a)=>a.status==="OPEN"&&a.high?.payer===payer?sum+BigInt(a.high.amount):sum,0n);
