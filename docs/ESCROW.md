@@ -73,8 +73,10 @@ return 404. Never put the bearer value in a URL. Actions:
   complete titles, or prepare one eligible outgoing transfer. A recovery alarm does
   the same when the write gate is on.
 - `{"action":"rebroadcast"}`: re-transmit the exact retained signed bytes of an
-  `UNKNOWN` outgoing transfer if and only if it is unseen on-chain and the wallet's
-  ledger `next_nonce` still matches the transfer's nonce.
+  `UNKNOWN` outgoing transfer if unseen on-chain, still post-cutoff, and the wallet's
+  ledger `next_nonce` still matches the transfer's nonce; if a finalized checkpoint
+  cutoff has strictly passed `body.ts`, re-signs the exact same `(to, amount, memo, nonce)`
+  with fresh `parents` and `ts = max(now, cutoff + 1)` after full reconciliation.
 - `{"action":"uncredited"}`: read-only inspection of up to 25 recent incoming wallet
   transfers not yet recorded in `credited` or `uncredited` (classified as `no_intent`,
   `wrong_sender`, `wrong_amount`, `intent_already_used`, or `matches_open_intent`),
@@ -178,10 +180,16 @@ substitutes for source freshness.
 Before any network effect, exact signed bytes, tx id, nonce and cap reservation are
 durable. `SIGNED` is pre-I/O; `UNKNOWN` is committed before the first submit. Recovery
 may send a proven pre-I/O retained payload once. Automatic `UNKNOWN` recovery is
-lookup-only. The explicit admin `rebroadcast` action may resend only the exact
-retained signed bytes after fresh lookup, nonce and reconciliation checks. Not-found,
-timeout, rejection or date changes never authorize a new nonce, signature or replacement payment. Unresolved amounts remain
-reserved across restart/day change; transaction and daily caps include reservations.
+lookup-only while `body.ts` remains in the open window (`body.ts >= cutoff`). Once a
+finalized checkpoint cutoff strictly passes `body.ts` (`body.ts < cutoff`) and live
+lookup, verified sender `next_nonce === body.nonce`, and full checkpoint reconciliation
+all confirm the old transfer never executed, `tick()` and `rebroadcast()` may safely
+re-sign the **exact same** `(to, amount, memo, nonce)` with fresh `parents` and
+`ts = max(now, cutoff + 1)` through the same two-phase `SIGNED -> UNKNOWN` durability
+protocol (never allocating a new nonce or duplicate payout). The explicit admin
+`rebroadcast` action resends exact retained signed bytes while still post-cutoff, or
+triggers the same pre-cutoff same-nonce recovery once cutoff passes. Unresolved amounts
+remain reserved across restart/day change; transaction and daily caps include reservations.
 
 ## Persistence and tests
 

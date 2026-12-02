@@ -334,28 +334,23 @@ export class PoaHttpNetwork implements Network {
   /** Lookup plus which receipt shape answered (legacy carries from/type and validity flags). */
   private async observe(id:string, knownStatus?:Status):Promise<{o:Observation;legacy:boolean;receipt:any;explorer:any}|null> {
     need(/^[0-9a-f]{64}$/.test(id),"ESCROW_TXID");
-    const [txRes,receiptRes]=await Promise.allSettled([
-      this.getFirst([`/api/explorer/tx/${id}`,`/chain/${CHAIN}/api/explorer/tx/${id}`]),
-      this.getReceipt(id),
-    ]);
-    if(receiptRes.status==="rejected")throw receiptRes.reason;
-    const r=receiptRes.value;
-    // minepoa.com's receipt routes authoritatively resolve queue, origin, and covered history
-    // (returning 404 when unseen and {status:"rejected",...} for permanently rejected txs),
-    // while read-node v0.2's /api/explorer/tx/:id returns 503 ("origin busy") on misses and
-    // /chain/.../explorer/tx/:id is paused. Dual-404 or a node-rejected receipt (with no
-    // inclusion/checkpoint flags) confirms the tx is not on the ledger; when a non-rejected
-    // receipt exists, any explorer failure still fails closed.
+    // Query minepoa.com's authoritative receipt routes first (returning 404 when unseen and
+    // {status:"rejected",...} for permanently rejected txs) so unseen/rejected txs never trigger
+    // hanging 503/timeout probes against /api/explorer/tx/:id. When a non-rejected receipt exists,
+    // any explorer failure still fails closed.
+    const r=await this.getReceipt(id);
     if(!r)return null;
     if(typeof r==="object"&&r!==null&&r.status==="rejected"&&r.checkpoint_covered!==true&&r.valid_in_open_window!==true&&(r.txid===undefined||r.txid===id)){
       console.error(JSON.stringify({event:"escrow-receipt-rejected",txPrefix:id.slice(0,12),code:typeof r.code==="string"?r.code.slice(0,48):null}));
       return null;
     }
-    if(txRes.status==="rejected"){
+    let t:any;
+    try{
+      t=await this.getFirst([`/api/explorer/tx/${id}`,`/chain/${CHAIN}/api/explorer/tx/${id}`]);
+    }catch(error){
       console.error(JSON.stringify({event:"escrow-explorer-miss",txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null}));
-      throw txRes.reason;
+      throw error;
     }
-    const t=txRes.value;
     if(!t)return null;
     need(typeof t==="object"&&typeof r==="object","ESCROW_TX_BINDING");
     need(t.id===id&&r.txid===id,"ESCROW_TX_BINDING");verifyTransfer(t.body);
@@ -641,7 +636,31 @@ export class PoaHttpNetwork implements Network {
     const r=await this.request(`https://minepoa.com/chain/${CHAIN}/api/submit`,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(12000),
       headers:this.headers({"content-type":"application/json"}),body:JSON.stringify({kind:"tx",body})});
     // The service always resolves submission by tx lookup, including 202 and 4xx. No retries here.
+    if(r.status>=300&&r.status<400){await r.body?.cancel();need(false,"ESCROW_NODE_REDIRECT");}
+    if(!r.ok){
+      let code:string|undefined;let err:string|undefined;
+      try{
+        const reader=r.body?.getReader();
+        if(reader){
+          const chunks:Uint8Array[]=[];let size=0;
+          try{
+            while(size<512){
+              const {done,value}=await reader.read();if(done)break;
+              const take=value.subarray(0,Math.max(0,512-size));
+              chunks.push(take);size+=take.byteLength;
+              if(size>=512){await reader.cancel();break;}
+            }
+          }finally{reader.releaseLock();}
+          const bytes=new Uint8Array(size);let off=0;
+          for(const part of chunks){bytes.set(part,off);off+=part.byteLength;}
+          const parsed=JSON.parse(new TextDecoder("utf-8").decode(bytes)) as Record<string,unknown>;
+          if(typeof parsed?.code==="string")code=parsed.code.replace(/[\r\n\t]+/g," ").slice(0,48);
+          if(typeof parsed?.error==="string")err=parsed.error.replace(/[\r\n\t]+/g," ").slice(0,80);
+        }
+      }catch{await r.body?.cancel().catch(()=>{});}
+      console.error(JSON.stringify({event:"escrow-submit-http",status:r.status,txPrefix:txid(body).slice(0,12),nonce:body.nonce,...(code?{code}:{}),...(err?{error:err}:{})}));
+      return;
+    }
     await r.body?.cancel();
-    need(r.status<300||r.status>=400,"ESCROW_NODE_REDIRECT");
   }
 }

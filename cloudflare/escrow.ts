@@ -1729,7 +1729,11 @@ export class Escrow {
             need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
             s.payments[p.id]!.status="UNKNOWN";
           });
-          try{await this.network.submit(p.body!);}catch{}
+          await this.submitPayment(p.body!,p.txid!);
+        } else if(p.body&&p.txid&&status.cutoff!==undefined&&p.body.ts<status.cutoff) {
+          // Provably dead pre-cutoff UNKNOWN payout: re-sign exact same (to, amount, memo, nonce)
+          // with fresh cutoff-safe ts and parents after strict nonce + balance verification.
+          return await this.recoverPreCutoffUnknown(p,status);
         }
         return this.state();
       }
@@ -1780,12 +1784,28 @@ export class Escrow {
       }
     }
     if(Object.values(this.state().payments).some(p=>p.status==="SIGNED"||p.status==="UNKNOWN"))return this.state();
-    // Drain active SETTLING auction payouts ahead of already-delivered issue/subname payouts and refunds
-    // so title transfers complete promptly and never stall other waiting handovers by the same seller.
-    const settlingPayIds=new Set(Object.values(this.state().settlements).filter(st=>st.status==="PAYING").flatMap(st=>st.payments));
+    // Drain active SETTLING settlements one domain at a time (fewest remaining legs first, then oldest closes),
+    // ahead of already-delivered issue/subname payouts and refunds so each domain completes its seller+fee pair
+    // and commits title promptly instead of stranding dozens of half-paid domains during bursts.
+    const curState=this.state();
+    const settlingMeta=new Map<string,{remaining:number;closes:number;auction:string}>();
+    for(const st of Object.values(curState.settlements)){
+      if(st.status!=="PAYING")continue;
+      const remaining=st.payments.filter(id=>curState.payments[id]?.status!=="FINAL").length;
+      const closes=curState.auctions[st.auction]?.closes??0;
+      for(const pid of st.payments)settlingMeta.set(pid,{remaining,closes,auction:st.auction});
+    }
     const kindRank={seller:0,fee:1,refund:2};
-    const rank=(x:Payment)=>(settlingPayIds.has(x.id)?0:10)+kindRank[x.kind];
-    const p=Object.values(this.state().payments).filter(p=>p.status==="READY").sort((a,b)=>rank(a)-rank(b)||a.id.localeCompare(b.id))[0];
+    const compareReady=(a:Payment,b:Payment):number=>{
+      const ma=settlingMeta.get(a.id),mb=settlingMeta.get(b.id);
+      if(ma&&mb){
+        return (ma.remaining-mb.remaining)||(ma.closes-mb.closes)||ma.auction.localeCompare(mb.auction)||(kindRank[a.kind]-kindRank[b.kind])||a.id.localeCompare(b.id);
+      }
+      if(ma)return -1;
+      if(mb)return 1;
+      return (kindRank[a.kind]-kindRank[b.kind])||a.id.localeCompare(b.id);
+    };
+    const p=Object.values(curState.payments).filter(x=>x.status==="READY").sort(compareReady)[0];
     if(!p)return this.state();
     const day=new Date(this.now()).toISOString().slice(0,10);
     const lastOut=Object.values(this.state().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
@@ -1813,10 +1833,58 @@ export class Escrow {
       need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
       s.payments[p.id]!.status="UNKNOWN";
     });
-    try{await this.network.submit(body);}catch{ /* lookup only; never regenerate or resubmit */ }
+    await this.submitPayment(body,id);
     this.crash("after-submit");return this.state();
   }); }
-  /** Explicit admin recovery: re-transmits exact retained signed bytes only if unseen on-chain and nonce is still current. */
+  private async submitPayment(body:Transfer,id:string):Promise<void> {
+    try{await this.network.submit(body);}
+    catch(error){
+      const reason=error instanceof Error?(error.message||error.name):"error";
+      console.error(JSON.stringify({event:"escrow-submit-error",txPrefix:id.slice(0,12),nonce:body.nonce,reason:reason.slice(0,64)}));
+    }
+  }
+  /**
+   * Same-nonce recovery for an UNKNOWN outgoing payout whose timestamp is strictly behind a
+   * finalized checkpoint cutoff (`body.ts < cutoff`). Re-verifies unseen status, exact nextNonce,
+   * and full balance reconciliation before replacing only `(parents, ts)` with identical
+   * `(from, to, amount, memo, nonce)` so double-payment is impossible.
+   */
+  private async recoverPreCutoffUnknown(p:Payment,status:Status,preloadedCtx?:Context):Promise<State> {
+    const oldBody=p.body,oldTxid=p.txid;
+    need(p.status==="UNKNOWN"&&oldBody!==null&&oldTxid!==null&&oldTxid===txid(oldBody),"ESCROW_OUTBOX_STATE");
+    need(status.cutoff!==undefined&&oldBody.ts<status.cutoff,"ESCROW_OUTBOX_STATE");
+    const lastOut=Object.values(this.state().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
+    const ctx=preloadedCtx??await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));
+    this.gate();const freshStatus=await this.fresh();this.gate();
+    integer(ctx.nextNonce,1);integer(ctx.cutoff);need(ctx.parents.length===2&&new Set(ctx.parents).size===2,"ESCROW_PARENTS");
+    need(ctx.nextNonce===oldBody.nonce,"ESCROW_NONCE_GAP");
+    need(this.state().nonce===oldBody.nonce+1,"ESCROW_NONCE_GAP");
+    need(oldBody.ts<ctx.cutoff&&(freshStatus.cutoff===undefined||oldBody.ts<freshStatus.cutoff),"ESCROW_OUTBOX_STATE");
+    let recheck:Observation|null;
+    try{recheck=await this.network.lookup(oldTxid);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
+    if(recheck)return this.state();
+    await this.reconcileAt(freshStatus);await this.fresh();this.gate();
+    const unsigned:Transfer={type:"transfer",cid:CHAIN,from:this.policy.wallet,to:p.to,amount:decimal(BigInt(p.amount)),memo:oldBody.memo,
+      nonce:oldBody.nonce,parents:ctx.parents,ts:Math.max(Math.floor(this.now()/1000),ctx.cutoff+1)};
+    const freshBody=this.signer.transfer(unsigned);verifyTransfer(freshBody);const freshId=txid(freshBody);
+    need(freshId!==oldTxid,"ESCROW_OUTBOX_STATE");
+    this.gate();this.journal.append("outgoing-resign",{id:p.id,prevTxid:oldTxid,txid:freshId,nonce:oldBody.nonce},s=>{
+      need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
+      const target=s.payments[p.id];
+      need(!!target&&target.status==="UNKNOWN"&&target.txid===oldTxid&&target.body?.nonce===oldBody.nonce,"ESCROW_OUTBOX_STATE");
+      need(s.nonce===oldBody.nonce+1,"ESCROW_NONCE_GAP");
+      Object.assign(target,{status:"SIGNED",body:freshBody,txid:freshId});
+    });this.crash("before-submit");
+    this.gate();this.journal.append("outgoing-unknown",{id:p.id},s=>{
+      need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
+      s.payments[p.id]!.status="UNKNOWN";
+    });
+    console.error(JSON.stringify({event:"escrow-outgoing-resigned",paymentIdPrefix:p.id.slice(0,16),prevTxPrefix:oldTxid.slice(0,12),txPrefix:freshId.slice(0,12),nonce:oldBody.nonce}));
+    await this.submitPayment(freshBody,freshId);
+    this.crash("after-submit");return this.state();
+  }
+  /** Explicit admin recovery: re-transmits retained signed bytes if unseen and still post-cutoff,
+   * or re-signs the exact same `(to, amount, memo, nonce)` if a finalized checkpoint cutoff has passed `body.ts`. */
   rebroadcast(): Promise<State> { return this.serial(async()=>{
     this.gate();const status=await this.fresh();this.gate();
     const p=Object.values(this.state().payments).find(x=>x.status==="SIGNED"||x.status==="UNKNOWN");
@@ -1824,15 +1892,21 @@ export class Escrow {
     let o:Observation|null;
     try{o=await this.network.lookup(p.txid);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
     if(o)return this.state();
+    if(p.status==="UNKNOWN"&&status.cutoff!==undefined&&p.body.ts<status.cutoff){
+      return await this.recoverPreCutoffUnknown(p,status);
+    }
     const lastOut=Object.values(this.state().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
     const ctx=await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));this.gate();await this.fresh();this.gate();
     need(ctx.nextNonce===p.body.nonce,"ESCROW_NONCE_GAP");
+    if(p.status==="UNKNOWN"&&p.body.ts<ctx.cutoff){
+      return await this.recoverPreCutoffUnknown(p,{...status,cutoff:ctx.cutoff},ctx);
+    }
     await this.reconcileAt(status);await this.fresh();this.gate();
     if(p.status==="SIGNED")this.journal.append("outgoing-unknown",{id:p.id},s=>{
       need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
       s.payments[p.id]!.status="UNKNOWN";
     });
-    try{await this.network.submit(p.body);}catch{}
+    await this.submitPayment(p.body,p.txid);
     return this.state();
   }); }
 }
