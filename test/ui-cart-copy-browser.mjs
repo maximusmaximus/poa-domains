@@ -4296,6 +4296,51 @@ try {
         await pageLst.locator("#clearCart").click();
         await expect(sparkBtn).toContainText("Add to cart");
 
+        // Inline subdomain builder + right-pinned removable domain tags with ❌ on desktop (1280) & mobile (390)
+        // First clear any auto-synced tag from the prior dot-preview cart flow via ❌
+        while (await pageLst.locator("#searchParentTags .parent-tag-x").count()) {
+          await pageLst.locator("#searchParentTags .parent-tag-x").first().click();
+        }
+        await expect(pageLst.locator("#searchParentTags")).toBeHidden();
+        // Selecting an open subdomain root from dropdown pins .otherroot on the right with ❌ and stays inline
+        await pageLst.locator("#searchInput").fill("otherroot");
+        await expect(pageLst.locator("#searchSuggestions")).toBeVisible();
+        await pageLst.locator('#searchSuggestions [role="option"] .search-suggestion-name', { hasText: /^otherroot$/i }).first().dispatchEvent("mousedown");
+        await expect(pageLst.locator('#searchParentTags [data-pinned-parent="otherroot"]')).toBeVisible();
+        await expect(pageLst.locator('#searchParentTags [data-pinned-parent="otherroot"] .parent-tag-x')).toContainText("❌");
+        await expect(pageLst.locator("#searchInput")).toHaveValue("");
+        await expect(pageLst.locator("#searchResult .sub-pinned-card")).toBeVisible();
+        // Typing on the left suggests dad.otherroot, primary dad, and other subdomains in dropdown + inline card without bouncing
+        await pageLst.locator("#searchInput").fill("dad");
+        await expect(pageLst.locator('#searchSuggestions [role="option"]', { hasText: "dad.otherroot" })).toBeVisible();
+        await expect(pageLst.locator('#searchSuggestions [role="option"]', { hasText: /Primary/ })).toBeVisible();
+        await pageLst.locator('#searchSuggestions [role="option"]', { hasText: "dad.otherroot" }).locator('[data-quick-cart="1"]').click();
+        await expect(pageLst.locator("#cartCount")).toHaveText("1");
+        await pageLst.locator("#searchInput").press("Escape");
+        await expect(pageLst.locator("#searchSuggestions")).toBeHidden();
+        await expect(pageLst.locator('#searchResult button[data-search-sub-cart="dad.otherroot"]')).toContainText("In cart");
+        await expect(pageLst.locator('#searchResult button[data-search-sub-cart="dad"]')).toBeVisible();
+        await pageLst.locator('#searchResult button[data-search-sub-cart="dad"]').click();
+        await expect(pageLst.locator("#cartCount")).toHaveText("2");
+        await expect(pageLst.locator("#searchResult .sub-pinned-card")).toBeVisible();
+        await auditUiGeometry(pageLst, `${vp.name}:pinned-subdomain-inline`);
+        // Removing tag via ❌ clears pinned state cleanly
+        await pageLst.locator('#searchParentTags [data-pinned-parent="otherroot"] .parent-tag-x').click();
+        await expect(pageLst.locator("#searchParentTags")).toBeHidden();
+        await pageLst.locator("#clearCart").click();
+        // Taken-root .sub-offer card also stays on view when adding subdomains inline and auto-loads parent tag
+        await pageLst.locator("#searchInput").fill("otherroot");
+        await pageLst.locator("#searchBtn").click();
+        await expect(pageLst.locator("#searchResult .sub-offer")).toBeVisible();
+        await pageLst.locator("#searchResult .sub-offer input").fill("minted");
+        await pageLst.locator('#searchResult .sub-offer button[data-search-sub-cart="minted.otherroot"]').click();
+        await expect(pageLst.locator("#cartCount")).toHaveText("1");
+        await expect(pageLst.locator("#searchResult .sub-offer")).toBeVisible();
+        await expect(pageLst.locator('#searchParentTags [data-pinned-parent="otherroot"]')).toBeVisible();
+        await auditUiGeometry(pageLst, `${vp.name}:sub-offer-inline`);
+        await pageLst.locator('#searchParentTags [data-pinned-parent="otherroot"] .parent-tag-x').click();
+        await pageLst.locator("#clearCart").click();
+
         await pageLst.locator("#tabEscrow").click();
         await pageLst.locator("#manageOwnerClear").click();
         await pageLst.locator("#tabMarket").click();
