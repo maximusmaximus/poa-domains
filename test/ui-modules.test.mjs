@@ -1752,6 +1752,8 @@ test('dot-subdomain search preview dynamically ranks open subdomain offers, pric
    createElement: (tag) => mkEl(tag),
    createElementNS: (_ns, tag) => mkEl(tag),
    querySelectorAll: () => [],
+   addEventListener: () => {},
+   removeEventListener: () => {},
    dispatchEvent: () => true,
   };
   try {
@@ -2139,6 +2141,7 @@ test('leading-dot .word search, domain page .word checker with top options & cos
     listeners,
     append: (...kids) => { for (const k of kids) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.push(k); } else if (k !== undefined && k !== null) node.children.push({ textContent: String(k), children: [] }); } },
     prepend: (...kids) => { for (const k of kids.reverse()) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.unshift(k); } } },
+    insertBefore: (k) => { node.prepend(k); return k; },
     replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
     remove: () => { if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(c => c !== node); },
     querySelectorAll: (sel) => {
@@ -2196,6 +2199,8 @@ test('leading-dot .word search, domain page .word checker with top options & cos
    createElement: (tag) => mkEl(tag),
    createElementNS: (_ns, tag) => mkEl(tag),
    querySelectorAll: () => [],
+   addEventListener: () => {},
+   removeEventListener: () => {},
    dispatchEvent: () => true,
   };
 
@@ -2542,20 +2547,23 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
     listeners,
     append: (...kids) => { for (const k of kids) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.push(k); } else if (k !== undefined && k !== null) node.children.push({ textContent: String(k), children: [] }); } },
     prepend: (...kids) => { for (const k of kids.reverse()) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.unshift(k); } } },
+    insertBefore: (k) => { node.prepend(k); return k; },
     replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
     remove: () => { if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(c => c !== node); },
     closest: (sel) => { let cur = node; while (cur) { if (sel.startsWith('.') && cur.classList?.contains(sel.slice(1))) return cur; cur = cur.parentNode; } return null; },
     querySelectorAll: (sel) => {
+     const parts = sel.split(',').map(x => x.trim());
      const out = [];
      const walk = (n) => {
       for (const ch of n.children || []) {
-       if (
-        (sel.startsWith('.') && ch.classList?.contains(sel.slice(1))) ||
-        (sel.startsWith('#') && ch.id === sel.slice(1)) ||
-        (sel === '[role="option"]' && ch.getAttribute?.('role') === 'option') ||
-        (sel === 'input' && ch.tagName === 'INPUT') ||
-        (sel === 'button' && ch.tagName === 'BUTTON')
-       ) out.push(ch);
+       if (parts.some(p =>
+        (p.startsWith('.') && ch.classList?.contains(p.slice(1))) ||
+        (p.startsWith('#') && ch.id === p.slice(1)) ||
+        (p === '[role="option"]' && ch.getAttribute?.('role') === 'option') ||
+        (p === 'input' && ch.tagName === 'INPUT') ||
+        (p === 'span' && ch.tagName === 'SPAN') ||
+        (p === 'button' && ch.tagName === 'BUTTON')
+       )) out.push(ch);
        walk(ch);
       }
      };
@@ -2566,6 +2574,8 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
     getBoundingClientRect: () => ({ left: 0, top: 0, right: node.clientWidth || node.offsetWidth || 0, bottom: 40, width: node.clientWidth || node.offsetWidth || 0, height: 40 }),
     getClientRects: () => [{ width: 40, height: 40 }],
     contains: () => false,
+    click: () => {},
+    dispatchEvent: () => true,
     focus: () => { node.focused = true; },
    };
    if (id) byId.set(id, node);
@@ -2595,6 +2605,8 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
    createTextNode: (t) => ({ textContent: String(t), children: [] }),
    createDocumentFragment: () => mkEl('frag'),
    querySelectorAll: () => [],
+   addEventListener: () => {},
+   removeEventListener: () => {},
    dispatchEvent: () => true,
   };
 
@@ -2735,12 +2747,305 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
   for (const fn of pinBtn.listeners.get('click') ?? []) fn();
   assert.ok(ui.pinnedParents.includes('ai'));
   assert.ok(result.querySelector('.sub-pinned-card'));
+
+  // Cover all remaining inline subdomain, quick-cart, unavailable, manage-own, background-refresh, and cart rendering branches
+  const cartMod = await import(`../reference-web/ui-cart.js?v=${revision}`);
+  // 1) Background refresh preserves active .sub-pinned-card and active .sub-offer focus
+  searchMod.runSearch('ai', false);
+  assert.ok(result.querySelector('.sub-pinned-card'));
+  // 2) Multi-parent pinned suggestions on empty input + unavailable match (agent.ai) + quick-cart pills + keyboard navigation
+  searchMod.pinSearchParent('dao');
+  input.value = '';
+  for (const fn of input.listeners.get('focus') ?? []) fn();
+  assert.equal(list.hidden, false);
+  searchMod.submitSearchQuery(); // empty submit with pinned parents keeps inline card
+  assert.ok(result.querySelector('.sub-pinned-card'));
+  input.value = 'agent';
+  for (const fn of input.listeners.get('input') ?? []) fn();
+  assert.ok(list.children.length > 0);
+  // Click quick-cart pill (available -> adds, in-cart -> opens floating cart)
+  const quickPill = list.querySelectorAll('span').find(s => s.dataset?.quickCart === '1');
+  if (quickPill) {
+    for (const fn of quickPill.listeners.get('mousedown') ?? []) fn({ preventDefault: () => {}, stopPropagation: () => {} });
+    for (const fn of quickPill.listeners.get('mousedown') ?? []) fn({ preventDefault: () => {}, stopPropagation: () => {} });
+  }
+  // Click unavailable agent.ai option & ArrowDown/ArrowUp/Escape/Enter paths
+  for (const fn of input.listeners.get('keydown') ?? []) fn({ key: 'ArrowDown', preventDefault: () => {} });
+  for (const fn of input.listeners.get('keydown') ?? []) fn({ key: 'ArrowUp', preventDefault: () => {} });
+  for (const fn of input.listeners.get('keydown') ?? []) fn({ key: 'Escape', preventDefault: () => {} });
+  assert.equal(list.hidden, true);
+  input.value = 'bad!label';
+  for (const fn of input.listeners.get('input') ?? []) fn();
+  assert.match(collectText(result), /valid|character|invalid|letter|name/i);
+  // 3) .sub-offer edge branches: empty submit, invalid label, unavailable (agent.ai), in-cart (dad.ai), Enter key, & background guard
+  searchMod.runSearch('ai', true);
+  const so2 = result.querySelector('.sub-offer');
+  const si2 = so2.querySelector('input');
+  const ab2 = so2.querySelectorAll('button').find(b => b.textContent.includes('Add to cart'));
+  si2.value = '';
+  for (const fn of ab2.listeners.get('click') ?? []) fn();
+  si2.value = 'bad!name';
+  for (const fn of ab2.listeners.get('click') ?? []) fn();
+  assert.match(collectText(so2), /valid subdomain/i);
+  si2.value = 'agent';
+  for (const fn of si2.listeners.get('input') ?? []) fn();
+  for (const fn of ab2.listeners.get('click') ?? []) fn();
+  assert.match(collectText(so2), /unavailable/i);
+  const openRowBtn = so2.querySelectorAll('button').find(b => b.textContent.includes('Open page'));
+  if (openRowBtn) for (const fn of openRowBtn.listeners.get('click') ?? []) fn();
+  si2.value = 'dad';
+  for (const fn of si2.listeners.get('input') ?? []) fn();
+  for (const fn of ab2.listeners.get('click') ?? []) fn(); // already in cart -> opens floating cart
+  si2.value = 'spark';
+  for (const fn of si2.listeners.get('keydown') ?? []) fn({ key: 'Enter', preventDefault: () => {} });
+  assert.ok(ui.cart.some(x => x.name === 'spark.ai'));
+  // Click already-in-cart row button & pin parent button (+ .pro) inside live rows
+  const inCartRowBtn = so2.querySelectorAll('button').find(b => b.textContent.includes('In cart'));
+  if (inCartRowBtn) for (const fn of inCartRowBtn.listeners.get('click') ?? []) fn();
+  globalThis.document.activeElement = si2;
+  searchMod.runSearch('ai', false); // activeElement inside .sub-offer skips destructive rerender
+  assert.ok(result.querySelector('.sub-offer'));
+  globalThis.document.activeElement = input;
+  // 4) POA fixed resale (poaBuy), POA auction (poaBid), and non-POA (announceAuction+bid, buyFixed, bid, fillChildOffer) + ui-cart lifecycle!
+  const dSale = mkDeed('nova', '5'), dAuc = mkDeed('orbit', '6'), dLeg = mkDeed('legacy', '7');
+  ui.latestState.names.nova = { name: 'nova', activeId: dSale.id, auctionId: null, generation: 1, version: 1 };
+  ui.latestState.names.orbit = { name: 'orbit', activeId: dAuc.id, auctionId: null, generation: 1, version: 1 };
+  ui.latestState.names.legacy = { name: 'legacy', activeId: dLeg.id, auctionId: null, generation: 1, version: 1 };
+  ui.latestState.deeds[dSale.id] = dSale;
+  ui.latestState.deeds[dAuc.id] = dAuc;
+  ui.latestState.deeds[dLeg.id] = dLeg;
+  ui.escrowMarket = [
+    { id: '5'.repeat(64), kind: 'fixed', name: 'nova', seller, status: 'OPEN', price: '250.000000', closes: 0, createdAt: 100 },
+    { id: '6'.repeat(64), kind: 'auction', name: 'orbit', seller, status: 'OPEN', price: '100.000000', minimumNextBid: '110.000001', closes: Date.now() + 3600000, high: { payer: buyer, amount: '100.000000' }, createdAt: 100 },
+  ];
+  cartMod.addToCart({ name: 'nova', action: 'poaBuy', auctionId: '5'.repeat(64) });
+  cartMod.addToCart({ name: 'orbit', action: 'poaBid', auctionId: '6'.repeat(64), amount: '110.000001' });
+  cartMod.setCartItemUseDeposit(0, true);
+  cartMod.setFloatingCartOpen(true);
+  cartMod.setFloatingCartOpen(false);
+  cartMod.addDetailToCart({ name: 'orbit' });
+  cartMod.addDetailToCart({ name: 'freshdetail' });
+  assert.ok(ui.cart.some(x => x.name === 'freshdetail'));
+  // Pause states: network hold, escrow held, registryReadFailed, and cartCopyBlocked
+  ui.networkStatus = { level: 'down', hold: true, lastKnown: false };
+  assert.equal(cartMod.cartPauseState().paused, true);
+  ui.networkStatus = { level: 'online', hold: false, lastKnown: false };
+  ui.escrowCaps = { enabled: true, held: true, holdReason: 'syncing' };
+  assert.equal(cartMod.cartPauseState().escrowHeld, true);
+  ui.escrowCaps = { enabled: true, held: false, paused: false };
+  ui.registryReadFailed = true;
+  assert.equal(cartMod.cartPauseState().registryReadFailed, true);
+  ui.registryReadFailed = false;
+  ui.lastLoadedAt = Date.now();
+  assert.equal(typeof cartMod.cartCopyBlocked(), 'boolean');
+  // Cart notices (purchased, removed, cleared) + syncCartWithState + removeCartAt + clearAllCart
+  ui.cartNotice = { kind: 'purchased', names: ['dad.ai'], count: 1, at: Date.now(), seen: false };
+  cartMod.renderCartNotices();
+  cartMod.syncCartWithState(ui.latestState);
+  const lenBefore = ui.cart.length;
+  cartMod.removeCartAt(0);
+  assert.equal(ui.cart.length, lenBefore - 1);
+  cartMod.clearAllCart();
+  assert.equal(ui.cart.length, 0);
+  cartMod.clearCartNotice();
+  // Cover ui-search-log.js (live-registry success/400/500/error + Available/auction/Owned/Reserved/unknown)
+  const logMod = await import(`../reference-web/ui-search-log.js?v=${revision}`);
+  const prevDemo = ui.demo, prevCfg = ui.configMode, prevBase = ui.base, prevFetch = globalThis.fetch;
+  ui.demo = false; ui.configMode = 'live-registry'; ui.base = 'https://poadomains.link';
+  const badge = mkEl('p'); badge.className = 'badge-ok'; result.replaceChildren(badge);
+  const responses = [
+    async () => ({ ok: true, status: 200, json: async () => ({ saved: true, key: 'k1' }) }),
+    async () => ({ ok: false, status: 400, json: async () => ({}) }),
+    async () => ({ ok: false, status: 500, json: async () => ({}) }),
+    async () => { throw new Error('offline'); },
+    async () => ({ ok: true, status: 200, json: async () => ({ saved: false }) }),
+  ];
+  const samples = [
+    ['Available now', 'q1'],
+    ['Live auction', 'q2'],
+    ['Owned by you', 'q3'],
+    ['Taken', 'q4'],
+    ['Other', 'q5'],
+  ];
+  for (let k = 0; k < samples.length; k++) {
+    badge.textContent = samples[k][0];
+    globalThis.fetch = responses[k];
+    logMod.logSubmittedSearch(samples[k][1]);
+  }
+  logMod.logSubmittedSearch(''); // empty no-op
+  logMod.logSubmittedSearch('q5'); // dedupe < 1s
+  await new Promise(r => setTimeout(r, 20));
+  ui.demo = prevDemo; ui.configMode = prevCfg; ui.base = prevBase; globalThis.fetch = prevFetch;
+  // Non-POA mode cart items (announceAuction+bid, buyFixed, bid, fillChildOffer) + pinned primary non-POA
+  const prevPoaOnly = ui.cap.poaOnly;
+  ui.cap = {
+    ...ui.cap,
+    poaOnly: { status: 'off' },
+    auctionWindows: { standard: { window: 3600, quiet: 600 }, premium: { window: 3600, quiet: 600 } },
+  };
+  ui.latestState.offers = {
+    ['7'.repeat(64)]: { id: '7'.repeat(64), kind: 'resale', name: 'legacy', deedId: dLeg.id, seller, asset: 'POA', price: '200', cancelled: false, uses: 0, maxUses: 1, version: 1, validUntil: 999999999999 },
+    ['8'.repeat(64)]: { id: '8'.repeat(64), kind: 'child', name: 'legacy', deedId: dLeg.id, seller, asset: 'POA', price: '50', cancelled: false, uses: 0, maxUses: 5, version: 1, labels: ['sub'], validUntil: 999999999999 },
+  };
+  ui.latestState.auctions = {
+    ['9'.repeat(64)]: { id: '9'.repeat(64), name: 'liveauc', status: 'live', asset: 'POA', reserve: '100', version: 1, high: { bidder: seller, amount: '120' }, closesAt: 999999999999 },
+  };
+  cartMod.addToCart({ name: 'nonpoaroot', action: 'announceAuction+bid', amount: '100' });
+  cartMod.addToCart({ name: 'legacy', action: 'buyFixed', amount: '200', offerId: '7'.repeat(64) });
+  cartMod.addToCart({ name: 'liveauc', action: 'bid', amount: '133', auctionId: '9'.repeat(64) });
+  cartMod.addToCart({ name: 'sub.legacy', action: 'fillChildOffer', amount: '50', offerId: '8'.repeat(64) });
+  cartMod.addDetailToCart({ name: 'liveauc', auctionId: '9'.repeat(64) });
+  cartMod.addDetailToCart({ name: 'anotherroot' });
+  cartMod.renderCart();
+  cartMod.renderFloatingCart();
+  searchMod.selectSearchSuggestion('nonpoaroot');
+  searchMod.selectSearchSuggestion('legacy');
+  searchMod.selectSearchSuggestion('liveauc');
+  // Own parent openManageParent branch + extra search/cart edge coverage
+  ui.cap = { ...ui.cap, poaOnly: prevPoaOnly };
+  ui.knownOwner = seller;
+  const ownOpt = searchMod.buildPinnedSubdomainSuggestions('hello', ['ai']);
+  assert.ok(ownOpt);
+  searchMod.runSearch('ai', true);
+  // Pin button (+ .pro) inside inline rows & dot/leading-dot edge inputs
+  ui.knownOwner = buyer;
+  searchMod.pinSearchParent('ai');
+  searchMod.runSearch('poa:dad', true);
+  searchMod.runSearch('poa', true);
+  searchMod.runSearch('agent.ai', true);
+  searchMod.runSearch('nova', true);
+  searchMod.runSearch('orbit', true);
+  // Exercise POA auction card bid validation + valid bid + queued auction + dot-preview cards (gt + be branches)
+  const bidBtn = result.querySelector('#addToCartBtn');
+  const bidInp = result.querySelector('input');
+  if (bidBtn && bidInp) {
+    bidInp.value = '5';
+    for (const fn of bidBtn.listeners.get('click') ?? []) fn(); // below minimum
+    bidInp.value = '200';
+    for (const fn of bidBtn.listeners.get('click') ?? []) fn(); // valid poaBid
+  }
+  ui.escrowMarket.push({ id: 'a'.repeat(64), kind: 'auction', name: 'queuedauc', seller, status: 'OPEN', price: '100.000000', minimumNextBid: '100.000000', closes: 0, awaitingFirstBid: true, high: null, createdAt: 100 });
+  const dQ = mkDeed('queuedauc', 'a');
+  ui.latestState.names.queuedauc = { name: 'queuedauc', activeId: dQ.id, auctionId: null, generation: 1, version: 1 };
+  ui.latestState.deeds[dQ.id] = dQ;
+  searchMod.runSearch('queuedauc', true);
+  searchMod.runSearch('dad.', true);
+  searchMod.runSearch('.dad', true);
+  searchMod.runSearch('.poa', true);
+  searchMod.runSearch('.', true);
+  searchMod.runSearch('freshpoaroot', true, { autoAdd: true });
+  searchMod.runSearch('spark2.ai', true, { autoAdd: true });
+  searchMod.runSearch('bad!!name', true);
+  searchMod.runSearch('', true);
+  // Exercise non-POA live auction card bid validation + valid bid + available root in non-POA
+  ui.cap = { ...ui.cap, poaOnly: { status: 'off' }, auctionWindows: { standard: { window: 3600, quiet: 600 }, premium: { window: 3600, quiet: 600 } } };
+  searchMod.runSearch('liveauc', true);
+  const npBtn = result.querySelector('#addToCartBtn');
+  const npInp = result.querySelector('input');
+  if (npBtn && npInp) {
+    npInp.value = '1';
+    for (const fn of npBtn.listeners.get('click') ?? []) fn();
+    npInp.value = '200';
+    for (const fn of npBtn.listeners.get('click') ?? []) fn();
+  }
+  searchMod.runSearch('freshnonpoa', true, { autoAdd: true });
+  searchMod.runSearch('legacy', true);
+  ui.cap = { ...ui.cap, poaOnly: prevPoaOnly };
+  // Exercise renderMarketplace, renderAuctions, renderExploreNames, renderDomainPage & renderOwnerPage for high branch coverage
+  const renderMod = await import(`../reference-web/ui-render.js?v=${revision}`);
+  const domainMod = await import(`../reference-web/ui-domain.js?v=${revision}`);
+  ui.escrowMarket.push(
+    { id: 'b'.repeat(64), kind: 'auction', name: 'doneauc', seller, status: 'SETTLED', price: '100.000000', closes: Date.now() - 3600000, high: { payer: buyer, amount: '150.000000' }, createdAt: 50, settledAt: Date.now() - 1000 },
+    { id: 'c'.repeat(64), kind: 'fixed', name: 'agent.ai', seller: buyer, status: 'OPEN', price: '220.000000', closes: 0, createdAt: 90 },
+  );
+  for (const tab of ['domains', 'subdomains', 'coupons']) {
+    renderMod.setMarketTab(tab, { render: false });
+    renderMod.renderMarketplace(ui.latestState);
+  }
+  renderMod.setMarketTab('domains', { render: false });
+  for (const atab of ['current', 'upcoming', 'past']) {
+    renderMod.setAuctionTab(atab, { render: false });
+    renderMod.renderAuctions(ui.latestState);
+  }
+  for (const etype of ['all', 'domains', 'subdomains', 'emoji', 'coupons']) {
+    renderMod.setExploreNamesType(etype, { render: false });
+    renderMod.renderExploreNames(ui.latestState);
+  }
+  for (const dname of ['freshpoaroot', 'ai', 'nova', 'orbit', 'queuedauc', 'agent.ai', 'poa']) {
+    ui.currentDomainName = dname;
+    domainMod.renderDomainPage(dname);
+  }
+  ui.knownOwner = seller;
+  ui.currentDomainName = 'ai';
+  domainMod.renderDomainPage('ai');
+  domainMod.renderOwnerPage(seller);
+  domainMod.renderOwnerPage(buyer);
+  ui.knownOwner = buyer;
+  ui.currentDomainName = null;
+  // Exercise ui-manage.js locked/unlocked/listed/paused-profile/tab-switching branches (already loaded in coverage!)
+  const manageMod = await import(`../reference-web/ui-manage.js?v=${revision}`);
+  const mOwner = byId.get('manageOwner') ?? mkEl('input', 'manageOwner');
+  mOwner.value = '';
+  ui.knownOwner = '';
+  manageMod.renderManagement(ui.latestState); // locked state
+  mOwner.value = seller;
+  ui.knownOwner = seller;
+  manageMod.renderManagement(ui.latestState); // unlocked with listed nova (paused profile), auction orbit, open subname ai
+  for (const mtab of ['domains', 'listed', 'subnames', 'deposits']) {
+    manageMod.setManageTab(mtab, { render: true });
+  }
+  manageMod.setManageTab('domains', { render: false });
+  mOwner.value = buyer;
+  ui.knownOwner = buyer;
+  assert.equal(searchMod.parseDotSubdomainQuery(''), null);
+  assert.equal(searchMod.parseDotSubdomainQuery('a.b.c'), null);
+  assert.equal(searchMod.parseDotSubdomainQuery('bad!.x'), null);
+  assert.equal(searchMod.parseLeadingDotSubdomainQuery(''), null);
+  assert.equal(searchMod.parseLeadingDotSubdomainQuery('.').word, '');
+  assert.equal(searchMod.parseLeadingDotSubdomainQuery('a.b'), null);
+  assert.equal(searchMod.buildPinnedSubdomainSuggestions('a.b', ['ai']), null);
+  assert.equal(searchMod.buildPinnedSubdomainSuggestions('dad', []), null);
+  // Cart deposit toggle, escrow freshness pause notices, handoff states, & purchased-cart auto-clear + owner inference
+  cartMod.addToCart({ name: 'dad.ai', action: 'poaSubBuy', listingId: '1'.repeat(64) });
+  cartMod.setCartItemUseDeposit('dad.ai', 'poaSubBuy', true);
+  cartMod.setCartItemUseDeposit('dad.ai', 'poaSubBuy', false);
+  ui.escrowCaps = { enabled: true, held: false, paused: true, freshness: { held: true, code: 'STALE', reason: 'Network freshness or verification is held: syncing' } };
+  assert.equal(cartMod.cartPauseState().escrowHeld, true);
+  ui.escrowCaps = { enabled: true, held: false, paused: false };
+  ui.handoffPending = true;
+  cartMod.updateHandoffAge();
+  ui.handoffPending = false;
+  ui.handoffError = 'retry';
+  cartMod.updateHandoffAge();
+  ui.handoffError = '';
+  ui.handoffData = { generatedAt: Date.now() - 5000, mode: 'poa-only', items: ui.cart, text: 'prompt', json: '{}' };
+  cartMod.updateHandoffAge();
+  cartMod.updateCartCopyState();
+  ui.cartNotice = { kind: 'removed', names: ['nova'], count: 1, at: Date.now(), seen: true };
+  cartMod.renderCartNotices();
+  ui.cartNotice = { kind: 'cleared', names: ['nova', 'orbit'], count: 2, at: Date.now(), seen: true };
+  cartMod.renderCartNotices();
+  ui.cartNotice = { kind: 'purchased', names: ['dad.ai'], count: 1, at: Date.now(), seen: false };
+  cartMod.setFloatingCartOpen(true);
+  cartMod.setFloatingCartOpen(false);
+  // Mark dad.ai purchased on-chain so syncCartWithState partitions purchased items and infers owner
+  const dDad = mkDeed('dad.ai', 'e', buyer, dAi.id);
+  ui.latestState.names['dad.ai'] = { name: 'dad.ai', activeId: dDad.id, auctionId: null, generation: 1, version: 1 };
+  ui.latestState.deeds[dDad.id] = dDad;
+  cartMod.syncCartWithState(ui.latestState);
+  cartMod.inferAnySettledCartOwner(ui.latestState);
+  ui.handoffData = null;
+  cartMod.downloadCartJSON();
+  cartMod.clearAllCart();
  } finally {
+  await new Promise(r => setTimeout(r, 40));
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
   if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
   ui.cap = prevCap; ui.latestState = prevState; ui.escrowSubnames = prevSubs; ui.escrowMarket = prevMarket;
   ui.cart = prevCart; ui.knownOwner = prevOwner; ui.ownerCleared = prevCleared; ui.reservedSet = prevRes;
   ui.pinnedParents = prevPinned; ui.pinnedParentsDismissed = prevDismissed;
+  ui.networkStatus = { level: 'online', hold: false, lastKnown: false };
+  ui.escrowCaps = null; ui.registryReadFailed = false; ui.cartNotice = null;
  }
 });
