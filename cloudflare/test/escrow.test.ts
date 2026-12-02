@@ -3164,6 +3164,39 @@ test("PoaHttpNetwork.observe treats dual-404 receipt as unseen even when read-no
  await assert.rejects(makeNet("receipt-503-one-route").lookup(unseenId),/ESCROW_NODE_HTTP/);
 });
 
+test("PoaHttpNetwork.observe treats node-rejected receipt as unseen when explorer/tx returns 503, but fails closed on contradictory flags or wrong txid",async()=>{
+ const W=policy.wallet;
+ const knownBody=signedV2(3,W,"10.000000","poadomains:known-rej",1,CUTOFF_V2-50),knownId=txid(knownBody);
+ const rejId="e".repeat(64);
+ const makeNet=(rejReceipt:Record<string,unknown>)=>{
+  const req=(async(input:any)=>{
+   const p=new URL(input).pathname;
+   if(p==="/api/status")return Response.json(statusV2());
+   if(p==="/api/network/facts")return Response.json(factsV2);
+   if(p===`/api/explorer/address/${W}`)return Response.json({address:W,balance:"10.000000",balance_as_of:{checkpoint_height:10},txs:[]});
+   if(p===`/api/explorer/tx/${knownId}`)return Response.json(explorerV2(knownBody));
+   if(p===`/api/receipt/${knownId}`||p===`/chain/${CHAIN}/api/receipt/${knownId}`)return Response.json(receiptV2(knownId));
+   if(p===`/api/explorer/tx/${rejId}`)return Response.json({error:"origin busy"},{status:503});
+   if(p===`/chain/${CHAIN}/api/explorer/tx/${rejId}`)return Response.json({error:"paused"},{status:503});
+   if(p===`/chain/${CHAIN}/api/receipt/${rejId}`||p===`/api/receipt/${rejId}`)return Response.json(rejReceipt);
+   return new Response("not found",{status:404});
+  }) as typeof fetch;
+  return new PoaHttpNetwork(()=>false,req,{engine:root,params:root},()=>NOW_V2);
+ };
+ // 1) Node-rejected receipt (both with and without txid field, matching minepoa.com /go.md) => null, and cut() reconciles cleanly!
+ const netRej=makeNet({status:"rejected",code:"bad_nonce",error:"bad nonce",from:W,nonce:2361,next_nonce:2361});
+ assert.equal(await netRej.lookup(rejId),null);
+ const st=await netRej.status();
+ const cut=await netRej.cut(W,[knownId,rejId],st);
+ assert.deepEqual(cut.covered,[knownId]);
+ assert.equal(await makeNet({txid:rejId,status:"rejected",code:"nonce_slot_used"}).lookup(rejId),null);
+ // 2) Contradictory flags or mismatched txid or non-rejected queued receipt => still fail closed (ESCROW_NODE_HTTP)!
+ await assert.rejects(makeNet({status:"rejected",checkpoint_covered:true}).lookup(rejId),/ESCROW_NODE_HTTP/);
+ await assert.rejects(makeNet({status:"rejected",valid_in_open_window:true}).lookup(rejId),/ESCROW_NODE_HTTP/);
+ await assert.rejects(makeNet({txid:"f".repeat(64),status:"rejected"}).lookup(rejId),/ESCROW_NODE_HTTP/);
+ await assert.rejects(makeNet({txid:rejId,status:"queued"}).lookup(rejId),/ESCROW_NODE_HTTP/);
+});
+
 test("payout context 100-row snapshot fallback accepts synthetic checkpoint root from /chain/.../api/status and verifies cutoff",async()=>{
  const W=policy.wallet;
  const out=signedV2(1,who(3),"2.000000","poadomains:refund-synth",2360,CUTOFF_V2-500),outId=txid(out);
