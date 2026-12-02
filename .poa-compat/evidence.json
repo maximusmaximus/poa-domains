@@ -734,6 +734,54 @@
         "scripts/worker-deploy.mjs",
         "test/worker-deploy.test.mjs"
       ]
+    },
+    {
+      "at": "2026-12-02T13:47:00.000Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned engine and params no longer match the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "54354a9ec74551e6b8897e7462a36f6ca89bd3cb03ea65fb1db4b04cddfc0b99",
+        "params": "b146afa7a7320faef81d75d41a2e0ab9a26c2d7c6d70c6293e0793c6714265c3",
+        "client": "54354a9ec74551e6b8897e7462a36f6ca89bd3cb03ea65fb1db4b04cddfc0b99",
+        "release": "v0.146-ew1201"
+      },
+      "to": {
+        "engine": "54354a9ec74551e6b8897e7462a36f6ca89bd3cb03ea65fb1db4b04cddfc0b99",
+        "params": "9a6086e06ddc21955610daf513a02c333c0ba3da05ee2778df52c345b014c8ea",
+        "client": "54354a9ec74551e6b8897e7462a36f6ca89bd3cb03ea65fb1db4b04cddfc0b99",
+        "clientSize": 509412,
+        "clientLastModified": "Wed, 02 Dec 2026 01:18:05 GMT",
+        "release": "v0.147-b5",
+        "releaseTxid": "56c6d06047f69cffb6a2d5a96f81a6a10cc6462220f0700113bafff0ebce8f18"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/client/poa.mjs"
+      },
+      "surface": {
+        "counts": {
+          "breaking": 0,
+          "review": 0,
+          "info": 0
+        },
+        "breaking": []
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        "cloudflare/test/quote-live-runtime.mjs",
+        ".poa-compat/surface.json",
+        "scripts/worker-deploy.mjs",
+        "test/worker-deploy.test.mjs"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"
