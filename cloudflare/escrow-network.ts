@@ -18,6 +18,8 @@ const DISPLAY_TOTAL_TIMEOUT_MS = 8500;
 /** 3 txs × 2 reads (tx + receipt) stays within Cloudflare Workers' 6-connection concurrency limit
  * and avoids overwhelming minepoa.com's Express receipt endpoint during cold-cache cuts. */
 const CUT_BATCH_SIZE = 3;
+/** Hard wall-clock ceiling on cut() so cold-cache reconciliation never hangs past HTTP/DO deadlines. */
+const CUT_TOTAL_TIMEOUT_MS = 20_000;
 export interface CoveredTxCache {
   get(wallet: string, ids: readonly string[]): Map<string, number>;
   set(wallet: string, entries: readonly [string, number][]): void;
@@ -406,7 +408,9 @@ export class PoaHttpNetwork implements Network {
     // Observe uncached transactions in small parallel batches (3 txs = 6 connections), reusing the
     // verified cut status and persisting each verified checkpoint-covered batch immediately so a
     // transient upstream hiccup later in a cold cut never throws away already-verified work.
+    const cutStarted=this.clock();
     for(let i=0;i<uncachedIds.length;i+=CUT_BATCH_SIZE){
+      if(i>0&&this.clock()-cutStarted>CUT_TOTAL_TIMEOUT_MS)throw new Error("ESCROW_NETWORK_HELD");
       const batch=uncachedIds.slice(i,i+CUT_BATCH_SIZE);
       const settled=await Promise.allSettled(batch.map(async id=>({id,seen:await this.retryTransient(()=>this.observe(id,status))})));
       const batchNewlyCovered:[string,number][]=[];
@@ -478,13 +482,19 @@ export class PoaHttpNetwork implements Network {
   async context(wallet:string, knownTxid?:string):Promise<Context> {
     address(wallet);
     const s=await this.status();
+    let snap:any=null;
+    const readSnapshot=async()=>{
+      if(snap)return snap;
+      snap=await this.getFirst(["/api/snapshot",`/chain/${CHAIN}/api/snapshot`],8000000);
+      return snap;
+    };
     let cutoff=s.cutoff??(this.lastCutoffHeight===s.height?this.lastCutoff:undefined);
     if(cutoff===undefined){
       // Bounded snapshot fallback when status does not include checkpoint.cutoff_ts.
-      const snap=await this.getFirst([`/chain/${CHAIN}/api/snapshot`,"/api/snapshot"],8000000);
-      need(snap?.params?.chain_id===CHAIN&&snap.checkpoint,"ESCROW_CONTEXT_UNAVAILABLE");
-      cutoff=integer(snap.checkpoint.cutoff?.ts);
-      if(snap.checkpoint.height!==undefined&&integer(snap.checkpoint.height)===s.height){
+      const loaded=await readSnapshot();
+      need(loaded?.params?.chain_id===CHAIN&&loaded.checkpoint,"ESCROW_CONTEXT_UNAVAILABLE");
+      cutoff=integer(loaded.checkpoint.cutoff?.ts);
+      if(loaded.checkpoint.height!==undefined&&integer(loaded.checkpoint.height)===s.height){
         this.lastCutoff=cutoff;this.lastCutoffHeight=s.height;
       }
     }
@@ -499,7 +509,7 @@ export class PoaHttpNetwork implements Network {
     if(typeof firstId==="string"){
       const first=await this.getReceipt(firstId);
       const legacy=first!==null&&typeof first==="object"&&(first.from!==undefined||first.next_nonce!==undefined);
-      nextNonce=legacy?await this.legacyNonce(wallet,candidateIds):await this.explorerNonce(wallet,own.txs,knownTxid);
+      nextNonce=legacy?await this.legacyNonce(wallet,candidateIds):await this.explorerNonce(wallet,own,knownTxid,s,cutoff,readSnapshot);
     } else {
       // PoA mainnet transfers start at nonce 1 without requiring a prior `join` tx (`nonces.get(from) ?? 0`).
       // Allow nonce 1 only when our journal has no finalized outgoing tx, the address listing is non-empty and
@@ -542,12 +552,41 @@ export class PoaHttpNetwork implements Network {
    * nonce = (sender's last consumed nonce) + 1, so take the wallet's most recent outgoing tx from
    * the explorer address view and require it to be (a) the same tx our journal last finalized,
    * when we have one, (b) bound to its id by body hash and to this wallet, (c) included and
-   * peer-final, so its nonce was consumed. Any gap, reorder, foreign spend or pending tx holds. */
-  private async explorerNonce(wallet:string,txs:any[],knownTxid?:string):Promise<number> {
+   * peer-final, so its nonce was consumed. When a burst of >=100 incoming deposits pushes our
+   * last finalized outgoing tx past the 100-row explorer cap, verify knownTxid directly AND
+   * cross-verify its exact nonce against the checkpoint-signed snapshot state with zero gap
+   * between cutoff and the oldest row in own.txs. Any gap, reorder, foreign spend or pending tx holds. */
+  private async explorerNonce(
+    wallet:string,
+    own:any,
+    knownTxid:string|undefined,
+    status:Status,
+    cutoff:number,
+    readSnapshot:()=>Promise<any>,
+  ):Promise<number> {
+    const txs:any[]=own.txs;
     const latest=txs.find((t:any)=>t?.from_addr===wallet);
-    need(latest&&typeof latest.id==="string"&&/^[0-9a-f]{64}$/.test(latest.id),"ESCROW_ENROLLED_SENDER_REQUIRED");
-    if(knownTxid!==undefined)need(latest.id===knownTxid,"ESCROW_NONCE_CONTEXT");
-    const id=latest.id;
+    let id:string;
+    let truncatedFallback=false;
+    if(latest&&typeof latest.id==="string"&&/^[0-9a-f]{64}$/.test(latest.id)){
+      if(knownTxid!==undefined)need(latest.id===knownTxid,"ESCROW_NONCE_CONTEXT");
+      id=latest.id;
+    } else {
+      // Truncated (>=100 strictly-incoming rows) fallback when our journal already has a verified last outgoing tx.
+      need(
+        typeof knownTxid==="string" && /^[0-9a-f]{64}$/.test(knownTxid) &&
+        txs.length>=100 &&
+        own.balance_as_of?.checkpoint_height===status.height &&
+        txs.every((t:any)=>t&&typeof t==="object"&&typeof t.from_addr==="string"&&t.from_addr!==wallet&&Number.isSafeInteger(t.ts)),
+        "ESCROW_ENROLLED_SENDER_REQUIRED",
+      );
+      const oldestListedTs=integer(txs[txs.length-1]?.ts,1);
+      // Require the 100-row incoming window to reach back to or before the checkpoint cutoff so no post-cutoff
+      // outgoing tx can hide between cutoff and the 100th listed incoming tx.
+      need(oldestListedTs<=cutoff,"ESCROW_NONCE_CONTEXT");
+      id=knownTxid!;
+      truncatedFallback=true;
+    }
     const [t,r]=await Promise.all([
       this.getFirst([`/api/explorer/tx/${id}`,`/chain/${CHAIN}/api/explorer/tx/${id}`]),
       this.getReceipt(id),
@@ -559,7 +598,22 @@ export class PoaHttpNetwork implements Network {
     need(body.from===wallet&&t.from_addr===wallet&&body.cid===CHAIN&&typeof body.type==="string"&&t.type===body.type,"ESCROW_NONCE_CONTEXT");
     if(body.type==="transfer")verifyTransfer(body);
     need((t.final===1||t.final===true)&&integer(t.atts)>=PEER_FINAL_ATTESTATIONS,"ESCROW_NONCE_CONTEXT");
-    return integer(body.nonce,1)+1;
+    const consumedNonce=integer(body.nonce,1);
+    if(truncatedFallback){
+      const oldestListedTs=integer(txs[txs.length-1]?.ts,1);
+      need(integer(body.ts,1)<=oldestListedTs,"ESCROW_NONCE_CONTEXT");
+      const snap=await readSnapshot();
+      need(
+        snap?.params?.chain_id===CHAIN &&
+        snap.checkpoint &&
+        integer(snap.checkpoint.height)===status.height &&
+        (!status.root || !snap.checkpoint.state_root || snap.checkpoint.state_root===status.root),
+        "ESCROW_NONCE_CONTEXT",
+      );
+      const cpNonce=snap.checkpoint.state?.nonces?.[wallet];
+      need(Number.isSafeInteger(cpNonce)&&cpNonce===consumedNonce,"ESCROW_NONCE_CONTEXT");
+    }
+    return consumedNonce+1;
   }
   async submit(body:Transfer):Promise<void> {
     need(this.writesAllowed(),"ESCROW_NETWORK_WRITES_DISABLED");verifyTransfer(body);

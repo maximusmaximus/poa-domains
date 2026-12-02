@@ -235,8 +235,7 @@ one hour. The first three routes bind the actions `intent`, `withdraw`, and `vie
 The generic command route permits only the documented actor-signed market/deposit actions,
 not administrator controls. Unknown post-dispatch/storage outcomes return 503 with
 `accepted:"unknown"`; retain/retry the exact packet and query the signed account, never
-create a fresh payment or request key. Account reads expose only the signed payer's balances and
-refunds and do not schedule recovery. JSON envelopes are bounded to 64 KiB with strict
+create a fresh payment or request key. Account reads (`POST /v1/escrow/account` or MCP `submit_escrow_command` with `action: "view"`, `params: {}`) bypass the serial write lane and external chain reads, immediately returning the signed payer's `available` balance, `lockedInAuctions`, recorded waiting/final `deposits` (including every 64-hex `intent` id), and `refunds` without scheduling recovery. JSON envelopes are bounded to 64 KiB with strict
 UTF-8, duplicate/prototype-key rejection and no extra fields. Cross-origin browser calls
 and admin credentials on public writes are refused. Admin routes remain token-only.
 

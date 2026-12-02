@@ -1967,7 +1967,12 @@ function mockSQLiteStorage() {
      return cursor([]);
     }
     if(q.includes("FROM escrow_archived_txs WHERE txid = ?")){
-     const tx=String(args[0]),sn=String(args[1]),memo=args.length>2?String(args[2]):undefined;
+     const tx=String(args[0]);
+     if(args.length===1){
+      const hit=txArchive.get(tx);
+      return cursor(hit?[{txid:hit.txid}]:[]);
+     }
+     const sn=String(args[1]),memo=args.length>2?String(args[2]):undefined;
      const hit=[...txArchive.values()].find(r=>r.txid===tx||r.sender_nonce===sn||(memo!==undefined&&r.memo===memo));
      return cursor(hit?[{txid:hit.txid}]:[]);
     }
@@ -2927,4 +2932,194 @@ test("subnames: owner price updates apply strictly to future mints with zero eff
  assert.equal(oldRow.price,"100.000000");
  assert.deepEqual(oldRow.sold.map(x=>x.name),["first.parent"]);
  invariant(f.e.state());replay(f.journal.rows,policy);
+});
+
+test("command('intent') verifies gate+fresh without running full reconcileAt/cut/sweep, and serialBounded fails fast with zero ghost writes",async()=>{
+ const f=fixture();
+ let cutCalls=0,incomingCalls=0;
+ const origCut=f.net.cut.bind(f.net);
+ f.net.cut=async(w,ids,s)=>{cutCalls++;return origCut(w,ids,s);};
+ f.net.incoming=async()=>{incomingCalls++;return [];};
+
+ // 1) intent must NOT trigger cut() or incoming() sweep.
+ const r=await f.e.command(command(who(3),"fast-intent","intent",{amount:"100.000000"})) as any;
+ assert.match(r.intent,/^[0-9a-f]{64}$/);
+ assert.equal(cutCalls,0,"intent must not run full wallet cut()");
+ assert.equal(incomingCalls,0,"intent must not run incoming deposit sweep");
+
+ // 2) Another payer's command (e.g. open) must NOT sweep unrelated abandoned open intents from who(3).
+ await f.e.command(command(who(2),"open-no-sweep","open",{name:"nosweep",reserve:"100.000000"}));
+ assert.equal(cutCalls,1,"open still reconciles wallet cut()");
+ assert.equal(incomingCalls,0,"open by who(2) does not sweep who(3)'s abandoned open intent");
+
+ // 3) serialBounded rejects promptly with ESCROW_NETWORK_HELD when queue stays occupied, and NEVER runs a ghost write later.
+ let releaseStatus!:()=>void;
+ const blockStatus=new Promise<void>(resolve=>{releaseStatus=resolve;});
+ const storage=mockSQLiteStorage();
+ const j=new SQLiteEscrowJournal(storage.storage,policy);
+ const net2=new MockNetwork();
+ const titles2={terms:()=>({reserve:"1.000000",window:1000,quiet:1000}),validate:()=>{},commit:()=>{}};
+ const e2=new Escrow(j,net2,signer(),titles2,policy,()=>net2.now,()=>true,undefined,()=>true,()=>true,undefined,40);
+ await e2.pause(false);
+ const origSt2=net2.status.bind(net2);
+ let blockOnce=true;
+ net2.status=async()=>{if(blockOnce){blockOnce=false;await blockStatus;}return origSt2();};
+ const inFlightTick=e2.tick();
+ await assert.rejects(
+  e2.command(command(who(3),"ghost-intent","intent",{amount:"100.000000"})),
+  /ESCROW_NETWORK_HELD/,
+ );
+ // Release the blocked tick and confirm ghost-intent was NEVER written after timing out!
+ releaseStatus();
+ await inFlightTick;
+ assert.equal(Object.keys(e2.state().deposits).length,0,"timed-out queued command must never execute as a ghost write");
+ assert.equal(Object.keys(e2.state().requests).length,0,"timed-out queued command must not consume its idempotency key");
+ // Retrying the exact same command once unblocked succeeds cleanly.
+ const ok=await e2.command(command(who(3),"ghost-intent","intent",{amount:"100.000000"})) as any;
+ assert.match(ok.intent,/^[0-9a-f]{64}$/);
+});
+
+test("sweepPendingDeposits skips archived txs via O(1) archive.hasTxId, caches finalized non-matches, and caps per-sweep lookups",async()=>{
+ const storage=mockSQLiteStorage();
+ const j=new SQLiteEscrowJournal(storage.storage,policy);
+ const net=new MockNetwork();
+ const titles={terms:()=>({reserve:"1.000000",window:1000,quiet:1000}),validate:()=>{},commit:()=>{}};
+ const e=new Escrow(j,net,signer(),titles,policy,()=>net.now,()=>true);
+ await e.pause(false);
+
+ // Seed one archived tx in escrow_archived_txs + one finalized unsolicited tx + one wrong-amount tx + 15 extra incoming txs.
+ const archivedTx="a".repeat(64);
+ j.archive.writeBatch({txs:[{txid:archivedTx,kind:"credited",senderNonce:`${who(4)}:1`,memo:"poadomains:"+"1".repeat(64),amount:"1000000",height:1}]});
+ const openRes=await e.command(command(who(3),"sweep-open","intent",{amount:"10.000000"})) as any;
+ const openIntent:string=openRes.intent;
+
+ const dustBody=depositBody(4,policy.wallet,"1.000000","unsolicited-dust",10);
+ const dustId=net.add(dustBody,5,true);
+
+ const wrongAmtBody=depositBody(3,policy.wallet,"9.000000",openIntent,11);
+ const wrongAmtId=net.add(wrongAmtBody,5,true);
+
+ const matchBody=depositBody(3,policy.wallet,"10.000000",openIntent,12);
+ const matchId=net.add(matchBody,5,true);
+
+ // Also create a second unpaid intent so sweep stays active on tick #2.
+ await e.command(command(who(4),"sweep-open-2","intent",{amount:"20.000000"}));
+
+ // 14 synthetic unknown txids beyond the cap so MAX_SWEEP_LOOKUPS=12 bounds per-tick lookups.
+ const extras=Array.from({length:14},(_,i)=>(i+10).toString(16).padStart(64,"0"));
+ const lookedUp:string[]=[];
+ const origLookup=net.lookup.bind(net);
+ net.incoming=async()=>[archivedTx,dustId,wrongAmtId,matchId,...extras];
+ net.lookup=async(id:string)=>{lookedUp.push(id);return origLookup(id);};
+
+ await e.reconcile();
+ assert.equal(lookedUp.includes(archivedTx),false,"archived tx must be skipped via archive.hasTxId without HTTP lookup");
+ assert.ok(lookedUp.length<=12,`per-sweep lookups capped at 12 (got ${lookedUp.length})`);
+ assert.equal(e.state().deposits[openIntent]!.tx,matchId,"matching open deposit still auto-credited");
+ assert.equal(e.state().available[who(3)],"10000000");
+
+ // Second reconcile: dustId, wrongAmtId (cached in sweepSkipped), matchId (now in s.credited), and archivedTx are ALL skipped!
+ lookedUp.length=0;
+ net.incoming=async()=>[archivedTx,dustId,wrongAmtId,matchId];
+ await e.reconcile();
+ assert.deepEqual(lookedUp,[],"subsequent sweep makes zero redundant lookups for archived/credited/non-matching txs");
+});
+
+test("payout context recovers safely via checkpoint-signed snapshot nonce when >=100 incoming deposits push last outgoing tx off explorer window",async()=>{
+ const W=policy.wallet;
+ const out=signedV2(1,who(3),"2.000000","poadomains:refund-out",2360,CUTOFF_V2-500),outId=txid(out);
+ const p1="b".repeat(64),p2="c".repeat(64);
+ const row=(b:any,o:any={})=>({id:txid(b),type:b.type,from_addr:b.from,to_addr:b.to,amount:b.amount,epoch:null,ts:b.ts,atts:5,final:1,...o});
+ // 100 strictly-incoming deposits newest-first, oldest (index 99) at CUTOFF_V2 - 200 (<= CUTOFF_V2, >= out.ts).
+ const incoming100=Array.from({length:100},(_,i)=>row(signedV2(3,W,"100.000000",`poadomains:in-${i}`,i+1,CUTOFF_V2-101-i)));
+ const snapOk={
+  params:{chain_id:CHAIN},
+  checkpoint:{height:10,state_root:root,cutoff:{ts:CUTOFF_V2},state:{nonces:{[W]:2360}}},
+ };
+ const build=(o:{addr?:any,snap?:any,tx?:any,receipt?:any}={})=>v2Net({
+  "/api/status":statusV2(),"/api/network/facts":factsV2,
+  [`/api/explorer/address/${W}`]:o.addr??{address:W,balance:"511716.805648",balance_as_of:{checkpoint_height:10},txs:incoming100},
+  [`/api/explorer/tx/${outId}`]:o.tx??explorerV2(out),
+  [`/api/receipt/${outId}`]:o.receipt??receiptV2(outId),
+  "/api/snapshot":o.snap??snapOk,
+  "/api/explorer/txs":[{id:p1,final:1,atts:5},{id:p2,final:1,atts:6}],
+  [`/api/receipt/${p1}`]:receiptV2(p1),[`/api/receipt/${p2}`]:receiptV2(p2),
+ });
+
+ // Happy path: 100 incoming txs + verified knownTxid + matching snapshot checkpoint nonce 2360 => nextNonce 2361!
+ const ctx=await build().context(W,outId);
+ assert.equal(ctx.nextNonce,2361);
+ assert.deepEqual(ctx.parents,[p1,p2]);
+ assert.equal(ctx.cutoff,CUTOFF_V2);
+
+ // Fail-closed security invariants:
+ // 1) Foreign spend before checkpoint (snapshot nonce 2361 !== knownTxid nonce 2360) => ESCROW_NONCE_CONTEXT!
+ await assert.rejects(
+  build({snap:{params:{chain_id:CHAIN},checkpoint:{height:10,state_root:root,cutoff:{ts:CUTOFF_V2},state:{nonces:{[W]:2361}}}}}).context(W,outId),
+  /ESCROW_NONCE_CONTEXT/,
+  "foreign spend mismatching snapshot nonce must halt",
+ );
+ // 2) Gap after cutoff (oldest of 100 incoming txs is AFTER cutoff) => ESCROW_NONCE_CONTEXT!
+ const postCutoff100=Array.from({length:100},(_,i)=>row(signedV2(3,W,"100.000000",`poadomains:post-${i}`,i+1,CUTOFF_V2+200-i)));
+ await assert.rejects(
+  build({addr:{address:W,balance:"511716.805648",balance_as_of:{checkpoint_height:10},txs:postCutoff100}}).context(W,outId),
+  /ESCROW_NONCE_CONTEXT/,
+  "100 post-cutoff incoming txs leave an unobserved gap after cutoff and must hold",
+ );
+ // 3) Snapshot wrong checkpoint height or mismatched state_root => ESCROW_NONCE_CONTEXT!
+ await assert.rejects(
+  build({snap:{params:{chain_id:CHAIN},checkpoint:{height:9,state_root:root,cutoff:{ts:CUTOFF_V2},state:{nonces:{[W]:2360}}}}}).context(W,outId),
+  /ESCROW_NONCE_CONTEXT/,
+ );
+ await assert.rejects(
+  build({snap:{params:{chain_id:CHAIN},checkpoint:{height:10,state_root:"e".repeat(64),cutoff:{ts:CUTOFF_V2},state:{nonces:{[W]:2360}}}}}).context(W,outId),
+  /ESCROW_NONCE_CONTEXT/,
+ );
+ // 4) knownTxid newer than oldestListedTs => ESCROW_NONCE_CONTEXT!
+ const newerOut=signedV2(1,who(3),"2.000000","poadomains:refund-newer",2360,CUTOFF_V2-50),newerId=txid(newerOut);
+ await assert.rejects(
+  v2Net({
+   "/api/status":statusV2(),"/api/network/facts":factsV2,
+   [`/api/explorer/address/${W}`]:{address:W,balance:"511716.805648",balance_as_of:{checkpoint_height:10},txs:incoming100},
+   [`/api/explorer/tx/${newerId}`]:explorerV2(newerOut),[`/api/receipt/${newerId}`]:receiptV2(newerId),
+   "/api/snapshot":snapOk,
+   "/api/explorer/txs":[{id:p1,final:1,atts:5},{id:p2,final:1,atts:6}],
+   [`/api/receipt/${p1}`]:receiptV2(p1),[`/api/receipt/${p2}`]:receiptV2(p2),
+  }).context(W,newerId),
+  /ESCROW_NONCE_CONTEXT/,
+ );
+ // 5) Unaligned address checkpoint height => ESCROW_ENROLLED_SENDER_REQUIRED!
+ await assert.rejects(
+  build({addr:{address:W,balance:"511716.805648",balance_as_of:{checkpoint_height:9},txs:incoming100}}).context(W,outId),
+  /ESCROW_ENROLLED_SENDER_REQUIRED/,
+ );
+});
+
+test("PoaHttpNetwork.cut enforces CUT_TOTAL_TIMEOUT_MS between batches while still persisting already-verified covered txs",async()=>{
+ const W=policy.wallet;
+ const bodies=Array.from({length:6},(_,i)=>signedV2(3,W,"1.000000",`poadomains:cut-t-${i}`,i+1,CUTOFF_V2-10-i));
+ const ids=bodies.map(txid);
+ const routes:Record<string,any>={
+  "/api/status":statusV2(),"/api/network/facts":factsV2,
+  [`/api/explorer/address/${W}`]:{address:W,balance:"6.000000",balance_as_of:{checkpoint_height:10},txs:[]},
+ };
+ for(const b of bodies){const id=txid(b);routes[`/api/explorer/tx/${id}`]=explorerV2(b);routes[`/api/receipt/${id}`]=receiptV2(id);}
+ let clockNow=NOW_V2;
+ const stored=new Map<string,number>();
+ const cache={
+  get:(_w:string,q:readonly string[])=>{const m=new Map<string,number>();for(const id of q)if(stored.has(id))m.set(id,stored.get(id)!);return m;},
+  set:(_w:string,entries:readonly [string,number][])=>{for(const [id,h] of entries)stored.set(id,h);},
+ };
+ let txFetches=0;
+ const req=(async(input:any)=>{
+  const p=new URL(input).pathname;
+  if(p.startsWith("/api/explorer/tx/")){txFetches++;if(txFetches===3)clockNow+=25_000;}
+  const hit=routes[p];
+  return hit!==undefined?Response.json(hit):new Response("not found",{status:404});
+ }) as typeof fetch;
+ const net=new PoaHttpNetwork(()=>false,req,{engine:root,params:root},()=>clockNow,undefined,cache);
+ const st=await net.status();
+ await assert.rejects(net.cut(W,ids,st),/ESCROW_NETWORK_HELD/);
+ // First batch of 3 txs was persisted to cache before the timeout cut off batch 2!
+ assert.equal(stored.size,3,"already-verified batch must survive cut timeout");
 });
