@@ -2294,6 +2294,37 @@ test('leading-dot .word search, domain page .word checker with top options & cos
   assert.ok(promptText.includes(`cancel-sub {listing:"${'2'.repeat(64)}"}`), 'cancels active listing first');
   assert.ok(promptText.includes('list-sub {parent:"ai", price:"200.000000"}'), 'lists new future price second');
   assert.match(promptText, /Future mints only/i);
+
+  // 5. Manage Domain Builder gating & strict validation
+  const { validateAccountOrDomainInput } = await import(`../reference-web/shared.js?v=${revision}`);
+  const { validatedManageOwner } = await import(`../reference-web/ui-router.js?v=${revision}`);
+  assert.match(validateAccountOrDomainInput(ui.latestState, 'a'.repeat(64), ui.cap).error, /Never paste a private key/);
+  assert.match(validateAccountOrDomainInput(ui.latestState, 'one two three four five six seven eight nine ten eleven twelve', ui.cap).error, /Never paste a private key/);
+  assert.match(validateAccountOrDomainInput(ui.latestState, 'poa1bad0OIladdr', ui.cap).error, /0, O, I, or l/);
+  assert.match(validateAccountOrDomainInput(ui.latestState, 'poa1short', ui.cap).error, /36–48 chars/);
+  assert.match(validateAccountOrDomainInput(ui.latestState, 'two words', ui.cap).error, /Remove spaces/);
+  assert.match(validateAccountOrDomainInput(ui.latestState, 'unregisteredname', ui.cap).error, /not registered yet/);
+  assert.equal(validateAccountOrDomainInput(ui.latestState, 'ai', ui.cap).owner, seller);
+
+  // Locked when cleared or unvalidated; unlocked only for the matching owner
+  ui.ownerCleared = true;
+  ui.knownOwner = '';
+  byId.get('manageOwner').value = '';
+  assert.equal(validatedManageOwner(), '');
+  renderDomainPage('ai');
+  assert.equal(byId.get('domainOwnerTools').dataset.manageLocked, 'true');
+  assert.equal(byId.get('poaSellBtn').disabled, true);
+  assert.equal(byId.get('domainActions').querySelectorAll('.manage-domain-gear').length, 0);
+
+  // Validating seller unlocks /d/ai tools and reveals ⚙️ Manage gear
+  ui.ownerCleared = false;
+  ui.knownOwner = seller;
+  byId.get('manageOwner').value = 'ai';
+  assert.equal(validatedManageOwner(), seller);
+  renderDomainPage('ai');
+  assert.equal(byId.get('domainOwnerTools').dataset.manageLocked, 'false');
+  assert.equal(byId.get('poaSellBtn').disabled, false);
+  assert.equal(byId.get('domainActions').querySelectorAll('.manage-domain-gear').length, 1);
  } finally {
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);

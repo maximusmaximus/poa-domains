@@ -1106,11 +1106,19 @@ try {
   // In this fixture escrowWallet also owns addrcheck (has site actions -> links to /p/...)
   await expect(pageFooter.locator("#domainProfile a.poa-addr-text")).toHaveText("poa1j...piRf");
   await expect(pageFooter.locator("#domainProfile a.poa-addr-text")).toHaveAttribute("href", `/p/${escrowWallet}`);
-  await pageFooter.getByRole("button", { name: "Manage escrow" }).click();
+  await expect(pageFooter.locator('#domainActions button[aria-label="Manage escrow"]')).toHaveCount(0);
+  await expect(pageFooter.locator("#domainOwnerTools")).toHaveClass(/is-manage-locked/);
+  await expect(pageFooter.locator("#poaSellBtn")).toBeDisabled();
+  await pageFooter.locator("#domainOwnerLockNotice button").click();
+  await expect(pageFooter.locator("#manageOwner")).toBeFocused();
+  await pageFooter.locator("#manageOwner").fill(treasuryWallet);
+  await pageFooter.locator("#manageLookup").click();
+  await expect(pageFooter.locator("#manageWorkspace")).not.toHaveClass(/is-manage-locked/);
   await expect(pageFooter.locator("#manageOwner")).toHaveValue(treasuryWallet);
   await expect(pageFooter.locator('#manageNames a.domain-tile.is-registered[href="/d/escrow"]')).toHaveText("escrow");
   await expect(pageFooter.locator('#manageNames a.domain-tile.is-registered[href="/d/treasury"]')).toHaveText("treasury");
   const escrowManageCard = pageFooter.locator('#manageNames article.card[data-domain-name="escrow"]');
+  await escrowManageCard.locator("details.profile-editor summary").click();
   await expect(escrowManageCard.locator('textarea[data-profile-field="description"]')).toHaveValue(/Official PoA Domains Escrow wallet/);
   await expect(escrowManageCard.locator('input[data-profile-field="poa"]')).toHaveValue(escrowWallet);
   const treasuryManageCard = pageFooter.locator('#manageNames article.card[data-domain-name="treasury"]');
@@ -1644,6 +1652,12 @@ try {
   await expect(pageFields.locator("#poaSellTools .sale-fields-warning")).toHaveCount(0);
   await expect(pageFields.locator("#poaSellBtn")).toHaveText("🏷️ Sell");
   await expect(pageFields.locator("#poaAuctionBtn")).toHaveText("🔨 Auction");
+  // Before validating an account, owner tools are greyed out/disabled and ⚙️ Manage gear is hidden, while ℹ️ popovers remain accessible
+  await expect(pageFields.locator("#domainOwnerTools")).toHaveClass(/is-manage-locked/);
+  await expect(pageFields.locator("#domainOwnerLockNotice")).toBeVisible();
+  await expect(pageFields.locator("#poaSellBtn")).toBeDisabled();
+  await expect(pageFields.locator("#poaAuctionBtn")).toBeDisabled();
+  await expect(pageFields.locator('#domainActions button[aria-label="Manage agent"]')).toHaveCount(0);
   await expect(pageFields.locator("#poaSellActions #help-domain-sale-warn")).toBeVisible();
   await pageFields.locator("#help-domain-sale-warn").click();
   await expect(pageFields.locator("#info-domain-sale-warn")).toContainText("Listing or auctioning pauses profile fields and drops them on transfer");
@@ -1652,8 +1666,12 @@ try {
   await expect(pageFields.locator("#info-domainOwnerTools")).toContainText("drops them on transfer");
   await pageFields.keyboard.press("Escape");
 
-  // Manage domains + My POA place the pre-listing field-drop note in ℹ️ next to Sell/Auction (no noisy inline banner, no "for POA" on buttons)
-  await pageFields.locator('#domainActions button[aria-label="Manage agent"]').click();
+  // Unlock via Manage Domain Builder ("agent") -> tools un-grey, Manage domains + My POA show full controls with ℹ️ popovers
+  await pageFields.locator("#domainOwnerLockNotice button").click();
+  await expect(pageFields.locator("#manageOwner")).toBeFocused();
+  await pageFields.locator("#manageOwner").fill("agent");
+  await pageFields.locator("#manageLookup").click();
+  await expect(pageFields.locator("#manageWorkspace")).not.toHaveClass(/is-manage-locked/);
   await expect(pageFields.locator('#manageNames article[data-domain-name="agent"] .sale-fields-warning')).toHaveCount(0);
   await expect(pageFields.locator('#manageNames article[data-domain-name="agent"] .manage-poa-actions')).toContainText("🏷️ Sell");
   await expect(pageFields.locator('#manageNames article[data-domain-name="agent"] .manage-poa-actions')).toContainText("🔨 Auction");
@@ -2956,11 +2974,17 @@ try {
     assert.ok(domainCss.tileShadow && domainCss.tileShadow !== "none");
     assert.ok(domainCss.tileTextShadow && domainCss.tileTextShadow !== "none");
     assert.ok(domainCss.ideaShadow && domainCss.ideaShadow !== "none");
-    // Top-right gear-only manage icon on domain page, owner page, and explore cards (no "Manage this domain" text)
+    // Top-right gear-only manage icon is hidden until account is validated in Manage Domain Builder, then appears in top-right corner
     await pageTicker.goto(`${h.url}/d/tick115`);
     await pageTicker.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     assert.equal((await pageTicker.locator("body").innerText()).includes("Manage this domain"), false);
     const domGear = pageTicker.locator('#domainActions button.manage-domain-gear[aria-label="Manage tick115"]');
+    await expect(domGear).toHaveCount(0);
+    await pageTicker.locator("#domainOwnerLockNotice button").click();
+    await pageTicker.locator("#manageOwner").fill("tick115");
+    await pageTicker.locator("#manageLookup").click();
+    await pageTicker.goto(`${h.url}/d/tick115`);
+    await pageTicker.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await expect(domGear).toHaveText("⚙️");
     const domCorner = await pageTicker.evaluate(() => {
       const sec = document.getElementById("domainSection").getBoundingClientRect();
@@ -3660,9 +3684,12 @@ try {
     await pageNew.locator("#manageOwner").fill("poa1badaddress0OIl");
     await pageNew.locator("#manageLookup").click();
     await expect(pageNew.locator("#manageOwner")).toHaveAttribute("aria-invalid", "true");
-    await expect(pageNew.locator("#manageNames")).toContainText("Invalid POA public key format");
-    // Pasting uxOther loads uxOther's domain ("quasar") cleanly
+    await expect(pageNew.locator("#manageOwnerFeedback")).toBeVisible();
+    await expect(pageNew.locator("#manageOwnerFeedback")).toContainText("Invalid POA public key format");
+    await expect(pageNew.locator("#manageWorkspace")).toHaveClass(/is-manage-locked/);
+    // Pasting uxOther loads uxOther's domain ("quasar") cleanly and unlocks workspace
     await pageNew.locator("#manageOwner").fill(uxOther);
+    await expect(pageNew.locator("#manageWorkspace")).not.toHaveClass(/is-manage-locked/);
     await expect(pageNew.locator('#manageNames article[data-domain-name="quasar"]')).toBeVisible();
     await expect(pageNew.locator("#manageOwner")).toHaveValue(uxOther);
 
@@ -4336,6 +4363,194 @@ try {
       h.payload.state.primaryNames = prevPrimary;
       h.escrowMarket = prevMarket;
       h.escrowSubnames = prevSubs;
+      h.escrowCap = prevEscrowCap;
+    }
+  }
+
+  // 20) Manage Domain Builder: gating/greying out, hidden ⚙️ Manage until validated or cart clears,
+  //     main-page flat-joined connected search bar across 320/390/1280 viewports, clear validation, and ℹ️ details
+  {
+    const prevDeeds = h.payload.state.deeds;
+    const prevNames = h.payload.state.names;
+    const prevPrimary = h.payload.state.primaryNames;
+    const prevMarket = h.escrowMarket;
+    const prevEscrowCap = h.escrowCap;
+    try {
+      const builderOwner = "poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf";
+      const otherOwner = "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U";
+      const mkDeed = (id, name, owner) => ({
+        id, name, parentId: null, generation: 1, owner, version: 1, ownerVersion: 1,
+        rights: { kind: "permanent" }, rightsHash: "f".repeat(64), records: [], metadata: [],
+      });
+      const dMine = mkDeed("b1".repeat(32), "builderone", builderOwner);
+      const dOther = mkDeed("b2".repeat(32), "otherone", otherOwner);
+      h.payload.state.deeds = { [dMine.id]: dMine, [dOther.id]: dOther };
+      h.payload.state.names = {
+        builderone: { name: "builderone", key: "k-b1", activeId: dMine.id, auctionId: null, generation: 1, version: 1 },
+        otherone: { name: "otherone", key: "k-b2", activeId: dOther.id, auctionId: null, generation: 1, version: 1 },
+      };
+      h.payload.state.primaryNames = {};
+      h.escrowMarket = { serverTime: Date.now(), items: [] };
+      h.escrowCap = { ...(prevEscrowCap || {}), enabled: true, paused: false, held: false, subnameSales: true };
+
+      const ctxB = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const pageB = await ctxB.newPage();
+      const bErrs = [];
+      pageB.on("pageerror", (e) => bErrs.push(e.message));
+      await pageB.route("https://**", (r) => r.abort());
+      await pageB.goto(h.url);
+      await pageB.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await pageB.locator("#termsAgreeBtn").click();
+
+      // (a) Before validation: ⚙️ Manage gears hidden across Search, Explore, Domain, and Owner pages
+      await pageB.locator("#searchInput").fill("builderone");
+      await pageB.locator("#searchBtn").click();
+      await expect(pageB.locator("#searchResult .manage-domain-gear")).toHaveCount(0);
+      await pageB.locator("#tabExplore").click();
+      await expect(pageB.locator("#names .manage-domain-gear")).toHaveCount(0);
+
+      // On /d/builderone before validation: #domainOwnerTools is greyed out/disabled & ⚙️ hidden
+      await pageB.goto(`${h.url}/d/builderone`);
+      await pageB.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await expect(pageB.locator("#domainActions .manage-domain-gear")).toHaveCount(0);
+      await expect(pageB.locator("#domainOwnerTools")).toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#domainOwnerLockNotice")).toBeVisible();
+      await expect(pageB.locator("#poaSellBtn")).toBeDisabled();
+      await expect(pageB.locator("#poaAuctionBtn")).toBeDisabled();
+      await expect(pageB.locator("#poaSubnameBtn")).toBeDisabled();
+      await expect(pageB.locator("#subnamePriceInput")).toBeDisabled();
+
+      // (b) Manage tab: label is "Manage Domain Builder", ℹ️ explains how it works, workspace & My POA Sell/Auction locked
+      await pageB.locator("#domainOwnerLockNotice button").click();
+      await expect(pageB.locator("#manageOwnerLabelRow label")).toHaveText("Manage Domain Builder");
+      await expect(pageB.locator("#manageLookup")).toContainText("Select account");
+      await pageB.locator("#help-manage-owner-field").click();
+      await expect(pageB.locator("#info-manage-owner-field")).toBeVisible();
+      await expect(pageB.locator("#info-manage-owner-field")).toContainText("Manage Domain Builder unlocks");
+      await expect(pageB.locator("#info-manage-owner-field")).toContainText("auto-unlock once your cart clears");
+      await pageB.keyboard.press("Escape");
+      await expect(pageB.locator("#manageWorkspace")).toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#manageTabAll")).toBeDisabled();
+      await expect(pageB.locator("#manageTabListed")).toBeDisabled();
+      await expect(pageB.locator("#manageTabSubdomains")).toBeDisabled();
+      await expect(pageB.locator("#escrowPayments").getByRole("button", { name: "🏷️ List my name", exact: true })).toBeDisabled();
+      await expect(pageB.locator("#escrowPayments").getByRole("button", { name: "⏱️ Open my POA auction", exact: true })).toBeDisabled();
+
+      // (c) Connected flat-join main-page-style search bar geometry across 1280px, 390px, and 320px viewports
+      for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+        await pageB.setViewportSize(vp);
+        const geom = await pageB.evaluate(() => {
+          const inp = document.getElementById("manageOwner");
+          const btn = document.getElementById("manageLookup");
+          const ir = inp.getBoundingClientRect();
+          const br = btn.getBoundingClientRect();
+          const is = getComputedStyle(inp);
+          const bs = getComputedStyle(btn);
+          return {
+            width: innerWidth,
+            scrollW: document.documentElement.scrollWidth,
+            gap: br.left - ir.right,
+            dy: Math.abs(ir.top - br.top),
+            dh: Math.abs(ir.height - br.height),
+            inTR: is.borderTopRightRadius,
+            inBR: is.borderBottomRightRadius,
+            btnTL: bs.borderTopLeftRadius,
+            btnBL: bs.borderBottomLeftRadius,
+            btnText: btn.innerText.replace(/\s+/g, " ").trim(),
+          };
+        });
+        assert.ok(geom.scrollW <= geom.width + 1, `No overflow at ${vp.width}px: ${JSON.stringify(geom)}`);
+        assert.ok(Math.abs(geom.gap) <= 1.5, `Flat-joined seam at ${vp.width}px: ${JSON.stringify(geom)}`);
+        assert.ok(geom.dy <= 1.5 && geom.dh <= 2, `Aligned same row & height at ${vp.width}px: ${JSON.stringify(geom)}`);
+        assert.equal(geom.inTR, "0px", `Flat right top edge at ${vp.width}px`);
+        assert.equal(geom.inBR, "0px", `Flat right bottom edge at ${vp.width}px`);
+        assert.equal(geom.btnTL, "0px", `Flat left top edge at ${vp.width}px`);
+        assert.equal(geom.btnBL, "0px", `Flat left bottom edge at ${vp.width}px`);
+        if (vp.width < 480) assert.equal(geom.btnText, "👤 Select", `Compact mobile label at ${vp.width}px: ${JSON.stringify(geom)}`);
+        else assert.equal(geom.btnText, "👤 Select account", `Full desktop label at ${vp.width}px: ${JSON.stringify(geom)}`);
+      }
+      await pageB.setViewportSize({ width: 1280, height: 900 });
+
+      // (d) Clear validation messages for empty submit, private key, malformed poa1, and unregistered domain
+      await pageB.locator("#manageLookup").click();
+      await expect(pageB.locator("#manageOwner")).toHaveAttribute("aria-invalid", "true");
+      await expect(pageB.locator("#manageOwnerFeedback")).toContainText("Enter a public poa1");
+      await pageB.locator("#manageOwner").fill("a".repeat(64));
+      await pageB.locator("#manageLookup").click();
+      await expect(pageB.locator("#manageOwnerFeedback")).toContainText("Never paste a private key");
+      await pageB.locator("#manageOwner").fill("poa1bad0OIladdress");
+      await pageB.locator("#manageLookup").click();
+      await expect(pageB.locator("#manageOwnerFeedback")).toContainText("0, O, I, or l");
+      await pageB.locator("#manageOwner").fill("unregisteredxyz");
+      await pageB.locator("#manageLookup").click();
+      await expect(pageB.locator("#manageOwnerFeedback")).toContainText("not registered yet");
+      await expect(pageB.locator("#manageWorkspace")).toHaveClass(/is-manage-locked/);
+
+      // (e) Validating "builderone" unlocks #manageWorkspace, My POA Sell/Auction, /d/builderone tools & ⚙️ (while keeping /d/otherone locked!)
+      await pageB.locator("#manageOwner").fill("builderone");
+      await pageB.locator("#manageLookup").click();
+      await expect(pageB.locator("#manageOwnerFeedback")).toBeHidden();
+      await expect(pageB.locator("#manageOwner")).toHaveAttribute("data-valid", "true");
+      await expect(pageB.locator("#manageWorkspace")).not.toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#manageTabAll")).toBeEnabled();
+      await expect(pageB.locator("#manageTabListed")).toBeEnabled();
+      await expect(pageB.locator("#manageTabSubdomains")).toBeEnabled();
+      await expect(pageB.locator('#manageNames article[data-domain-name="builderone"]')).toBeVisible();
+      await expect(pageB.locator("#escrowPayments").getByRole("button", { name: "🏷️ List my name", exact: true })).toBeEnabled();
+      await expect(pageB.locator("#escrowPayments").getByRole("button", { name: "⏱️ Open my POA auction", exact: true })).toBeEnabled();
+      await pageB.goto(`${h.url}/d/builderone`);
+      await pageB.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await expect(pageB.locator("#domainOwnerTools")).not.toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#domainOwnerLockNotice")).toBeHidden();
+      await expect(pageB.locator("#poaSellBtn")).toBeEnabled();
+      await expect(pageB.locator("#poaAuctionBtn")).toBeEnabled();
+      await expect(pageB.locator("#poaSubnameBtn")).toBeEnabled();
+      await expect(pageB.locator('#domainActions button.manage-domain-gear[aria-label="Manage builderone"]')).toBeVisible();
+      await pageB.goto(`${h.url}/d/otherone`);
+      await pageB.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await expect(pageB.locator("#domainOwnerTools")).toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#domainOwnerLockNotice")).toContainText("Managed by another account");
+      await expect(pageB.locator("#poaSellBtn")).toBeDisabled();
+      await expect(pageB.locator("#domainActions .manage-domain-gear")).toHaveCount(0);
+
+      // (f) Clearing re-locks everything; buying a domain and having the cart clear auto-unlocks management!
+      await pageB.goto(`${h.url}/?tab=manage`);
+      await pageB.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await pageB.locator("#manageOwnerClear").click();
+      await expect(pageB.locator("#manageWorkspace")).toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#manageTabAll")).toBeDisabled();
+      await pageB.locator("#tabFind").click();
+      await pageB.locator("#searchInput").fill("freshbuy");
+      await pageB.locator("#searchBtn").click();
+      await expect(pageB.locator("#cartCount")).toHaveText("1");
+      // Simulate settlement of "freshbuy" to builderOwner -> cart auto-clears & management auto-unlocks!
+      const dFresh = mkDeed("b3".repeat(32), "freshbuy", builderOwner);
+      h.payload.state.deeds[dFresh.id] = dFresh;
+      h.payload.state.names.freshbuy = { name: "freshbuy", key: "k-b3", activeId: dFresh.id, auctionId: null, generation: 1, version: 1 };
+      h.payload.state.sequence += 1;
+      await pageB.evaluate(async () => {
+        const q = new URL(document.querySelector('script[src*="app.js"]').src).search;
+        await (await import("/ui-poll.js" + q)).refreshRegistry({ force: true });
+      });
+      await expect(pageB.locator("#cartCount")).toHaveText("0");
+      await expect(pageB.locator("#cartOwnedNotice")).toBeVisible();
+      await pageB.locator("#tabEscrow").click();
+      await expect(pageB.locator("#manageWorkspace")).not.toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#manageTabAll")).toBeEnabled();
+      await expect(pageB.locator('#manageNames article[data-domain-name="freshbuy"]')).toBeVisible();
+      await pageB.goto(`${h.url}/d/freshbuy`);
+      await pageB.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await expect(pageB.locator("#domainOwnerTools")).not.toHaveClass(/is-manage-locked/);
+      await expect(pageB.locator("#poaSellBtn")).toBeEnabled();
+      await expect(pageB.locator('#domainActions button.manage-domain-gear[aria-label="Manage freshbuy"]')).toBeVisible();
+
+      assert.deepEqual(bErrs, []);
+      await ctxB.close();
+    } finally {
+      h.payload.state.deeds = prevDeeds;
+      h.payload.state.names = prevNames;
+      h.payload.state.primaryNames = prevPrimary;
+      h.escrowMarket = prevMarket;
       h.escrowCap = prevEscrowCap;
     }
   }
