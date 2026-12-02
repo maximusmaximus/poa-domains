@@ -59,6 +59,7 @@ export const AUTH_MD = [
   "- Browser requests carrying `Origin` or `Sec-Fetch-Site` are rejected on `POST /mcp` and `POST /v1/intents*` (`BROWSER_WRITES_DISABLED`).",
   "- The web explorer never holds keys or signs transactions; it only prepares unsigned inspection plans and handoff prompts.",
   "- If a signed submission returns an uncertain or missing receipt, treat the outcome as `UNKNOWN` and retry **only** the identical signed packet bytes (`requestId`, `nonce`, and signature unchanged).",
+  "- If a signed escrow `intent` write times out or drops before returning a 64-hex `intent` id, query `POST /v1/escrow/account` (or MCP `submit_escrow_command` with `action: \"view\"`, `params: {}`) — a fast, lock-free signed read that returns every waiting/final deposit intent (`account.deposits`), `available` balance, and `refunds` for your signer without requiring an intent id. Never send POA before confirming an intent id; if `view` shows no waiting intent and your previous command's 1-hour `expires` window has passed, signing a fresh `intent` is safe.",
   "",
 ].join("\n");
 
@@ -139,7 +140,7 @@ const HOSTED_SKILLS: readonly HostedSkill[] = Object.freeze([
       "",
       "- Funding must originate from the exact same `poa1...` address that signed the escrow intent (`ESCROW_DEPOSIT_BINDING`).",
       "- Wait for PoA network finality (`K=5` attestations or checkpoint) before submitting `issue`, `buy`, `bid`, or `buy-sub`.",
-      "- If a submission outcome is uncertain, query `GET /v1/escrow/intent?id=<intent>` or `GET /v1/receipts/<intentId>` and retry **only** the exact same signed command/packet bytes.",
+      "- If a submission outcome is uncertain, query `POST /v1/escrow/account` (or MCP `submit_escrow_command` with `action: \"view\"`, `params: {}`) to list all recorded waiting/final deposit intents without needing an intent ID, or `GET /v1/escrow/intent?id=<intent>` / `GET /v1/receipts/<intentId>` once you have the ID, and retry **only** the exact same signed command/packet bytes while unexpired.",
       "",
     ].join("\n"),
   },

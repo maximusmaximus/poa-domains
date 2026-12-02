@@ -15,6 +15,11 @@ export const STATE_KEEP_DEPOSITS = 120;
 export const STATE_KEEP_TERMINAL_AUCTIONS = 500;
 const FOLD_MIN_ITEMS = 64;
 const FOLD_MIN_REQUESTS = 100;
+const SWEEP_BATCH_SIZE = 3;
+const MAX_SWEEP_LOOKUPS = 12;
+const MAX_SWEEP_MS = 5000;
+const SWEEP_SKIP_CACHE_MAX = 512;
+const COMMAND_QUEUE_WAIT_MS = 15000;
 const journalQueues = new WeakMap<Journal, Promise<unknown>>();
 // Immediate shared kill latch while the durable pause waits behind in-flight I/O.
 const pendingPauses = new WeakMap<Journal, symbol>();
@@ -142,6 +147,7 @@ export interface EscrowArchivedData {
 }
 export interface EscrowArchiveStore {
   getRequest(rk: string): { fingerprint: string; result: unknown } | null;
+  hasTxId?(txid: string): boolean;
   hasTxConflict(txid: string, from: string, nonce: number, memo?: string): boolean;
   getDeposit(intent: string): EscrowArchivedDeposit | null;
   listDeposits(payer: string, limit: number): EscrowArchivedDeposit[];
@@ -292,6 +298,13 @@ class SQLiteEscrowArchiveStore implements EscrowArchiveStore {
       rk,
     ).toArray()[0];
     return row ? { fingerprint: String(row.fingerprint), result: JSON.parse(String(row.result)) } : null;
+  }
+  hasTxId(tx: string): boolean {
+    const hit = this.storage.sql.exec<{ txid: string }>(
+      "SELECT txid FROM escrow_archived_txs WHERE txid = ? LIMIT 1",
+      tx,
+    ).toArray()[0];
+    return Boolean(hit);
   }
   hasTxConflict(tx: string, from: string, nonce: number, memo?: string): boolean {
     const sn = `${from}:${nonce}`;
@@ -589,7 +602,7 @@ export class Escrow {
   constructor(readonly journal: Journal, private network: Network, private signer: Signer,
     private titles: TitleStore, readonly policy: Policy, private now=()=>Date.now(), private enabled=()=>false,
     private crash: (point:string)=>void=()=>{}, private newNames: ()=>boolean=()=>false, private subnames: ()=>boolean=()=>false,
-    private surplusStore?: SurplusStore) {
+    private surplusStore?: SurplusStore, private commandQueueWaitMs = COMMAND_QUEUE_WAIT_MS) {
     need(journal.load().policy===digest(policy) && signer.address===policy.wallet,"ESCROW_POLICY_CHANGED");
   }
   private readSurplus(): SurplusWatermark | null {
@@ -616,9 +629,35 @@ export class Escrow {
     const nextAmt = prevAmt > amountMicros ? prevAmt - amountMicros : 0n;
     this.writeSurplus({ ...prev, unexplainedMicros: String(nextAmt), observedAt: this.now() });
   }
+  private readonly sweepSkipped = new Set<string>();
+  private rememberSweepSkip(id: string): void {
+    if (this.sweepSkipped.size >= SWEEP_SKIP_CACHE_MAX) this.sweepSkipped.clear();
+    this.sweepSkipped.add(id);
+  }
   private serial<T>(fn:()=>Promise<T>): Promise<T> {
     const prev=journalQueues.get(this.journal) ?? Promise.resolve();
     const result=prev.then(fn); journalQueues.set(this.journal,result.catch(()=>{})); return result;
+  }
+  /** Wait up to maxQueueWaitMs to acquire the serial lane; if busy longer, fail fast BEFORE executing fn so no ghost write runs later. */
+  private serialBounded<T>(fn:()=>Promise<T>, maxQueueWaitMs: number): Promise<T> {
+    const prev=journalQueues.get(this.journal) ?? Promise.resolve();
+    let timedOut=false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const waitRace=Promise.race([
+      prev.then(()=>"ready" as const),
+      new Promise<"timeout">(resolve=>{
+        timer=setTimeout(()=>{timedOut=true;resolve("timeout");},maxQueueWaitMs);
+      }),
+    ]).finally(()=>{if(timer!==undefined)clearTimeout(timer);});
+    const run=prev.then(()=>{
+      if(timedOut)return undefined as unknown as T;
+      return fn();
+    });
+    journalQueues.set(this.journal,run.catch(()=>{}));
+    return waitRace.then(state=>{
+      if(state==="timeout")throw new Error("ESCROW_NETWORK_HELD");
+      return run;
+    });
   }
   private canAutoSettle(): boolean { return Boolean(this.titles.validateAutoSettle && this.titles.commitAutoSettle); }
   instantSettlement(): boolean { return this.canAutoSettle(); }
@@ -897,45 +936,74 @@ export class Escrow {
     need(this.enabled(),"ESCROW_DISABLED"); const status=await this.fresh(); await this.reconcileAt(status); return this.state();
   }); }
   /** Credit any finalized incoming transfer that exactly matches an open deposit intent while escrow is open.
-   * Never runs while paused or halted, never clears a halt, and never credits unsolicited or mismatched transfers. */
-  private async sweepPendingDeposits(): Promise<void> {
+   * Skips already-archived txs in O(1), caches finalized non-matching txs, batches lookups, and caps per-sweep work
+   * so background sweeps never starve interactive commands inside serial(). */
+  private async sweepPendingDeposits(payerFilter?: string): Promise<void> {
     if(!this.network.incoming)return;
     const s0=this.state();
     if(!this.enabled()||s0.paused||pendingPauses.has(this.journal)||s0.halt)return;
-    const open=Object.entries(s0.deposits).filter(([,d])=>!d.tx);
+    const open=Object.entries(s0.deposits).filter(([,d])=>!d.tx&&(!payerFilter||d.payer===payerFilter));
     if(!open.length)return;
     const byMemo=new Map(open.map(([intent,d])=>[`poadomains:${intent}`,{intent,d}]));
     let txids:string[];
     try { txids=await this.network.incoming(this.policy.wallet); }
     catch { return; }
-    for(const id of txids) {
-      const cur=this.state();
-      if(!this.enabled()||cur.paused||pendingPauses.has(this.journal)||cur.halt)return;
-      if(!/^[0-9a-f]{64}$/.test(id)||cur.credited[id]||cur.uncredited?.[id])continue;
-      let o:Observation|null;
-      try { o=await this.network.lookup(id); } catch { continue; }
-      if(!o)continue;
-      try { this.final(o,id); } catch { continue; }
-      const match=byMemo.get(o.body.memo);
-      if(!match)continue;
-      const {intent,d}=match;
-      if(o.body.to!==this.policy.wallet||o.body.from!==d.payer||o.body.amount!==d.amount)continue;
-      if(cur.deposits[intent]?.tx)continue;
-      const allCur=[...Object.values(cur.credited),...Object.values(cur.uncredited??{})];
-      if(allCur.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)||Object.values(cur.credited).some(b=>b.memo===o.body.memo)||this.hasArchivedDepositConflict(id,o.body,true))continue;
-      this.journal.append("deposit",{auto:true,intent,id},next=>{
-        need(this.enabled(),"ESCROW_DISABLED");need(!next.paused,"ESCROW_PAUSED");need(!next.halt,"ESCROW_HALTED");
-        const target=next.deposits[intent];
-        need(!!target&&!target.tx&&!next.credited[id]&&!next.uncredited?.[id],"ESCROW_DEPOSIT_DUPLICATE");
-        const allNext=[...Object.values(next.credited),...Object.values(next.uncredited??{})];
-        need(!allNext.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)&&!Object.values(next.credited).some(b=>b.memo===o.body.memo)&&!this.hasArchivedDepositConflict(id,o.body,true),"ESCROW_DEPOSIT_DUPLICATE");
-        target.tx=id;target.auto=true;next.credited[id]=o.body;
-        next.assets=String(BigInt(next.assets)+micros(target.amount));
-        next.available[target.payer]=String(BigInt(next.available[target.payer]??"0")+micros(target.amount));
-      });
-      this.acknowledgeSurplus(o,micros(d.amount));
-      byMemo.delete(o.body.memo);
-      if(!byMemo.size)break;
+    const candidates:string[]=[];
+    const seen=new Set<string>();
+    for(const id of txids){
+      if(seen.has(id)||!/^[0-9a-f]{64}$/.test(id))continue;
+      seen.add(id);
+      if(s0.credited[id]||s0.uncredited?.[id]||this.sweepSkipped.has(id))continue;
+      if(this.journal.archive?.hasTxId?.(id))continue;
+      candidates.push(id);
+      if(candidates.length>=MAX_SWEEP_LOOKUPS)break;
+    }
+    if(!candidates.length)return;
+    const started=this.now();
+    for(let i=0;i<candidates.length;i+=SWEEP_BATCH_SIZE) {
+      if(i>0&&this.now()-started>=MAX_SWEEP_MS)break;
+      const curPre=this.state();
+      if(!this.enabled()||curPre.paused||pendingPauses.has(this.journal)||curPre.halt)return;
+      const batch=candidates.slice(i,i+SWEEP_BATCH_SIZE);
+      const settled=await Promise.all(batch.map(async id=>{
+        try { return {id,o:await this.network.lookup(id)}; }
+        catch { return {id,o:null}; }
+      }));
+      for(const {id,o} of settled) {
+        const cur=this.state();
+        if(!this.enabled()||cur.paused||pendingPauses.has(this.journal)||cur.halt)return;
+        if(!o||cur.credited[id]||cur.uncredited?.[id])continue;
+        try { this.final(o,id); } catch { continue; }
+        if(o.body.to!==this.policy.wallet){this.rememberSweepSkip(id);continue;}
+        const memoMatch=/^poadomains:([0-9a-f]{64})$/.exec(o.body.memo);
+        if(!memoMatch){this.rememberSweepSkip(id);continue;}
+        const intentId=memoMatch[1]!;
+        const existingDep=cur.deposits[intentId];
+        if(existingDep?.tx||(!existingDep&&this.journal.archive?.getDeposit(intentId))){
+          this.rememberSweepSkip(id);continue;
+        }
+        const match=byMemo.get(o.body.memo);
+        if(!match)continue;
+        const {intent,d}=match;
+        if(o.body.from!==d.payer||o.body.amount!==d.amount){this.rememberSweepSkip(id);continue;}
+        const allCur=[...Object.values(cur.credited),...Object.values(cur.uncredited??{})];
+        if(allCur.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)||Object.values(cur.credited).some(b=>b.memo===o.body.memo)||this.hasArchivedDepositConflict(id,o.body,true)){
+          this.rememberSweepSkip(id);continue;
+        }
+        this.journal.append("deposit",{auto:true,intent,id},next=>{
+          need(this.enabled(),"ESCROW_DISABLED");need(!next.paused,"ESCROW_PAUSED");need(!next.halt,"ESCROW_HALTED");
+          const target=next.deposits[intent];
+          need(!!target&&!target.tx&&!next.credited[id]&&!next.uncredited?.[id],"ESCROW_DEPOSIT_DUPLICATE");
+          const allNext=[...Object.values(next.credited),...Object.values(next.uncredited??{})];
+          need(!allNext.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)&&!Object.values(next.credited).some(b=>b.memo===o.body.memo)&&!this.hasArchivedDepositConflict(id,o.body,true),"ESCROW_DEPOSIT_DUPLICATE");
+          target.tx=id;target.auto=true;next.credited[id]=o.body;
+          next.assets=String(BigInt(next.assets)+micros(target.amount));
+          next.available[target.payer]=String(BigInt(next.available[target.payer]??"0")+micros(target.amount));
+        });
+        this.acknowledgeSurplus(o,micros(d.amount));
+        byMemo.delete(o.body.memo);
+        if(!byMemo.size)return;
+      }
     }
   }
   private activePaymentTxids(s:State,status:Status): string[] {
@@ -949,8 +1017,9 @@ export class Escrow {
       return [p.txid];
     });
   }
-  private async reconcileAt(status:Status): Promise<void> {
-    await this.sweepPendingDeposits();
+  private async reconcileAt(status:Status, sweepMode: "all" | "none" | { payer: string } = "all"): Promise<void> {
+    if(sweepMode==="all") await this.sweepPendingDeposits();
+    else if(sweepMode!=="none") await this.sweepPendingDeposits(sweepMode.payer);
     const s=this.state();
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),...this.activePaymentTxids(s,status)];
     const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status));
@@ -1352,7 +1421,7 @@ export class Escrow {
       default: need(false,"ESCROW_ACTION");
     }
   }
-  command(c:Command): Promise<unknown> { return this.serial(async()=>{
+  command(c:Command): Promise<unknown> { return this.serialBounded(async()=>{
     need(this.enabled(),"ESCROW_DISABLED");
     need(address(c.actor)!==this.policy.wallet,"ESCROW_SELF_DEPOSIT");
     const rk=c.actor+":"+c.key, fingerprint=digest(c), old=this.state().requests[rk]??this.journal.archive?.getRequest(rk);
@@ -1386,7 +1455,10 @@ export class Escrow {
       this.acknowledgeSurplus(o,micros(dep.amount));
       return result;
     }
-    if(!local) { await this.reconcileAt(status!); this.gate(); }
+    // Creating a deposit intent moves 0 POA and already verified gate() + fresh(); skip full wallet cut/sweep so
+    // interactive intent creation never stalls behind 100-tx explorer scans. Spending/market commands still reconcile
+    // and only sweep deposits belonging to the acting payer.
+    if(!local && c.action!=="intent") { await this.reconcileAt(status!, { payer: c.actor }); this.gate(); }
     this.journal.append(c.action,{rk,fingerprint,params:p},s=>{
       need(this.enabled(),"ESCROW_DISABLED");
       if(!local) { need(!s.paused,"ESCROW_PAUSED"); need(!s.halt,"ESCROW_HALTED"); }
@@ -1587,7 +1659,7 @@ export class Escrow {
       }
       s.requests[rk]={fingerprint,result};
     }); return result;
-  }); }
+  }, this.commandQueueWaitMs); }
   private refund(s:State,id:string,to:string,n:string): void {
     need(!s.payments[id],"ESCROW_REFUND_DUPLICATE"); s.payments[id]={id,kind:"refund",to,amount:n,status:"READY",day:null,body:null,txid:null};
   }
