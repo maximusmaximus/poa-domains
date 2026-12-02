@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibrybwcaii6iqqtu6o637d6sjz7jcpy3bnf2a4zbp3bocoamjpohy",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibrybwcaii6iqqtu6o637d6sjz7jcpy3bnf2a4zbp3bocoamjpohy",
+    "description": "PoA Domains metadata for sand",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4c476c8c15da91b4da4af5dd7f45747338fde19c58b88cf875725becb5a12f45",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/sand.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibrybwcaii6iqqtu6o637d6sjz7jcpy3bnf2a4zbp3bocoamjpohy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibrybwcaii6iqqtu6o637d6sjz7jcpy3bnf2a4zbp3bocoamjpohy",
+      "document": {
+        "description": "PoA Domains metadata for sand",
+        "name": "sand",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sand",
+  "owner": "poa14hY6Jazf8WqRkSyBuLhj3nTT2raq722qetLyJkuoekzN",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

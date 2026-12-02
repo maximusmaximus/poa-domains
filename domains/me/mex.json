@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid5lkqc3l6nmizri7hmtryozv5rdinmmcl7hpdrwwa3f7uelru7dy",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid5lkqc3l6nmizri7hmtryozv5rdinmmcl7hpdrwwa3f7uelru7dy",
+    "description": "PoA Domains metadata for mex",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d09a5fe7e660e7b45e48bb90d98dd8e0732b34e95696575ad2f3a3df5a11659e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/mex.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid5lkqc3l6nmizri7hmtryozv5rdinmmcl7hpdrwwa3f7uelru7dy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid5lkqc3l6nmizri7hmtryozv5rdinmmcl7hpdrwwa3f7uelru7dy",
+      "document": {
+        "description": "PoA Domains metadata for mex",
+        "name": "mex",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mex",
+  "owner": "poa1vG3gDfogxQC7vZ8UPz2hVJk7a7WAkStxb54GYiwBM2B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

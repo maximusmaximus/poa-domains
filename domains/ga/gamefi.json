@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid3juuddzzsqhiotfe3p3f3nw7vspzgbd7irt7epp4owecsz7qnp4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid3juuddzzsqhiotfe3p3f3nw7vspzgbd7irt7epp4owecsz7qnp4",
+    "description": "PoA Domains metadata for gamefi",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c5883fd96218ac2579ef0a0d323f667342d5f620420a991e0d2b4f94e1767029",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ga/gamefi.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid3juuddzzsqhiotfe3p3f3nw7vspzgbd7irt7epp4owecsz7qnp4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid3juuddzzsqhiotfe3p3f3nw7vspzgbd7irt7epp4owecsz7qnp4",
+      "document": {
+        "description": "PoA Domains metadata for gamefi",
+        "name": "gamefi",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gamefi",
+  "owner": "poa1GyPXdjVsuTGKsBAsPVJe3NTni7HDhuACXY3LpZCBV2ow",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

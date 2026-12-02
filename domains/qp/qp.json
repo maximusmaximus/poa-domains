@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidhx2b7pwsbcmpyfjbh5szqg25x7hzl7d4daamge7aqclsxpn2mmu",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidhx2b7pwsbcmpyfjbh5szqg25x7hzl7d4daamge7aqclsxpn2mmu",
+    "description": "PoA Domains metadata for qp",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5861dad76fdcdaf681aa7c98e67b43773eea0cb54c12c259f98b448d745305bf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qp/qp.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidhx2b7pwsbcmpyfjbh5szqg25x7hzl7d4daamge7aqclsxpn2mmu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidhx2b7pwsbcmpyfjbh5szqg25x7hzl7d4daamge7aqclsxpn2mmu",
+      "document": {
+        "description": "PoA Domains metadata for qp",
+        "name": "qp",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "qp",
+  "owner": "poa1BHjzzED3yTMfEi65g6CXmLuisGGwHkTvx8ERdjQTKc2S",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

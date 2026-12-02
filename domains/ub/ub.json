@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihbeu7c566kh4qo5ebrstv4jp6i2l7wn7oehqih7jfb5pgjhvvsle",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihbeu7c566kh4qo5ebrstv4jp6i2l7wn7oehqih7jfb5pgjhvvsle",
+    "description": "PoA Domains metadata for ub",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "202fbc6b520bcc367c693a993a00de75f85ddc6033db5e7a406e787cc44035dc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ub/ub.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihbeu7c566kh4qo5ebrstv4jp6i2l7wn7oehqih7jfb5pgjhvvsle",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihbeu7c566kh4qo5ebrstv4jp6i2l7wn7oehqih7jfb5pgjhvvsle",
+      "document": {
+        "description": "PoA Domains metadata for ub",
+        "name": "ub",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ub",
+  "owner": "poa18aDzZNdEQJfjLAvgMEVEMNpAsjhccQH2c3hDFCqdPeBu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

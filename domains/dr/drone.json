@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibojez4wmxu2zlo6wscutgsd7o67o6p5dlw3rdi56xj2wkgouckpi",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibojez4wmxu2zlo6wscutgsd7o67o6p5dlw3rdi56xj2wkgouckpi",
+    "description": "PoA Domains metadata for drone",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "efa245667859f8fe01b0e469bb7f2ebd338ad732d787d6606927025187ab1c96",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/dr/drone.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibojez4wmxu2zlo6wscutgsd7o67o6p5dlw3rdi56xj2wkgouckpi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibojez4wmxu2zlo6wscutgsd7o67o6p5dlw3rdi56xj2wkgouckpi",
+      "document": {
+        "description": "PoA Domains metadata for drone",
+        "name": "drone",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "drone",
+  "owner": "poa1GyPXdjVsuTGKsBAsPVJe3NTni7HDhuACXY3LpZCBV2ow",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

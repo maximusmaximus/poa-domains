@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifo5vxttd7hhsllz4z3j4qw5giyxaovxj4hxto34wzg7ugdqfxg7u",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifo5vxttd7hhsllz4z3j4qw5giyxaovxj4hxto34wzg7ugdqfxg7u",
+    "description": "PoA Domains metadata for 930",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4fbe99a06355f97581b62d4b7bb5d79149e80b3c4f029dd7bd9aae6ba01ac243",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/93/930.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifo5vxttd7hhsllz4z3j4qw5giyxaovxj4hxto34wzg7ugdqfxg7u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifo5vxttd7hhsllz4z3j4qw5giyxaovxj4hxto34wzg7ugdqfxg7u",
+      "document": {
+        "description": "PoA Domains metadata for 930",
+        "name": "930",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "930",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

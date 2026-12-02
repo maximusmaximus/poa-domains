@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifkisgo2k4jzotkoy4dkygzmugm36q4odrkjtihgj3x3y4eg2gzg4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifkisgo2k4jzotkoy4dkygzmugm36q4odrkjtihgj3x3y4eg2gzg4",
+    "description": "PoA Domains metadata for gj",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c80c1d1cec8da7edf8856ee92b6522e1e88682ad8eed3c0c5b354c4536cd4854",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gj/gj.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifkisgo2k4jzotkoy4dkygzmugm36q4odrkjtihgj3x3y4eg2gzg4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifkisgo2k4jzotkoy4dkygzmugm36q4odrkjtihgj3x3y4eg2gzg4",
+      "document": {
+        "description": "PoA Domains metadata for gj",
+        "name": "gj",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gj",
+  "owner": "poa158qhKUzzLWtUUHzFU9oiZkqPafu3Djt9AjXUw2n3w3Vq",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

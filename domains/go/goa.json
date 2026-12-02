@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifehqpjqbli33hxfil6dlcrt72benda2sbtchwgx5ctwr5slltlli",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifehqpjqbli33hxfil6dlcrt72benda2sbtchwgx5ctwr5slltlli",
+    "description": "PoA Domains metadata for goa",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "eacc0ebc6882d5af943777f966faa612290951679f2f82e7f3a5aa072e57f7d9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/go/goa.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifehqpjqbli33hxfil6dlcrt72benda2sbtchwgx5ctwr5slltlli",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifehqpjqbli33hxfil6dlcrt72benda2sbtchwgx5ctwr5slltlli",
+      "document": {
+        "description": "PoA Domains metadata for goa",
+        "name": "goa",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "goa",
+  "owner": "poa12F51S3Ui5VhaQpwaDSeYCTM7XYeWXA2WAuXLmDXwQd5z",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

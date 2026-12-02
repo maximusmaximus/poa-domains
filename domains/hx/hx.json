@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicz3632kxd6qcrkvqhq7fxcfkkp6fbhfov6hbmyfdi2cbppyfexxa",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicz3632kxd6qcrkvqhq7fxcfkkp6fbhfov6hbmyfdi2cbppyfexxa",
+    "description": "PoA Domains metadata for hx",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ace7ee769c240fd17c810e14c4ad16d2442a14a93cd918c27bf4d68e8600de09",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hx/hx.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicz3632kxd6qcrkvqhq7fxcfkkp6fbhfov6hbmyfdi2cbppyfexxa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicz3632kxd6qcrkvqhq7fxcfkkp6fbhfov6hbmyfdi2cbppyfexxa",
+      "document": {
+        "description": "PoA Domains metadata for hx",
+        "name": "hx",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hx",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibwlo4wnapk7rgr5aqfibj2mecebdf6oy4bnmi46rsgivkuf2uraa",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibwlo4wnapk7rgr5aqfibj2mecebdf6oy4bnmi46rsgivkuf2uraa",
+    "description": "PoA Domains metadata for yc",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "57534e4d3f72bb83417a3e52249bb77ff7e5fe13468d72018a0032c8f5bbebed",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/yc/yc.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibwlo4wnapk7rgr5aqfibj2mecebdf6oy4bnmi46rsgivkuf2uraa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibwlo4wnapk7rgr5aqfibj2mecebdf6oy4bnmi46rsgivkuf2uraa",
+      "document": {
+        "description": "PoA Domains metadata for yc",
+        "name": "yc",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "yc",
+  "owner": "poa15X3r8jXVVwDQXiWJv3qiLir7jxeqUdXZZGELUM37qpUG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

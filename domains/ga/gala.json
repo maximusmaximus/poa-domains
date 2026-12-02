@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicrmet2qb2biqef4kwgs3njd5nebddl6tlzrndiokiugw6tyik5e4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicrmet2qb2biqef4kwgs3njd5nebddl6tlzrndiokiugw6tyik5e4",
+    "description": "PoA Domains metadata for gala",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "370b3ef1cbb92d7e02abe27bc3cf99a0d30c79af7b8dee5badd58596d424708a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ga/gala.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicrmet2qb2biqef4kwgs3njd5nebddl6tlzrndiokiugw6tyik5e4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicrmet2qb2biqef4kwgs3njd5nebddl6tlzrndiokiugw6tyik5e4",
+      "document": {
+        "description": "PoA Domains metadata for gala",
+        "name": "gala",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gala",
+  "owner": "poa1GyPXdjVsuTGKsBAsPVJe3NTni7HDhuACXY3LpZCBV2ow",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

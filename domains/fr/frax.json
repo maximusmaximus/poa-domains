@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibdhjuqe3au5t4eqd3cvhvnkufgts3p3hmw26l2p7wysl63kafeqq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibdhjuqe3au5t4eqd3cvhvnkufgts3p3hmw26l2p7wysl63kafeqq",
+    "description": "PoA Domains metadata for frax",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "df459278f5ce3b323166b625d67d83252896c9716159cc4cb651b33752a4a83b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fr/frax.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibdhjuqe3au5t4eqd3cvhvnkufgts3p3hmw26l2p7wysl63kafeqq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibdhjuqe3au5t4eqd3cvhvnkufgts3p3hmw26l2p7wysl63kafeqq",
+      "document": {
+        "description": "PoA Domains metadata for frax",
+        "name": "frax",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "frax",
+  "owner": "poa1CNAEy5AfJ8pZwmDghCWMUyLu9jhExztNgb76N7tbGXVX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

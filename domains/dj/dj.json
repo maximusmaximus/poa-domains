@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic2jxjiqdkh7dftuh77bv3shtcqme2oqgmovx565c3twhbrazv4ty",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic2jxjiqdkh7dftuh77bv3shtcqme2oqgmovx565c3twhbrazv4ty",
+    "description": "PoA Domains metadata for dj",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e0bc165cecb0e92e5aa619d5de51c2f723067f14549b8e4ca19e72b1c2fe7574",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/dj/dj.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic2jxjiqdkh7dftuh77bv3shtcqme2oqgmovx565c3twhbrazv4ty",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic2jxjiqdkh7dftuh77bv3shtcqme2oqgmovx565c3twhbrazv4ty",
+      "document": {
+        "description": "PoA Domains metadata for dj",
+        "name": "dj",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dj",
+  "owner": "poa14hY6Jazf8WqRkSyBuLhj3nTT2raq722qetLyJkuoekzN",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

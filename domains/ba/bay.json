@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicvokiohldp4sbig35itcmj7xgmuujrlvblzjdjxv3ai2vhfse6jq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicvokiohldp4sbig35itcmj7xgmuujrlvblzjdjxv3ai2vhfse6jq",
+    "description": "PoA Domains metadata for bay",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ebb39bb561b09995a2a9868d6941522a6f2d34676b4bde363eb906b37f99b86b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ba/bay.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicvokiohldp4sbig35itcmj7xgmuujrlvblzjdjxv3ai2vhfse6jq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicvokiohldp4sbig35itcmj7xgmuujrlvblzjdjxv3ai2vhfse6jq",
+      "document": {
+        "description": "PoA Domains metadata for bay",
+        "name": "bay",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bay",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

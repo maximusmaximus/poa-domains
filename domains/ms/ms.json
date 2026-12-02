@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibvyofynnt4bizi7ay6dehslvvda5pnn7zsb5oipket2r6y7ef36u",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibvyofynnt4bizi7ay6dehslvvda5pnn7zsb5oipket2r6y7ef36u",
+    "description": "PoA Domains metadata for ms",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1c3c2e30c58059dfba3f8c09b5e69ebe862b95be5ffd13026a6bd882a81adbd5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ms/ms.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibvyofynnt4bizi7ay6dehslvvda5pnn7zsb5oipket2r6y7ef36u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibvyofynnt4bizi7ay6dehslvvda5pnn7zsb5oipket2r6y7ef36u",
+      "document": {
+        "description": "PoA Domains metadata for ms",
+        "name": "ms",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ms",
+  "owner": "poa1HVTzsk974BRVdSEi2QwFzGZFmTNJ5H8yAismApcDbcEh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiahtd7fmeh4tzm2dsbm2wntirahsn2t5oypt3366dtqft43n7chma",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiahtd7fmeh4tzm2dsbm2wntirahsn2t5oypt3366dtqft43n7chma",
+    "description": "PoA Domains metadata for qtum",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "955bcfe629ab35d7b2bdc32e1f6c059322b4a9699b117fd9d62d55390cd14dea",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qt/qtum.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiahtd7fmeh4tzm2dsbm2wntirahsn2t5oypt3366dtqft43n7chma",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiahtd7fmeh4tzm2dsbm2wntirahsn2t5oypt3366dtqft43n7chma",
+      "document": {
+        "description": "PoA Domains metadata for qtum",
+        "name": "qtum",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "qtum",
+  "owner": "poa12pPiLeLBrjj7FHGr2z9XA1wbjMW7SBYwZBzW2hfHS84q",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

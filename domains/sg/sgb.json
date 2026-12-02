@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicjkp2tnie53xhxvnhkf25jncidibqvzkirxdgmp4ig4acrv7rmlq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicjkp2tnie53xhxvnhkf25jncidibqvzkirxdgmp4ig4acrv7rmlq",
+    "description": "PoA Domains metadata for sgb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c268e98904e2194b745a0848257785794ddf96f0844119060e3ad23abca685e4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sg/sgb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicjkp2tnie53xhxvnhkf25jncidibqvzkirxdgmp4ig4acrv7rmlq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicjkp2tnie53xhxvnhkf25jncidibqvzkirxdgmp4ig4acrv7rmlq",
+      "document": {
+        "description": "PoA Domains metadata for sgb",
+        "name": "sgb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sgb",
+  "owner": "poa1C7k7fjpd33V5aiGiaBdhMPdQskVuMi9XHHhfgBvKvV9V",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

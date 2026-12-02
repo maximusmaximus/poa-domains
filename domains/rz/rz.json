@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiezhk67hehaflebsogahx74opdacx7lxlmag3lxlrm2o55jlcji5y",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiezhk67hehaflebsogahx74opdacx7lxlmag3lxlrm2o55jlcji5y",
+    "description": "PoA Domains metadata for rz",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5b89290804c774d6c3006a330826c0f3d278c53048d0175dfb303633160355ec",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/rz/rz.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiezhk67hehaflebsogahx74opdacx7lxlmag3lxlrm2o55jlcji5y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiezhk67hehaflebsogahx74opdacx7lxlmag3lxlrm2o55jlcji5y",
+      "document": {
+        "description": "PoA Domains metadata for rz",
+        "name": "rz",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rz",
+  "owner": "poa1HQeMhhwNXiK8orJQCNjmFLwnKCM24xoALCuVNzdLKKW3",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiexzgylr5mrmqzj5mkugdrq2sdp45xfhlgal24jylzieitajitsau",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiexzgylr5mrmqzj5mkugdrq2sdp45xfhlgal24jylzieitajitsau",
+    "description": "PoA Domains metadata for gg",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "172baaef3ff6ce145936b4d18d9b62b67a15a0eae9ed635e14bc39015f1b69c1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gg/gg.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiexzgylr5mrmqzj5mkugdrq2sdp45xfhlgal24jylzieitajitsau",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiexzgylr5mrmqzj5mkugdrq2sdp45xfhlgal24jylzieitajitsau",
+      "document": {
+        "description": "PoA Domains metadata for gg",
+        "name": "gg",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gg",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

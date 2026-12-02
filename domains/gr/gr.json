@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreichsj6vnsyjqpiwmycbfbbps3iqrqqzkjwslpizsntnwse2vbdep4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreichsj6vnsyjqpiwmycbfbbps3iqrqqzkjwslpizsntnwse2vbdep4",
+    "description": "PoA Domains metadata for gr",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0fd9d6e17c796dbd1c907b4e99bb9d30ba4bd818d629b35cb120c37085acbd88",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/gr.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreichsj6vnsyjqpiwmycbfbbps3iqrqqzkjwslpizsntnwse2vbdep4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreichsj6vnsyjqpiwmycbfbbps3iqrqqzkjwslpizsntnwse2vbdep4",
+      "document": {
+        "description": "PoA Domains metadata for gr",
+        "name": "gr",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gr",
+  "owner": "poa1BHjzzED3yTMfEi65g6CXmLuisGGwHkTvx8ERdjQTKc2S",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

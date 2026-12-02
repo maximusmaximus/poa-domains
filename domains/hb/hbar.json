@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihu465xaxtkxec2sbtoy4wt5hrcmmg44p44zycwcl33j6lvgxyr74",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihu465xaxtkxec2sbtoy4wt5hrcmmg44p44zycwcl33j6lvgxyr74",
+    "description": "PoA Domains metadata for hbar",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f2ddd6d10da65a11bd00ecb0c500d8053e953c0f95538720585260f642cd34c1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hb/hbar.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihu465xaxtkxec2sbtoy4wt5hrcmmg44p44zycwcl33j6lvgxyr74",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihu465xaxtkxec2sbtoy4wt5hrcmmg44p44zycwcl33j6lvgxyr74",
+      "document": {
+        "description": "PoA Domains metadata for hbar",
+        "name": "hbar",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hbar",
+  "owner": "poa15X3r8jXVVwDQXiWJv3qiLir7jxeqUdXZZGELUM37qpUG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

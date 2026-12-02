@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifty7rychtgx3oawj2xkhoi5odqgo3ruinfy6fo7hdvrmpoh7yrqm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifty7rychtgx3oawj2xkhoi5odqgo3ruinfy6fo7hdvrmpoh7yrqm",
+    "description": "PoA Domains metadata for da",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "03f9ef4b64e70fb0422fb2f408a0ed2cd663025e0113faac9d391a174250931e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/da.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifty7rychtgx3oawj2xkhoi5odqgo3ruinfy6fo7hdvrmpoh7yrqm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifty7rychtgx3oawj2xkhoi5odqgo3ruinfy6fo7hdvrmpoh7yrqm",
+      "document": {
+        "description": "PoA Domains metadata for da",
+        "name": "da",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "da",
+  "owner": "poa16kbJqSpmbRNxoiBVfzcNaELR5rp3xcHAC2jmMSww6DHL",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

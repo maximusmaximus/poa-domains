@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihivtmbsb64r7xow7b36nxamt5tcjxft4wgdzmvx6kda44wkde4vy",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihivtmbsb64r7xow7b36nxamt5tcjxft4wgdzmvx6kda44wkde4vy",
+    "description": "PoA Domains metadata for fr",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2bb62b6d699ec151c2df6d759c97b408aa8f0aa07078290aba075cb8131cc67a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fr/fr.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihivtmbsb64r7xow7b36nxamt5tcjxft4wgdzmvx6kda44wkde4vy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihivtmbsb64r7xow7b36nxamt5tcjxft4wgdzmvx6kda44wkde4vy",
+      "document": {
+        "description": "PoA Domains metadata for fr",
+        "name": "fr",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fr",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

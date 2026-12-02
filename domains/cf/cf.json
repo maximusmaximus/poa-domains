@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic2wqrvyj3pbm2p3t5u6jx7bisy4dn2tdfk4s2zdji6m327z7f24q",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic2wqrvyj3pbm2p3t5u6jx7bisy4dn2tdfk4s2zdji6m327z7f24q",
+    "description": "PoA Domains metadata for cf",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "87688c12a5790c8ec92f46a216c8bf46225ae04b301b34c0a08df867b19eefaa",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cf/cf.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic2wqrvyj3pbm2p3t5u6jx7bisy4dn2tdfk4s2zdji6m327z7f24q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic2wqrvyj3pbm2p3t5u6jx7bisy4dn2tdfk4s2zdji6m327z7f24q",
+      "document": {
+        "description": "PoA Domains metadata for cf",
+        "name": "cf",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cf",
+  "owner": "poa18aDzZNdEQJfjLAvgMEVEMNpAsjhccQH2c3hDFCqdPeBu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

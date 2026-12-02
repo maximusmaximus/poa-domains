@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig3xh3nvv6dc7kw2srroy4alpsayvmdliufdt4d6zkzbxmnkrsmua",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig3xh3nvv6dc7kw2srroy4alpsayvmdliufdt4d6zkzbxmnkrsmua",
+    "description": "PoA Domains metadata for monero",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1dec35610b1c7c66828bdac744b753541b8dd47c6b0d84d251fba0b0af59559b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/monero.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig3xh3nvv6dc7kw2srroy4alpsayvmdliufdt4d6zkzbxmnkrsmua",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig3xh3nvv6dc7kw2srroy4alpsayvmdliufdt4d6zkzbxmnkrsmua",
+      "document": {
+        "description": "PoA Domains metadata for monero",
+        "name": "monero",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "monero",
+  "owner": "poa12S4uXtR4KfP4hCWfqEZr2SoHF7QpCfvCfTRzm3eZKdsg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

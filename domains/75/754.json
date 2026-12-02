@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifhffpdwpjghxhs27fk57cbr6gmqxveyri3euctglhkhr65cnxjkm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifhffpdwpjghxhs27fk57cbr6gmqxveyri3euctglhkhr65cnxjkm",
+    "description": "PoA Domains metadata for 754",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bf1f35a4f52521837e2229c81602a4c811788c7cb4ce15c91f13fee8810d2ca1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/75/754.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifhffpdwpjghxhs27fk57cbr6gmqxveyri3euctglhkhr65cnxjkm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifhffpdwpjghxhs27fk57cbr6gmqxveyri3euctglhkhr65cnxjkm",
+      "document": {
+        "description": "PoA Domains metadata for 754",
+        "name": "754",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "754",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

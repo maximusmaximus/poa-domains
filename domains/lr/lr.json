@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiewxf2fnog2cblhulfzxlu273idmmzudd6oewr7a2zm44dfpvqbsq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiewxf2fnog2cblhulfzxlu273idmmzudd6oewr7a2zm44dfpvqbsq",
+    "description": "PoA Domains metadata for lr",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "10295ff53932bdc627eb866d2ce86f2b42b4d9ccaf20331821219a16ded99695",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lr/lr.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiewxf2fnog2cblhulfzxlu273idmmzudd6oewr7a2zm44dfpvqbsq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiewxf2fnog2cblhulfzxlu273idmmzudd6oewr7a2zm44dfpvqbsq",
+      "document": {
+        "description": "PoA Domains metadata for lr",
+        "name": "lr",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lr",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

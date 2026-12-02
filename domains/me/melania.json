@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifcgi2vg3bvaecpoaale3lecwpel3c2aw3u3b757yipsvm52ipd6y",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifcgi2vg3bvaecpoaale3lecwpel3c2aw3u3b757yipsvm52ipd6y",
+    "description": "PoA Domains metadata for melania",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fa5d86a1033f89695303e4298858b394654bd6509359c9e2293f167d7d9cf41b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/melania.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifcgi2vg3bvaecpoaale3lecwpel3c2aw3u3b757yipsvm52ipd6y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifcgi2vg3bvaecpoaale3lecwpel3c2aw3u3b757yipsvm52ipd6y",
+      "document": {
+        "description": "PoA Domains metadata for melania",
+        "name": "melania",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "melania",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

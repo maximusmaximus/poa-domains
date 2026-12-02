@@ -1,13 +1,13 @@
 {
-  "activeCid": "bafkreib35c4ud7ttjaoz3gwpd2gp2ar3ae2f73jtdrgkcxlusfxomlhmri",
-  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "activeCid": "bafkreicj2un62yhf4bpq2swjbw72y26vturycp2ibcs4ovezvrz5tublfm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
   "currentProfile": {
     "btc": null,
-    "cid": "bafkreib35c4ud7ttjaoz3gwpd2gp2ar3ae2f73jtdrgkcxlusfxomlhmri",
+    "cid": "bafkreicj2un62yhf4bpq2swjbw72y26vturycp2ibcs4ovezvrz5tublfm",
     "description": "relay node operational",
     "eth": null,
     "extra": null,
-    "image": "ipfs://bafkreifrqsoykcnpzoctih6tuikuo7nbpylb2upi2sd3zwlakxccn4p6k4",
+    "image": "ipfs://bafkreiehj4sgyrueyfirmmjeqoqvk3enu6qpiywpbkpj4szffpoa36siq4",
     "poa": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
     "schema": "poa-domains.profile.v1",
     "version": 1
@@ -19,9 +19,9 @@
   "generation": 1,
   "isPrimary": true,
   "kind": "root",
-  "latestCid": "bafkreib35c4ud7ttjaoz3gwpd2gp2ar3ae2f73jtdrgkcxlusfxomlhmri",
+  "latestCid": "bafkreicj2un62yhf4bpq2swjbw72y26vturycp2ibcs4ovezvrz5tublfm",
   "lock": null,
-  "metadataCount": 3,
+  "metadataCount": 4,
   "metadataHistory": [
     {
       "archived": false,
@@ -65,6 +65,22 @@
         "version": 1
       },
       "version": 3
+    },
+    {
+      "archived": false,
+      "cid": "bafkreicj2un62yhf4bpq2swjbw72y26vturycp2ibcs4ovezvrz5tublfm",
+      "document": {
+        "btc": null,
+        "description": "relay node operational",
+        "eth": null,
+        "image": "ipfs://bafkreiehj4sgyrueyfirmmjeqoqvk3enu6qpiywpbkpj4szffpoa36siq4",
+        "name": "relay",
+        "poa": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 4
     }
   ],
   "name": "relay",
@@ -83,7 +99,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 3128,
-  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
-  "version": 3
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 4
 }

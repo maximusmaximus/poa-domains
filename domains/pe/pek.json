@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiehf4o6efk56sgd5iosc3byxxnfhpu4pugkwlvujqyh32fcoxs6vy",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiehf4o6efk56sgd5iosc3byxxnfhpu4pugkwlvujqyh32fcoxs6vy",
+    "description": "PoA Domains metadata for pek",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c1361224965bc7d7652f715b2eb3758fd26036b25fa9306c476ba7214c8e4f31",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pe/pek.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiehf4o6efk56sgd5iosc3byxxnfhpu4pugkwlvujqyh32fcoxs6vy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiehf4o6efk56sgd5iosc3byxxnfhpu4pugkwlvujqyh32fcoxs6vy",
+      "document": {
+        "description": "PoA Domains metadata for pek",
+        "name": "pek",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pek",
+  "owner": "poa14y4Lw6Vu8ZHT2HkUSLF1gmxfBdybg8FLLALmmWX5ViMn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

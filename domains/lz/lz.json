@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigr7psobxlsljiblrjurk62qim3bllmph6b5ch52emfjtawhjeeye",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigr7psobxlsljiblrjurk62qim3bllmph6b5ch52emfjtawhjeeye",
+    "description": "PoA Domains metadata for lz",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f5594c9e752518d13d12be367190533eee812e2807c442c003a2297ef74baae5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lz/lz.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigr7psobxlsljiblrjurk62qim3bllmph6b5ch52emfjtawhjeeye",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigr7psobxlsljiblrjurk62qim3bllmph6b5ch52emfjtawhjeeye",
+      "document": {
+        "description": "PoA Domains metadata for lz",
+        "name": "lz",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lz",
+  "owner": "poa1C7k7fjpd33V5aiGiaBdhMPdQskVuMi9XHHhfgBvKvV9V",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

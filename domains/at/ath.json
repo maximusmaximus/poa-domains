@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreias5xutqlqr55mksvn4xdmihzfst2g2axj3ich5bti3yaxkirkamu",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreias5xutqlqr55mksvn4xdmihzfst2g2axj3ich5bti3yaxkirkamu",
+    "description": "PoA Domains metadata for ath",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "02062f350896f12ba824bd273a20f3009db8509cc539b5bc0ae6c8d42dc894cd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/at/ath.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreias5xutqlqr55mksvn4xdmihzfst2g2axj3ich5bti3yaxkirkamu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreias5xutqlqr55mksvn4xdmihzfst2g2axj3ich5bti3yaxkirkamu",
+      "document": {
+        "description": "PoA Domains metadata for ath",
+        "name": "ath",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ath",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

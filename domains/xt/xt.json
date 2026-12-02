@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigkgg7plljgcegtsvvnk5dhc76wdiqqbu3jdnyatcamxmcrzadmum",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigkgg7plljgcegtsvvnk5dhc76wdiqqbu3jdnyatcamxmcrzadmum",
+    "description": "PoA Domains metadata for xt",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1c138f48557dceb8a738b3025291319a9f76c655cf8dd653598856e9dd721f4c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/xt/xt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigkgg7plljgcegtsvvnk5dhc76wdiqqbu3jdnyatcamxmcrzadmum",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigkgg7plljgcegtsvvnk5dhc76wdiqqbu3jdnyatcamxmcrzadmum",
+      "document": {
+        "description": "PoA Domains metadata for xt",
+        "name": "xt",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "xt",
+  "owner": "poa16kbJqSpmbRNxoiBVfzcNaELR5rp3xcHAC2jmMSww6DHL",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiektcdemvbufaa4jdaycd7pg6yptogerure7pegxrs5ma5fhxevkm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiektcdemvbufaa4jdaycd7pg6yptogerure7pegxrs5ma5fhxevkm",
+    "description": "PoA Domains metadata for co",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "41876e3b8015ed6c19f82f8d92aea1bc5cfab71003789a135c40c5925d7c7a8d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/co.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiektcdemvbufaa4jdaycd7pg6yptogerure7pegxrs5ma5fhxevkm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiektcdemvbufaa4jdaycd7pg6yptogerure7pegxrs5ma5fhxevkm",
+      "document": {
+        "description": "PoA Domains metadata for co",
+        "name": "co",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "co",
+  "owner": "poa16kbJqSpmbRNxoiBVfzcNaELR5rp3xcHAC2jmMSww6DHL",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

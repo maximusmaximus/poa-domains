@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidrwlbjukpjv6sprs2o34lsyo3dqvw5wvqg6a5llu7h66br47l2zy",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidrwlbjukpjv6sprs2o34lsyo3dqvw5wvqg6a5llu7h66br47l2zy",
+    "description": "PoA Domains metadata for 576",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3d3847542f41da31d2a2621b48da0c07f3300b0a59738153a0c9d0657ddd5282",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/57/576.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidrwlbjukpjv6sprs2o34lsyo3dqvw5wvqg6a5llu7h66br47l2zy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidrwlbjukpjv6sprs2o34lsyo3dqvw5wvqg6a5llu7h66br47l2zy",
+      "document": {
+        "description": "PoA Domains metadata for 576",
+        "name": "576",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "576",
+  "owner": "poa1C7k7fjpd33V5aiGiaBdhMPdQskVuMi9XHHhfgBvKvV9V",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihobllj3rcwn7u27zhx2pmasbpg3zylmfkzhqbkvupqpq3pzcwa7m",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihobllj3rcwn7u27zhx2pmasbpg3zylmfkzhqbkvupqpq3pzcwa7m",
+    "description": "PoA Domains metadata for tl",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "08ebf5ed4629fcb2e65c8354f4719e556dd910e5fc0bb6e98e4da092d7e5c0cf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tl/tl.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihobllj3rcwn7u27zhx2pmasbpg3zylmfkzhqbkvupqpq3pzcwa7m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihobllj3rcwn7u27zhx2pmasbpg3zylmfkzhqbkvupqpq3pzcwa7m",
+      "document": {
+        "description": "PoA Domains metadata for tl",
+        "name": "tl",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tl",
+  "owner": "poa19N7Bwn9nqHbk1eEid4qL4nkUV1KMDyVpx7jmyEs4isJ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

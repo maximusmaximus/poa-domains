@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiha6pyvfzkpzvhzgcgyzfimqkrn5zksy4nxm5jwxevo5uybyx47mm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiha6pyvfzkpzvhzgcgyzfimqkrn5zksy4nxm5jwxevo5uybyx47mm",
+    "description": "PoA Domains metadata for rig",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "633ca79f0bdf15ab80841f8981e058d18a9ce1b58a87a99939818e5451eb6ec6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ri/rig.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiha6pyvfzkpzvhzgcgyzfimqkrn5zksy4nxm5jwxevo5uybyx47mm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiha6pyvfzkpzvhzgcgyzfimqkrn5zksy4nxm5jwxevo5uybyx47mm",
+      "document": {
+        "description": "PoA Domains metadata for rig",
+        "name": "rig",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rig",
+  "owner": "poa14gjrrGTsXPFd3z6CkHRKeNvZR2TaBQGAxi6FPubSNAPK",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

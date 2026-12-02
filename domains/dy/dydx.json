@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid2e6fa5ygs6hj7q4ys3g7v562uox5ysxtnz57z7cvt4jaf2myqju",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid2e6fa5ygs6hj7q4ys3g7v562uox5ysxtnz57z7cvt4jaf2myqju",
+    "description": "PoA Domains metadata for dydx",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0de3c3d9be8eb8f86e10a5d674855513800e2734b1203ffdcaf0c66e01ea6e16",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/dy/dydx.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid2e6fa5ygs6hj7q4ys3g7v562uox5ysxtnz57z7cvt4jaf2myqju",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid2e6fa5ygs6hj7q4ys3g7v562uox5ysxtnz57z7cvt4jaf2myqju",
+      "document": {
+        "description": "PoA Domains metadata for dydx",
+        "name": "dydx",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dydx",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

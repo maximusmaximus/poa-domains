@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihjqfvlmqenmleu3lca7jkbghbfdk6gk7dqh2b6xh3tr2iydns7o4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihjqfvlmqenmleu3lca7jkbghbfdk6gk7dqh2b6xh3tr2iydns7o4",
+    "description": "PoA Domains metadata for zl",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "47671792c1ede87813406a1e65123d62a89490b3e24f6a4bc7a1061dd75bab53",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zl/zl.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihjqfvlmqenmleu3lca7jkbghbfdk6gk7dqh2b6xh3tr2iydns7o4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihjqfvlmqenmleu3lca7jkbghbfdk6gk7dqh2b6xh3tr2iydns7o4",
+      "document": {
+        "description": "PoA Domains metadata for zl",
+        "name": "zl",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zl",
+  "owner": "poa1BHjzzED3yTMfEi65g6CXmLuisGGwHkTvx8ERdjQTKc2S",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihc7ql4kcpviywqs3k6vn2yh4eawiqbznknqpuxc3ci2zw5pdyd5y",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihc7ql4kcpviywqs3k6vn2yh4eawiqbznknqpuxc3ci2zw5pdyd5y",
+    "description": "PoA Domains metadata for ev",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8605312897d82210adcdd3884cb03b23383685fb3a25779fe3a44aaaed8e54b0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ev/ev.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihc7ql4kcpviywqs3k6vn2yh4eawiqbznknqpuxc3ci2zw5pdyd5y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihc7ql4kcpviywqs3k6vn2yh4eawiqbznknqpuxc3ci2zw5pdyd5y",
+      "document": {
+        "description": "PoA Domains metadata for ev",
+        "name": "ev",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ev",
+  "owner": "poa1HVTzsk974BRVdSEi2QwFzGZFmTNJ5H8yAismApcDbcEh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

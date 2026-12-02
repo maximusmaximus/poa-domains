@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicq4kmgso3ib5tw75y4huqliohvn6h4wmlxitfdl47ikid6cktqli",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicq4kmgso3ib5tw75y4huqliohvn6h4wmlxitfdl47ikid6cktqli",
+    "description": "PoA Domains metadata for sju",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4a423c738ffedb8ca6cb7a6784cc8fe6163e3dccf28b90dcf2bdeac4085d302c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sj/sju.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicq4kmgso3ib5tw75y4huqliohvn6h4wmlxitfdl47ikid6cktqli",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicq4kmgso3ib5tw75y4huqliohvn6h4wmlxitfdl47ikid6cktqli",
+      "document": {
+        "description": "PoA Domains metadata for sju",
+        "name": "sju",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sju",
+  "owner": "poa1GUvrQYU46xgWmoFRQnaHmDqENdGWW4uKj3UfUWRDyPdj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

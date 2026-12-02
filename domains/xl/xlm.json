@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicss3mpz7xfcen7y43izntwa3nuyabdtlukysxvnweqcqg6gbnux4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicss3mpz7xfcen7y43izntwa3nuyabdtlukysxvnweqcqg6gbnux4",
+    "description": "PoA Domains metadata for xlm",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a8ca764bcf2308ffaa393edd171d5beda6adb5dec0eb2980c370b8b8181a7836",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/xl/xlm.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicss3mpz7xfcen7y43izntwa3nuyabdtlukysxvnweqcqg6gbnux4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicss3mpz7xfcen7y43izntwa3nuyabdtlukysxvnweqcqg6gbnux4",
+      "document": {
+        "description": "PoA Domains metadata for xlm",
+        "name": "xlm",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "xlm",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

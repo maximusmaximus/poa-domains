@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigsdynncwipun5wxs3y6yujne45s26sblr6g4dotbz5avzr6njfbm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigsdynncwipun5wxs3y6yujne45s26sblr6g4dotbz5avzr6njfbm",
+    "description": "PoA Domains metadata for 835",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "499fad6c399cf9789d464faff08fec67e0fe77a01241e4ba890fc9d23a82c1cc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/83/835.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigsdynncwipun5wxs3y6yujne45s26sblr6g4dotbz5avzr6njfbm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigsdynncwipun5wxs3y6yujne45s26sblr6g4dotbz5avzr6njfbm",
+      "document": {
+        "description": "PoA Domains metadata for 835",
+        "name": "835",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "835",
+  "owner": "poa1CNAEy5AfJ8pZwmDghCWMUyLu9jhExztNgb76N7tbGXVX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

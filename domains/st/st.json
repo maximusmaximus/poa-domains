@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigwwmy6gbxb5skb4yfyq27t6hhiykhjjn4xozut557ckoowxdrriu",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigwwmy6gbxb5skb4yfyq27t6hhiykhjjn4xozut557ckoowxdrriu",
+    "description": "PoA Domains metadata for st",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f610704a4f8116e08ccc15edfb0140d2cba769de82da55f02b8f00b7dfbf42cc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/st.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigwwmy6gbxb5skb4yfyq27t6hhiykhjjn4xozut557ckoowxdrriu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigwwmy6gbxb5skb4yfyq27t6hhiykhjjn4xozut557ckoowxdrriu",
+      "document": {
+        "description": "PoA Domains metadata for st",
+        "name": "st",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "st",
+  "owner": "poa1BxDExcpDfukWULZdXQPRwc1z6Zozq3NQCjZGhkDZhpDt",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

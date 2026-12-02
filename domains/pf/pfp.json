@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidp5bbwyrdkaznff6y4rnhm3mhh23gt4g5gppmrvabktly322rxyq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidp5bbwyrdkaznff6y4rnhm3mhh23gt4g5gppmrvabktly322rxyq",
+    "description": "PoA Domains metadata for pfp",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0a588bca670d021e1064875a8753452b80f0c6f9fbba50cdeb961a12c00ac9cb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pf/pfp.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidp5bbwyrdkaznff6y4rnhm3mhh23gt4g5gppmrvabktly322rxyq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidp5bbwyrdkaznff6y4rnhm3mhh23gt4g5gppmrvabktly322rxyq",
+      "document": {
+        "description": "PoA Domains metadata for pfp",
+        "name": "pfp",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pfp",
+  "owner": "poa1GyPXdjVsuTGKsBAsPVJe3NTni7HDhuACXY3LpZCBV2ow",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

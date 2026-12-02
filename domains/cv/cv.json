@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih3hiz5dyq3fcllmgblov6ai7r3pqclyum2fu7uxpeeorr435kgy4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih3hiz5dyq3fcllmgblov6ai7r3pqclyum2fu7uxpeeorr435kgy4",
+    "description": "PoA Domains metadata for cv",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6a68855fc3b6d747dbf4cede135076accbe62a0a6366504fb11759ed15e059ac",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cv/cv.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih3hiz5dyq3fcllmgblov6ai7r3pqclyum2fu7uxpeeorr435kgy4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih3hiz5dyq3fcllmgblov6ai7r3pqclyum2fu7uxpeeorr435kgy4",
+      "document": {
+        "description": "PoA Domains metadata for cv",
+        "name": "cv",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cv",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

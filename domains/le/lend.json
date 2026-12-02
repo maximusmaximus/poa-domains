@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiawtavtjphk7ezj7ush4z45sll4kxiqjhlbyosal6lum5s2codide",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiawtavtjphk7ezj7ush4z45sll4kxiqjhlbyosal6lum5s2codide",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "043ac1935010c78274df9e0938ed1eeda827338e90c7f24c01cd04c194c9f9c7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/le/lend.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiawtavtjphk7ezj7ush4z45sll4kxiqjhlbyosal6lum5s2codide",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiawtavtjphk7ezj7ush4z45sll4kxiqjhlbyosal6lum5s2codide",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "lend",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lend",
+  "owner": "poa114FCZjzdHYZH1bL4jBFZ1LFb78RW9Hd4PpJXTBZkdmyA",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

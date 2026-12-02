@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicdpzm3cm6ijqvce33yofhi2g4xrod4thkwvk3azxz5ji2zh6i2ym",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicdpzm3cm6ijqvce33yofhi2g4xrod4thkwvk3azxz5ji2zh6i2ym",
+    "description": "PoA Domains metadata for porn",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c58e0fd693a19b1ef2812c461d91f00d78ff4d2e3e340ddba10ef09fd8d52dfc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/po/porn.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicdpzm3cm6ijqvce33yofhi2g4xrod4thkwvk3azxz5ji2zh6i2ym",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicdpzm3cm6ijqvce33yofhi2g4xrod4thkwvk3azxz5ji2zh6i2ym",
+      "document": {
+        "description": "PoA Domains metadata for porn",
+        "name": "porn",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "porn",
+  "owner": "poa1CNAEy5AfJ8pZwmDghCWMUyLu9jhExztNgb76N7tbGXVX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

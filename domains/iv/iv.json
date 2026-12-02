@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih2d2d27runzb3xw7f3sqa2xikywvy3cwrygw4mx5vyv4hqpm5gte",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih2d2d27runzb3xw7f3sqa2xikywvy3cwrygw4mx5vyv4hqpm5gte",
+    "description": "PoA Domains metadata for iv",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9024b685112b2d1175cff67b2aced277fdb64fd27159834f84f13d793fbb32f2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/iv/iv.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih2d2d27runzb3xw7f3sqa2xikywvy3cwrygw4mx5vyv4hqpm5gte",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih2d2d27runzb3xw7f3sqa2xikywvy3cwrygw4mx5vyv4hqpm5gte",
+      "document": {
+        "description": "PoA Domains metadata for iv",
+        "name": "iv",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "iv",
+  "owner": "poa1CNAEy5AfJ8pZwmDghCWMUyLu9jhExztNgb76N7tbGXVX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

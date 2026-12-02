@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigcskxgciroopwbzzpg465ejd3tf4lbdxbzivei6cgq3b4rzdbhty",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigcskxgciroopwbzzpg465ejd3tf4lbdxbzivei6cgq3b4rzdbhty",
+    "description": "PoA Domains metadata for 977",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "13ce87802bf4616e25c530c8192203d3b1242520291dcb7cbe890bbaba98b3a2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/97/977.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigcskxgciroopwbzzpg465ejd3tf4lbdxbzivei6cgq3b4rzdbhty",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigcskxgciroopwbzzpg465ejd3tf4lbdxbzivei6cgq3b4rzdbhty",
+      "document": {
+        "description": "PoA Domains metadata for 977",
+        "name": "977",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "977",
+  "owner": "poa185qhsuggmyAUwW5RG4RNBMTokeRStD6QrTh12ZZVeEsQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

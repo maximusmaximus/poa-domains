@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidmk6gocibu4e7j3tpngryxqktwuyhwmpwya2ya3mb2i4ennjeuby",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidmk6gocibu4e7j3tpngryxqktwuyhwmpwya2ya3mb2i4ennjeuby",
+    "description": "PoA Domains metadata for vb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f9e0cb211f9eac3a2e1815c759b71e97444634b718fc48298fd9985bddd6bf76",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vb/vb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidmk6gocibu4e7j3tpngryxqktwuyhwmpwya2ya3mb2i4ennjeuby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidmk6gocibu4e7j3tpngryxqktwuyhwmpwya2ya3mb2i4ennjeuby",
+      "document": {
+        "description": "PoA Domains metadata for vb",
+        "name": "vb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "vb",
+  "owner": "poa158qhKUzzLWtUUHzFU9oiZkqPafu3Djt9AjXUw2n3w3Vq",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

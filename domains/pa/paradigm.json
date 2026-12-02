@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidaw2ejlid62ir44dhvpuog4rvdi4nbn7lep5ntbbzcrsl5kj6i24",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidaw2ejlid62ir44dhvpuog4rvdi4nbn7lep5ntbbzcrsl5kj6i24",
+    "description": "PoA Domains metadata for paradigm",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "58a1786fdbb9fd6ed90c8f44e8335670e2c716698a7be0c384af509552183780",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pa/paradigm.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidaw2ejlid62ir44dhvpuog4rvdi4nbn7lep5ntbbzcrsl5kj6i24",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidaw2ejlid62ir44dhvpuog4rvdi4nbn7lep5ntbbzcrsl5kj6i24",
+      "document": {
+        "description": "PoA Domains metadata for paradigm",
+        "name": "paradigm",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "paradigm",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

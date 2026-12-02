@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaplstepofstwariaocgxuu4l2h56win2vahhmbj2zosqzg7llspu",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaplstepofstwariaocgxuu4l2h56win2vahhmbj2zosqzg7llspu",
+    "description": "PoA Domains metadata for bc",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1858f508d996294ce79cc3f7ec8cd720b5adb8d060a890ddc9622875e7a9a6e3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bc/bc.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaplstepofstwariaocgxuu4l2h56win2vahhmbj2zosqzg7llspu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaplstepofstwariaocgxuu4l2h56win2vahhmbj2zosqzg7llspu",
+      "document": {
+        "description": "PoA Domains metadata for bc",
+        "name": "bc",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bc",
+  "owner": "poa1GyPXdjVsuTGKsBAsPVJe3NTni7HDhuACXY3LpZCBV2ow",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

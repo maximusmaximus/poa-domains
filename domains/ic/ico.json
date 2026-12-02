@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigpjpfonlsyy2qpotwdpamivho4wdx5ekbqqmwjfdzppauaehzkku",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigpjpfonlsyy2qpotwdpamivho4wdx5ekbqqmwjfdzppauaehzkku",
+    "description": "PoA Domains metadata for ico",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5f508bb49f736f240169ad5187e5b1e397443cbf6ad42effb9cabc1990a46f99",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ic/ico.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigpjpfonlsyy2qpotwdpamivho4wdx5ekbqqmwjfdzppauaehzkku",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigpjpfonlsyy2qpotwdpamivho4wdx5ekbqqmwjfdzppauaehzkku",
+      "document": {
+        "description": "PoA Domains metadata for ico",
+        "name": "ico",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ico",
+  "owner": "poa1C7k7fjpd33V5aiGiaBdhMPdQskVuMi9XHHhfgBvKvV9V",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

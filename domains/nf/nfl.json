@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiber6mv4gp2ub5rksiimqrvzgwrzhpnjtixnj4mwbehlylzbu7uby",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiber6mv4gp2ub5rksiimqrvzgwrzhpnjtixnj4mwbehlylzbu7uby",
+    "description": "PoA Domains metadata for nfl",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "13431994b9f6d43703c6242006635a31d145b8e64bef3d3d088b844248cdfdea",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/nf/nfl.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiber6mv4gp2ub5rksiimqrvzgwrzhpnjtixnj4mwbehlylzbu7uby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiber6mv4gp2ub5rksiimqrvzgwrzhpnjtixnj4mwbehlylzbu7uby",
+      "document": {
+        "description": "PoA Domains metadata for nfl",
+        "name": "nfl",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nfl",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicdlml6jglp4yn3mspoevnzuz7t5dik4vnl6hggpaldniiazm6dxu",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicdlml6jglp4yn3mspoevnzuz7t5dik4vnl6hggpaldniiazm6dxu",
+    "description": "PoA Domains metadata for offchain",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d0af46f52fc7ac40b36e260436675e6c5798c619f65d1292b644e7ece6125f47",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/of/offchain.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicdlml6jglp4yn3mspoevnzuz7t5dik4vnl6hggpaldniiazm6dxu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicdlml6jglp4yn3mspoevnzuz7t5dik4vnl6hggpaldniiazm6dxu",
+      "document": {
+        "description": "PoA Domains metadata for offchain",
+        "name": "offchain",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "offchain",
+  "owner": "poa1HVTzsk974BRVdSEi2QwFzGZFmTNJ5H8yAismApcDbcEh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

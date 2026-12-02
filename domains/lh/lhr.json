@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigsrlih3lmyo2ytncpp26limbw5xncq42gbo2x2nd4wv72pvy3uzi",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigsrlih3lmyo2ytncpp26limbw5xncq42gbo2x2nd4wv72pvy3uzi",
+    "description": "PoA Domains metadata for lhr",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "074f68117bcd3e455889fe6b446a9ee723c81d42b3eca1fe63e3087e382cdd9a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lh/lhr.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigsrlih3lmyo2ytncpp26limbw5xncq42gbo2x2nd4wv72pvy3uzi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigsrlih3lmyo2ytncpp26limbw5xncq42gbo2x2nd4wv72pvy3uzi",
+      "document": {
+        "description": "PoA Domains metadata for lhr",
+        "name": "lhr",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lhr",
+  "owner": "poa12F51S3Ui5VhaQpwaDSeYCTM7XYeWXA2WAuXLmDXwQd5z",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

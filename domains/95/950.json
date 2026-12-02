@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia4nioo6z67s2izkwk3e7j2crqnwxwyc3lnpgbjyvknn2i5ykfaai",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia4nioo6z67s2izkwk3e7j2crqnwxwyc3lnpgbjyvknn2i5ykfaai",
+    "description": "PoA Domains metadata for 950",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3c7c52c7701b7c122b2e70289e83c67c1a98dc9d238ed0030a7b95a7c42a623a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/95/950.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia4nioo6z67s2izkwk3e7j2crqnwxwyc3lnpgbjyvknn2i5ykfaai",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia4nioo6z67s2izkwk3e7j2crqnwxwyc3lnpgbjyvknn2i5ykfaai",
+      "document": {
+        "description": "PoA Domains metadata for 950",
+        "name": "950",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "950",
+  "owner": "poa15X3r8jXVVwDQXiWJv3qiLir7jxeqUdXZZGELUM37qpUG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

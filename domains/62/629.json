@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib5se2fuvz3vlmqux3iwgz6jo3mxsbu3a3i3bhgm4n2yikivepkeu",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib5se2fuvz3vlmqux3iwgz6jo3mxsbu3a3i3bhgm4n2yikivepkeu",
+    "description": "PoA Domains metadata for 629",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "184c333d5e0e90fed21260cc782cd7ff2392d7d5f479e3a284ae1b12edde2979",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/62/629.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib5se2fuvz3vlmqux3iwgz6jo3mxsbu3a3i3bhgm4n2yikivepkeu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib5se2fuvz3vlmqux3iwgz6jo3mxsbu3a3i3bhgm4n2yikivepkeu",
+      "document": {
+        "description": "PoA Domains metadata for 629",
+        "name": "629",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "629",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

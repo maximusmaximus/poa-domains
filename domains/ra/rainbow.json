@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreianr6oytn4nflb3wrmljfm6nlfa4q47jw4wkqthpii4dzp4bsgs7a",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreianr6oytn4nflb3wrmljfm6nlfa4q47jw4wkqthpii4dzp4bsgs7a",
+    "description": "PoA Domains metadata for rainbow",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "70c2d3600ba241a1d1421c3a2f16666616d7439a93a6e8f5b87a94cf34bf745e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/rainbow.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreianr6oytn4nflb3wrmljfm6nlfa4q47jw4wkqthpii4dzp4bsgs7a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreianr6oytn4nflb3wrmljfm6nlfa4q47jw4wkqthpii4dzp4bsgs7a",
+      "document": {
+        "description": "PoA Domains metadata for rainbow",
+        "name": "rainbow",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rainbow",
+  "owner": "poa158qhKUzzLWtUUHzFU9oiZkqPafu3Djt9AjXUw2n3w3Vq",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

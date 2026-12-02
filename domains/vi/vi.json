@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreici7anrstijrueftwqboihxpocpqialr66n3t6aspqkpfrhhxc2sm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreici7anrstijrueftwqboihxpocpqialr66n3t6aspqkpfrhhxc2sm",
+    "description": "PoA Domains metadata for vi",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f604e61b7ee5c71926eec92ac2386feeff4ccad596265136b36d257037c6d2d4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vi/vi.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreici7anrstijrueftwqboihxpocpqialr66n3t6aspqkpfrhhxc2sm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreici7anrstijrueftwqboihxpocpqialr66n3t6aspqkpfrhhxc2sm",
+      "document": {
+        "description": "PoA Domains metadata for vi",
+        "name": "vi",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "vi",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

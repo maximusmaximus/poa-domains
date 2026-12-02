@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaojg2qajwrhi72qrthndrvupkcht2jiz4gtv34uecwkdtskwjheu",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaojg2qajwrhi72qrthndrvupkcht2jiz4gtv34uecwkdtskwjheu",
+    "description": "PoA Domains metadata for mpc",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3c899f3c0486968b47be56fa208f4e7c6bc6c859feeb7ae3d2dc6bf276c64418",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mp/mpc.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaojg2qajwrhi72qrthndrvupkcht2jiz4gtv34uecwkdtskwjheu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaojg2qajwrhi72qrthndrvupkcht2jiz4gtv34uecwkdtskwjheu",
+      "document": {
+        "description": "PoA Domains metadata for mpc",
+        "name": "mpc",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mpc",
+  "owner": "poa1DqtTwzcLEgkRk2uqb6YqGrG3vEzegXceXDwBuB5o4QMU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

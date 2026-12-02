@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidwvu4dsp4s2lu6yitp7vdhmimmf4fijmxdssvtjfa5viwd7lt7oi",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidwvu4dsp4s2lu6yitp7vdhmimmf4fijmxdssvtjfa5viwd7lt7oi",
+    "description": "PoA Domains metadata for okex",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ee06b78322c8b56e7084b2286165e4a761bd56f5862502e58ffac4527e1c1388",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ok/okex.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidwvu4dsp4s2lu6yitp7vdhmimmf4fijmxdssvtjfa5viwd7lt7oi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidwvu4dsp4s2lu6yitp7vdhmimmf4fijmxdssvtjfa5viwd7lt7oi",
+      "document": {
+        "description": "PoA Domains metadata for okex",
+        "name": "okex",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "okex",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

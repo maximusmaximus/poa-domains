@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiekd3ud3lhmnzjqiueobsajrxwp66qddsdeztkgytgksv55bb635a",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiekd3ud3lhmnzjqiueobsajrxwp66qddsdeztkgytgksv55bb635a",
+    "description": "PoA Domains metadata for yt",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "045258dc4986fb8cbd8c20acb969e31282469819a2f59593a83270a8e09b11d0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/yt/yt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiekd3ud3lhmnzjqiueobsajrxwp66qddsdeztkgytgksv55bb635a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiekd3ud3lhmnzjqiueobsajrxwp66qddsdeztkgytgksv55bb635a",
+      "document": {
+        "description": "PoA Domains metadata for yt",
+        "name": "yt",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "yt",
+  "owner": "poa18aDzZNdEQJfjLAvgMEVEMNpAsjhccQH2c3hDFCqdPeBu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

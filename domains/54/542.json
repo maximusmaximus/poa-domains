@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigi4ws5qmpsqjzh4vfm6w72m2t3eoui7vh5m33ut446ykyrmi4vrm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigi4ws5qmpsqjzh4vfm6w72m2t3eoui7vh5m33ut446ykyrmi4vrm",
+    "description": "PoA Domains metadata for 542",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "532dd3d7f1abebfc450cb03d0c76493dbb085c05441ecce8528f9ec7eb93f917",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/54/542.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigi4ws5qmpsqjzh4vfm6w72m2t3eoui7vh5m33ut446ykyrmi4vrm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigi4ws5qmpsqjzh4vfm6w72m2t3eoui7vh5m33ut446ykyrmi4vrm",
+      "document": {
+        "description": "PoA Domains metadata for 542",
+        "name": "542",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "542",
+  "owner": "poa1HjXmjYchUu6uPL67Q5WnCAku9vnymskDw1GPSCXtAHtC",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

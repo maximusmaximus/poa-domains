@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibpekvvqw2uxx4y4jtsgm6m6tpwaqrpcilzt2c3krc4tsaryomyum",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibpekvvqw2uxx4y4jtsgm6m6tpwaqrpcilzt2c3krc4tsaryomyum",
+    "description": "PoA Domains metadata for gl",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "23abdb47091eefcb60fdef84d9ba6698ca8ec4304826511d9898561c50beff9c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gl/gl.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibpekvvqw2uxx4y4jtsgm6m6tpwaqrpcilzt2c3krc4tsaryomyum",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibpekvvqw2uxx4y4jtsgm6m6tpwaqrpcilzt2c3krc4tsaryomyum",
+      "document": {
+        "description": "PoA Domains metadata for gl",
+        "name": "gl",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gl",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

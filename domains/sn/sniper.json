@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib6razmflinhob4vz4bc5cnxn3f4t7zdopnf3cjtqciv6d47pznny",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib6razmflinhob4vz4bc5cnxn3f4t7zdopnf3cjtqciv6d47pznny",
+    "description": "PoA Domains metadata for sniper",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "78b22cd20a76c104642a98b65645efe0052561db6901b26e495ecd9fdc6679f3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sn/sniper.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib6razmflinhob4vz4bc5cnxn3f4t7zdopnf3cjtqciv6d47pznny",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib6razmflinhob4vz4bc5cnxn3f4t7zdopnf3cjtqciv6d47pznny",
+      "document": {
+        "description": "PoA Domains metadata for sniper",
+        "name": "sniper",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sniper",
+  "owner": "poa1HVTzsk974BRVdSEi2QwFzGZFmTNJ5H8yAismApcDbcEh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

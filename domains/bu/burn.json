@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreialvyk3g5xlxi7gsl6vftek5qf72ailqokva5xwwfquy2au6bh4vy",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreialvyk3g5xlxi7gsl6vftek5qf72ailqokva5xwwfquy2au6bh4vy",
+    "description": "PoA Domains metadata for burn",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "81a06cf39b590cd1944bb9a5ecd9dc686787bbd513569866879d31296a1130a0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bu/burn.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreialvyk3g5xlxi7gsl6vftek5qf72ailqokva5xwwfquy2au6bh4vy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreialvyk3g5xlxi7gsl6vftek5qf72ailqokva5xwwfquy2au6bh4vy",
+      "document": {
+        "description": "PoA Domains metadata for burn",
+        "name": "burn",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "burn",
+  "owner": "poa19N7Bwn9nqHbk1eEid4qL4nkUV1KMDyVpx7jmyEs4isJ1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

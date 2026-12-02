@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig5kd4g6wrjxbwhzj47kfn3olgxcep272mmuf6ptkgvvrb6cum3sq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig5kd4g6wrjxbwhzj47kfn3olgxcep272mmuf6ptkgvvrb6cum3sq",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "50c813b1d12ac8ba4be97b17a2d0fce8360241f1dfce67fe8d16965416d3ef53",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/simon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig5kd4g6wrjxbwhzj47kfn3olgxcep272mmuf6ptkgvvrb6cum3sq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig5kd4g6wrjxbwhzj47kfn3olgxcep272mmuf6ptkgvvrb6cum3sq",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "simon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "simon",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

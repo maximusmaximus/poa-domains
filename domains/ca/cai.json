@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihfbtkick3vwqqhe6mrupkdph27zyeu53kvtsvyzwlpm7ttiwisnq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihfbtkick3vwqqhe6mrupkdph27zyeu53kvtsvyzwlpm7ttiwisnq",
+    "description": "PoA Domains metadata for cai",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e85b5fb9d77a10a24df1513b0e806eb94a1b8f91a591a8a7bd842285ea41ca58",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/cai.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihfbtkick3vwqqhe6mrupkdph27zyeu53kvtsvyzwlpm7ttiwisnq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihfbtkick3vwqqhe6mrupkdph27zyeu53kvtsvyzwlpm7ttiwisnq",
+      "document": {
+        "description": "PoA Domains metadata for cai",
+        "name": "cai",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cai",
+  "owner": "poa17h84nm2QAevHNw5H9TPWmaKoeeBdNq7r1Qp55wPZkWUh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

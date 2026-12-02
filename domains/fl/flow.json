@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidd4oopluab5zssapuebnp6u7f3wp5sizst466rgrrzm7yz2lkj4q",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidd4oopluab5zssapuebnp6u7f3wp5sizst466rgrrzm7yz2lkj4q",
+    "description": "PoA Domains metadata for flow",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b42787af800c8e3d622ae68dc6f11c472d662627909737c167a6b6f62021c623",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/flow.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidd4oopluab5zssapuebnp6u7f3wp5sizst466rgrrzm7yz2lkj4q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidd4oopluab5zssapuebnp6u7f3wp5sizst466rgrrzm7yz2lkj4q",
+      "document": {
+        "description": "PoA Domains metadata for flow",
+        "name": "flow",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "flow",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiebwfoolm4sit3gqfamjenppmxz5tvzpx4qko525payzvkjq7sjfa",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiebwfoolm4sit3gqfamjenppmxz5tvzpx4qko525payzvkjq7sjfa",
+    "description": "PoA Domains metadata for bx",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8f2fbd6a79cf32e657d2ea1ecc6edb1c229964b39df5dae92efef18b7b22a1ce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bx/bx.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiebwfoolm4sit3gqfamjenppmxz5tvzpx4qko525payzvkjq7sjfa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiebwfoolm4sit3gqfamjenppmxz5tvzpx4qko525payzvkjq7sjfa",
+      "document": {
+        "description": "PoA Domains metadata for bx",
+        "name": "bx",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bx",
+  "owner": "poa158qhKUzzLWtUUHzFU9oiZkqPafu3Djt9AjXUw2n3w3Vq",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

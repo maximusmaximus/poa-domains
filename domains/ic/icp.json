@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihc7mdl4ug6hzkmbabxgjfru5guf6tff5ksl534hbk63pqvg4gise",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihc7mdl4ug6hzkmbabxgjfru5guf6tff5ksl534hbk63pqvg4gise",
+    "description": "PoA Domains metadata for icp",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "14a9e0d32e58d09c0c1c38ec2be945c55c699996afd594b5affae37df1c9e7ce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ic/icp.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihc7mdl4ug6hzkmbabxgjfru5guf6tff5ksl534hbk63pqvg4gise",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihc7mdl4ug6hzkmbabxgjfru5guf6tff5ksl534hbk63pqvg4gise",
+      "document": {
+        "description": "PoA Domains metadata for icp",
+        "name": "icp",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "icp",
+  "owner": "poa124tF6sMYrwtVLwYtX6nbU9md2N5EemnDPRyJxwg8FSP2",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

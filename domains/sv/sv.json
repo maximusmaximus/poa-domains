@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifggv3wtggw2sbewodarw2noyujuwzwri3k7426vwbikg5qe5c5qm",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifggv3wtggw2sbewodarw2noyujuwzwri3k7426vwbikg5qe5c5qm",
+    "description": "PoA Domains metadata for sv",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f2f4f2c7b5858b14ed2e444088512f43e1b0634c67a027658d89eb0e8ad54b4e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sv/sv.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifggv3wtggw2sbewodarw2noyujuwzwri3k7426vwbikg5qe5c5qm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifggv3wtggw2sbewodarw2noyujuwzwri3k7426vwbikg5qe5c5qm",
+      "document": {
+        "description": "PoA Domains metadata for sv",
+        "name": "sv",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sv",
+  "owner": "poa18aDzZNdEQJfjLAvgMEVEMNpAsjhccQH2c3hDFCqdPeBu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

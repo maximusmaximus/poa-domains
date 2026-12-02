@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif3765zvw2jzio5hkskvpgdqvkd6late3sq34ppcoto2rypzfh4vy",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif3765zvw2jzio5hkskvpgdqvkd6late3sq34ppcoto2rypzfh4vy",
+    "description": "PoA Domains metadata for fee",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ff445396f1e215bcf4a40cee99f89db6c87abeb0a8b830241111ed33e50fb317",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fe/fee.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif3765zvw2jzio5hkskvpgdqvkd6late3sq34ppcoto2rypzfh4vy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif3765zvw2jzio5hkskvpgdqvkd6late3sq34ppcoto2rypzfh4vy",
+      "document": {
+        "description": "PoA Domains metadata for fee",
+        "name": "fee",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fee",
+  "owner": "poa14gjrrGTsXPFd3z6CkHRKeNvZR2TaBQGAxi6FPubSNAPK",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

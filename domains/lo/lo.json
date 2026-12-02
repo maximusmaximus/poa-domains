@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig7p432j77ofsofhliwizlwooylqhzogs27ewo6f6yfamcklkguda",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig7p432j77ofsofhliwizlwooylqhzogs27ewo6f6yfamcklkguda",
+    "description": "PoA Domains metadata for lo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bae8fe4f618b37e577b5e6f02150e4e95b68d2af237bd55dcd1f3a50487ef4b4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lo/lo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig7p432j77ofsofhliwizlwooylqhzogs27ewo6f6yfamcklkguda",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig7p432j77ofsofhliwizlwooylqhzogs27ewo6f6yfamcklkguda",
+      "document": {
+        "description": "PoA Domains metadata for lo",
+        "name": "lo",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lo",
+  "owner": "poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

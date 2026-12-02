@@ -1,6 +1,6 @@
 {
   "activeCid": "bafkreicirtgflqdfy7d5m6sigydtd4ltdh7h7zp7plgkoxfzvd7weruxbu",
-  "capturedAt": "2026-12-01T15:57:27.924Z",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
   "currentProfile": {
     "btc": null,
     "cid": "bafkreicirtgflqdfy7d5m6sigydtd4ltdh7h7zp7plgkoxfzvd7weruxbu",
@@ -51,7 +51,7 @@
   },
   "rightsHash": "0d398e2f65b64ee648a28f36a5ab736c89b38c1a60caf5bcd0d4239fecb7333a",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 3128,
-  "stateHash": "27d0037444cf605c20ff2c5278f8046c302670eee6e72c56920481c97e84ac6b",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
   "version": 1
 }

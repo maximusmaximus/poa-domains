@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaa27jq3exofa7bpu3xvizqdtrxbvfph3yramu3rfuhdkjsfbchkq",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaa27jq3exofa7bpu3xvizqdtrxbvfph3yramu3rfuhdkjsfbchkq",
+    "description": "PoA Domains metadata for mw",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e24e15b03cb2e8be326bee64fcdc04fee1ebdb668b22a667c20849903cf3f712",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mw/mw.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaa27jq3exofa7bpu3xvizqdtrxbvfph3yramu3rfuhdkjsfbchkq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaa27jq3exofa7bpu3xvizqdtrxbvfph3yramu3rfuhdkjsfbchkq",
+      "document": {
+        "description": "PoA Domains metadata for mw",
+        "name": "mw",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mw",
+  "owner": "poa1CNAEy5AfJ8pZwmDghCWMUyLu9jhExztNgb76N7tbGXVX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia6rl2zzri3vehklieiactr4ubiybm3kmtmuaazhsj7ayhfxnrfn4",
+  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia6rl2zzri3vehklieiactr4ubiybm3kmtmuaazhsj7ayhfxnrfn4",
+    "description": "PoA Domains metadata for 529",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "628471f647590090959fa3a7f1911540e81af1f604eccab8d52ee122e88d0d85",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/52/529.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia6rl2zzri3vehklieiactr4ubiybm3kmtmuaazhsj7ayhfxnrfn4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia6rl2zzri3vehklieiactr4ubiybm3kmtmuaazhsj7ayhfxnrfn4",
+      "document": {
+        "description": "PoA Domains metadata for 529",
+        "name": "529",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "529",
+  "owner": "poa1HVTzsk974BRVdSEi2QwFzGZFmTNJ5H8yAismApcDbcEh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4015,
+  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
+  "version": 1
+}
