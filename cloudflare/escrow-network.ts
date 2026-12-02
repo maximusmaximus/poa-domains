@@ -3,7 +3,7 @@ import { DisplayReadError, type ReadTiming } from "./display-freshness.js";
 import { integer, need } from "../src/core.js";
 import { CHAIN, Transfer, address, digest, micros, txid, verifyTransfer } from "./escrow-codec.js";
 import { Context, Cut, Network, Observation, Status } from "./escrow.js";
-export const MAINNET_ENGINE_SHA256 = "35fa996312e7ed81f8003a60be0eb91ffbbdfbcf95f6f691c9b305d76b9fe17a";
+export const MAINNET_ENGINE_SHA256 = "54354a9ec74551e6b8897e7462a36f6ca89bd3cb03ea65fb1db4b04cddfc0b99";
 export const MAINNET_PARAMS_SHA256 = "b146afa7a7320faef81d75d41a2e0ab9a26c2d7c6d70c6293e0793c6714265c3";
 export const PILOT_PER_TX = "250000.000000";
 export const PILOT_DAILY = "1000000.000000";
