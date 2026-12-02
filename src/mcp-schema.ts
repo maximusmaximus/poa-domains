@@ -148,6 +148,15 @@ export const ACTION_SCHEMAS: Record<string, Schema> = {
     expectedVersion: UINT,
   }),
   revokeChild: objectSchema({ ...deed, parentOwnerVersion: UINT }),
+  redeemCoupon: objectSchema({
+    couponName: NAME,
+    expectedCouponDeedId: ID,
+    expectedCouponVersion: UINT,
+    targetName: NAME,
+    expectedTargetVersion: UINT,
+    expectedTargetDeedId: { anyOf: [ID, { type: "null" }] },
+    metadata: METADATA,
+  }),
 };
 export const TITLE_QUOTE_ACTIONS = [
   "transfer",
@@ -155,6 +164,7 @@ export const TITLE_QUOTE_ACTIONS = [
   "setMetadata",
   "setPrimaryName",
   "revokeChild",
+  "redeemCoupon",
 ] as const;
 const common = {
   domain: { const: "poa-domains.local.intent.v1" },

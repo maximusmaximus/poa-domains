@@ -324,6 +324,18 @@ export function publicDemoFixture() {
       role: "bob",
       params: { ...vp("agent.alpha"), parentOwnerVersion: root.ownerVersion },
     },
+    redeemCoupon: {
+      role: "bob",
+      params: {
+        couponName: "amber.coupon",
+        expectedCouponDeedId: "0".repeat(64),
+        expectedCouponVersion: 1,
+        targetName: "nova",
+        expectedTargetVersion: 0,
+        expectedTargetDeedId: null,
+        metadata: witness("nova"),
+      },
+    },
   };
   const inputs = Object.fromEntries(
     Object.entries(examples).map(([action, x]) => {

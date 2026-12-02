@@ -99,6 +99,10 @@ test("all actual registry, gateway and discovery API methods appear exactly once
     ["HEAD", "/v1/network-status"],
     ["GET", "/v1/treasury"],
     ["HEAD", "/v1/treasury"],
+    ["GET", "/v1/coupons/summary"],
+    ["HEAD", "/v1/coupons/summary"],
+    ["GET", "/v1/coupons/eligibility"],
+    ["HEAD", "/v1/coupons/eligibility"],
     ["GET", "/v1/activity"],
     ["HEAD", "/v1/activity"],
     ["GET", "/v1/terms"],
@@ -118,7 +122,7 @@ test("all actual registry, gateway and discovery API methods appear exactly once
       "POST",
       "/v1/escrow/" + p,
     ]),
-    ...["escrow", "backup", "restore"].map((p) => ["POST", "/v1/admin/" + p]),
+    ...["escrow", "coupons", "backup", "restore"].map((p) => ["POST", "/v1/admin/" + p]),
     ...[...DISCOVERY_PATHS, "/agent-cart-v2.schema.json"].flatMap((p) => [
       ["GET", p],
       ["HEAD", p],
@@ -181,7 +185,7 @@ test("MCP catalog is a useful JSON Schema and reuses every PR8 tool input and ou
   assert.ok(!v({ name: "unknown", arguments: {} }));
   assert.ok(!v({ name: "submit_intent", arguments: { body: {} } }));
   assert.deepEqual(signedPacketDocument().properties, PACKET_SCHEMA.properties);
-  assert.equal(Object.keys(ACTION_SCHEMAS).length, 16);
+  assert.equal(Object.keys(ACTION_SCHEMAS).length, 17);
   const quoteTool = tools.find((t) => t.name === "quote_domain");
   assert.deepEqual(Object.keys(quoteTool.inputSchema.properties), ["name", "parent", "action"]);
   assert.deepEqual(quoteTool.inputSchema.required, ["name"]);
@@ -219,7 +223,7 @@ test("committed Worker/docs and Pages mirror match pure generation; no stale net
       assert.equal(readFileSync(join(dir, path.slice(1)), "utf8"), doc.text);
       assert.equal(readFileSync("reference-web" + path, "utf8"), doc.text);
       assert.equal(readFileSync("docs/discovery" + path, "utf8"), doc.text);
-      assert.ok(Buffer.byteLength(doc.text) < 100000);
+      assert.ok(Buffer.byteLength(doc.text) < 200000);
     }
     const card = JSON.parse(readFileSync(join(dir, ".well-known/agent.json")));
     assert.equal(card.schema, API_SCHEMA_VERSION);

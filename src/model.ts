@@ -206,6 +206,8 @@ export interface RegistryHistoryEntry {
   clearedPrimary?: boolean;
   replacedPrimary?: string | null;
   expiry?: number | null;
+  couponName?: string | null;
+  couponCount?: number;
 }
 export interface State {
   revision: string;

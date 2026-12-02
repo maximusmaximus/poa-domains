@@ -290,6 +290,7 @@ export function buildProductionBundle(directory = resolve("_site"), backupDir?: 
     : file === "registry/manifest.json" ? 3_000_000
     : file === "registry/holders.json" ? 2_000_000
     : file === "emoji17-data.mjs" ? 800_000
+    : file === "openapi.json" || file === "schemas/mcp-tools.json" ? 200_000
     : 100_000;
   for (const file of PUBLIC_FILES) {
     const path = join(output, file);

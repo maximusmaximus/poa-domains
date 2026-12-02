@@ -13,7 +13,12 @@ import {
   normalizationModeForHash,
   normalizeName,
 } from "./names.js";
-import { POA_NEW_NAME_PRICES, POA_NEW_NAME_PRICE_RULE } from "./new-name-prices.js";
+import {
+  COUPON_ROOT_NAME,
+  POA_COUPON_MIN_LISTING_PRICE,
+  POA_NEW_NAME_PRICES,
+  POA_NEW_NAME_PRICE_RULE,
+} from "./new-name-prices.js";
 export function buildMetadataWitness(
   name: string,
   r: Rights = { kind: "permanent" },
@@ -68,6 +73,12 @@ export function capabilities(e: Engine): any {
     assets: e.config.assets,
     poaNewNamePrices: POA_NEW_NAME_PRICES,
     poaNewNamePriceRule: POA_NEW_NAME_PRICE_RULE,
+    coupon: {
+      root: COUPON_ROOT_NAME,
+      minListingPrice: POA_COUPON_MIN_LISTING_PRICE,
+      minMinedPoa: "1000000.000000",
+      redemptionScope: "standard-root",
+    },
     auctionWindows: AUCTION_WINDOWS,
     increment: e.config.increment,
     feeBps: e.config.feeBps,
@@ -115,7 +126,7 @@ export function prepare(input: unknown, cap: any): Body {
   if (i.action === "bid" && !Object.hasOwn(params, "beneficiary")) params.beneficiary = i.signer;
   exact(params, [...ACTIONS[i.action as Action]]);
   const mode = normalizationModeForHash(cap.normalizationHash);
-  for (const k of ["name", "parent"])
+  for (const k of ["name", "parent", "couponName", "targetName"])
     if (Object.hasOwn(params, k))
       params[k] = normalizeName(params[k], mode).canonical;
   if (Object.hasOwn(params, "label")) {
@@ -124,20 +135,21 @@ export function prepare(input: unknown, cap: any): Body {
     params.label = n.canonical;
   }
   if (
-    i.action === "announceAuction" &&
-    params.expectedDeedId === null &&
+    ((i.action === "announceAuction" && params.expectedDeedId === null) ||
+      (i.action === "redeemCoupon" && params.expectedTargetDeedId === null)) &&
     params.metadata &&
     typeof params.metadata === "object" &&
     (params.metadata.cid === "<COMPUTED_CIDV1_SHA256>" ||
       params.metadata.document?.rightsHash === "<PERMANENT_ROOT_RIGHTS_HASH>")
   ) {
+    const rootName = i.action === "redeemCoupon" ? params.targetName : params.name;
     params.metadata = buildMetadataWitness(
-      params.name,
+      rootName,
       { kind: "permanent" },
       null,
       typeof params.metadata.document?.description === "string"
         ? params.metadata.document.description
-        : `Root domain ${params.name}`,
+        : `Root domain ${rootName}`,
     );
   }
   const body: Body = {

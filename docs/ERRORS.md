@@ -130,6 +130,14 @@ HTTP 400; retryable: false. Consent required. Check the documented inputs and cu
 
 HTTP 400; retryable: false. Send exactly application/json without content encoding.
 
+## COUPON_BATCH_LIMIT
+
+HTTP 400; retryable: false. A coupon batch must contain between 1 and 250 unique valid {label, recipient} entries.
+
+## COUPON_STANDARD_ONLY
+
+HTTP 400; retryable: false. Coupons can only be redeemed for an available, unreserved Standard-tier root domain (100 POA tier).
+
 ## DEED_GENERATION
 
 HTTP 400; retryable: false. Deed generation. Check the documented inputs and current state.
@@ -508,7 +516,7 @@ HTTP 400; retryable: false. Escrow refund duplicate. Check the documented inputs
 
 ## ESCROW_RESERVE
 
-HTTP 400; retryable: false. Listing price or auction reserve must be at least 100.000000 POA and within the per-transaction escrow limit. No POA was moved.
+HTTP 400; retryable: false. Listing price or auction reserve must be at least 100.000000 POA (50.000000 POA for *.coupon deeds) and within the per-transaction escrow limit. No POA was moved.
 
 ## ESCROW_REVIEW
 
@@ -1166,6 +1174,10 @@ HTTP 400; retryable: false. Normalization policy. Check the documented inputs an
 
 HTTP 400; retryable: false. Not child holder. Check the documented inputs and current state.
 
+## NOT_COUPON
+
+HTTP 400; retryable: false. This domain is not an active, unretired Treasury-issued *.coupon deed.
+
 ## NOT_FOUND
 
 HTTP 404; retryable: false. This route or resource does not exist.
@@ -1465,6 +1477,10 @@ HTTP 400; retryable: false. Sequence overflow. Check the documented inputs and c
 ## SERVICE_URL
 
 HTTP 400; retryable: false. Service url. Check the documented inputs and current state.
+
+## SHA256_MISMATCH
+
+HTTP 400; retryable: false. Upstream epoch payload SHA-256 did not match the pinned snapshot digest.
 
 ## SIGNATURE
 

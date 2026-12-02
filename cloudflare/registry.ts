@@ -19,7 +19,26 @@ import { CHAIN, WorkerSecretSigner, verifyCommand, digest } from "./escrow-codec
 import { PoaHttpNetwork, MAINNET_ENGINE_SHA256, MAINNET_PARAMS_SHA256, PILOT_PER_TX, PILOT_DAILY, type CoveredTxCache } from "./escrow-network.js";
 import { nativePrincipal } from "../src/auth.js";
 import { mainnetConfig, Config } from "../src/config.js";
-import { POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICE_RULE, POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
+import {
+  COUPON_ROOT_NAME,
+  isTreasuryCouponDeed,
+  POA_COUPON_MIN_LISTING_PRICE,
+  POA_MIN_LISTING_PRICE,
+  POA_NEW_NAME_PRICE_RULE,
+  POA_NEW_NAME_PRICES,
+} from "../src/new-name-prices.js";
+import { allocateCouponLabels } from "../src/coupon-words.js";
+import {
+  buildCouponBatchPacket,
+  COUPON_MAX_BATCH_SIZE,
+  COUPON_MIN_MINED_POA,
+  extractCouponRedemptionTarget,
+  extractSystemAddresses,
+  formatPoaMicros,
+  isEligibleMinedMicros,
+  provisionCouponRoot,
+  verifyAndExtractEpochRewards,
+} from "../src/coupons.js";
 import { Engine } from "../src/engine.js";
 import { Fault, exact, need, parseJSON } from "../src/core.js";
 import { errorReply, parseEscrowFault } from "../src/errors.js";
@@ -333,6 +352,7 @@ export class PoaRegistry extends DurableObject<Env> {
           PUBLIC_PROTOCOL_DOMAIN_NAMES,
           TREASURY_CRYPTO_AI_AUCTION_NAMES,
           "treasury-inventory-auction-v2",
+          "treasury-coupon-root-v1",
         ]);
         sql.exec("CREATE TABLE IF NOT EXISTS provision_state (id INTEGER PRIMARY KEY CHECK(id=1), signature TEXT NOT NULL)");
         const cachedProvision = sql.exec<{ signature: string }>("SELECT signature FROM provision_state WHERE id=1").toArray()[0]?.signature;
@@ -346,6 +366,10 @@ export class PoaRegistry extends DurableObject<Env> {
           );
           if (provisioned.length) {
             this.pendingProtocolBackups.push(...provisioned);
+          }
+          const couponRoot = provisionCouponRoot(this.engine, clock, treasuryKey);
+          if (couponRoot) {
+            console.log(JSON.stringify({ event: "treasury-coupon-root-provisioned", deedId: couponRoot.receipt.result?.deedId ?? null }));
           }
           const mintedInventory = provisionTreasuryAuctionDomains(
             this.engine,
@@ -420,6 +444,9 @@ export class PoaRegistry extends DurableObject<Env> {
       sql.exec("DROP TABLE IF EXISTS escrow_covered_tx_cache");
       sql.exec("DROP TABLE IF EXISTS escrow_surplus_watermark");
       sql.exec("DROP TABLE IF EXISTS provision_state");
+      sql.exec("DROP TABLE IF EXISTS miner_coupon_meta");
+      sql.exec("DROP TABLE IF EXISTS miner_emissions");
+      sql.exec("DROP TABLE IF EXISTS miner_coupons");
       sql.exec("INSERT INTO bootstrap(id, value) VALUES (1, ?)", JSON.stringify(bootstrap));
       for (const row of b.journal) sql.exec("INSERT INTO journal(sequence, record) VALUES (?, ?)", row.sequence, row.record);
       restoreEscrow(this.ctx.storage, escrow);
@@ -562,6 +589,7 @@ export class PoaRegistry extends DurableObject<Env> {
       capacity,
       address: escrow.policy.wallet,
       minListingPrice: POA_MIN_LISTING_PRICE,
+      couponMinListingPrice: POA_COUPON_MIN_LISTING_PRICE,
       limits: { perTransaction: escrow.policy.perTx, daily: escrow.policy.daily },
       newNameCheckout: newNames,
       subnameSales: subnames,
@@ -716,6 +744,7 @@ export class PoaRegistry extends DurableObject<Env> {
     };
     await runStep("tick", () => this.escrow().tick());
     await runStep("auto-settle-fallback", () => this.autoSettleTreasuryAuctions());
+    try { await this.#maybeAutoSyncCoupons(); } catch {}
     // Drain active payouts/settlements every 15s; wake promptly if a funded auction closes sooner; else 60s.
     const esc = this.escrow();
     let delayMs = esc.hasActiveWork(this.engine.config.treasury) ? 15000 : 60000;
@@ -756,6 +785,384 @@ export class PoaRegistry extends DurableObject<Env> {
         return { status: 409, jsonText: JSON.stringify({ code: parsedErr?.code ?? (error as Fault).code, ...(parsedErr?.registryCode ? { registryCode: parsedErr.registryCode } : {}), accepted: "unknown", recovery: "query escrow status" }) };
       // Any unclassified persistence error discards engine caches and stops the sender.
       this.ctx.abort("Escrow storage failure; restart and reconcile"); throw new Error("ESCROW_UNAVAILABLE");
+    }
+  }
+  #ensureCouponTables(): void {
+    const sql = this.ctx.storage.sql;
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS miner_coupon_meta (id INTEGER PRIMARY KEY CHECK(id=1), closed_through INTEGER NOT NULL, word_cursor INTEGER NOT NULL DEFAULT 0, last_sync_ms INTEGER NOT NULL DEFAULT 0, system_addresses_json TEXT NOT NULL DEFAULT '[]');" +
+      "CREATE TABLE IF NOT EXISTS miner_emissions (addr TEXT PRIMARY KEY, mined_micros TEXT NOT NULL, first_epoch INTEGER NOT NULL, last_epoch INTEGER NOT NULL);" +
+      "CREATE TABLE IF NOT EXISTS miner_coupons (mining_addr TEXT PRIMARY KEY, mined_micros TEXT NOT NULL, first_epoch INTEGER NOT NULL, last_epoch INTEGER NOT NULL, label TEXT UNIQUE, coupon_name TEXT UNIQUE, status TEXT NOT NULL, deed_id TEXT, minted_at INTEGER);",
+    );
+  }
+  #treasuryKey(): KeyObject {
+    const savedRow = this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM bootstrap WHERE id=1").one();
+    return createPrivateKey((JSON.parse(savedRow.value) as Bootstrap).keys.treasury!);
+  }
+  couponSummary(): Record<string, unknown> {
+    this.#ensureCouponTables();
+    const sql = this.ctx.storage.sql;
+    const meta = sql.exec<{ closed_through: number; word_cursor: number; last_sync_ms: number }>(
+      "SELECT closed_through, word_cursor, last_sync_ms FROM miner_coupon_meta WHERE id=1",
+    ).toArray()[0];
+    const totalMiners = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_emissions").one().n);
+    const totalQualified = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons").one().n);
+    const totalMinted = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons WHERE status = 'minted'").one().n);
+    const pendingMint = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons WHERE status = 'pending'").one().n);
+    const snap = this.engine.snapshot();
+    const rootId = snap.names[COUPON_ROOT_NAME]?.activeId ?? null;
+    const rootDeed = rootId ? snap.deeds[rootId] ?? null : null;
+    let activeCouponsOnRegistry = 0;
+    let redeemedCouponsOnRegistry = 0;
+    if (rootDeed && !rootDeed.retired && rootDeed.owner === this.engine.config.treasury) {
+      for (const d of Object.values(snap.deeds)) {
+        if (d.parentId === rootDeed.id) {
+          if (d.retired) redeemedCouponsOnRegistry++;
+          else activeCouponsOnRegistry++;
+        }
+      }
+    }
+    return {
+      couponRoot: COUPON_ROOT_NAME,
+      couponRootOwner: rootDeed && !rootDeed.retired ? rootDeed.owner : null,
+      treasury: this.engine.config.treasury,
+      minResalePoa: POA_COUPON_MIN_LISTING_PRICE,
+      thresholdPoa: COUPON_MIN_MINED_POA,
+      closedThroughEpoch: meta ? Number(meta.closed_through) : -1,
+      lastSyncMs: meta ? Number(meta.last_sync_ms) : 0,
+      totalMinersTracked: totalMiners,
+      totalQualified,
+      totalMinted,
+      pendingMint,
+      activeCouponsOnRegistry,
+      redeemedCouponsOnRegistry,
+    };
+  }
+  couponEligibility(address: string): RegistryReply {
+    const addr = validPoaAddr(address);
+    if (!addr) {
+      return { status: 400, jsonText: JSON.stringify({ code: "PRINCIPAL", accepted: false }) };
+    }
+    this.#ensureCouponTables();
+    const sql = this.ctx.storage.sql;
+    const meta = sql.exec<{ closed_through: number }>("SELECT closed_through FROM miner_coupon_meta WHERE id=1").toArray()[0];
+    const em = sql.exec<{ mined_micros: string; first_epoch: number; last_epoch: number }>(
+      "SELECT mined_micros, first_epoch, last_epoch FROM miner_emissions WHERE addr = ?",
+      addr,
+    ).toArray()[0];
+    const mc = sql.exec<{ mined_micros: string; coupon_name: string | null; status: string; deed_id: string | null; minted_at: number | null }>(
+      "SELECT mined_micros, coupon_name, status, deed_id, minted_at FROM miner_coupons WHERE mining_addr = ?",
+      addr,
+    ).toArray()[0];
+    const snap = this.engine.snapshot();
+    const treasury = this.engine.config.treasury;
+    const minedMicros = BigInt(em?.mined_micros ?? mc?.mined_micros ?? "0");
+    const eligible = isEligibleMinedMicros(minedMicros);
+    const deed = mc?.deed_id ? snap.deeds[mc.deed_id] ?? null : (mc?.coupon_name && snap.names[mc.coupon_name]?.activeId ? snap.deeds[snap.names[mc.coupon_name]!.activeId!] ?? null : null);
+    const redeemedFor = extractCouponRedemptionTarget(deed);
+    const status = redeemedFor || deed?.retired
+      ? "redeemed"
+      : mc?.status === "minted" || deed
+        ? "minted"
+        : eligible
+          ? "pending"
+          : "not_eligible";
+    const heldCoupons: Array<{ name: string; deedId: string; version: number }> = [];
+    for (const d of Object.values(snap.deeds)) {
+      if (d.owner === addr && isTreasuryCouponDeed(d, snap, treasury)) {
+        heldCoupons.push({ name: d.name, deedId: d.id, version: d.version });
+      }
+    }
+    heldCoupons.sort((a, b) => a.name.localeCompare(b.name));
+    return {
+      status: 200,
+      jsonText: JSON.stringify({
+        address: addr,
+        closedThroughEpoch: meta ? Number(meta.closed_through) : -1,
+        thresholdPoa: COUPON_MIN_MINED_POA,
+        minResalePoa: POA_COUPON_MIN_LISTING_PRICE,
+        minedMicros: minedMicros.toString(),
+        minedPoa: formatPoaMicros(minedMicros),
+        firstEpoch: em ? Number(em.first_epoch) : null,
+        lastEpoch: em ? Number(em.last_epoch) : null,
+        eligible,
+        status,
+        couponName: deed?.name ?? mc?.coupon_name ?? null,
+        deedId: deed?.id ?? mc?.deed_id ?? null,
+        currentOwner: deed ? deed.owner : null,
+        redeemedFor,
+        heldCoupons,
+      }),
+    };
+  }
+  #mintCouponBatch(limitRaw = 200): Record<string, unknown> {
+    this.#ensureCouponTables();
+    const limit = Math.max(1, Math.min(COUPON_MAX_BATCH_SIZE, Math.floor(Number(limitRaw) || 200)));
+    const sql = this.ctx.storage.sql;
+    const clock = new BootableSystemClock();
+    const treasuryKey = this.#treasuryKey();
+    provisionCouponRoot(this.engine, clock, treasuryKey);
+    const pending = sql.exec<{ mining_addr: string }>(
+      "SELECT mining_addr FROM miner_coupons WHERE status = 'pending' ORDER BY CAST(mined_micros AS INTEGER) DESC, mining_addr ASC LIMIT ?",
+      limit,
+    ).toArray();
+    if (!pending.length) {
+      return { minted: 0, remainingPending: 0, sequence: this.engine.sequence };
+    }
+    const meta = sql.exec<{ word_cursor: number; closed_through: number; last_sync_ms: number; system_addresses_json: string }>(
+      "SELECT word_cursor, closed_through, last_sync_ms, system_addresses_json FROM miner_coupon_meta WHERE id=1",
+    ).toArray()[0];
+    const startCursor = meta ? Number(meta.word_cursor) : 0;
+    const snap = this.engine.snapshot();
+    const taken = new Set<string>(Object.keys(snap.names));
+    for (const r of sql.exec<{ coupon_name: string | null }>("SELECT coupon_name FROM miner_coupons WHERE coupon_name IS NOT NULL")) {
+      if (r.coupon_name) taken.add(r.coupon_name);
+    }
+    const { labels, nextCursor } = allocateCouponLabels(taken, pending.length, startCursor);
+    const items = pending.map((row, idx) => ({ label: labels[idx]!, recipient: row.mining_addr }));
+    const batchRequestId = `treasury-coupon-batch-${this.engine.sequence + 1}-${labels[0]!}`;
+    const prevOverride = clock.overrideTime;
+    let receipt;
+    try {
+      const packet = buildCouponBatchPacket(this.engine, clock, treasuryKey, batchRequestId, items);
+      receipt = this.engine.submit(packet);
+      need(receipt.status === "succeeded", receipt.code);
+    } finally {
+      clock.overrideTime = prevOverride;
+    }
+    const afterSnap = this.engine.snapshot();
+    const nowMs = Date.now();
+    this.ctx.storage.transactionSync(() => {
+      for (const item of items) {
+        const fullName = `${item.label}.${COUPON_ROOT_NAME}`;
+        const deedId = afterSnap.names[fullName]?.activeId ?? null;
+        sql.exec(
+          "UPDATE miner_coupons SET label = ?, coupon_name = ?, status = 'minted', deed_id = ?, minted_at = ? WHERE mining_addr = ?",
+          item.label,
+          fullName,
+          deedId,
+          nowMs,
+          item.recipient,
+        );
+      }
+      if (meta) {
+        sql.exec("UPDATE miner_coupon_meta SET word_cursor = ? WHERE id = 1", nextCursor);
+      } else {
+        sql.exec("INSERT INTO miner_coupon_meta(id, closed_through, word_cursor, last_sync_ms, system_addresses_json) VALUES (1, -1, ?, ?, '[]')", nextCursor, nowMs);
+      }
+    });
+    this.cachedPublicState = undefined;
+    this.cachedPublicStateObj = undefined;
+    const remainingPending = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons WHERE status = 'pending'").one().n);
+    return {
+      minted: items.length,
+      remainingPending,
+      first: `${items[0]!.label}.${COUPON_ROOT_NAME}`,
+      last: `${items[items.length - 1]!.label}.${COUPON_ROOT_NAME}`,
+      sequence: this.engine.sequence,
+    };
+  }
+  async #syncNextEpochs(maxEpochsRaw = 1): Promise<Record<string, unknown>> {
+    this.#ensureCouponTables();
+    const maxEpochs = Math.max(1, Math.min(3, Math.floor(Number(maxEpochsRaw) || 1)));
+    const sql = this.ctx.storage.sql;
+    const meta = sql.exec<{ closed_through: number; word_cursor: number; system_addresses_json: string }>(
+      "SELECT closed_through, word_cursor, system_addresses_json FROM miner_coupon_meta WHERE id=1",
+    ).toArray()[0];
+    const startEpoch = meta ? Number(meta.closed_through) : -1;
+    const snapRes = await fetch("https://minepoa.com/api/snapshot", { signal: AbortSignal.timeout(15000) });
+    need(snapRes.ok, "ESCROW_NODE_HTTP");
+    const poaSnap = (await snapRes.json()) as {
+      params?: Record<string, unknown>;
+      emissions?: Array<{ epoch: number; url: string; sha256: string }>;
+    };
+    const sysSet = extractSystemAddresses(poaSnap.params);
+    if (meta?.system_addresses_json) {
+      try {
+        for (const a of JSON.parse(meta.system_addresses_json) as string[]) if (typeof a === "string") sysSet.add(a);
+      } catch {}
+    }
+    const pendingEmissions = (poaSnap.emissions ?? [])
+      .filter((em) => Number.isSafeInteger(em.epoch) && em.epoch > startEpoch && typeof em.url === "string" && typeof em.sha256 === "string")
+      .sort((a, b) => a.epoch - b.epoch)
+      .slice(0, maxEpochs);
+    let synced = 0;
+    let newlyQualified = 0;
+    let closedThrough = startEpoch;
+    for (const em of pendingEmissions) {
+      const epUrl = em.url.startsWith("/") ? `https://minepoa.com${em.url}` : em.url;
+      need(epUrl.startsWith("https://minepoa.com/"), "ESCROW_NODE_REDIRECT");
+      const epRes = await fetch(epUrl, { signal: AbortSignal.timeout(25000) });
+      need(epRes.ok, "ESCROW_NODE_HTTP");
+      const raw = new Uint8Array(await epRes.arrayBuffer());
+      const { epoch, rewards } = verifyAndExtractEpochRewards(raw, em.sha256, sysSet);
+      need(epoch === em.epoch, "SCHEMA");
+      this.ctx.storage.transactionSync(() => {
+        for (const [addr, addMicros] of rewards) {
+          const prev = sql.exec<{ mined_micros: string; first_epoch: number; last_epoch: number }>(
+            "SELECT mined_micros, first_epoch, last_epoch FROM miner_emissions WHERE addr = ?",
+            addr,
+          ).toArray()[0];
+          const nextMicros = BigInt(prev?.mined_micros ?? "0") + addMicros;
+          const firstEpoch = prev ? Math.min(Number(prev.first_epoch), epoch) : epoch;
+          const lastEpoch = prev ? Math.max(Number(prev.last_epoch), epoch) : epoch;
+          sql.exec(
+            "INSERT INTO miner_emissions(addr, mined_micros, first_epoch, last_epoch) VALUES (?, ?, ?, ?) ON CONFLICT(addr) DO UPDATE SET mined_micros = excluded.mined_micros, first_epoch = excluded.first_epoch, last_epoch = excluded.last_epoch",
+            addr,
+            nextMicros.toString(),
+            firstEpoch,
+            lastEpoch,
+          );
+          if (isEligibleMinedMicros(nextMicros)) {
+            const exists = sql.exec<{ mining_addr: string }>("SELECT mining_addr FROM miner_coupons WHERE mining_addr = ?", addr).toArray()[0];
+            if (!exists) {
+              sql.exec(
+                "INSERT INTO miner_coupons(mining_addr, mined_micros, first_epoch, last_epoch, status) VALUES (?, ?, ?, ?, 'pending')",
+                addr,
+                nextMicros.toString(),
+                firstEpoch,
+                lastEpoch,
+              );
+              newlyQualified++;
+            } else {
+              sql.exec(
+                "UPDATE miner_coupons SET mined_micros = ?, last_epoch = ? WHERE mining_addr = ?",
+                nextMicros.toString(),
+                lastEpoch,
+                addr,
+              );
+            }
+          }
+        }
+        closedThrough = epoch;
+        const nowMs = Date.now();
+        sql.exec(
+          "INSERT INTO miner_coupon_meta(id, closed_through, word_cursor, last_sync_ms, system_addresses_json) VALUES (1, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET closed_through = excluded.closed_through, last_sync_ms = excluded.last_sync_ms, system_addresses_json = excluded.system_addresses_json",
+          closedThrough,
+          meta ? Number(meta.word_cursor) : 0,
+          nowMs,
+          JSON.stringify([...sysSet]),
+        );
+      });
+      synced++;
+    }
+    if (!pendingEmissions.length && meta) {
+      sql.exec("UPDATE miner_coupon_meta SET last_sync_ms = ? WHERE id = 1", Date.now());
+    }
+    return { syncedEpochs: synced, closedThrough, newlyQualified };
+  }
+  async #maybeAutoSyncCoupons(): Promise<void> {
+    const sql = this.ctx.storage.sql;
+    if (!sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='miner_coupon_meta'").toArray().length) return;
+    const meta = sql.exec<{ closed_through: number; last_sync_ms: number }>("SELECT closed_through, last_sync_ms FROM miner_coupon_meta WHERE id=1").toArray()[0];
+    if (!meta || Number(meta.closed_through) < 0) return;
+    if (Date.now() - Number(meta.last_sync_ms) < 3600_000) return;
+    await this.#syncNextEpochs(1);
+    const pending = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons WHERE status = 'pending'").one().n);
+    if (pending > 0) this.#mintCouponBatch(200);
+  }
+  /** Authenticated Worker RPC only (ESCROW_ADMIN_TOKEN). */
+  async couponAdmin(packetText: string): Promise<RegistryReply> {
+    try {
+      const value = parseJSON(packetText);
+      const v = exact(value, ["action"], ["closedThrough", "systemAddresses", "rows", "limit", "maxEpochs"]);
+      switch (v.action) {
+        case "status":
+          exact(value, ["action"]);
+          return { status: 200, jsonText: JSON.stringify(this.couponSummary()) };
+        case "provision-root": {
+          exact(value, ["action"]);
+          const clock = new BootableSystemClock();
+          const res = provisionCouponRoot(this.engine, clock, this.#treasuryKey());
+          if (res) { this.cachedPublicState = undefined; this.cachedPublicStateObj = undefined; }
+          return { status: 200, jsonText: JSON.stringify({ provisioned: Boolean(res), ...this.couponSummary() }) };
+        }
+        case "seed-emissions": {
+          this.#ensureCouponTables();
+          const closedThrough = Number(v.closedThrough);
+          need(Number.isSafeInteger(closedThrough) && closedThrough >= 0, "SCHEMA");
+          need(Array.isArray(v.rows) && v.rows.length <= 256, "SCHEMA");
+          const sysArr = Array.isArray(v.systemAddresses)
+            ? (v.systemAddresses as unknown[]).filter((x): x is string => typeof x === "string" && x.startsWith("poa1"))
+            : [];
+          const sysSet = new Set(sysArr);
+          const sql = this.ctx.storage.sql;
+          let inserted = 0;
+          let qualified = 0;
+          this.ctx.storage.transactionSync(() => {
+            for (const row of v.rows as unknown[]) {
+              need(Array.isArray(row) && row.length === 4, "SCHEMA");
+              const addr = validPoaAddr(String(row[0] ?? ""));
+              need(Boolean(addr), "PRINCIPAL");
+              if (sysSet.has(addr!)) continue;
+              const microsStr = String(row[1] ?? "");
+              need(/^[0-9]{1,30}$/.test(microsStr), "AMOUNT");
+              const firstEpoch = Number(row[2]);
+              const lastEpoch = Number(row[3]);
+              need(Number.isSafeInteger(firstEpoch) && firstEpoch >= 0 && Number.isSafeInteger(lastEpoch) && lastEpoch >= firstEpoch, "SCHEMA");
+              sql.exec(
+                "INSERT INTO miner_emissions(addr, mined_micros, first_epoch, last_epoch) VALUES (?, ?, ?, ?) ON CONFLICT(addr) DO UPDATE SET mined_micros = excluded.mined_micros, first_epoch = excluded.first_epoch, last_epoch = excluded.last_epoch",
+                addr!,
+                microsStr,
+                firstEpoch,
+                lastEpoch,
+              );
+              inserted++;
+              if (isEligibleMinedMicros(BigInt(microsStr))) {
+                const existing = sql.exec<{ mining_addr: string }>("SELECT mining_addr FROM miner_coupons WHERE mining_addr = ?", addr!).toArray()[0];
+                if (!existing) {
+                  sql.exec(
+                    "INSERT INTO miner_coupons(mining_addr, mined_micros, first_epoch, last_epoch, status) VALUES (?, ?, ?, ?, 'pending')",
+                    addr!,
+                    microsStr,
+                    firstEpoch,
+                    lastEpoch,
+                  );
+                  qualified++;
+                } else {
+                  sql.exec(
+                    "UPDATE miner_coupons SET mined_micros = ?, last_epoch = ? WHERE mining_addr = ?",
+                    microsStr,
+                    lastEpoch,
+                    addr!,
+                  );
+                }
+              }
+            }
+            const prevMeta = sql.exec<{ word_cursor: number; closed_through: number; system_addresses_json: string }>(
+              "SELECT word_cursor, closed_through, system_addresses_json FROM miner_coupon_meta WHERE id=1",
+            ).toArray()[0];
+            const mergedSys = new Set<string>(sysArr);
+            if (prevMeta?.system_addresses_json) {
+              try { for (const a of JSON.parse(prevMeta.system_addresses_json) as string[]) mergedSys.add(a); } catch {}
+            }
+            const nextClosed = prevMeta ? Math.max(Number(prevMeta.closed_through), closedThrough) : closedThrough;
+            sql.exec(
+              "INSERT INTO miner_coupon_meta(id, closed_through, word_cursor, last_sync_ms, system_addresses_json) VALUES (1, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET closed_through = excluded.closed_through, last_sync_ms = excluded.last_sync_ms, system_addresses_json = excluded.system_addresses_json",
+              nextClosed,
+              prevMeta ? Number(prevMeta.word_cursor) : 0,
+              Date.now(),
+              JSON.stringify([...mergedSys]),
+            );
+          });
+          return { status: 200, jsonText: JSON.stringify({ inserted, newlyQualified: qualified, ...this.couponSummary() }) };
+        }
+        case "sync-next-epoch": {
+          const out = await this.#syncNextEpochs(v.maxEpochs);
+          return { status: 200, jsonText: JSON.stringify({ ...out, ...this.couponSummary() }) };
+        }
+        case "mint-batch": {
+          const out = this.#mintCouponBatch(v.limit);
+          return { status: 200, jsonText: JSON.stringify({ ...out, ...this.couponSummary() }) };
+        }
+        default:
+          need(false, "COMMAND");
+      }
+    } catch (error) {
+      if (error instanceof Fault) {
+        return { status: 400, jsonText: JSON.stringify({ code: error.code, accepted: false }) };
+      }
+      return { status: 500, jsonText: JSON.stringify({ code: "REGISTRY_UNAVAILABLE", accepted: false }) };
     }
   }
   /** Builds /v1/activity inside the DO without shipping the multi-MB /v1/state string over DO RPC. */

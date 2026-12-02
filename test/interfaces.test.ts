@@ -187,7 +187,7 @@ test("API and CLI preserve exact signed body, nonce, receipt and canonical resol
         .stdout,
     );
     assert.deepEqual(cap.actions, ACTIONS);
-    assert.equal(Object.keys(cap.actions).length, 18);
+    assert.equal(Object.keys(cap.actions).length, 19);
     assert.equal(cap.livePoA, false);
     const nonceOut = JSON.parse(
       (

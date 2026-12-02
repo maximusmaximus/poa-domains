@@ -2330,6 +2330,57 @@ test('leading-dot .word search, domain page .word checker with top options & cos
   const pollSrc = readFileSync('reference-web/ui-poll.js', 'utf8');
   assert.match(pollSrc, /b\.dataset\.manageLocked=u\?"0":"1";const w=!u\|\|hd;b\.disabled!==w&&\(b\.disabled=w\)/);
   assert.match(pollSrc, /attributeFilter:\["disabled"\]/);
+
+  // 6. Coupon UI helpers: 50 POA min for *.coupon, COUPON Listings tab & under-100 filter, redeemCoupon prompt
+  const {
+    isCouponName,
+    poaListingAmount,
+    buildRedeemCouponPrompt,
+    extractCouponRedemptionTarget,
+    filterAndSortListings,
+    filterAndSortRegisteredNames,
+    POA_COUPON_MIN_LISTING_PRICE,
+  } = await import(`../reference-web/shared.js?v=${revision}`);
+  assert.equal(POA_COUPON_MIN_LISTING_PRICE, '50.000000');
+  assert.equal(isCouponName('amber.coupon'), true);
+  assert.equal(isCouponName('coupon'), false);
+  assert.equal(isCouponName('shop.ai'), false);
+  assert.equal(poaListingAmount('50', 'amber.coupon'), '50.000000');
+  assert.throws(() => poaListingAmount('49.99', 'amber.coupon'), /50 POA/);
+  assert.throws(() => poaListingAmount('50', 'alpha'), /100 POA/);
+  assert.equal(poaListingAmount('100', 'alpha'), '100.000000');
+  const rdPrompt = buildRedeemCouponPrompt({
+    couponName: 'amber.coupon',
+    couponDeedId: '3'.repeat(64),
+    couponVersion: 1,
+    targetName: 'starlight',
+    signer: seller,
+    endpointUrl: 'https://poadomains.link',
+  });
+  assert.match(rdPrompt, /action "redeemCoupon"/);
+  assert.match(rdPrompt, /"couponName": "amber\.coupon"/);
+  assert.match(rdPrompt, /"targetName": "starlight"/);
+  assert.equal(
+    extractCouponRedemptionTarget({ retired: true, metadata: [{ document: { description: 'Redeemed for starlight' } }] }),
+    'starlight',
+  );
+  const cpListings = filterAndSortListings(
+    [
+      { kind: 'coupon', name: 'amber.coupon', parent: 'coupon', price: '50.000000', priceMicros: 50_000_000n, seller, sellerLabel: '', createdAt: 1 },
+      { kind: 'coupon', name: 'quartz.coupon', parent: 'coupon', price: '120.000000', priceMicros: 120_000_000n, seller, sellerLabel: '', createdAt: 2 },
+    ],
+    { tab: 'coupons', priceRange: 'under-100', isPoa: true },
+  );
+  assert.deepEqual(cpListings.map(x => x.name), ['amber.coupon']);
+  const regNames = filterAndSortRegisteredNames(
+    [
+      { name: 'alpha', isSubdomain: false, isCoupon: false },
+      { name: 'shop.ai', isSubdomain: true, isCoupon: false },
+      { name: 'amber.coupon', isSubdomain: true, isCoupon: true },
+    ],
+    { type: 'coupons' },
+  );
+  assert.deepEqual(regNames.map(x => x.name), ['amber.coupon']);
  } finally {
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);

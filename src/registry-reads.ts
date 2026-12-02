@@ -7,7 +7,7 @@ import { minimumNext } from "./config.js";
 import { normalizeName } from "./names.js";
 import { buildMetadataWitness } from "./interface.js";
 import { Auction, Offer, canManage } from "./model.js";
-import { POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICES, poaNewNamePriceDecimal } from "./new-name-prices.js";
+import { isTreasuryCouponDeed, POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICES, poaNewNamePriceDecimal } from "./new-name-prices.js";
 import { poaOnlyRegistry } from "./engine.js";
 
 export function readContext(e: Engine) {
@@ -142,6 +142,12 @@ export function quote(e: Engine, q:Record<string,string>) {
     case "setPrimaryName":params=identity();break;
     case "revokeChild": {
       params=identity();need(deed!.parentId,"NOT_CHILD_HOLDER");params.parentOwnerVersion=s.deeds[deed!.parentId]!.ownerVersion;break;
+    }
+    case "redeemCoupon": {
+      const d=activeDeed();need(isTreasuryCouponDeed(d,s,e.config.treasury),"NOT_COUPON");
+      expectedVersion=d.version;
+      params={couponName:name,expectedCouponDeedId:d.id,expectedCouponVersion:d.version,targetName:required("targetName"),expectedTargetVersion:0,expectedTargetDeedId:null,metadata:required("metadata")};
+      break;
     }
     // Only legacy replay/test engines admit lease actions. Production remains permanent-only.
     case "renewLease": {
