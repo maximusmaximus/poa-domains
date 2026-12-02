@@ -341,11 +341,20 @@ export class PoaHttpNetwork implements Network {
     if(receiptRes.status==="rejected")throw receiptRes.reason;
     const r=receiptRes.value;
     // minepoa.com's receipt routes authoritatively resolve queue, origin, and covered history
-    // (returning 404 only when unseen), while read-node v0.2's /api/explorer/tx/:id returns 503
-    // ("origin busy") on misses and /chain/.../explorer/tx/:id is paused. A dual-404 receipt
-    // confirms the tx is unseen; when a receipt exists, any explorer failure still fails closed.
+    // (returning 404 when unseen and {status:"rejected",...} for permanently rejected txs),
+    // while read-node v0.2's /api/explorer/tx/:id returns 503 ("origin busy") on misses and
+    // /chain/.../explorer/tx/:id is paused. Dual-404 or a node-rejected receipt (with no
+    // inclusion/checkpoint flags) confirms the tx is not on the ledger; when a non-rejected
+    // receipt exists, any explorer failure still fails closed.
     if(!r)return null;
-    if(txRes.status==="rejected")throw txRes.reason;
+    if(typeof r==="object"&&r!==null&&r.status==="rejected"&&r.checkpoint_covered!==true&&r.valid_in_open_window!==true&&(r.txid===undefined||r.txid===id)){
+      console.error(JSON.stringify({event:"escrow-receipt-rejected",txPrefix:id.slice(0,12),code:typeof r.code==="string"?r.code.slice(0,48):null}));
+      return null;
+    }
+    if(txRes.status==="rejected"){
+      console.error(JSON.stringify({event:"escrow-explorer-miss",txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null}));
+      throw txRes.reason;
+    }
     const t=txRes.value;
     if(!t)return null;
     need(typeof t==="object"&&typeof r==="object","ESCROW_TX_BINDING");
