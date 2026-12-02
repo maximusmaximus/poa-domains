@@ -1,7 +1,7 @@
 /** Public projection only. Never passed to Engine, persistence, escrow or backups. */
 import { OWNERSHIP_TOKEN } from "../src/emoji-ownership.js";
 import { Engine, POA_ONLY_CLOSED_ACTIONS, poaOnlyRegistry } from "../src/engine.js";
-import { POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
+import { COUPON_ROOT_NAME, POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
 import { PUBLIC_VIEW_POLICY } from "../src/api-contract.js";
 import { normalizeName } from "../src/names.js";
 import { parseJSON } from "../src/core.js";
@@ -14,6 +14,7 @@ export const AUDITED_REGISTRY = "4c27c2d05c20f03e3ca1dfe90bb2cea4eb24c57b72a6a5d
 const protocolDomainSet = new Set<string>([
   ...PUBLIC_PROTOCOL_DOMAIN_NAMES,
   ...TREASURY_CRYPTO_AI_AUCTION_NAMES,
+  COUPON_ROOT_NAME,
 ]);
 // Explicit inventory approved for hiding on 2026-11-10. IDs are not record bodies.
 export const HIDDEN = {

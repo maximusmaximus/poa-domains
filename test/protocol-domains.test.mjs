@@ -183,11 +183,11 @@ test("publicRegistryRoute exposes owned protocol domains (escrow, treasury) whil
   const escrowAddr = "poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf";
   const rootRights = rightsHash({ kind: "permanent" }, null);
 
-  // Inject provisioned "escrow" and "treasury" deeds + receipts into the audited public-view engine.
-  const addDeed = (name, poa, desc, seq) => {
-    const id = (seq === 20 ? "d" : "e").repeat(64);
+  // Inject provisioned "escrow", "treasury", and "coupon" deeds + receipts into the audited public-view engine.
+  const addDeed = (name, poa, desc, seq, hexChar, reqPrefix = `protocol-domain-${name}-v1`) => {
+    const id = hexChar.repeat(64);
     const meta = buildProfileWitness({ name, rightsHash: rootRights, poa, description: desc });
-    e.state.names[name] = { name, key: (seq === 20 ? "a" : "b").repeat(64), generation: 1, activeId: id, auctionId: null };
+    e.state.names[name] = { name, key: String(seq % 10).repeat(64), generation: 1, activeId: id, auctionId: null };
     e.state.deeds[id] = {
       id,
       name,
@@ -207,10 +207,10 @@ test("publicRegistryRoute exposes owned protocol domains (escrow, treasury) whil
       lock: null,
       encumbranceVersion: 0,
     };
-    const rid = (seq === 20 ? "1" : "2").repeat(64);
+    const rid = String((seq - 19) % 10).repeat(64);
     e.state.receipts[rid] = {
       intentId: rid,
-      requestId: `protocol-domain-${name}-v1`,
+      requestId: reqPrefix,
       signer: treasuryAddr,
       sequence: seq,
       time: 1795573000 + seq,
@@ -218,27 +218,38 @@ test("publicRegistryRoute exposes owned protocol domains (escrow, treasury) whil
       code: "OK",
       result: { deedId: id, name, owner: treasuryAddr },
     };
-    e.state.requests[`${treasuryAddr}:protocol-domain-${name}-v1`] = rid;
+    e.state.requests[`${treasuryAddr}:${reqPrefix}`] = rid;
   };
-  addDeed("treasury", treasuryAddr, "Official PoA Domains Treasury wallet.", 20);
-  addDeed("escrow", escrowAddr, "Official PoA Domains Escrow wallet.", 21);
-  e.state.nonces[treasuryAddr] = 2;
-  e.state.sequence = 21;
+  addDeed("treasury", treasuryAddr, "Official PoA Domains Treasury wallet.", 20, "d");
+  addDeed("escrow", escrowAddr, "Official PoA Domains Escrow wallet.", 21, "e");
+  addDeed("coupon", treasuryAddr, "Official PoA Domains Coupon root owned by Treasury.", 22, "c", "treasury-coupon-root-v1");
+  e.state.nonces[treasuryAddr] = 3;
+  e.state.sequence = 22;
 
   const stateRes = get(e, "/v1/state");
   assert.equal(stateRes.status, 200);
   const st = stateRes.data.state;
-  assert.deepEqual(Object.keys(st.names).sort(), ["escrow", "treasury"]);
-  assert.equal(Object.keys(st.deeds).length, 2);
-  assert.equal(Object.keys(st.receipts).length, 2);
-  assert.equal(st.nonces[treasuryAddr], 2);
+  assert.deepEqual(Object.keys(st.names).sort(), ["coupon", "escrow", "treasury"]);
+  assert.equal(Object.keys(st.deeds).length, 3);
+  assert.equal(st.deeds[st.names.coupon.activeId]?.owner, treasuryAddr);
+  assert.equal(Object.keys(st.receipts).length, 3);
+  assert.equal(st.nonces[treasuryAddr], 3);
   // Legacy seed balances and ALL hidden seed accounts/names remain strictly withheld.
   assert.deepEqual(st.balances, {});
   assert.deepEqual(st.auctions, {});
   assert.deepEqual(st.offers, {});
   for (const hiddenName of HIDDEN.names) assert.equal(st.names[hiddenName], undefined);
 
-  // /v1/resolve and /v1/nonce work for escrow, treasury, and treasury signer.
+  // /v1/resolve, /v1/quote, and /v1/nonce work for coupon, escrow, treasury, and treasury signer.
+  const rCpn = get(e, "/v1/resolve", { name: "coupon" });
+  assert.equal(rCpn.status, 200);
+  assert.equal(rCpn.data.deed.owner, treasuryAddr);
+  const qCpn = get(e, "/v1/quote", { name: "coupon" });
+  assert.equal(qCpn.status, 409);
+  assert.equal(qCpn.data.code, "NAME_TAKEN");
+  assert.equal(qCpn.data.available, false);
+  assert.equal(qCpn.data.owner, treasuryAddr);
+
   const rEsc = get(e, "/v1/resolve", { name: "escrow" });
   assert.equal(rEsc.status, 200);
   assert.equal(rEsc.data.deed.owner, treasuryAddr);
@@ -251,7 +262,7 @@ test("publicRegistryRoute exposes owned protocol domains (escrow, treasury) whil
 
   const rNonce = get(e, "/v1/nonce", { signer: treasuryAddr });
   assert.equal(rNonce.status, 200);
-  assert.equal(rNonce.data.nonce, 2);
+  assert.equal(rNonce.data.nonce, 3);
 
   // Non-treasury hidden accounts & hidden names remain strictly 409 PUBLIC_RECORD_WITHHELD.
   assert.equal(get(e, "/v1/nonce", { signer: HIDDEN.accounts[0] }).status, 409);
