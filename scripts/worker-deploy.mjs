@@ -156,6 +156,10 @@ export function checkoutPlan(expected, liveBindings) {
 // Structural diff against the 35fa9963 surface snapshot: 0 breaking, 0 review, 0 informational per compareSurfaces.
 // Function table records a bodyHash change on loadLedger and an added optional onlySeqs field on _attPacksOpen.
 // Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// /api/params pretty-printed (indent 2 + trailing newline) hashed on the box on Dec 2 2026 to 9a6086e0… while
+// network-facts advertised engine 54354a9e… (unchanged) / params 9a6086e0…. K 5 and decimals 6 unchanged.
+// The only params field change is a new key state_blob_from_height=2290000. Canonical encoding, signBody/verifyBody,
+// txidOf, transfer body and receipt code unchanged. Release current is v0.147-b5. Engine remains in this allowlist.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
