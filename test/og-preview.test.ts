@@ -5,6 +5,7 @@ import { generateKeyPairSync } from "node:crypto";
 import {
   OG_HEIGHT,
   OG_WIDTH,
+  decodeImage,
   decodePng,
   encodePngRgb,
   measureTextWidth,
@@ -12,7 +13,9 @@ import {
   truncateTextToWidth,
   type RgbaImage,
 } from "../src/og-png.js";
+import { decodeJpeg } from "../src/og-jpeg.js";
 import {
+  OG_SCHEMA_VERSION,
   buildDomainOgPreview,
   buildOwnerOgPreview,
   buildSiteOgPreview,
@@ -155,13 +158,62 @@ test("PNG encoder and decoder round-trip RGB, RGBA, Palette+tRNS, Grayscale, Gra
   );
 });
 
+test("JPEG decoder (baseline RGB, progressive SOF2 RGB, grayscale) and decodeImage auto-detection", () => {
+  const fromB64 = (s: string) => new Uint8Array(Buffer.from(s, "base64"));
+  const baselineRgb = fromB64(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxnQvCn3f3f6V3uheFPu/u/wBK7vQvCn3f3f6V3uheFPu/uv0rbNOJ99RcC8Y/D7x//9k=",
+  );
+  const progRgb = fromB64(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wgARCAAYABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAQDAv/EABgBAAIDAAAAAAAAAAAAAAAAAAABAgME/9oADAMBAAIQAxAAAAGerPpGKhZLSUR2Hi//xAAZEAEBAQEBAQAAAAAAAAAAAAADAgEEABP/2gAIAQEAAQUCIyIE+xTec6rlQq88x7UQYXGMlqEsopW//8QAJhEAAQIEAwkAAAAAAAAAAAAAAQIhAAMRUQQxcRITQVKBgpGh0f/aAAgBAwEBPwEpCtC3aMy99MtI3krOYFPyvQcLDxEhImqs4HQe4Xj1Sn2Qa3r9j//EACYRAAEBBAoDAAAAAAAAAAAAAAECAAMREgQhMTNBUXGBwdFhkfD/2gAIAQIBAT8BVEVqH2VfqzBLITSF3ZEPMeIa7tR0zpmy7I1wG4Z06dvyqcWdR5b/xAAmEAACAQQAAwkAAAAAAAAAAAABAgMABBEhEiKBEyRBUXGRsdHh/9oACAEBAAY/AlWCzdi3Lza+6SEyQQEjJAGyvWooWNxcKvNnGce9O0t4zBExhBojpo08sVmTrXHrdM0s8ULNrhQb9fOljCQ24bG2/dV2LXEs6qcMqDWfiu72ihFOFZz4V//EAB4QAAICAwADAQAAAAAAAAAAAAERITEAQVFhcYHh/9oACAEBAAE/Id3ywL1L41ho/wAih4ZyDWADwzA8Zg1MdyW/7oT0ke/RwCV0dCgCDYoPBUbcBXzIWDH7hQXFcRwORkHVYbiBm3vSBa3hnYiAI2UO+6z/2gAMAwEAAgADAAAAELsIf//EABsRAQEAAwEBAQAAAAAAAAAAAAERACExQVGB/9oACAEDAQE/EAt8IWp2uwla9r7g7y7AEeBQBkfrvuKLxq9hZWwu3e24AFDVaPZ+Icz/xAAbEQEAAwEBAQEAAAAAAAAAAAABETFBIQBRgf/aAAgBAgEBPxAJIUxnqyAWHCTFktPCS0bLK95AQz9YzxJRD0vSrMoe6H742F5C9CtdX5Bnv//EABoQAQEBAAMBAAAAAAAAAAAAAAERIQAxQWH/2gAIAQEAAT8QHe6mXQuFMXTGJfLQk/qYl9QZWJuBQOtoHohDAnDHpiFsDTxBNAl7apDO1GQfUDg6CL875sh4SaQ7vIhjnCZTM10cBEMoCfeNkBDEaDeA16d74AUuO7vEFRtmDe+f/9k=",
+  );
+  const gray8 = fromB64(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCAAIAAgBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AMr4beBf9V+69O1f/9k=",
+  );
+
+  const decBase = decodeImage(baselineRgb, "image/jpeg");
+  assert.ok(decBase);
+  assert.equal(decBase.width, 16);
+  assert.equal(decBase.height, 16);
+  assert.equal(decBase.rgba[3], 255);
+  // Top-left is near (0,0,128), bottom-right near (240,240,128)
+  assert.ok(decBase.rgba[0]! < 40 && decBase.rgba[2]! > 90);
+  const brIdx = (15 * 16 + 15) * 4;
+  assert.ok(decBase.rgba[brIdx]! > 190 && decBase.rgba[brIdx + 1]! > 190);
+
+  const decProg = decodeJpeg(progRgb);
+  assert.ok(decProg);
+  assert.equal(decProg.width, 24);
+  assert.equal(decProg.height, 24);
+  assert.equal(decProg.rgba.length, 24 * 24 * 4);
+
+  const decGray = decodeJpeg(gray8);
+  assert.ok(decGray);
+  assert.equal(decGray.width, 8);
+  assert.equal(decGray.height, 8);
+  assert.equal(decGray.rgba[0], decGray.rgba[1]);
+  assert.equal(decGray.rgba[1], decGray.rgba[2]);
+
+  // PNG via decodeImage + invalid rejections
+  const tinyPng = encodePngRgb(2, 2, new Uint8Array(12).fill(90));
+  assert.equal(decodeImage(tinyPng)?.width, 2);
+  assert.equal(decodeImage(new Uint8Array([1, 2])), null);
+  assert.equal(decodeImage(new Uint8Array([1, 2, 3, 4]), "image/webp"), null);
+  assert.equal(decodeJpeg(new Uint8Array([0, 0, 0, 0])), null);
+  assert.equal(decodeJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])), null);
+  assert.equal(decodeJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x02])), null);
+});
+
 test("renderOgCardPng generates valid 1200x630 PNGs for ASCII, single-emoji, hybrid, subdomain, avatar, and all accents", () => {
   assert.ok(measureTextWidth("poadomains.link", 48) > 100);
   assert.ok(truncateTextToWidth("a very long description that must truncate cleanly", 24, 160).endsWith("…"));
   assert.equal(truncateTextToWidth("   ", 24, 100), "");
 
   const emojiTile: RgbaImage = { width: 4, height: 4, rgba: new Uint8Array(64).fill(220) };
-  const avatarTile: RgbaImage = { width: 4, height: 4, rgba: new Uint8Array(64).fill(180) };
+  const avatarSquare: RgbaImage = { width: 4, height: 4, rgba: new Uint8Array(64).fill(180) };
+  const avatarWide: RgbaImage = { width: 12, height: 4, rgba: new Uint8Array(12 * 4 * 4).fill(160) };
+  const avatarTall: RgbaImage = { width: 4, height: 12, rgba: new Uint8Array(4 * 12 * 4).fill(140) };
+  // Triggers 2x2 downscale supersampling path (>1.8x ratio into 312x312 square)
+  const avatarHiRes: RgbaImage = { width: 640, height: 640, rgba: new Uint8Array(640 * 640 * 4).fill(200) };
 
   const cards = [
     buildSiteOgPreview("home", { state: { names: { ai: { activeId: "d1" } }, deeds: { d1: { retired: false } } } }),
@@ -171,21 +223,37 @@ test("renderOgCardPng generates valid 1200x630 PNGs for ASCII, single-emoji, hyb
     buildDomainOgPreview("superlongsubdomainnameexample.blockchain", null, null, null),
   ];
 
-  for (const spec of cards) {
+  const avatars: (RgbaImage | null)[] = [null, null, avatarWide, avatarTall, avatarSquare];
+  for (let i = 0; i < cards.length; i++) {
+    const spec = cards[i]!;
     const emojis = new Map<string, RgbaImage>();
     if (spec.emojiGraphemes[0]) emojis.set(spec.emojiGraphemes[0], emojiTile);
-    const png = renderOgCardPng(spec.card, { emojis, avatar: spec.kind === "domain" ? avatarTile : null });
+    const png = renderOgCardPng(spec.card, { emojis, avatar: avatars[i] ?? null });
     assert.ok(png.byteLength > 2000);
     const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
     assert.equal(view.getUint32(16, false), OG_WIDTH);
     assert.equal(view.getUint32(20, false), OG_HEIGHT);
   }
 
-  // Single-emoji fallback tile without external emoji PNG still renders cleanly
+  // Hi-res square avatar + wrapping badges + multi-line subtitle + long-token wrap
+  const richCard = buildDomainOgPreview("agent", null, null, null).card;
+  richCard.badges = [
+    { text: "WORD · STANDARD", tone: "primary" },
+    { text: "SUBDOMAINS 200 POA", tone: "emerald" },
+    { text: "MAIN DOMAIN", tone: "cyan" },
+    { text: "EXTRA BADGE", tone: "amber" },
+  ];
+  richCard.subtitle = "Artist, designer, and engineer building permanent decentralized naming registries on Proof of Agent network.";
+  const richPng = renderOgCardPng(richCard, { avatar: avatarHiRes });
+  assert.equal(new DataView(richPng.buffer).getUint32(16, false), OG_WIDTH);
+
+  // Single-emoji fallback tile (both with and without avatar)
   const singleEmojiNoImg = buildDomainOgPreview("🔥");
   const fallbackPng = renderOgCardPng(singleEmojiNoImg.card);
   assert.equal(new DataView(fallbackPng.buffer).getUint32(16, false), OG_WIDTH);
   assert.equal(new DataView(fallbackPng.buffer).getUint32(20, false), OG_HEIGHT);
+  const singleEmojiWithAvatarFallback = renderOgCardPng(singleEmojiNoImg.card, { avatar: avatarSquare });
+  assert.equal(new DataView(singleEmojiWithAvatarFallback.buffer).getUint32(16, false), OG_WIDTH);
 });
 
 test("buildDomainOgPreview, buildOwnerOgPreview, emoji helpers, and injectOgMetaIntoHtml cover every public and withheld state", () => {
@@ -247,13 +315,26 @@ test("buildDomainOgPreview, buildOwnerOgPreview, emoji helpers, and injectOgMeta
   assert.equal(withheld.avatarDomain, null);
 
   // Registered root with custom bio, avatar, main domain, and open subname offer
+  assert.equal(OG_SCHEMA_VERSION, "og-v2");
   const agent = buildDomainOgPreview("agent", state, null, escrow);
   assert.equal(agent.card.statusText, "REGISTERED");
+  assert.equal(agent.card.eyebrow, undefined);
+  assert.equal(agent.card.headerLink, "poadomains.link/d/agent");
   assert.equal(agent.avatarDomain, "agent");
   assert.match(agent.description, /Autonomous AI agent hub/);
   assert.match(agent.description, /200 POA/);
   assert.ok(agent.card.badges.some((b) => b.text === "SUBDOMAINS 200 POA"));
   assert.ok(agent.card.badges.some((b) => b.text === "MAIN DOMAIN"));
+
+  // Domain with uploaded avatar that is listed for sale still retains avatarDomain
+  const agentListed = buildDomainOgPreview("agent", state, null, {
+    market: [{ name: "agent", kind: "fixed", status: "OPEN", price: "999.000000", seller: ownerA }],
+    subnames: [],
+  });
+  assert.equal(agentListed.card.statusText, "FOR SALE");
+  assert.equal(agentListed.avatarDomain, "agent");
+  assert.equal(agentListed.card.headerLink, "poadomains.link/d/agent");
+  assert.equal(agentListed.card.eyebrow, undefined);
 
   // Default placeholder metadata description suppressed cleanly
   const num214 = buildDomainOgPreview("214", state, null, escrow);
@@ -276,6 +357,27 @@ test("buildDomainOgPreview, buildOwnerOgPreview, emoji helpers, and injectOgMeta
   const availStd = buildDomainOgPreview("freshword", state, null, escrow);
   assert.equal(availStd.card.statusText, "AVAILABLE");
   assert.match(availStd.title, /100 POA/);
+  // Unowned reserved root domains must render as RESERVED (never Available / 100 POA)
+  for (const resName of ["poa", "google", "a"]) {
+    const resCard = buildDomainOgPreview(resName, state, null, escrow);
+    assert.equal(resCard.card.statusText, "RESERVED", resName);
+    assert.equal(resCard.card.accent, "slate", resName);
+    assert.match(resCard.title, /Reserved/, resName);
+    assert.doesNotMatch(resCard.title, /Available|100 POA/, resName);
+    assert.ok(resCard.card.badges.some((b) => b.text === "RESERVED NAME"), resName);
+  }
+  // Provisioned reserved protocol domain with active deed still renders as REGISTERED
+  const stateWithProtocol = {
+    state: {
+      ...state.state,
+      names: { ...state.state.names, treasury: { activeId: "d-treasury" } },
+      deeds: {
+        ...state.state.deeds,
+        "d-treasury": { id: "d-treasury", name: "treasury", owner: ownerA, retired: false, metadata: [] },
+      },
+    },
+  };
+  assert.equal(buildDomainOgPreview("treasury", stateWithProtocol, null, escrow).card.statusText, "REGISTERED");
   const availPrem = buildDomainOgPreview("💎", state, null, escrow);
   assert.equal(availPrem.card.statusText, "AVAILABLE");
   assert.match(availPrem.title, /1,000 POA/);
@@ -289,6 +391,8 @@ test("buildDomainOgPreview, buildOwnerOgPreview, emoji helpers, and injectOgMeta
   const ownerSpec = buildOwnerOgPreview(ownerA, state, null, escrow);
   assert.match(ownerSpec.title, /^agent · Owner · PoA domains$/);
   assert.equal(ownerSpec.avatarDomain, "agent");
+  assert.equal(ownerSpec.card.eyebrow, undefined);
+  assert.equal(ownerSpec.card.headerLink, "poadomains.link/p/agent");
   assert.ok(ownerSpec.card.badges.some((b) => b.text === "6 DOMAINS"));
   assert.ok(ownerSpec.card.badges.some((b) => b.text === "3 LISTED"));
   assert.ok(ownerSpec.card.badges.some((b) => b.text === "1 SUBDOMAIN OFFER"));
@@ -322,6 +426,16 @@ test("Node reference server injects OG/X tags on /d/<name> and /p/<owner> and se
     assert.match(dHtml, /<meta name="twitter:card" content="summary_large_image" \/>/);
     const imgMatch = /<meta property="og:image" content="https:\/\/poadomains\.link(\/og\/d\/routecheck\.png\?v=[0-9a-f]{10})" \/>/.exec(dHtml);
     assert.ok(imgMatch, "domain HTML includes versioned og:image URL");
+
+    // Reserved root page (/d/poa) injects Reserved OG/X metadata & serves valid 1200x630 PNG
+    const poaHtml = await (await fetch(`${srv.url}/d/poa`)).text();
+    assert.match(poaHtml, /<meta property="og:title" content="poa — Reserved · PoA domains" \/>/);
+    assert.doesNotMatch(poaHtml, /Available \(100 POA\)/);
+    const poaImgMatch = /<meta property="og:image" content="https:\/\/poadomains\.link(\/og\/d\/poa\.png\?v=[0-9a-f]{10})" \/>/.exec(poaHtml);
+    assert.ok(poaImgMatch, "reserved domain HTML includes versioned og:image URL");
+    const poaOgRes = await fetch(`${srv.url}${poaImgMatch[1]}`);
+    assert.equal(poaOgRes.status, 200);
+    assert.equal(poaOgRes.headers.get("content-type"), "image/png");
 
     const ogRes = await fetch(`${srv.url}${imgMatch[1]}`);
     assert.equal(ogRes.status, 200);

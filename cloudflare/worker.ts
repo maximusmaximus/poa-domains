@@ -246,7 +246,7 @@ const gateway = {
           );
           if (res.status !== 200) return null;
           const contentType = res.headers.get("content-type") ?? "";
-          if (!/^image\/png\b/i.test(contentType)) return null;
+          if (!/^image\/(?:png|jpe?g)\b/i.test(contentType)) return null;
           return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
         };
         const ogDeps = {

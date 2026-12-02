@@ -1348,6 +1348,7 @@ export class Engine {
       deed: active ? structuredClone(d) : null,
       ownership: "permanent",
       ownershipConflict: this.ownershipConflict(name),
+      reserved: !name.includes(".") && this.reservedSet.has(name),
     };
   }
   assertInvariants(s: State = this.state): void {

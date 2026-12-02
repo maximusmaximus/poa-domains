@@ -1563,8 +1563,8 @@ test('dot-subdomain search preview dynamically ranks open subdomain offers, pric
  const prevRes = ui.reservedSet;
  try {
   globalThis.document = { getElementById: () => null };
-  const seller = 'poa1Seller2aB4cD6eF8gH1jK3mN5pQ7rS9tU2vW4xY6zA8b';
-  const buyer = 'poa1Buyer9mN3pQ7rS2tU5vW8xY4zA6bC1dE3fG5hJ7kL9mN';
+  const seller = 'poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf';
+  const buyer = 'poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U';
   const manifest = { sequences: { '🚀': '🚀' }, aliases: [{ canonical: '🚀', sequence: '🚀' }] };
 
   // Parser checks
@@ -1750,6 +1750,7 @@ test('dot-subdomain search preview dynamically ranks open subdomain offers, pric
    body: mkEl('body'),
    getElementById: (id) => byId.get(id) ?? null,
    createElement: (tag) => mkEl(tag),
+   createElementNS: (_ns, tag) => mkEl(tag),
    querySelectorAll: () => [],
    dispatchEvent: () => true,
   };
@@ -2094,5 +2095,217 @@ test('json() caches ETag, reuses data on 304 Not Modified, and bypasses with x-p
  } finally {
   globalThis.fetch = prevFetch;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+ }
+});
+
+test('leading-dot .word search, domain page .word checker with top options & costs, reserved domain info, and Manage future-price prompt', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const { parseLeadingDotSubdomainQuery, buildDotSubdomainSuggestions, runSearch } = await import(`../reference-web/ui-search.js?v=${revision}`);
+ const { renderDomainPage } = await import(`../reference-web/ui-domain.js?v=${revision}`);
+ const { renderManagement } = await import(`../reference-web/ui-manage.js?v=${revision}`);
+ const prevDoc = globalThis.document;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ const prevHist = Object.getOwnPropertyDescriptor(globalThis, 'history');
+ const prevCap = ui.cap;
+ const prevState = ui.latestState;
+ const prevMarket = ui.escrowMarket;
+ const prevSubs = ui.escrowSubnames;
+ const prevCart = ui.cart;
+ const prevOwner = ui.knownOwner;
+ const prevCleared = ui.ownerCleared;
+ const prevRes = ui.reservedSet;
+ const prevDomain = ui.currentDomainName;
+ try {
+  const byId = new Map();
+  const mkEl = (tag, id = '') => {
+   const listeners = new Map(), attrs = new Map(), classes = new Set();
+   const node = {
+    tagName: tag.toUpperCase(), id, value: '', textContent: '', hidden: false, disabled: false,
+    dataset: {}, children: [],
+    classList: {
+     add: (...c) => c.forEach(x => classes.add(x)),
+     remove: (...c) => c.forEach(x => classes.delete(x)),
+     toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : f ? classes.add(c) : classes.delete(c)),
+     contains: (c) => classes.has(c),
+    },
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    removeAttribute: (k) => attrs.delete(k),
+    addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+    listeners,
+    append: (...kids) => { for (const k of kids) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.push(k); } else if (k !== undefined && k !== null) node.children.push({ textContent: String(k), children: [] }); } },
+    prepend: (...kids) => { for (const k of kids.reverse()) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.unshift(k); } } },
+    replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
+    remove: () => { if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(c => c !== node); },
+    querySelectorAll: (sel) => {
+     const out = [];
+     const walk = (n) => {
+      for (const ch of n.children || []) {
+       if (
+        (sel === '.sub-bar input' && ch.tagName === 'INPUT' && n.classList?.contains('sub-bar')) ||
+        (sel === '.sub-bar button' && ch.tagName === 'BUTTON' && n.classList?.contains('sub-bar')) ||
+        (sel === '[data-sub-option]' && ch.dataset?.subOption) ||
+        (sel === '[data-sub-live-available]' && ch.dataset?.subLiveAvailable) ||
+        (sel === 'button[data-subname-list-btn]' && ch.tagName === 'BUTTON' && ch.dataset?.subnameListBtn) ||
+        (sel === 'article.card' && ch.tagName === 'ARTICLE' && ch.classList?.contains('card')) ||
+        (sel.startsWith('#') && ch.id === sel.slice(1)) ||
+        (sel.startsWith('.') && ch.classList?.contains(sel.slice(1)))
+       ) out.push(ch);
+       walk(ch);
+      }
+     };
+     walk(node);
+     return out;
+    },
+    querySelector: (sel) => node.querySelectorAll(sel)[0] ?? null,
+    contains: () => false,
+    focus: () => {},
+   };
+   if (id) byId.set(id, node);
+   return node;
+  };
+  const collectText = (n) => !n ? '' : [n.textContent || '', ...(n.children || []).map(collectText)].join(' ');
+
+  for (const id of [
+   'searchResult', 'searchResultStatus', 'domainSection', 'info-domainSection', 'domainCopyLink',
+   'domainTitle', 'domainStatus', 'domainOwner', 'domainProfile', 'domainListing', 'domainSubdomains',
+   'domainActions', 'domainOwnerTools', 'poaSellTools', 'poaSellActions', 'poaSellBtn', 'poaAuctionBtn',
+   'poaSubnamePriceRow', 'poaSubnameTools', 'poaSubnameBtn', 'subnamePriceInput', 'subnamePromptBox',
+   'subnamePromptStatus', 'unitSellTools', 'listingPromptStatus', 'listPriceInput', 'domainPreviousFields',
+   'domainHistory', 'manageNames', 'manageOwner', 'manageOwnerClear', 'manageOwnerNotice',
+   'manageListedSaleList', 'manageListedAuctionList', 'manageSubdomainsContent', 'manageSubdomainsHead',
+   'managePromptPanel', 'managePrompt', 'managePromptMeta', 'copyManagePrompt', 'downloadManageJSON',
+   'clearManagePrompt', 'managePromptStatus', 'floatingCartPanel',
+  ]) mkEl('div', id);
+  byId.get('manageOwner').value = '';
+  Object.defineProperty(globalThis, 'location', { value: { pathname: '/', search: '', origin: 'https://poadomains.link' }, configurable: true });
+  Object.defineProperty(globalThis, 'history', { value: { pushState: () => {}, replaceState: () => {} }, configurable: true });
+  globalThis.document = {
+   activeElement: null,
+   body: mkEl('body'),
+   getElementById: (id) => byId.get(id) ?? null,
+   createElement: (tag) => mkEl(tag),
+   createElementNS: (_ns, tag) => mkEl(tag),
+   querySelectorAll: () => [],
+   dispatchEvent: () => true,
+  };
+
+  const seller = 'poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf';
+  const buyer = 'poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U';
+  const manifest = { sequences: { '🚀': '🚀' }, aliases: [{ canonical: '🚀', sequence: '🚀' }] };
+  const mkDeed = (name, ch, owner = seller, parentId = null) => ({
+   id: ch.repeat(64), name, parentId, generation: 1, owner, version: 1, ownerVersion: 1,
+   rights: { kind: 'permanent' }, rightsHash: 'f'.repeat(64), records: [], metadata: [],
+  });
+  const dAi = mkDeed('ai', '1');
+  const dDao = mkDeed('dao', '2');
+  const dTaken = mkDeed('app.ai', '3', buyer, dAi.id);
+  ui.cap = {
+   emojiManifest: manifest,
+   poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } },
+   escrow: { enabled: true, subnameSales: true },
+   assets: { POA: { standardReserve: '100', premiumReserve: '1000' } },
+   increment: { kind: 'eosStrict10' },
+  };
+  ui.reservedSet = new Set(['poa']);
+  ui.knownOwner = buyer;
+  ui.ownerCleared = false;
+  ui.cart = [];
+  ui.escrowMarket = [];
+  ui.escrowMarketServerTime = 1000;
+  ui.latestState = {
+   time: 1000, sequence: 10, offers: {}, auctions: {},
+   names: Object.fromEntries([dAi, dDao, dTaken].map(d => [d.name, { name: d.name, activeId: d.id, auctionId: null, generation: 1, version: 1 }])),
+   deeds: Object.fromEntries([dAi, dDao, dTaken].map(d => [d.id, d])),
+  };
+  ui.escrowSubnames = [
+   { id: '1'.repeat(64), parent: 'dao', seller, price: '100.000000', status: 'OPEN', sold: [] },
+   { id: '2'.repeat(64), parent: 'ai', seller, price: '200.000000', status: 'OPEN', sold: [{ name: 'app.ai', buyer, at: 900 }] },
+  ];
+
+  // 1. Leading-dot parser & suggestions (. , .ai , .pro , .poa)
+  assert.deepEqual(parseLeadingDotSubdomainQuery('.', manifest), { word: '', leadingDot: true, stripped: '.' });
+  assert.deepEqual(parseLeadingDotSubdomainQuery('.AI', manifest), { word: 'ai', leadingDot: true, stripped: '.AI' });
+  assert.deepEqual(parseLeadingDotSubdomainQuery('poa:.🚀', manifest), { word: '🚀', leadingDot: true, stripped: '.🚀' });
+  for (const bad of ['', 'ai', 'ai.', '..ai', '.a.b', '.bad!']) assert.equal(parseLeadingDotSubdomainQuery(bad, manifest), null, bad);
+
+  const dotRoot = buildDotSubdomainSuggestions('.');
+  assert.ok(dotRoot.items.some(x => x.parent === 'dao' && x.canAddToCart));
+  assert.ok(dotRoot.items.some(x => x.parent === 'ai' && x.canAddToCart));
+  const dotAi = buildDotSubdomainSuggestions('.ai');
+  assert.equal(dotAi.items[0].parent, 'ai', 'exact open parent options come first');
+  assert.ok(!dotAi.items.some(x => x.name === 'app.ai' && x.canAddToCart), 'already registered app.ai is not offered as available');
+  assert.ok(dotAi.items.some(x => x.name === 'ai.dao' && x.canAddToCart), 'also checks ai under other open parents');
+  const dotPro = buildDotSubdomainSuggestions('.pro');
+  assert.deepEqual(dotPro.items.map(x => x.name), ['pro.dao', 'pro.ai']);
+  const dotPoa = buildDotSubdomainSuggestions('.poa');
+  assert.deepEqual(dotPoa.items.map(x => x.name), ['poa.dao', 'poa.ai']);
+
+  // runSearch('.poa') renders preview card (not invalid-name error) with reserved notice + available options
+  runSearch('.poa', false);
+  const resHtmlText = collectText(byId.get('searchResult'));
+  assert.match(resHtmlText, /poa is a reserved root/);
+  assert.match(resHtmlText, /poa\.dao/);
+  assert.match(resHtmlText, /100 POA/);
+
+  // 2. Reserved domain page (/d/poa) shows Reserved in status, owner, and top-right "i" summary (never 100 POA)
+  ui.currentDomainName = 'poa';
+  renderDomainPage('poa');
+  assert.match(byId.get('domainStatus').textContent, /Reserved/);
+  assert.match(byId.get('domainOwner').textContent, /Reserved root domain/);
+  assert.equal(byId.get('domainSubdomains').hidden, true);
+  const poaSummary = collectText(byId.get('info-domainSection'));
+  assert.match(poaSummary, /Reserved/);
+  assert.doesNotMatch(poaSummary, /100 POA/);
+
+  // 3. Parent domain page (/d/ai) supports .word live availability checker + top available options & costs
+  ui.currentDomainName = 'ai';
+  renderDomainPage('ai');
+  const subBox = byId.get('domainSubdomains');
+  assert.equal(subBox.hidden, false);
+  const opts = subBox.querySelectorAll('[data-sub-option]');
+  assert.ok(opts.length >= 4, 'top available options rendered');
+  assert.ok(!opts.some(x => x.dataset.subOption === 'app.ai'), 'already registered app.ai excluded from top options');
+  assert.match(collectText(opts[0]), /200 POA/);
+  const subInput = subBox.querySelector('.sub-bar input');
+  assert.equal(subInput.placeholder, '.word or yourname');
+  subInput.value = '.pro';
+  subInput.listeners.get('input')[0]();
+  const liveAvail = subBox.querySelector('[data-sub-live-available]');
+  assert.ok(liveAvail && liveAvail.dataset.subLiveAvailable === 'pro.ai');
+  assert.match(collectText(liveAvail), /200 POA/);
+  subInput.value = '.app';
+  subInput.listeners.get('input')[0]();
+  assert.match(collectText(subBox.querySelector('.sub-live')), /Already registered/);
+  assert.equal(byId.get('poaSubnameBtn').textContent, '🧩 Update future price');
+
+  // 4. Manage tab "Update future price prompt" includes cancel-sub THEN list-sub for future mints only
+  byId.get('manageOwner').value = seller;
+  renderManagement({ force: true });
+  const subTools = byId.get('manageSubdomainsContent');
+  const updateBtn = subTools.querySelectorAll('button[data-subname-list-btn]').find(b => b.dataset.subnameListBtn === 'ai');
+  assert.ok(updateBtn, 'ai subname update button rendered');
+  assert.match(updateBtn.textContent, /Update future price prompt/);
+  await updateBtn.listeners.get('click')[0]();
+  const promptText = byId.get('managePrompt').textContent;
+  assert.ok(promptText.includes(`cancel-sub {listing:"${'2'.repeat(64)}"}`), 'cancels active listing first');
+  assert.ok(promptText.includes('list-sub {parent:"ai", price:"200.000000"}'), 'lists new future price second');
+  assert.match(promptText, /Future mints only/i);
+ } finally {
+  globalThis.document = prevDoc;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+  if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
+  ui.cap = prevCap;
+  ui.latestState = prevState;
+  ui.escrowMarket = prevMarket;
+  ui.escrowSubnames = prevSubs;
+  ui.cart = prevCart;
+  ui.knownOwner = prevOwner;
+  ui.ownerCleared = prevCleared;
+  ui.reservedSet = prevRes;
+  ui.currentDomainName = prevDomain;
  }
 });

@@ -6,7 +6,7 @@ import { canonical } from "../../src/core.js";
 import { DOMAIN } from "../../src/auth.js";
 import { clearSQLiteSnapshot, SNAPSHOT_INTERVAL, SQLiteJournal } from "../sqlite-journal.js";
 import { COMPACTED_ADMISSION_LIMIT, COMPACTED_JOURNAL_LIMIT, COMPACT_KEEP_TAIL, COMPACT_TRIGGER_ROWS, Escrow, PILOT_ADMISSION_LIMIT, PILOT_JOURNAL_LIMIT, REVIEWED_CREDITS, SQLiteEscrowJournal, exportEscrow, invariant, nextEntry, recoveryReserve, replay, restoreEscrow, reviewedCredit } from "../escrow.js";
-import { accountView } from "../escrow-public.js";
+import { accountView, subnameView } from "../escrow-public.js";
 import { CHAIN, WorkerSecretSigner, digest, micros, decimal, txid, verifyCommand, verifyTransfer } from "../escrow-codec.js";
 import { PoaHttpNetwork, MAINNET_ENGINE_SHA256, MAINNET_PARAMS_SHA256, PILOT_PER_TX, PILOT_DAILY, type CoveredTxCache } from "../escrow-network.js";
 import { MockNetwork, MemoryJournal, policy, who, key, seed, signer, command, depositBody, root, parents } from "./escrow-fixture.js";
@@ -2848,4 +2848,83 @@ test("subnames: direct root transfer lets new owner cancel stale listing, auto-c
   assert.equal(f.e.state().subListings![lOther]!.status,"CANCELLED");
   invariant(f.e.state());replay(f.journal.rows,policy);
  }
+});
+
+test("subnames: owner price updates apply strictly to future mints with zero effect on already-minted permanent subdomains or past sale prices",async()=>{
+ const f=subFixture();
+ await fund(f as any,3,"150.000000","b3");
+ await fund(f as any,4,"300.000000","b4");
+
+ // 1) Owner sets initial subdomain price to 100 POA and buyer 3 mints first.parent.
+ const {listing:oldId}=await f.e.command(command(who(2),"fp-list-1","list-sub",{parent:"parent",price:"100.000000"})) as any;
+ await f.e.command(command(who(3),"fp-buy-1","buy-sub",{
+  listing:oldId,name:"first.parent",amount:"100.000000",
+  registration:subRegistration(f.engine,3,"first.parent","100000000",{},"fp-buy-1"),
+ }));
+ const firstBefore=f.engine.resolve("first.parent").deed;
+ assert.equal(firstBefore.owner,who(3));
+ assert.equal(firstBefore.rights.kind,"permanent");
+
+ // 2) In-place price overwrite without cancelling is rejected (ESCROW_SUB_LISTED).
+ await assert.rejects(
+  f.e.command(command(who(2),"fp-dup","list-sub",{parent:"parent",price:"250.000000"})),
+  /ESCROW_SUB_LISTED/,
+ );
+
+ // 3) Owner changes FUTURE price to 250 POA via cancel-sub + list-sub.
+ await f.e.command(command(who(2),"fp-cancel-1","cancel-sub",{listing:oldId}));
+ const {listing:newId}=await f.e.command(command(who(2),"fp-list-2","list-sub",{parent:"parent",price:"250.000000"})) as any;
+ assert.notEqual(newId,oldId);
+
+ // 4) Past subdomain first.parent is completely unaffected: permanent deed, owner, version, and original 100 POA sale record intact.
+ const firstAfter=f.engine.resolve("first.parent").deed;
+ assert.deepEqual(firstAfter,firstBefore);
+ assert.equal(f.e.state().subListings![oldId]!.status,"CANCELLED");
+ assert.equal(f.e.state().subListings![oldId]!.price,"100000000");
+ assert.deepEqual(f.e.state().subListings![oldId]!.sold.map(x=>x.name),["first.parent"]);
+
+ // 5) Parent owner CANNOT unilaterally revoke, transfer, or re-mint already-minted first.parent.
+ const revokeByParent=signBody({
+  domain:DOMAIN,revision:f.engine.config.revision,chainId:CHAIN,genesisHash:f.engine.config.genesisHash,
+  registryId:f.engine.registryId,policyHash:f.engine.policyHash,normalizationHash:f.engine.config.normalizationHash,
+  signer:who(2),coSigners:[],requestId:"fp-parent-revoke",nonce:f.engine.nextNonce(who(2)),notBefore:0,deadline:2000000000,
+  maxTotal:"0",maxNetworkFee:"0",action:"revokeChild",
+  params:{name:"first.parent",expectedDeedId:firstAfter.id,expectedVersion:firstAfter.version,parentOwnerVersion:f.engine.resolve("parent").deed.ownerVersion},
+ },[key(2)]);
+ assert.equal(f.engine.submit(revokeByParent).status,"rejected");
+ assert.equal(f.engine.resolve("first.parent").deed.owner,who(3));
+
+ // 6) Future purchases reject old listing (ESCROW_SUB_CLOSED) and reject old price on new listing (ESCROW_PRICE).
+ await assert.rejects(
+  f.e.command(command(who(4),"fp-buy-old-id","buy-sub",{
+   listing:oldId,name:"second.parent",amount:"100.000000",
+   registration:subRegistration(f.engine,4,"second.parent","100000000",{},"fp-buy-old-id"),
+  })),
+  /ESCROW_SUB_CLOSED/,
+ );
+ await assert.rejects(
+  f.e.command(command(who(4),"fp-buy-old-price","buy-sub",{
+   listing:newId,name:"second.parent",amount:"100.000000",
+   registration:subRegistration(f.engine,4,"second.parent","100000000",{},"fp-buy-old-price"),
+  })),
+  /ESCROW_PRICE/,
+ );
+
+ // 7) Future purchase at new 250 POA price succeeds; public subnameView preserves BOTH historical 100 POA and live 250 POA listings!
+ await f.e.command(command(who(4),"fp-buy-2","buy-sub",{
+  listing:newId,name:"second.parent",amount:"250.000000",
+  registration:subRegistration(f.engine,4,"second.parent","250000000",{},"fp-buy-2"),
+ }));
+ assert.equal(owner(f.engine,"second.parent"),who(4));
+ assert.equal(owner(f.engine,"first.parent"),who(3));
+ const view=subnameView(f.e.state(),"parent");
+ const liveRow=view.find(x=>x.id===newId)!;
+ const oldRow=view.find(x=>x.id===oldId)!;
+ assert.equal(liveRow.status,"OPEN");
+ assert.equal(liveRow.price,"250.000000");
+ assert.deepEqual(liveRow.sold.map(x=>x.name),["second.parent"]);
+ assert.equal(oldRow.status,"CANCELLED");
+ assert.equal(oldRow.price,"100.000000");
+ assert.deepEqual(oldRow.sold.map(x=>x.name),["first.parent"]);
+ invariant(f.e.state());replay(f.journal.rows,policy);
 });

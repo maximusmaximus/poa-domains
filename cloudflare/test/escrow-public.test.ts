@@ -315,3 +315,16 @@ test('marketView retains all OPEN/SETTLING listings and completed sales past 500
  assert.equal(view.filter(x=>x.status==='COMPLETE').length,520,'all completed sales up to 1500 are preserved');
  assert.equal(view.filter(x=>x.status==='CANCELLED').length,100,'old CANCELLED entries are bounded to 100');
 });
+
+test('subnameView retains all active OPEN offers and historical sold CANCELLED price tiers past 120 empty price changes',()=>{
+ const e=fixture();
+ const subListings:Record<string,any>={};
+ for(let i=0;i<5;i++) subListings['open'+i]={id:'open'+i,parent:'root'+i,parentDeedId:'d'+i,ownerVersion:1,seller:who(2),price:'100000000',status:'OPEN',createdAt:100+i,sold:[]};
+ for(let i=0;i<10;i++) subListings['hist'+i]={id:'hist'+i,parent:'hist'+i,parentDeedId:'dh'+i,ownerVersion:1,seller:who(2),price:'150000000',status:'CANCELLED',createdAt:200+i,sold:[{name:`a.hist${i}`,buyer:who(3),at:201+i,payments:['p'+i]}]};
+ for(let i=0;i<130;i++) subListings['empty'+i]={id:'empty'+i,parent:'empty'+i,parentDeedId:'de'+i,ownerVersion:1,seller:who(2),price:'200000000',status:'CANCELLED',createdAt:500+i,sold:[]};
+ const st={...e.escrow.state(),subListings};
+ const view=subnameView(st);
+ assert.equal(view.filter(x=>x.status==='OPEN').length,5,'all early OPEN subname offers are preserved');
+ assert.equal(view.filter(x=>x.status==='CANCELLED'&&x.sold.length>0).length,10,'all historical sold price tiers are preserved');
+ assert.equal(view.filter(x=>x.status==='CANCELLED'&&x.sold.length===0).length,100,'empty cancelled price tiers are bounded to 100');
+});

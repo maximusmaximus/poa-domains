@@ -707,6 +707,18 @@ test("poadomains-web injects per-domain OG/X tags, pre-warms PNG on visit, serve
     ogDeps,
   );
   assert.equal(ownerOg.status, 200);
+  // JPEG avatar support through handleOgImageRequest
+  const tinyJpeg = new Uint8Array(Buffer.from(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCAAIAAgBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AMr4beBf9V+69O1f/9k=",
+    "base64",
+  ));
+  const jpegOg = await handleOgImageRequest(
+    new Request("https://poadomains.link/og/d/agent.png", { headers: { "x-poa-fresh": "1" } }),
+    new URL("https://poadomains.link/og/d/agent.png"),
+    { ...ogDeps, readDomainAvatar: async () => ({ contentType: "image/jpeg", bytes: tinyJpeg }) },
+  );
+  assert.equal(jpegOg.status, 200);
+  assert.equal(jpegOg.headers.get("content-type"), "image/png");
   const cold304 = await handleOgImageRequest(
     new Request("https://poadomains.link/og/site.png", { headers: { "x-poa-fresh": "1", "if-none-match": siteOg.headers.get("etag") } }),
     new URL("https://poadomains.link/og/site.png"),

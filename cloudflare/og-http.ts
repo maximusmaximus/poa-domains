@@ -1,7 +1,7 @@
 /** Cloudflare Worker HTTP handler & edge-cache pre-warmer for 1200x630 Open Graph / X Card PNGs. */
 import { API_ORIGIN } from "../src/api-contract.js";
 import { normalizeName } from "../src/names.js";
-import { decodePng, renderOgCardPng, type OgRenderAssets, type RgbaImage } from "../src/og-png.js";
+import { decodeImage, decodePng, renderOgCardPng, type OgRenderAssets, type RgbaImage } from "../src/og-png.js";
 import {
   buildDomainOgPreview,
   buildOwnerOgPreview,
@@ -14,7 +14,7 @@ import { etagMatches, type EdgeCacheContext, type EdgeCacheLike } from "./edge-c
 
 const MAX_EMOJI_CACHE = 256;
 const MAX_EMOJIS_PER_CARD = 8;
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const EMOJI_FETCH_TIMEOUT_MS = 1500;
 const VERSION_PARAM_RE = /^[0-9a-f]{8,16}$/;
 
@@ -145,8 +145,8 @@ export async function loadOgAssets(
         .readDomainAvatar(encodeURIComponent(spec.avatarDomain))
         .then((res) => {
           if (!res || res.bytes.byteLength === 0 || res.bytes.byteLength > MAX_AVATAR_BYTES) return;
-          if (!/^image\/png\b/i.test(res.contentType)) return;
-          avatar = decodePng(res.bytes);
+          if (!/^image\/(?:png|jpe?g)\b/i.test(res.contentType)) return;
+          avatar = decodeImage(res.bytes, res.contentType);
         })
         .catch(() => {}),
     );

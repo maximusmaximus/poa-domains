@@ -4,9 +4,11 @@ import { API_ORIGIN } from "./api-contract.js";
 import { EMOJI17_TEST_ROWS, normalizeName } from "./names.js";
 import { POA_NEW_NAME_PRICES } from "./new-name-prices.js";
 import { OG_HEIGHT, OG_WIDTH, type OgBadge, type OgHeroRun, type OgRenderCard } from "./og-png.js";
+import { DEFAULT_RESERVED_NAMES } from "./reserved.js";
 
-export const OG_SCHEMA_VERSION = "og-v1";
+export const OG_SCHEMA_VERSION = "og-v2";
 const MAX_OG_SEGMENT_CHARS = 256;
+const RESERVED_ROOT_SET = new Set<string>(DEFAULT_RESERVED_NAMES);
 
 export interface OgEscrowSnapshot {
   market?: readonly any[];
@@ -236,14 +238,14 @@ export function buildSiteOgPreview(
   const card: OgRenderCard = {
     accent: "cyan",
     statusText: isTerms ? "REGISTRY TERMS" : "LIVE POA REGISTRY",
-    eyebrow: "PERMANENT NAMES · NATIVE POA ESCROW",
+    headerLink: isTerms ? "poadomains.link/terms" : "poadomains.link",
     heroRuns: [{ kind: "text", value: isTerms ? "Terms of Use" : "poadomains.link" }],
     badges,
     subtitle: isTerms
       ? "Public registry rules, escrow settlement, and local Ed25519 signing."
       : "Permanent domains, single-emoji names, auctions & subdomains paid in POA.",
-    footerLeft: isTerms ? "poadomains.link/terms" : "poadomains.link",
-    footerRight: "PERMANENT POA REGISTRY",
+    footerLeft: "PERMANENT POA REGISTRY",
+    footerRight: isTerms ? "LOCAL ED25519 SIGNING" : "NO RENEWALS · NATIVE POA ESCROW",
   };
   const version = computeVersionHash({ kind: pageKind, activeCount, title, description });
   const imagePath = `/og/site.png?v=${version}`;
@@ -290,12 +292,12 @@ export function buildDomainOgPreview(
     const card: OgRenderCard = {
       accent: "slate",
       statusText: "UNAVAILABLE",
-      eyebrow: "POA DOMAIN PREVIEW",
+      headerLink: "poadomains.link",
       heroRuns: [{ kind: "text", value: "Unavailable" }],
       badges: [{ text: "RESERVED / WITHHELD", tone: "muted" }],
       subtitle: "No public ownership record is published for this name.",
-      footerLeft: "poadomains.link",
-      footerRight: "PERMANENT POA REGISTRY",
+      footerLeft: "PERMANENT POA REGISTRY",
+      footerRight: "PUBLIC RECORD WITHHELD",
     };
     const version = computeVersionHash({ withheld: true, encoded });
     const imagePath = `/og/d/${encoded}.png?v=${version}`;
@@ -352,13 +354,25 @@ export function buildDomainOgPreview(
 
   let title = `${emojiTitleLabel} · PoA domains`;
   let description = `Explore ${displayName} on PoA domains — permanent domains, emoji names, auctions, and subdomains in POA.`;
-  let statusText = "POA DOMAIN";
+  let statusText = "POA DOMAINS";
   let accent: OgRenderCard["accent"] = "cyan";
   const badges: OgBadge[] = [];
   let subtitle = "Permanent PoA domain registry · Native POA escrow";
   let avatarDomain: string | null = null;
   let avatarMarker = "";
-  let footerRight = "PERMANENT POA REGISTRY";
+  let footerLeft = "PERMANENT POA REGISTRY";
+  let footerRight = "NO RENEWALS · ON-CHAIN DEED";
+
+  // Extract domain avatar whenever the deed has a published image (including domains listed for sale or auction)
+  const deedLatestMeta =
+    rawDeed && Array.isArray(rawDeed.metadata) && rawDeed.metadata.length
+      ? rawDeed.metadata[rawDeed.metadata.length - 1]
+      : null;
+  const deedDoc = deedLatestMeta?.document && typeof deedLatestMeta.document === "object" ? deedLatestMeta.document : null;
+  if (typeof deedDoc?.image === "string" && deedDoc.image.trim().length > 0) {
+    avatarDomain = displayName;
+    avatarMarker = String(deedLatestMeta?.cid || deedDoc.image).slice(0, 32);
+  }
 
   if (activeMarket) {
     const isAuction = activeMarket.kind === "auction";
@@ -366,7 +380,8 @@ export function buildDomainOgPreview(
     const highAmt = activeMarket.high?.amount ? formatPoaShort(activeMarket.high.amount) : "";
     const baseAmt = activeMarket.price ? formatPoaShort(activeMarket.price) : "";
     const activeAmt = highAmt || baseAmt;
-    footerRight = "NATIVE POA ESCROW";
+    footerLeft = "NATIVE POA ESCROW";
+    footerRight = "AUTOMATIC ESCROW SETTLEMENT";
 
     if (isSettling) {
       accent = "cyan";
@@ -419,18 +434,8 @@ export function buildDomainOgPreview(
       ? `${asciiSafeLabel(ownerPrimary)} (${shortenAddress(ownerAddr)})`
       : shortenAddress(ownerAddr);
 
-    const latestMeta =
-      Array.isArray(rawDeed.metadata) && rawDeed.metadata.length
-        ? rawDeed.metadata[rawDeed.metadata.length - 1]
-        : null;
-    const doc = latestMeta?.document && typeof latestMeta.document === "object" ? latestMeta.document : null;
-    const rawBio = typeof doc?.description === "string" ? cleanText(doc.description, 160) : "";
+    const rawBio = typeof deedDoc?.description === "string" ? cleanText(deedDoc.description, 160) : "";
     const bio = /^PoA Domains metadata for\b/i.test(rawBio) ? "" : rawBio;
-    const hasImage = typeof doc?.image === "string" && doc.image.trim().length > 0;
-    if (hasImage) {
-      avatarDomain = displayName;
-      avatarMarker = String(latestMeta?.cid || doc.image).slice(0, 32);
-    }
 
     badges.push({ text: typeBadge, tone: "primary" });
     if (ownSubOffer?.price) {
@@ -449,7 +454,17 @@ export function buildDomainOgPreview(
       (bio && asciiSafeLabel(bio)) ||
       (ownerAscii ? `Owned by ${ownerAscii} · Permanent deed` : "Registered permanent PoA domain");
   } else if (normalized) {
-    if (!isSubdomain) {
+    if (!isSubdomain && RESERVED_ROOT_SET.has(displayName)) {
+      accent = "slate";
+      statusText = "RESERVED";
+      title = `${emojiTitleLabel} — Reserved · PoA domains`;
+      description = `${displayName} is a reserved root domain on PoA domains and is not open for public registration.`;
+      badges.push({ text: "RESERVED NAME", tone: "muted" });
+      badges.push({ text: typeBadge, tone: "muted" });
+      subtitle = "Reserved root catalog · Not open for public registration";
+      footerLeft = "PERMANENT POA REGISTRY";
+      footerRight = "RESERVED ROOT CATALOG";
+    } else if (!isSubdomain) {
       const regPrice = formatPoaShort(POA_NEW_NAME_PRICES[normalized.tier]);
       accent = "emerald";
       statusText = "AVAILABLE";
@@ -458,7 +473,8 @@ export function buildDomainOgPreview(
       badges.push({ text: `REGISTER · ${regPrice} POA`, tone: "emerald" });
       badges.push({ text: typeBadge, tone: "muted" });
       subtitle = "Permanent deed · No renewals · Native POA checkout";
-      footerRight = "POA CHECKOUT";
+      footerLeft = "POA CHECKOUT";
+      footerRight = "NO RENEWALS · PERMANENT DEED";
     } else if (parentSubOffer?.price) {
       const subPrice = formatPoaShort(parentSubOffer.price);
       accent = "emerald";
@@ -468,7 +484,8 @@ export function buildDomainOgPreview(
       badges.push({ text: `MINT · ${subPrice} POA`, tone: "emerald" });
       badges.push({ text: typeBadge, tone: "muted" });
       subtitle = `Open subdomain registration under .${asciiSafeLabel(parentName || "") || "parent"} · Permanent deed`;
-      footerRight = "POA CHECKOUT";
+      footerLeft = "POA CHECKOUT";
+      footerRight = "PERMANENT SUBDOMAIN DEED";
     } else {
       accent = "slate";
       statusText = "UNREGISTERED";
@@ -476,6 +493,8 @@ export function buildDomainOgPreview(
       description = `${displayName} is not currently registered on PoA domains.`;
       badges.push({ text: typeBadge, tone: "muted" });
       subtitle = "Subdomain minting is not currently open on this parent domain.";
+      footerLeft = "PERMANENT POA REGISTRY";
+      footerRight = "SUBDOMAIN MINTING CLOSED";
     }
   } else {
     accent = "slate";
@@ -486,12 +505,12 @@ export function buildDomainOgPreview(
   const card: OgRenderCard = {
     accent,
     statusText,
-    eyebrow: isSubdomain ? "POA SUBDOMAIN" : "POA DOMAIN",
+    headerLink: asciiUrlTail,
     heroRuns: heroBuilt.runs,
     heroCaption: heroBuilt.singleEmojiCaption ?? undefined,
     badges,
     subtitle,
-    footerLeft: asciiUrlTail,
+    footerLeft,
     footerRight,
   };
 
@@ -539,12 +558,12 @@ export function buildOwnerOgPreview(
     const card: OgRenderCard = {
       accent: "slate",
       statusText: "UNAVAILABLE",
-      eyebrow: "POA OWNER PROFILE",
+      headerLink: "poadomains.link",
       heroRuns: [{ kind: "text", value: "Unavailable" }],
       badges: [{ text: "WITHHELD", tone: "muted" }],
       subtitle: "No public registry names or listings are published for this account.",
-      footerLeft: "poadomains.link",
-      footerRight: "PERMANENT POA REGISTRY",
+      footerLeft: "PERMANENT POA REGISTRY",
+      footerRight: "PUBLIC RECORD WITHHELD",
     };
     const version = computeVersionHash({ kind: "owner", withheld: true, encodedQuery });
     const imagePath = `/og/p/${encodedQuery}.png?v=${version}`;
@@ -625,13 +644,13 @@ export function buildOwnerOgPreview(
   const card: OgRenderCard = {
     accent: "cyan",
     statusText: primary ? "MAIN DOMAIN" : "OWNER PROFILE",
-    eyebrow: "POA OWNER PROFILE",
+    headerLink: `poadomains.link/p/${asciiSafeLabel(primary || shortenAddress(owner)) || "owner"}`,
     heroRuns,
     heroCaption,
     badges,
     subtitle: owner ? `Account ${shortenAddress(owner)} · Permanent PoA domains` : "PoA Domains account profile",
-    footerLeft: `poadomains.link/p/${asciiSafeLabel(primary || shortenAddress(owner)) || "owner"}`,
-    footerRight: "PERMANENT POA REGISTRY",
+    footerLeft: "PERMANENT POA REGISTRY",
+    footerRight: "OWNER PORTFOLIO",
   };
   const version = computeVersionHash({ kind: "owner", owner, primary, heldCount, activeListings, subOffers, avatarMarker });
   const encodedOwner = encodeURIComponent(owner || safeQuery || "owner");
