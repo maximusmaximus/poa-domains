@@ -181,6 +181,7 @@ function classifyNameBadge(
   }
   if (isSub) {
     const parentAscii = asciiSafeLabel(labels[1]!.canonical);
+    if (parentAscii === "coupon") return "DOMAIN COUPON";
     return parentAscii ? `SUBDOMAIN · .${parentAscii.toUpperCase()}` : "SUBDOMAIN";
   }
   if (emojis > 0 && !letters && !digits) {
@@ -425,8 +426,9 @@ export function buildDomainOgPreview(
         : "Fixed-price POA listing · Instant automatic escrow";
     }
   } else if (rawDeed) {
-    accent = normalized?.tier === "premium" && !isSubdomain ? "violet" : "cyan";
-    statusText = "REGISTERED";
+    const isCoupon = isSubdomain && parentName === "coupon";
+    accent = isCoupon ? "emerald" : normalized?.tier === "premium" && !isSubdomain ? "violet" : "cyan";
+    statusText = isCoupon ? "DOMAIN COUPON" : "REGISTERED";
     const ownerAddr = typeof rawDeed.owner === "string" ? rawDeed.owner : "";
     const ownerPrimary = ownerAddr ? primaryNameFor(state, ownerAddr) : null;
     const ownerLabel = ownerPrimary ? `${ownerPrimary} (${shortenAddress(ownerAddr)})` : shortenAddress(ownerAddr);
@@ -437,7 +439,10 @@ export function buildDomainOgPreview(
     const rawBio = typeof deedDoc?.description === "string" ? cleanText(deedDoc.description, 160) : "";
     const bio = /^PoA Domains metadata for\b/i.test(rawBio) ? "" : rawBio;
 
-    badges.push({ text: typeBadge, tone: "primary" });
+    badges.push({ text: typeBadge, tone: isCoupon ? "emerald" : "primary" });
+    if (isCoupon) {
+      badges.push({ text: "1 FREE STANDARD DOMAIN", tone: "cyan" });
+    }
     if (ownSubOffer?.price) {
       const subPrice = formatPoaShort(ownSubOffer.price);
       badges.push({ text: `SUBDOMAINS ${subPrice} POA`, tone: "emerald" });
@@ -453,6 +458,15 @@ export function buildDomainOgPreview(
     subtitle =
       (bio && asciiSafeLabel(bio)) ||
       (ownerAscii ? `Owned by ${ownerAscii} · Permanent deed` : "Registered permanent PoA domain");
+  } else if (stateDeed?.retired && isSubdomain && parentName === "coupon") {
+    const lastMeta = Array.isArray(stateDeed.metadata) && stateDeed.metadata.length ? stateDeed.metadata[stateDeed.metadata.length - 1] : null;
+    const desc = typeof lastMeta?.document?.description === "string" ? cleanText(lastMeta.document.description, 120) : "Redeemed";
+    accent = "slate";
+    statusText = "COUPON · REDEEMED";
+    title = `${emojiTitleLabel} — Redeemed · PoA domains`;
+    description = `${displayName} has already been redeemed (${desc}) on PoA domains.`;
+    badges.push({ text: "REDEEMED COUPON", tone: "muted" });
+    subtitle = asciiSafeLabel(desc) || "Redeemed for a permanent Standard PoA domain";
   } else if (normalized) {
     if (!isSubdomain && RESERVED_ROOT_SET.has(displayName)) {
       accent = "slate";

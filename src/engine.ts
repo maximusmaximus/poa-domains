@@ -20,7 +20,7 @@ import {
   registryId,
   minimumNext,
 } from "./config.js";
-import { poaNewNamePriceMicros } from "./new-name-prices.js";
+import { COUPON_ROOT_NAME, poaNewNamePriceMicros } from "./new-name-prices.js";
 import {
   amount,
   bounded,
@@ -42,7 +42,7 @@ import {
   NormalizationMode,
   normalizationModeForHash,
 } from "./names.js";
-import { Metadata, metadata, validCid } from "./metadata.js";
+import { cidFor, Metadata, metadata, validCid } from "./metadata.js";
 import { PROFILE_SCHEMA_V1 } from "./profile.js";
 
 import {
@@ -234,6 +234,10 @@ export class Engine {
       case "issueTreasuryInventory":
       case "issueReserved":
         return { ...base, name: res.name, deedId: res.deedId, recipient: res.owner };
+      case "issueCouponBatch":
+        return { ...base, name: COUPON_ROOT_NAME, deedId: res.parentDeedId, couponCount: res.count };
+      case "redeemCoupon":
+        return { ...base, name: res.name, deedId: res.deedId, recipient: res.owner, couponName: res.couponName };
       case "escrowSettle":
         return { ...base, name: res.name, deedId: res.deedId, actor: res.seller, recipient: res.owner, amount: p.price, asset: "POA", isPoaMicros: true, auctionId: res.auctionId };
       case "transfer": {
@@ -429,6 +433,8 @@ export class Engine {
       throw new Fault("RESERVED_NAME");
     if (action === "issueTreasuryInventory" && (body as { signer?: unknown }).signer !== this.config.treasury)
       throw new Fault("NOT_OWNER");
+    if (action === "issueCouponBatch" && (body as { signer?: unknown }).signer !== this.config.treasury)
+      throw new Fault("NOT_OWNER");
     if (typeof action === "string" && poaOnlyRegistry(this.registryId) && POA_ONLY_CLOSED_ACTIONS.includes(action))
       throw new Fault("POA_ONLY");
     if (this.admission.permanentOnly && (action === "renewLease" || action === "expireLease"))
@@ -438,6 +444,7 @@ export class Engine {
       throw new Fault("PERMANENT_OWNERSHIP_ONLY");
     let name: string | null = null;
     if ((action === "announceAuction" || action === "issueFromTreasury" || action === "issueSubname" || action === "issueReserved" || action === "issueTreasuryInventory") && typeof p?.name === "string") name = p.name;
+    if (action === "redeemCoupon" && typeof p?.targetName === "string") name = p.targetName;
     if (action === "fillChildOffer" && typeof p?.label === "string" && typeof p?.offerId === "string") {
       const o = this.state.offers[p.offerId];
       if (this.admission.permanentOnly && o?.rights?.kind === "lease")
@@ -1215,6 +1222,109 @@ export class Engine {
         const m = metadata(p.metadata, n.canonical, rightsHash({ kind: "permanent" }, null));
         const d = this.mint(s, n.canonical, this.config.treasury, { kind: "permanent" }, null, m, time);
         return { deedId: d.id, name: d.name, owner: d.owner };
+      }
+      case "issueCouponBatch": {
+        // Treasury-only batched airdrop of verified <word>.coupon permanent subdomains (1..250 per commit).
+        need(b.signer === this.config.treasury, "NOT_OWNER");
+        need(b.maxTotal === "0", "AMOUNT_CAP");
+        const rootId = s.names[COUPON_ROOT_NAME]?.activeId;
+        const root = rootId ? s.deeds[rootId] : null;
+        need(
+          root &&
+            root.id === p.parentDeedId &&
+            integer(p.parentOwnerVersion) === root.ownerVersion &&
+            !root.parentId &&
+            !root.retired &&
+            root.owner === this.config.treasury &&
+            root.rights.kind === "permanent",
+          "NOT_COUPON",
+        );
+        need(!root.lock, "TITLE_LOCKED");
+        need(Array.isArray(p.items) && p.items.length >= 1 && p.items.length <= 250, "COUPON_BATCH_LIMIT");
+        const r: Rights = { kind: "permanent" };
+        const rh = rightsHash(r, root.id);
+        const minted: string[] = [];
+        const seen = new Set<string>();
+        for (const rawItem of p.items as unknown[]) {
+          const item = exact(rawItem, ["label", "recipient"]);
+          const recipient = principal(item.recipient);
+          const lbl = text(item.label, 64);
+          const fullName = `${lbl}.${COUPON_ROOT_NAME}`;
+          const n = canonicalName(fullName, this.normalizationMode);
+          need(n.labels.length === 2 && n.canonical === fullName && n.labels[1]!.canonical === COUPON_ROOT_NAME, "NON_CANONICAL_NAME");
+          need(!seen.has(fullName), "NAME_TAKEN");
+          seen.add(fullName);
+          const doc = {
+            schema: "poa-domains.metadata.v1",
+            name: fullName,
+            rightsHash: rh,
+            description:
+              "PoA Domains coupon: redeem for 1 free Standard root domain.",
+          };
+          const m: Metadata = { cid: cidFor(doc), document: doc };
+          this.mint(s, fullName, recipient, r, root.id, m, time);
+          minted.push(fullName);
+        }
+        root.encumbranceVersion++;
+        root.version++;
+        return { count: minted.length, parentDeedId: root.id, first: minted[0], last: minted[minted.length - 1] };
+      }
+      case "redeemCoupon": {
+        // Public 0-POA redemption: atomically retires holder's active *.coupon deed and mints 1 Standard root domain.
+        need(b.maxTotal === "0", "AMOUNT_CAP");
+        const cn = canonicalName(p.couponName, this.normalizationMode);
+        const cEntry = s.names[cn.canonical];
+        const couponDeed = cEntry?.activeId ? s.deeds[cEntry.activeId] : null;
+        need(couponDeed, "DEED_NOT_FOUND");
+        need(
+          couponDeed.id === p.expectedCouponDeedId && integer(p.expectedCouponVersion) === couponDeed.version,
+          "STALE_VERSION",
+        );
+        need(couponDeed.owner === b.signer, "NOT_OWNER");
+        need(!couponDeed.retired && couponDeed.rights.kind === "permanent" && couponDeed.parentId !== null, "NOT_COUPON");
+        need(!couponDeed.lock, "TITLE_LOCKED");
+        need(
+          !Object.values(s.offers).some((o) => o.parentId === couponDeed.id && !o.cancelled && o.uses < o.maxUses),
+          "TITLE_LOCKED",
+        );
+        const parent = s.deeds[couponDeed.parentId];
+        need(
+          parent &&
+            !parent.retired &&
+            parent.parentId === null &&
+            parent.name === COUPON_ROOT_NAME &&
+            parent.owner === this.config.treasury,
+          "NOT_COUPON",
+        );
+        const tn = canonicalName(p.targetName, this.normalizationMode);
+        need(tn.labels.length === 1 && tn.canonical === p.targetName, "ROOT_ONLY");
+        need(!this.reservedSet.has(tn.canonical), "RESERVED_NAME");
+        need(tn.tier === "standard", "COUPON_STANDARD_ONLY");
+        const tEntry = s.names[tn.canonical];
+        need(!tEntry?.activeId, "NAME_TAKEN");
+        need(!tEntry?.auctionId, "NAME_RESERVED");
+        need(p.expectedTargetDeedId === null && integer(p.expectedTargetVersion) === 0, "STALE_VERSION");
+        const m = metadata(p.metadata, tn.canonical, rightsHash({ kind: "permanent" }, null));
+        this.clearPrimaryIfMatches(s, couponDeed.owner, couponDeed.name);
+        const rdDoc = {
+          schema: "poa-domains.metadata.v1",
+          name: couponDeed.name,
+          rightsHash: couponDeed.rightsHash,
+          description: `Redeemed for ${tn.canonical}`,
+        };
+        couponDeed.metadata.push({ cid: cidFor(rdDoc), document: rdDoc });
+        couponDeed.retired = true;
+        couponDeed.version++;
+        parent.encumbranceVersion++;
+        parent.version++;
+        const minted = this.mint(s, tn.canonical, b.signer, { kind: "permanent" }, null, m, time);
+        return {
+          deedId: minted.id,
+          name: minted.name,
+          owner: minted.owner,
+          couponName: couponDeed.name,
+          couponDeedId: couponDeed.id,
+        };
       }
       case "transfer": {
         const d = this.deed(s, p);

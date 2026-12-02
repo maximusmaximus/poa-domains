@@ -100,6 +100,15 @@ async function admin(request: Request, env: Env, u: URL): Promise<Response> {
     const reply = await env.REGISTRY.getByName(SINGLETON).escrowAdmin(packetText);
     return new Response(reply.jsonText, { status: reply.status, headers: { ...SECURITY, "content-type": "application/json" } });
   }
+  if (u.pathname === "/v1/admin/coupons") {
+    const expected = env.ESCROW_ADMIN_TOKEN ?? "", auth = request.headers.get("authorization") ?? "";
+    if (expected.length < 32 || !auth.startsWith("Bearer ") || !(await tokenMatches(auth.slice(7), expected)))
+      return json(404, { code: "NOT_FOUND" });
+    need(u.search === "", "QUERY_NOT_ALLOWED");
+    const packetText = JSON.stringify(await readPacket(request));
+    const reply = await env.REGISTRY.getByName(SINGLETON).couponAdmin(packetText);
+    return new Response(reply.jsonText, { status: reply.status, headers: { ...SECURITY, "content-type": "application/json" } });
+  }
   if (u.pathname === "/v1/admin/backup") {
     const expected = env.BACKUP_ADMIN_TOKEN ?? "";
     const auth = request.headers.get("authorization") ?? "";
@@ -202,6 +211,29 @@ const gateway = {
         return handleFeedbackSubmit(request, env, feedbackStore);
       }
       if(u.pathname === "/mcp") return mcpHttp(request,env,ctx);
+
+      // Public read-only coupon eligibility & campaign summary endpoints.
+      if (u.pathname === "/v1/coupons/summary") {
+        if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
+        need(u.search === "", "QUERY_NOT_ALLOWED");
+        const summary = await env.REGISTRY.getByName(SINGLETON).couponSummary();
+        return json(200, summary, true);
+      }
+      if (u.pathname === "/v1/coupons/eligibility") {
+        if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
+        const keys = [...u.searchParams.keys()];
+        need(new Set(keys).size === keys.length, "DUPLICATE_QUERY");
+        need(keys.every((k) => k === "address"), "QUERY_NOT_ALLOWED");
+        const addr = u.searchParams.get("address") ?? "";
+        const reply = await env.REGISTRY.getByName(SINGLETON).couponEligibility(addr);
+        return envelopeResponse(
+          new Response(reply.jsonText, {
+            status: reply.status,
+            headers: { ...SECURITY, "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" },
+          }),
+          requestId,
+        );
+      }
 
       // Same-origin network status: Worker probes minepoa.com; browser never needs a PoA key.
       if (u.pathname === "/v1/network-status") {

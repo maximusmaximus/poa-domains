@@ -62,6 +62,13 @@ test("quoted params and gross caps match actual signed submissions for every adm
     const buy=submitQuote(t,"buyFixed","alpha",{offerId:sell.receipt.result.offerId},t.bob);
     assert.equal(buy.q.fee,"3");assert.equal(buy.q.requiredMaxTotal,"350");
     submitQuote(t,"transfer","alpha",{recipient:t.carol.id},t.bob);
+    // Coupon root + batch airdrop + atomic redeemCoupon via quote()
+    const couponRootRes=t.send("issueTreasuryInventory",{name:"coupon",expectedVersion:0,expectedDeedId:null,metadata:witness("coupon")},t.treasury,{maxTotal:"0"});
+    assert.equal(couponRootRes.status,"succeeded");
+    const couponRoot=t.deed("coupon");
+    const batchRes=t.send("issueCouponBatch",{parentDeedId:couponRoot.id,parentOwnerVersion:couponRoot.ownerVersion,items:[{label:"amber",recipient:t.bob.id}]},t.treasury,{maxTotal:"0"});
+    assert.equal(batchRes.status,"succeeded");
+    submitQuote(t,"redeemCoupon","amber.coupon",{targetName:"nova",metadata:witness("nova")},t.bob);
   }
   {
     const t=setup();t.win();const id=t.offer(lease(t.clock.now()));assert.equal(t.fill(id).status,"succeeded");

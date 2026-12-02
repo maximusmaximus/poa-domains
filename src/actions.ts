@@ -63,6 +63,15 @@ export const ACTIONS = {
     "expectedVersion",
     "parentOwnerVersion",
   ],
+  redeemCoupon: [
+    "couponName",
+    "expectedCouponDeedId",
+    "expectedCouponVersion",
+    "targetName",
+    "expectedTargetVersion",
+    "expectedTargetDeedId",
+    "metadata",
+  ],
 } as const;
 export type Action = keyof typeof ACTIONS;
 // Escrow-only primary issuance paid in POA through the escrow ledger. NOT a public action: absent from
@@ -82,5 +91,6 @@ export const ESCROW_ISSUE_ACTIONS: readonly string[] = Object.freeze(Object.keys
 export const TREASURY_ONLY_ACTIONS = {
   issueReserved: ["name", "expectedVersion", "expectedDeedId", "metadata"],
   issueTreasuryInventory: ["name", "expectedVersion", "expectedDeedId", "metadata"],
+  issueCouponBatch: ["parentDeedId", "parentOwnerVersion", "items"],
 } as const;
 export const TREASURY_ISSUE_ACTIONS: readonly string[] = Object.freeze(Object.keys(TREASURY_ONLY_ACTIONS));

@@ -208,7 +208,7 @@ async function runFullUiUxFlowsOnRegistryApp(
   await page.locator("#termsAgreeBtn").click();
   await page.waitForFunction(
     () =>
-      document.querySelectorAll("#action option").length === 18 &&
+      document.querySelectorAll("#action option").length === 19 &&
       document.querySelectorAll("#stats > div").length === 8 &&
       document.querySelectorAll("#names article").length >= 3,
   );

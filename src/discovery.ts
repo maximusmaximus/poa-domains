@@ -35,6 +35,10 @@ export const GATEWAY_ROUTES = Object.freeze([
   ["HEAD", "/v1/network-status"],
   ["GET", "/v1/treasury"],
   ["HEAD", "/v1/treasury"],
+  ["GET", "/v1/coupons/summary"],
+  ["HEAD", "/v1/coupons/summary"],
+  ["GET", "/v1/coupons/eligibility"],
+  ["HEAD", "/v1/coupons/eligibility"],
   ["GET", "/v1/activity"],
   ["HEAD", "/v1/activity"],
   ["GET", "/v1/terms"],
@@ -54,7 +58,7 @@ export const GATEWAY_ROUTES = Object.freeze([
     "POST",
     "/v1/escrow/" + p,
   ]),
-  ...["escrow", "backup", "restore"].map((p) => ["POST", "/v1/admin/" + p]),
+  ...["escrow", "coupons", "backup", "restore"].map((p) => ["POST", "/v1/admin/" + p]),
 ]);
 export const PUBLIC_HTTP_ROUTES = Object.freeze([
   ...REGISTRY_ROUTES,
@@ -336,6 +340,13 @@ export function openApiDocument(): any {
     }
     if (path === "/v1/treasury") {
       operation.description = "Read-only Domains Treasury balance (escrow + treasury on PoA mainnet) with POAScan links.";
+    }
+    if (path === "/v1/coupons/summary") {
+      operation.description = "Read-only summary of the Treasury-owned coupon root, verified >1M mined POA eligibility threshold, active/redeemed coupon counts, and 50 POA minimum coupon resale price.";
+    }
+    if (path === "/v1/coupons/eligibility") {
+      operation.description = "Check whether a poa1 address has ever mined >1,000,000 POA across verified mainnet epochs and inspect any assigned or held *.coupon deeds.";
+      operation.parameters.push(parameter("address", "query", PRINCIPAL, true));
     }
     if (path === "/v1/activity") {
       operation.description = "Pollable Activity feed of up to 500 merged public registry and POA escrow events with nextPollUrl.";

@@ -33,6 +33,8 @@ CONFIG
 CONFIG_AND_DATA_REQUIRED
 CONSENT_REQUIRED
 CONTENT_TYPE
+COUPON_BATCH_LIMIT
+COUPON_STANDARD_ONLY
 DEED_GENERATION
 DEED_NOT_FOUND
 DEPTH
@@ -292,6 +294,7 @@ NORMALIZATION_HASH
 NORMALIZATION_MODE
 NORMALIZATION_POLICY
 NOT_CHILD_HOLDER
+NOT_COUPON
 NOT_FOUND
 NOT_ISSUER
 NOT_LEASE_HOLDER
@@ -367,6 +370,7 @@ SELF_SALE
 SELLER_SELF_BID
 SEQUENCE_OVERFLOW
 SERVICE_URL
+SHA256_MISMATCH
 SIGNATURE
 SIGNATURES
 SIZE
@@ -419,7 +423,11 @@ const statuses:Record<string,number> = {
 const retry = new Set(['SEARCH_LOG_RATE_LIMITED','SEARCH_LOG_LIMITER_UNAVAILABLE','SEARCH_LOG_DISABLED','SEARCH_LOG_FAILED','MEDIA_HOURLY_LIMITED','MEDIA_RATE_LIMITED','MEDIA_RATE_UNAVAILABLE','MEDIA_STORAGE_DISABLED','MEDIA_UPLOAD_FAILED','FEEDBACK_DISABLED','FEEDBACK_RATE_LIMITED','FEEDBACK_UPSTREAM_FAILED','TERMS_RATE_LIMITED','TREASURY_UNAVAILABLE','NATIVE_READ_FAILED','NATIVE_HTTP','NATIVE_BUSY','NATIVE_STALE_CACHE','NETWORK_ERROR','NETWORK_HELD','NETWORK_HOLD','CHECKOUT_PAUSED','REGISTRY_UNAVAILABLE','ESCROW_DISABLED','ESCROW_UNAVAILABLE','ESCROW_HELD','ESCROW_PAUSED','ESCROW_STALE','ESCROW_NETWORK_HELD','ESCROW_NOT_FINAL','ESCROW_NODE_HTTP','ESCROW_NODE_AUTH','ESCROW_NODE_REDIRECT','ESCROW_NODE_RESPONSE_LIMIT','ESCROW_LOOKUP_HELD','ESCROW_UNALIGNED_CUT','ESCROW_CHECKPOINT_DETAILS_REQUIRED','DURABILITY_UNKNOWN_RESTART_AND_QUERY','UNKNOWN_OUTCOME','OUTCOME_UNKNOWN']);
 const messages:Record<string,string> = {
  PUBLIC_RECORD_WITHHELD:'This stored record is not public. The name or reference remains unavailable; it is not free to register. No new action was dispatched. Hidden receipts are not reported as missing: keep the original packet and do not replace its nonce or request ID.',
- ESCROW_RESERVE:'Listing price or auction reserve must be at least 100.000000 POA and within the per-transaction escrow limit. No POA was moved.',
+ ESCROW_RESERVE:'Listing price or auction reserve must be at least 100.000000 POA (50.000000 POA for *.coupon deeds) and within the per-transaction escrow limit. No POA was moved.',
+ NOT_COUPON:'This domain is not an active, unretired Treasury-issued *.coupon deed.',
+ COUPON_STANDARD_ONLY:'Coupons can only be redeemed for an available, unreserved Standard-tier root domain (100 POA tier).',
+ COUPON_BATCH_LIMIT:'A coupon batch must contain between 1 and 250 unique valid {label, recipient} entries.',
+ SHA256_MISMATCH:'Upstream epoch payload SHA-256 did not match the pinned snapshot digest.',
  ESCROW_TITLE:'Seller must hold an unlocked, unretired permanent deed for this name. Use list/open to resell or auction any domain or subdomain you own; use list-sub only on a root domain you own to sell new subdomains. No POA was moved.',
  ESCROW_TITLE_RESERVED:'This domain is currently locked by an open or settling escrow listing/auction (or a legacy non-auto seller handover). Wait for it to finish or cancel it first. No POA was moved.',
  ESCROW_ENCUMBERED_TITLE:'This domain has an active subname listing or registry offer. Cancel that listing or offer before listing or auctioning the parent domain. No POA was moved.',

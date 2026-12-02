@@ -6,6 +6,26 @@ export const POA_NEW_NAME_PRICE_MICROS = Object.freeze({
 /** Minimum POA price/reserve for user domain resales, auctions, and subname listings. */
 export const POA_MIN_LISTING_PRICE_MICROS = 100_000_000n; // 100.000000 POA
 export const POA_MIN_LISTING_PRICE = "100.000000";
+/** Official Treasury-owned coupon root domain and minimum resale/auction price for *.coupon deeds. */
+export const COUPON_ROOT_NAME = "coupon";
+export const POA_COUPON_MIN_LISTING_PRICE_MICROS = 50_000_000n; // 50.000000 POA
+export const POA_COUPON_MIN_LISTING_PRICE = "50.000000";
+
+export function isCouponSubdomainName(name: string): boolean {
+  const s = String(name ?? "").trim().toLowerCase();
+  const dot = s.indexOf(".");
+  return dot > 0 && s.slice(dot + 1) === COUPON_ROOT_NAME && s.indexOf(".", dot + 1) === -1;
+}
+
+export function isTreasuryCouponDeed(
+  deed: { name?: string; parentId?: string | null; retired?: boolean } | null | undefined,
+  state: { deeds?: Record<string, { name?: string; owner?: string; parentId?: string | null; retired?: boolean }> } | null | undefined,
+  treasury: string | null | undefined,
+): boolean {
+  if (!deed || deed.retired || !deed.parentId || !treasury || !isCouponSubdomainName(deed.name ?? "")) return false;
+  const parent = state?.deeds?.[deed.parentId];
+  return Boolean(parent && !parent.retired && parent.parentId === null && parent.name === COUPON_ROOT_NAME && parent.owner === treasury);
+}
 
 export function poaNewNamePriceMicros(tier: "premium" | "standard"): string {
   return (tier === "premium" ? POA_NEW_NAME_PRICE_MICROS.premium : POA_NEW_NAME_PRICE_MICROS.standard).toString();

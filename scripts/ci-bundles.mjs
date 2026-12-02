@@ -28,3 +28,5 @@ await build({entryPoints:[resolve("cloudflare/agent-readiness-http.ts")],bundle:
 await build({entryPoints:[resolve("cloudflare/og-http.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",alias:{"#poa-unicode-data":resolve("cloudflare/unicode-data.ts")},loader:{".txt":"text"},outfile:resolve("dist/og-http.mjs")});
 
 await build({entryPoints:[resolve("cloudflare/web-worker.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",alias:{"#poa-unicode-data":resolve("cloudflare/unicode-data.ts")},loader:{".txt":"text"},outfile:resolve("dist/web-worker.mjs")});
+
+await build({entryPoints:[resolve("cloudflare/escrow-titles.ts")],bundle:true,platform:"node",format:"esm",sourcemap:"inline",alias:{"#poa-unicode-data":resolve("cloudflare/unicode-data.ts")},outfile:resolve("dist/escrow-titles.mjs")});

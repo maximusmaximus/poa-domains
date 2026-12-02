@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>PoA domains</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/style.css?v=cd11b4b07023" />
+<link rel="stylesheet" href="/style.css?v=edfd3b073de5" />
 </head>
 <body>
 <a class="skip-link" href="#homeMain">⏭️ Skip to content</a>
@@ -143,10 +143,11 @@ aria-describedby="searchHelpText searchPrivacy"
 </section>
 <section id="marketSection" data-section="market" role="tabpanel" aria-labelledby="tabMarket" tabindex="0" hidden>
 <h2 class="visually-hidden">💰 Listings</h2>
-<p data-info-description class="howto">Domains and subdomains listed for sale (minimum 100 POA for new listings). Filter, sort, and add to your cart.</p>
+<p data-info-description class="howto">Domains, subdomains, and coupons listed for sale (minimum 100 POA; 50 POA for *.coupon). Filter, sort, and add to your cart.</p>
 <div id="marketTabs" class="manage-tabs" role="tablist" aria-label="Listing types">
 <button type="button" class="manage-tab is-active" role="tab" aria-selected="true" data-market-tab="domains" id="marketTabDomains" aria-controls="marketPanelDomains" tabindex="0">🌐 Domains</button>
 <button type="button" class="manage-tab" role="tab" aria-selected="false" data-market-tab="subdomains" id="marketTabSubdomains" aria-controls="marketPanelSubdomains" tabindex="-1">🌿 Subdomains</button>
+<button type="button" class="manage-tab" role="tab" aria-selected="false" data-market-tab="coupons" id="marketTabCoupons" aria-controls="marketPanelCoupons" tabindex="-1"><span class="domain-name domain-tile">COUPON</span></button>
 </div>
 <div id="marketControls" class="market-controls">
 <div class="sub-bar">
@@ -156,6 +157,7 @@ aria-describedby="searchHelpText searchPrivacy"
 </span>
 <select id="marketPriceFilter" aria-label="Filter listings by price">
 <option value="all">💰 Any price</option>
+<option value="under-100">Under 100 POA</option>
 <option value="under-500">Under 500 POA</option>
 <option value="500-2000">500 – 2,000 POA</option>
 <option value="2000-plus">2,000+ POA</option>
@@ -180,6 +182,9 @@ aria-describedby="searchHelpText searchPrivacy"
 </div>
 <div id="marketPanelSubdomains" class="market-panel" data-market-panel="subdomains" role="tabpanel" aria-labelledby="marketTabSubdomains" hidden>
 <div id="marketplaceSubdomains" class="cards"></div>
+</div>
+<div id="marketPanelCoupons" class="market-panel" data-market-panel="coupons" role="tabpanel" aria-labelledby="marketTabCoupons" hidden>
+<div id="marketplaceCoupons" class="cards"></div>
 </div>
 </section>
 <section id="explorerSection" data-section="explore" role="tabpanel" aria-labelledby="tabExplore" tabindex="0" hidden>
@@ -223,6 +228,7 @@ aria-describedby="searchHelpText searchPrivacy"
 <button type="button" class="action-filter is-active" data-names-type="all" aria-pressed="true">✨ All</button>
 <button type="button" class="action-filter" data-names-type="domains" aria-pressed="false">🌐 Domains</button>
 <button type="button" class="action-filter" data-names-type="subdomains" aria-pressed="false">🌿 Subdomains</button>
+<button type="button" class="action-filter" data-names-type="coupons" aria-pressed="false">🎟️ Coupons</button>
 <button type="button" class="action-filter" data-names-type="emoji" aria-pressed="false">🎨 Emoji</button>
 <button type="button" class="action-filter" data-names-type="profiles" aria-pressed="false">🪪 Profiles</button>
 </div>
@@ -409,7 +415,8 @@ aria-describedby="searchHelpText searchPrivacy"
 <div id="domainActions" class="button-row"></div>
 <div id="domainOwnerTools" class="owner-tools" hidden>
 <div id="domainOwnerLockNotice" class="manage-lock-banner" hidden></div>
-<div id="poaSellTools" hidden><h3>🏷️ Sell or auction</h3><p data-info-description class="howto">🪙 List or auction your name in 🪙 My POA (minimum 100 POA). ⏸️ Listing or auctioning pauses profile fields and drops them on transfer (archived on this page). 🤖 Your agent signs; nothing submits here.</p><div id="poaSellActions" class="button-row"><button type="button" id="poaSellBtn">🏷️ Sell</button><button type="button" id="poaAuctionBtn" class="secondary">🔨 Auction</button></div>
+<div id="poaSellTools" hidden><h3>🏷️ Sell or auction</h3><p data-info-description class="howto">🪙 List or auction your name in 🪙 My POA (minimum 100 POA; 50 POA for *.coupon). ⏸️ Listing or auctioning pauses profile fields and drops them on transfer (archived on this page). 🤖 Your agent signs; nothing submits here.</p><div id="poaSellActions" class="button-row"><button type="button" id="poaSellBtn">🏷️ Sell</button><button type="button" id="poaAuctionBtn" class="secondary">🔨 Auction</button></div>
+<div id="couponRedeemTools" hidden><h3>🎟️ Redeem for 1 Free Standard Domain</h3><p class="muted">Enter any available Standard root domain (100 POA tier) to redeem this coupon for 0 POA. Retires this coupon atomically.</p><div class="sub-bar"><input id="couponTargetInput" autocomplete="off" placeholder="desiredname" aria-label="Target Standard root domain name" /><button type="button" id="couponRedeemBtn">🎟️ Copy redeem prompt</button></div><p id="couponTargetLive" class="muted" role="status"></p><pre id="couponRedeemPromptBox" class="prompt-box" hidden></pre><p id="couponRedeemStatus" class="muted" role="status"></p></div>
 <div id="poaSubnameTools"><h3>🧩 Sell subnames</h3><p data-info-description class="howto">🏷️ Set one POA price (minimum 100 POA) for new subnames like shop.yourname. 🔒 Future mints only: updating the price never affects already-minted permanent subdomains or past sale prices. 🪙 Buyers pay with POA checkout and your share is paid out to you from escrow. 🤖 Your agent signs; nothing submits here.</p><div id="poaSubnamePriceRow" class="field-label-row"><label for="subnamePriceInput">Subname price (POA)</label></div><input id="subnamePriceInput" inputmode="decimal" placeholder="100" aria-label="Subname price" /><button type="button" id="poaSubnameBtn">🧩 Copy agent request</button><pre id="subnamePromptBox" class="prompt-box" hidden></pre><p id="subnamePromptStatus" class="muted" role="status"></p></div></div>
 <div id="unitSellTools">
 <h3>💰 Sell</h3>
@@ -617,6 +624,6 @@ hidden
 </div>
 <p id="termsAgentStatus" class="muted feedback-status" role="status" aria-live="polite"></p>
 </div>
-<script type="module" src="/app.js?v=097767bec751"></script>
+<script type="module" src="/app.js?v=617b97b10dd3"></script>
 </body>
 </html>

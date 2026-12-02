@@ -172,6 +172,29 @@ function receiptMeta(receipt: any, state: any, fallbackName: string, hist: any) 
     if (res.offerId) {
       return { icon: "🤝", verb: "Offer published", name, actor: signer, recipient: "", detail: "" };
     }
+    if (hist?.action === "issueCouponBatch" || (typeof res.count === "number" && res.parentDeedId)) {
+      const cnt = Number(hist?.couponCount ?? res.count ?? 0);
+      return {
+        icon: "🎟️",
+        verb: "Coupons airdropped",
+        name: "coupon",
+        actor: signer,
+        recipient: "",
+        detail: `${cnt} ${cnt === 1 ? "coupon" : "coupons"}`,
+      };
+    }
+    if (hist?.action === "redeemCoupon" || res.couponName) {
+      const cName = str(hist?.couponName) || str(res.couponName);
+      const dName = str(res.name) || name;
+      return {
+        icon: "🎟️",
+        verb: "Coupon redeemed",
+        name: dName,
+        actor: str(res.owner) || signer,
+        recipient: "",
+        detail: cName ? `via ${cName}` : "",
+      };
+    }
     if (res.deedId) {
       const deed = state.deeds?.[res.deedId];
       const dName = str(res.name) || str(deed?.name) || name;

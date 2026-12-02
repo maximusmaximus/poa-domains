@@ -182,6 +182,18 @@
       "retryable": false
     },
     {
+      "code": "COUPON_BATCH_LIMIT",
+      "httpStatus": 400,
+      "message": "A coupon batch must contain between 1 and 250 unique valid {label, recipient} entries.",
+      "retryable": false
+    },
+    {
+      "code": "COUPON_STANDARD_ONLY",
+      "httpStatus": 400,
+      "message": "Coupons can only be redeemed for an available, unreserved Standard-tier root domain (100 POA tier).",
+      "retryable": false
+    },
+    {
       "code": "DEED_GENERATION",
       "httpStatus": 400,
       "message": "Deed generation. Check the documented inputs and current state.",
@@ -748,7 +760,7 @@
     {
       "code": "ESCROW_RESERVE",
       "httpStatus": 400,
-      "message": "Listing price or auction reserve must be at least 100.000000 POA and within the per-transaction escrow limit. No POA was moved.",
+      "message": "Listing price or auction reserve must be at least 100.000000 POA (50.000000 POA for *.coupon deeds) and within the per-transaction escrow limit. No POA was moved.",
       "retryable": false
     },
     {
@@ -1736,6 +1748,12 @@
       "retryable": false
     },
     {
+      "code": "NOT_COUPON",
+      "httpStatus": 400,
+      "message": "This domain is not an active, unretired Treasury-issued *.coupon deed.",
+      "retryable": false
+    },
+    {
       "code": "NOT_FOUND",
       "httpStatus": 404,
       "message": "This route or resource does not exist.",
@@ -2183,6 +2201,12 @@
       "code": "SERVICE_URL",
       "httpStatus": 400,
       "message": "Service url. Check the documented inputs and current state.",
+      "retryable": false
+    },
+    {
+      "code": "SHA256_MISMATCH",
+      "httpStatus": 400,
+      "message": "Upstream epoch payload SHA-256 did not match the pinned snapshot digest.",
       "retryable": false
     },
     {

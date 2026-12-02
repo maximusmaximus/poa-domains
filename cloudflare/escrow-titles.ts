@@ -6,7 +6,13 @@ import { ownershipKey } from "../src/emoji-ownership.js";
 import { normalizeName } from "../src/names.js";
 import { Fault, need } from "../src/core.js";
 import { State, TitleStore } from "./escrow.js";
-import { POA_MIN_LISTING_PRICE, poaNewNamePriceMicros } from "../src/new-name-prices.js";
+import {
+  COUPON_ROOT_NAME,
+  isTreasuryCouponDeed,
+  POA_COUPON_MIN_LISTING_PRICE,
+  POA_MIN_LISTING_PRICE,
+  poaNewNamePriceMicros,
+} from "../src/new-name-prices.js";
 
 /** Standard POA auction window & anti-sniping quiet period (3 hours); premium stays 24 hours. */
 export const STANDARD_POA_AUCTION_MS = 10800000;
@@ -95,6 +101,12 @@ export function escrowPacketBlocked(escrowState: State, engine: Engine, packet: 
     case "setPrimaryName":
       if (p.name === null && p.expectedDeedId === null) return false;
       return isLockedName(p.name) || isLockedDeedId(p.expectedDeedId);
+    case "redeemCoupon":
+      return (
+        isLockedName(p.couponName) ||
+        isLockedDeedId(p.expectedCouponDeedId) ||
+        isLockedName(p.targetName)
+      );
     case "revokeChild":
     case "renewLease":
     case "expireLease": {
@@ -197,7 +209,10 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
         need(!Object.values(s.offers).some(o => o.parentId === d.id && !o.cancelled && o.uses < o.maxUses), "ESCROW_ENCUMBERED_TITLE");
         const premium = normalizeName(name, e.normalizationMode).tier === "premium";
         const dur = premium ? PREMIUM_POA_AUCTION_MS : STANDARD_POA_AUCTION_MS;
-        return { reserve: POA_MIN_LISTING_PRICE, window: dur, quiet: dur, deedId: d.id, ownerVersion: d.ownerVersion };
+        const minPrice = isTreasuryCouponDeed(d, s, e.config.treasury)
+          ? POA_COUPON_MIN_LISTING_PRICE
+          : POA_MIN_LISTING_PRICE;
+        return { reserve: minPrice, window: dur, quiet: dur, deedId: d.id, ownerVersion: d.ownerVersion };
       },
       validate: (packet: Packet, name, seller, buyer) => {
         need(packet.body.action === "transfer" && packet.body.signer === seller && packet.body.params.name === name &&
@@ -236,6 +251,7 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
       subTerms: (parent, seller) => {
         const s = e.snapshot(), d = s.deeds[s.names[parent]?.activeId ?? ""];
         need(d && d.owner === seller && !d.parentId && !d.lock && d.rights.kind === "permanent" && !d.retired, "ESCROW_TITLE");
+        need(d.name !== COUPON_ROOT_NAME, "ESCROW_TITLE");
         need(normalizeName(parent, e.normalizationMode).labels.length === 1, "ESCROW_TITLE");
         return { parentDeedId: d.id, ownerVersion: d.ownerVersion, minPrice: POA_MIN_LISTING_PRICE };
       },
