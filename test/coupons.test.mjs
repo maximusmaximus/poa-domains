@@ -24,12 +24,14 @@ import {
 import {
   buildCouponBatchPacket,
   COUPON_MIN_MINED_MICROS,
+  couponDeedMetadata,
   extractCouponRedemptionTarget,
   extractSystemAddresses,
   formatPoaMicros,
   isEligibleMinedMicros,
   parsePoaMicros,
   provisionCouponRoot,
+  redeemedCouponMetadata,
   verifyAndExtractEpochRewards,
 } from "../dist/src/coupons.js";
 import { escrowPacketBlocked, registryTitles } from "../dist/escrow-titles.mjs";
@@ -102,16 +104,24 @@ test("coupon-words pool has 7,600+ unique valid PoA labels and unlimited non-col
 
 test("coupons epoch verification enforces SHA-256, filters system addresses, and strictly checks > 1M mined POA", () => {
   assert.equal(parsePoaMicros("1000000.000001"), 1_000_000_000_001n);
+  assert.equal(parsePoaMicros("-2.5"), -2_500_000n);
+  assert.equal(parsePoaMicros("42"), 42_000_000n);
+  assert.equal(parsePoaMicros(null), 0n);
   assert.equal(parsePoaMicros("invalid"), 0n);
   assert.equal(formatPoaMicros(1_000_000_000_001n), "1000000.000001");
+  assert.equal(formatPoaMicros(-2_500_000n), "-2.500000");
+  assert.equal(formatPoaMicros(0n), "0.000000");
   assert.equal(isEligibleMinedMicros(COUPON_MIN_MINED_MICROS), false);
   assert.equal(isEligibleMinedMicros(COUPON_MIN_MINED_MICROS + 1n), true);
 
+  assert.equal(extractSystemAddresses(null).size, 0);
   const sys = extractSystemAddresses({
-    system_grader_accounts: ["poa1sysgrader11111111111111111111111111111111"],
+    system_grader_accounts: ["poa1sysgrader11111111111111111111111111111111", "not-poa"],
+    trusted_graders: ["poa1trusted111111111111111111111111111111111"],
+    g0_countersigners: ["poa1g0signer11111111111111111111111111111111"],
     swap_fee_wallet: "poa1swapfeewallet111111111111111111111111111",
   });
-  assert.equal(sys.size, 2);
+  assert.equal(sys.size, 4);
 
   const payload = JSON.stringify({
     epoch: 151,
@@ -119,6 +129,7 @@ test("coupons epoch verification enforces SHA-256, filters system addresses, and
       poa1sysgrader11111111111111111111111111111111: "9999999.000000",
       poa1minerAlice111111111111111111111111111111: "1250000.500000",
       poa1minerZero1111111111111111111111111111111: "0.000000",
+      badaddr: "500.000000",
     },
   });
   const bytes = new TextEncoder().encode(payload);
@@ -127,6 +138,40 @@ test("coupons epoch verification enforces SHA-256, filters system addresses, and
   assert.equal(out.epoch, 151);
   assert.deepEqual(out.rewards, [["poa1minerAlice111111111111111111111111111111", 1_250_000_500_000n]]);
   assert.throws(() => verifyAndExtractEpochRewards(bytes, "0".repeat(64), sys), /SHA256_MISMATCH/);
+
+  const emptyRewardsBytes = new TextEncoder().encode(JSON.stringify({ epoch: 0 }));
+  const emptySha = createHash("sha256").update(emptyRewardsBytes).digest("hex");
+  assert.deepEqual(verifyAndExtractEpochRewards(emptyRewardsBytes, emptySha, sys), { epoch: 0, rewards: [] });
+
+  const badEpochBytes = new TextEncoder().encode(JSON.stringify({ epoch: -1, rewards: {} }));
+  const badEpochSha = createHash("sha256").update(badEpochBytes).digest("hex");
+  assert.throws(() => verifyAndExtractEpochRewards(badEpochBytes, badEpochSha, sys), /SCHEMA/);
+
+  // Metadata + redemption target + predicate edge cases
+  const parentId = "a".repeat(64);
+  const metaActive = couponDeedMetadata("amber.coupon", parentId);
+  const metaRedeemed = redeemedCouponMetadata("amber.coupon", parentId, "starlight");
+  assert.equal(metaActive.document.name, "amber.coupon");
+  assert.equal(metaRedeemed.document.description, "Redeemed for starlight");
+  assert.equal(extractCouponRedemptionTarget(null), null);
+  assert.equal(extractCouponRedemptionTarget({ retired: false, metadata: [metaRedeemed] }), null);
+  assert.equal(extractCouponRedemptionTarget({ retired: true, metadata: [metaActive] }), null);
+  assert.equal(extractCouponRedemptionTarget({ retired: true, metadata: [metaRedeemed] }), "starlight");
+
+  assert.equal(isCouponSubdomainName(""), false);
+  assert.equal(isCouponSubdomainName("a.b.coupon"), false);
+  assert.equal(isCouponSubdomainName("foo.bar"), false);
+  assert.equal(isTreasuryCouponDeed(null, null, null), false);
+  assert.equal(isTreasuryCouponDeed({ name: "amber.coupon", parentId, retired: true }, { deeds: {} }, "t"), false);
+  assert.equal(isTreasuryCouponDeed({ name: "amber.coupon", parentId, retired: false }, { deeds: {} }, "t"), false);
+  assert.equal(
+    isTreasuryCouponDeed(
+      { name: "amber.coupon", parentId, retired: false },
+      { deeds: { [parentId]: { name: "coupon", owner: "other", parentId: null, retired: false } } },
+      "t",
+    ),
+    false,
+  );
 });
 
 test("provisionCouponRoot, issueCouponBatch, transfer, redeemCoupon, and OG previews work end-to-end", () => {
@@ -286,7 +331,7 @@ test("provisionCouponRoot, issueCouponBatch, transfer, redeemCoupon, and OG prev
   const ogRetired = buildDomainOgPreview("falcon.coupon", { state: snapAfterRedeem });
   assert.equal(ogRetired.card.statusText, "COUPON · REDEEMED");
 
-  // 7. Double redemption fails cleanly
+  // 7. Double redemption, wrong signer, taken target, subdomain target, non-coupon & batch validation errors
   const dupRedeem = signAction(
     engine,
     clock,
@@ -305,9 +350,107 @@ test("provisionCouponRoot, issueCouponBatch, transfer, redeemCoupon, and OG prev
   );
   assert.equal(engine.submit(dupRedeem).code, "NOT_COUPON");
 
-  // 8. Activity feed summarizes batched airdrop and redemption cleanly
-  const feed = buildActivityFeed({ state: snapAfterRedeem, history: engine.history() });
+  const meadowDeed = engine.snapshot().deeds[engine.snapshot().names["meadow.coupon"].activeId];
+  // Wrong signer cannot redeem meadow.coupon
+  assert.equal(
+    engine.submit(
+      signAction(
+        engine,
+        clock,
+        alice,
+        "redeemCoupon",
+        {
+          couponName: "meadow.coupon",
+          expectedCouponDeedId: meadowDeed.id,
+          expectedCouponVersion: meadowDeed.version,
+          targetName: "moonbeam",
+          expectedTargetVersion: 0,
+          expectedTargetDeedId: null,
+          metadata: buildMetadataWitness("moonbeam"),
+        },
+        "redeem-wrong-owner",
+      ),
+    ).code,
+    "NOT_OWNER",
+  );
+  // Already taken target fails
+  assert.equal(
+    engine.submit(
+      signAction(
+        engine,
+        clock,
+        bob,
+        "redeemCoupon",
+        {
+          couponName: "meadow.coupon",
+          expectedCouponDeedId: meadowDeed.id,
+          expectedCouponVersion: meadowDeed.version,
+          targetName: "starlight",
+          expectedTargetVersion: 0,
+          expectedTargetDeedId: null,
+          metadata: buildMetadataWitness("starlight"),
+        },
+        "redeem-taken",
+      ),
+    ).code,
+    "NAME_TAKEN",
+  );
+  // Subdomain target fails ROOT_ONLY
+  assert.equal(
+    engine.submit(
+      signAction(
+        engine,
+        clock,
+        bob,
+        "redeemCoupon",
+        {
+          couponName: "meadow.coupon",
+          expectedCouponDeedId: meadowDeed.id,
+          expectedCouponVersion: meadowDeed.version,
+          targetName: "sub.starlight",
+          expectedTargetVersion: 0,
+          expectedTargetDeedId: null,
+          metadata: buildMetadataWitness("sub.starlight"),
+        },
+        "redeem-sub-target",
+      ),
+    ).code,
+    "ROOT_ONLY",
+  );
+  // Non-coupon deed fails NOT_COUPON
+  const starDeed = engine.snapshot().deeds[engine.snapshot().names.starlight.activeId];
+  assert.equal(
+    engine.submit(
+      signAction(
+        engine,
+        clock,
+        bob,
+        "redeemCoupon",
+        {
+          couponName: "starlight",
+          expectedCouponDeedId: starDeed.id,
+          expectedCouponVersion: starDeed.version,
+          targetName: "moonbeam",
+          expectedTargetVersion: 0,
+          expectedTargetDeedId: null,
+          metadata: buildMetadataWitness("moonbeam"),
+        },
+        "redeem-non-coupon",
+      ),
+    ).code,
+    "NOT_COUPON",
+  );
+  // Single-item batch covers singular "1 coupon" activity formatting
+  const singleBatch = buildCouponBatchPacket(engine, clock, treasury.key, "batch-single-v1", [
+    { label: "cedar", recipient: alice.id },
+  ]);
+  assert.equal(engine.submit(singleBatch).status, "succeeded");
+  assert.throws(() => buildCouponBatchPacket(engine, clock, treasury.key, "batch-empty", []), /COUPON_BATCH_LIMIT/);
+
+  // 8. Activity feed summarizes batched airdrop (plural + singular) and redemption cleanly
+  const feed = buildActivityFeed({ state: engine.snapshot(), history: engine.history() });
   assert.ok(feed.items.some((it) => it.verb === "Coupons airdropped" && it.detail === "2 coupons"));
+  assert.ok(feed.items.some((it) => it.verb === "Coupons airdropped" && it.detail === "1 coupon"));
   assert.ok(feed.items.some((it) => it.verb === "Coupon redeemed" && it.name === "starlight"));
 });
 

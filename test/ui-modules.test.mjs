@@ -2179,6 +2179,11 @@ test('leading-dot .word search, domain page .word checker with top options & cos
    'manageListedSaleList', 'manageListedAuctionList', 'manageSubdomainsContent', 'manageSubdomainsHead',
    'managePromptPanel', 'managePrompt', 'managePromptMeta', 'copyManagePrompt', 'downloadManageJSON',
    'clearManagePrompt', 'managePromptStatus', 'floatingCartPanel',
+   'couponRedeemTools', 'couponTargetInput', 'couponRedeemBtn', 'couponTargetLive', 'couponRedeemPromptBox',
+   'couponRedeemStatus', 'marketplace', 'marketplaceSubdomains', 'marketplaceCoupons', 'marketTabDomains',
+   'marketTabSubdomains', 'marketTabCoupons', 'marketCategoryFilters', 'marketControls', 'marketCount',
+   'marketResetFilters', 'listingsCountBadge', 'listingsCountSr', 'names', 'exploreNamesCount',
+   'exploreNamesReset', 'exploreNamesControls',
   ]) mkEl('div', id);
   byId.get('manageOwner').value = '';
   Object.defineProperty(globalThis, 'location', { value: { pathname: '/', search: '', origin: 'https://poadomains.link' }, configurable: true });
@@ -2381,6 +2386,85 @@ test('leading-dot .word search, domain page .word checker with top options & cos
     { type: 'coupons' },
   );
   assert.deepEqual(regNames.map(x => x.name), ['amber.coupon']);
+
+  // 7. Node DOM coverage for /d/<word>.coupon redeem UI, retired coupon banner, Manage 🎟️ Redeem, COUPON Listings tab & Explore Coupons filter
+  const { renderMarketplace, setMarketTab, renderExploreNames, setExploreNamesType } = await import(`../reference-web/ui-render.js?v=${revision}`);
+  const dCouponRoot = mkDeed('coupon', 'c', 'poa1treasury11111111111111111111111111111111');
+  const dAmberCoupon = mkDeed('amber.coupon', 'd', seller, dCouponRoot.id);
+  const dUsedCoupon = {
+    ...mkDeed('used.coupon', 'e', buyer, dCouponRoot.id),
+    retired: true,
+    metadata: [{ cid: 'b'.repeat(58), document: { description: 'Redeemed for starlight' } }],
+  };
+  ui.latestState.names['coupon'] = { name: 'coupon', activeId: dCouponRoot.id, auctionId: null, generation: 1, version: 1 };
+  ui.latestState.names['amber.coupon'] = { name: 'amber.coupon', activeId: dAmberCoupon.id, auctionId: null, generation: 1, version: 1 };
+  ui.latestState.names['used.coupon'] = { name: 'used.coupon', activeId: null, auctionId: null, generation: 1, version: 2 };
+  ui.latestState.deeds[dCouponRoot.id] = dCouponRoot;
+  ui.latestState.deeds[dAmberCoupon.id] = dAmberCoupon;
+  ui.latestState.deeds[dUsedCoupon.id] = dUsedCoupon;
+
+  // Active coupon domain page + redeem validator + prompt generator
+  ui.currentDomainName = 'amber.coupon';
+  renderDomainPage('amber.coupon');
+  assert.equal(byId.get('couponRedeemTools').hidden, false);
+  const cInp = byId.get('couponTargetInput');
+  const cBtn = byId.get('couponRedeemBtn');
+  const cLive = byId.get('couponTargetLive');
+  const fireInput = (val) => { cInp.value = val; for (const fn of cInp.listeners.get('input') ?? []) fn(); };
+  fireInput('');
+  assert.equal(cLive.textContent, '');
+  fireInput('bad!name');
+  assert.match(cLive.textContent, /valid root domain/i);
+  fireInput('sub.ai');
+  assert.match(cLive.textContent, /no dots/i);
+  fireInput('poa');
+  assert.match(cLive.textContent, /reserved/i);
+  fireInput('🚀');
+  assert.match(cLive.textContent, /Premium/i);
+  fireInput('ai');
+  assert.match(cLive.textContent, /already registered/i);
+  fireInput('starlight');
+  assert.match(cLive.textContent, /FREE with this coupon/);
+  for (const fn of cBtn.listeners.get('click') ?? []) await fn();
+  assert.match(byId.get('couponRedeemPromptBox').textContent, /"action": "redeemCoupon"|redeemCoupon/);
+
+  // Retired coupon domain page shows Redeemed banner & hides redeem tools
+  ui.currentDomainName = 'used.coupon';
+  renderDomainPage('used.coupon');
+  assert.equal(byId.get('couponRedeemTools').hidden, true);
+  assert.match(collectText(byId.get('domainOwner')), /Redeemed for/);
+
+  // Manage panel shows 🎟️ Redeem shortcut for owned *.coupon
+  ui.knownOwner = seller;
+  ui.ownerCleared = false;
+  byId.get('manageOwner').value = seller;
+  renderManagement(ui.latestState);
+  assert.match(collectText(byId.get('manageNames')), /🎟️ Redeem/);
+
+  // Listings -> COUPON tab hides own listing for seller, shows 50 POA coupon card for buyer, and shows empty fallback
+  globalThis.document.createDocumentFragment = () => mkEl('frag');
+  ui.escrowMarket = [
+    { id: '9'.repeat(64), name: 'amber.coupon', kind: 'fixed', status: 'OPEN', price: '50.000000', seller, closes: 0, createdAt: 1000 },
+  ];
+  setMarketTab('coupons', { render: false });
+  renderMarketplace(ui.latestState);
+  assert.match(collectText(byId.get('marketplaceCoupons')), /Currently Listed/);
+  byId.get('manageOwner').value = '';
+  ui.knownOwner = buyer;
+  renderMarketplace(ui.latestState);
+  assert.match(collectText(byId.get('marketTabCoupons')), /COUPON/);
+  assert.match(collectText(byId.get('marketplaceCoupons')), /50 POA/);
+  assert.equal(byId.get('marketCategoryFilters').hidden, true);
+
+  // Empty COUPON tab notice
+  ui.escrowMarket = [];
+  renderMarketplace(ui.latestState);
+  assert.match(collectText(byId.get('marketplaceCoupons')), /50 POA/);
+
+  // Explore -> Names filtered to coupons
+  setExploreNamesType('coupons');
+  renderExploreNames(ui.latestState);
+  assert.match(collectText(byId.get('names')), /1 Free Standard Domain Coupon/);
  } finally {
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
