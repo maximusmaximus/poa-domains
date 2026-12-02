@@ -334,11 +334,20 @@ export class PoaHttpNetwork implements Network {
   /** Lookup plus which receipt shape answered (legacy carries from/type and validity flags). */
   private async observe(id:string, knownStatus?:Status):Promise<{o:Observation;legacy:boolean;receipt:any;explorer:any}|null> {
     need(/^[0-9a-f]{64}$/.test(id),"ESCROW_TXID");
-    const [t,r]=await Promise.all([
+    const [txRes,receiptRes]=await Promise.allSettled([
       this.getFirst([`/api/explorer/tx/${id}`,`/chain/${CHAIN}/api/explorer/tx/${id}`]),
       this.getReceipt(id),
     ]);
-    if(!t||!r)return null;
+    if(receiptRes.status==="rejected")throw receiptRes.reason;
+    const r=receiptRes.value;
+    // minepoa.com's receipt routes authoritatively resolve queue, origin, and covered history
+    // (returning 404 only when unseen), while read-node v0.2's /api/explorer/tx/:id returns 503
+    // ("origin busy") on misses and /chain/.../explorer/tx/:id is paused. A dual-404 receipt
+    // confirms the tx is unseen; when a receipt exists, any explorer failure still fails closed.
+    if(!r)return null;
+    if(txRes.status==="rejected")throw txRes.reason;
+    const t=txRes.value;
+    if(!t)return null;
     need(typeof t==="object"&&typeof r==="object","ESCROW_TX_BINDING");
     need(t.id===id&&r.txid===id,"ESCROW_TX_BINDING");verifyTransfer(t.body);
     if(r.height!==undefined)integer(r.height);
@@ -603,11 +612,14 @@ export class PoaHttpNetwork implements Network {
       const oldestListedTs=integer(txs[txs.length-1]?.ts,1);
       need(integer(body.ts,1)<=oldestListedTs,"ESCROW_NONCE_CONTEXT");
       const snap=await readSnapshot();
+      const syntheticRoot=digest(["poa-checkpoint-cut/v1",CHAIN,status.height,cutoff]);
+      const snapCutoff=snap?.checkpoint?.cutoff?.ts!==undefined?integer(snap.checkpoint.cutoff.ts):undefined;
       need(
         snap?.params?.chain_id===CHAIN &&
         snap.checkpoint &&
         integer(snap.checkpoint.height)===status.height &&
-        (!status.root || !snap.checkpoint.state_root || snap.checkpoint.state_root===status.root),
+        (snapCutoff===undefined || snapCutoff===cutoff) &&
+        (!status.root || !snap.checkpoint.state_root || snap.checkpoint.state_root===status.root || status.root===syntheticRoot),
         "ESCROW_NONCE_CONTEXT",
       );
       const cpNonce=snap.checkpoint.state?.nonces?.[wallet];
