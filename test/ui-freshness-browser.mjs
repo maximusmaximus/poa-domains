@@ -106,6 +106,10 @@ try {
  });
  await scenario('domain listing edits and focus survive polling; stale listing copy is held',async(h,p)=>{
   await p.goto(h.url+'/d/alpha'); await ready(p);
+  await expect(p.locator('#listPriceInput')).toBeDisabled();
+  await p.locator('#domainOwnerLockNotice button').click();
+  await p.locator('#manageOwner').fill('alpha'); await p.locator('#manageLookup').click();
+  await p.goto(h.url+'/d/alpha'); await ready(p);
   const price=p.locator('#listPriceInput'); await price.fill('4321'); await price.focus(); await poll(h,p);
   await expect(price).toHaveValue('4321'); await expect(price).toBeFocused();
   h.stateStatus=500; await poll(h,p); await expect(p.locator('#registryError')).toBeVisible();
