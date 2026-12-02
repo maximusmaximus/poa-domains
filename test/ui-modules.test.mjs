@@ -2133,6 +2133,7 @@ test('leading-dot .word search, domain page .word checker with top options & cos
     set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
     setAttribute: (k, v) => attrs.set(k, String(v)),
     getAttribute: (k) => attrs.get(k) ?? null,
+    hasAttribute: (k) => attrs.has(k),
     removeAttribute: (k) => attrs.delete(k),
     addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
     listeners,
@@ -2478,5 +2479,268 @@ test('leading-dot .word search, domain page .word checker with top options & cos
   ui.ownerCleared = prevCleared;
   ui.reservedSet = prevRes;
   ui.currentDomainName = prevDomain;
+ }
+});
+
+test('inline subdomain builder stays on view, pins right-side removable parent tags with width cap, and auto-syncs cart subdomain parents', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const { fitParentTagsToWidth } = await import(`../reference-web/shared.js?v=${revision}`);
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const searchMod = await import(`../reference-web/ui-search.js?v=${revision}`);
+
+ // 1. Pure width-fitting helper boundary tests
+ assert.deepEqual(fitParentTagsToWidth([], 600).kept, []);
+ assert.deepEqual(
+  fitParentTagsToWidth([{ name: 'a' }, { name: 'b' }, { name: 'c' }, { name: 'd' }, { name: 'e' }], 0).kept.map(x => x.name),
+  ['b', 'c', 'd', 'e'],
+ );
+ // Narrow mobile combo (240px): minInput=90 + rightReserve=50 => maxWidth=100px -> fits 1 newest tag (70px)
+ const mobFit = fitParentTagsToWidth(
+  [{ name: 'ai', width: 65 }, { name: 'dao', width: 70 }, { name: 'pro', width: 70 }],
+  240,
+ );
+ assert.deepEqual(mobFit.kept.map(x => x.name), ['pro']);
+ assert.deepEqual(mobFit.dropped.map(x => x.name), ['ai', 'dao']);
+ // Wide desktop combo (700px): minInput=165 + rightReserve=50 => maxWidth=485px -> fits all 5
+ const deskFit = fitParentTagsToWidth(
+  [{ name: 'ai', width: 60 }, { name: 'dao', width: 65 }, { name: 'pro', width: 65 }, { name: 'bot', width: 65 }, { name: 'hub', width: 65 }],
+  700,
+ );
+ assert.equal(deskFit.kept.length, 5);
+ assert.equal(deskFit.dropped.length, 0);
+ // Tiny container (<140px) keeps 0 tags cleanly without overflow
+ assert.deepEqual(fitParentTagsToWidth([{ name: 'ai', width: 60 }], 120).kept, []);
+
+ // 2. Node DOM integration for right-pinned tags, dropdown selection, cart sync, and inline taken-domain subdomain builder
+ const prevDoc = globalThis.document;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ const prevHist = Object.getOwnPropertyDescriptor(globalThis, 'history');
+ const prevIH = Object.getOwnPropertyDescriptor(globalThis, 'innerHeight');
+ const prevCap = ui.cap, prevState = ui.latestState, prevSubs = ui.escrowSubnames, prevMarket = ui.escrowMarket;
+ const prevCart = ui.cart, prevOwner = ui.knownOwner, prevCleared = ui.ownerCleared, prevRes = ui.reservedSet;
+ const prevPinned = ui.pinnedParents, prevDismissed = ui.pinnedParentsDismissed;
+ try {
+  const byId = new Map();
+  const mkEl = (tag, id = '') => {
+   const listeners = new Map(), attrs = new Map(), classes = new Set();
+   const node = {
+    tagName: tag.toUpperCase(), id, value: '', placeholder: '', textContent: '', hidden: false, disabled: false,
+    dataset: {}, style: {}, children: [], clientWidth: 0, offsetWidth: 0,
+    classList: {
+     add: (...c) => c.forEach(x => classes.add(x)),
+     remove: (...c) => c.forEach(x => classes.delete(x)),
+     toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : f ? classes.add(c) : classes.delete(c)),
+     contains: (c) => classes.has(c),
+    },
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    hasAttribute: (k) => attrs.has(k),
+    removeAttribute: (k) => attrs.delete(k),
+    addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+    listeners,
+    append: (...kids) => { for (const k of kids) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.push(k); } else if (k !== undefined && k !== null) node.children.push({ textContent: String(k), children: [] }); } },
+    prepend: (...kids) => { for (const k of kids.reverse()) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.unshift(k); } } },
+    replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
+    remove: () => { if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(c => c !== node); },
+    closest: (sel) => { let cur = node; while (cur) { if (sel.startsWith('.') && cur.classList?.contains(sel.slice(1))) return cur; cur = cur.parentNode; } return null; },
+    querySelectorAll: (sel) => {
+     const out = [];
+     const walk = (n) => {
+      for (const ch of n.children || []) {
+       if (
+        (sel.startsWith('.') && ch.classList?.contains(sel.slice(1))) ||
+        (sel.startsWith('#') && ch.id === sel.slice(1)) ||
+        (sel === '[role="option"]' && ch.getAttribute?.('role') === 'option') ||
+        (sel === 'input' && ch.tagName === 'INPUT') ||
+        (sel === 'button' && ch.tagName === 'BUTTON')
+       ) out.push(ch);
+       walk(ch);
+      }
+     };
+     walk(node);
+     return out;
+    },
+    querySelector: (sel) => node.querySelectorAll(sel)[0] ?? null,
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: node.clientWidth || node.offsetWidth || 0, bottom: 40, width: node.clientWidth || node.offsetWidth || 0, height: 40 }),
+    getClientRects: () => [{ width: 40, height: 40 }],
+    contains: () => false,
+    focus: () => { node.focused = true; },
+   };
+   if (id) byId.set(id, node);
+   return node;
+  };
+  const collectText = (n) => !n ? '' : [n.textContent || '', ...(n.children || []).map(collectText)].join(' ');
+
+  const combo = mkEl('div'); combo.className = 'search-combo'; combo.clientWidth = 680;
+  const input = mkEl('input', 'searchInput');
+  const tags = mkEl('div', 'searchParentTags'); tags.hidden = true;
+  const af = mkEl('span', 'searchAutofill'); af.hidden = true;
+  const list = mkEl('ul', 'searchSuggestions'); list.hidden = true;
+  const result = mkEl('div', 'searchResult');
+  mkEl('p', 'searchResultStatus');
+  mkEl('div', 'floatingCartPanel');
+  combo.append(af, input, tags);
+
+  Object.defineProperty(globalThis, 'location', { value: { pathname: '/', search: '', origin: 'https://poadomains.link' }, configurable: true });
+  Object.defineProperty(globalThis, 'history', { value: { pushState: () => {}, replaceState: () => {} }, configurable: true });
+  Object.defineProperty(globalThis, 'innerHeight', { value: 900, configurable: true });
+  globalThis.document = {
+   activeElement: input,
+   body: mkEl('body'),
+   getElementById: (id) => byId.get(id) ?? mkEl('div', id),
+   createElement: (tag) => mkEl(tag),
+   createElementNS: (_ns, tag) => mkEl(tag),
+   createTextNode: (t) => ({ textContent: String(t), children: [] }),
+   createDocumentFragment: () => mkEl('frag'),
+   querySelectorAll: () => [],
+   dispatchEvent: () => true,
+  };
+
+  const seller = 'poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf';
+  const buyer = 'poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U';
+  const manifest = { sequences: { '🚀': '🚀' }, aliases: [{ canonical: '🚀', sequence: '🚀' }] };
+  const mkDeed = (name, ch, owner = seller, parentId = null) => ({
+   id: ch.repeat(64), name, parentId, generation: 1, owner, version: 1, ownerVersion: 1,
+   rights: { kind: 'permanent' }, rightsHash: 'f'.repeat(64), records: [], metadata: [],
+  });
+  const dAi = mkDeed('ai', '1'), dDao = mkDeed('dao', '2'), dPro = mkDeed('pro', '3'), dSub = mkDeed('agent.ai', '4', buyer, dAi.id);
+  ui.cap = {
+   emojiManifest: manifest,
+   poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } },
+   escrow: { enabled: true, subnameSales: true },
+   assets: { POA: { standardReserve: '100', premiumReserve: '1000' } },
+   increment: { kind: 'eosStrict10' },
+  };
+  ui.reservedSet = new Set(['poa']);
+  ui.knownOwner = buyer;
+  ui.ownerCleared = false;
+  ui.cart = [];
+  ui.escrowMarket = [];
+  ui.escrowMarketServerTime = 1000;
+  ui.pinnedParents = [];
+  ui.pinnedParentsDismissed = new Set();
+  ui.latestState = {
+   time: 1000, sequence: 10, offers: {}, auctions: {},
+   names: Object.fromEntries([dAi, dDao, dPro, dSub].map(d => [d.name, { name: d.name, activeId: d.id, auctionId: null, generation: 1, version: 1 }])),
+   deeds: Object.fromEntries([dAi, dDao, dPro, dSub].map(d => [d.id, d])),
+  };
+  ui.escrowSubnames = [
+   { id: '1'.repeat(64), parent: 'ai', seller, price: '400.000000', status: 'OPEN', sold: [] },
+   { id: '2'.repeat(64), parent: 'dao', seller, price: '100.000000', status: 'OPEN', sold: [] },
+   { id: '3'.repeat(64), parent: 'pro', seller, price: '150.000000', status: 'OPEN', sold: [] },
+  ];
+
+  // Selecting 'ai' (which has open subdomains) from dropdown pins .ai on the right with ❌ and stays on Find
+  searchMod.wireSearchAutocomplete();
+  input.value = 'ai';
+  searchMod.updateSearchSuggestions();
+  assert.equal(list.hidden, false);
+  const aiOpt = list.children[0];
+  for (const fn of aiOpt.listeners.get('mousedown') ?? []) fn({ preventDefault: () => {} });
+  assert.deepEqual(ui.pinnedParents, ['ai']);
+  assert.equal(tags.hidden, false);
+  assert.equal(input.value, '');
+  assert.match(collectText(tags), /\.ai/);
+  assert.match(collectText(tags), /❌/);
+  assert.ok(result.querySelector('.sub-pinned-card'), 'inline pinned card stays on Find');
+
+  // Typing 'dad' on left suggests dad.ai, primary dad, other subdomains under ai, and dad.dao inline
+  input.value = 'dad';
+  for (const fn of input.listeners.get('input') ?? []) fn();
+  const pinnedRes = searchMod.buildPinnedSubdomainSuggestions('dad');
+  assert.equal(pinnedRes.pinnedItems[0].name, 'dad.ai');
+  assert.equal(pinnedRes.primaryItem.name, 'dad');
+  assert.ok(pinnedRes.otherParentItems.some(x => x.name === 'dad.dao'));
+  assert.match(collectText(result), /dad\.ai/);
+  assert.match(collectText(result), /Primary/);
+  assert.match(collectText(result), /dad\.dao/);
+
+  // Submitting adds dad.ai to cart while staying on the exact same inline view
+  searchMod.submitSearchQuery();
+  assert.ok(ui.cart.some(x => x.name === 'dad.ai' && x.action === 'poaSubBuy'));
+  assert.ok(result.querySelector('.sub-pinned-card'));
+
+  // Adding a subdomain from another open parent (dad.dao) to cart auto-loads .dao into search parent tags!
+  ui.cart.push({ name: 'dad.dao', action: 'poaSubBuy', amount: '100.000000', params: { parent: 'dao', listingId: '2'.repeat(64) } });
+  searchMod.syncSearchParentTags();
+  assert.deepEqual(ui.pinnedParents, ['ai', 'dao']);
+
+  // Narrow viewport width cap trims oldest tags cleanly so field never overflows
+  combo.clientWidth = 230;
+  searchMod.pinSearchParent('pro');
+  assert.equal(ui.pinnedParents.length, 1);
+  assert.deepEqual(ui.pinnedParents, ['pro']);
+  combo.clientWidth = 680;
+
+  // Clicking ❌ removes tag and records dismissal so cart sync won't immediately re-pin it
+  const xBtn = tags.querySelector('.parent-tag-x');
+  for (const fn of xBtn.listeners.get('click') ?? []) fn({ stopPropagation: () => {} });
+  assert.deepEqual(ui.pinnedParents, []);
+  assert.equal(tags.hidden, true);
+  assert.equal(ui.pinnedParentsDismissed.has('pro'), true);
+
+  // Backspace on empty input pops rightmost pinned tag
+  searchMod.pinSearchParent('ai');
+  input.value = '';
+  for (const fn of input.listeners.get('keydown') ?? []) fn({ key: 'Backspace', preventDefault: () => {} });
+  assert.deepEqual(ui.pinnedParents, []);
+
+  // Taken root card (runSearch('ai')) keeps user on view to add multiple subdomains inline without bouncing!
+  ui.cart = [];
+  ui.pinnedParentsDismissed.clear();
+  searchMod.runSearch('ai', true);
+  const subOffer = result.querySelector('.sub-offer');
+  assert.ok(subOffer);
+  const subInp = subOffer.querySelector('input');
+  const addBtn = subOffer.querySelectorAll('button').find(b => b.textContent.includes('Add to cart'));
+  assert.ok(subInp && addBtn);
+  subInp.value = 'dad';
+  for (const fn of subInp.listeners.get('input') ?? []) fn();
+  const liveBox = subOffer.querySelector('.sub-live-results');
+  assert.match(collectText(liveBox), /dad\.ai/);
+  assert.match(collectText(liveBox), /Primary/);
+  assert.match(collectText(liveBox), /dad\.dao/);
+  for (const fn of addBtn.listeners.get('click') ?? []) fn();
+  assert.ok(ui.cart.some(x => x.name === 'dad.ai' && x.action === 'poaSubBuy'));
+  assert.ok(result.querySelector('.sub-offer'), 'stayed on ai view instead of bouncing!');
+  assert.ok(ui.pinnedParents.includes('ai'), 'adding dad.ai loaded .ai into search bar tags');
+
+  // Inline row Add to cart for primary & other subdomain parent (dad.dao) also stays on view and loads .dao tag!
+  const daoRowBtn = liveBox.querySelectorAll('button').find(b => b.dataset?.searchSubCart === 'dad.dao');
+  assert.ok(daoRowBtn, 'dad.dao inline Add to cart row rendered');
+  for (const fn of daoRowBtn.listeners.get('click') ?? []) fn();
+  assert.ok(ui.cart.some(x => x.name === 'dad.dao' && x.action === 'poaSubBuy'));
+  assert.ok(ui.pinnedParents.includes('dao'), 'adding dad.dao auto-loaded .dao into search bar tags');
+
+  const priRowBtn = liveBox.querySelectorAll('button').find(b => b.dataset?.searchSubCart === 'dad');
+  assert.ok(priRowBtn, 'primary root dad inline Add to cart row rendered');
+  for (const fn of priRowBtn.listeners.get('click') ?? []) fn();
+  assert.ok(ui.cart.some(x => x.name === 'dad' && x.action === 'poaCheckout'));
+
+  // Clicking the .ai pill tag focuses searchInput and renders inline pinned card; invalid label shows warning cleanly
+  const tagPill = tags.querySelector('.parent-tag-btn');
+  assert.ok(tagPill);
+  for (const fn of tagPill.listeners.get('click') ?? []) fn();
+  assert.ok(result.querySelector('.sub-pinned-card'));
+  const badRes = searchMod.buildPinnedSubdomainSuggestions('bad!name');
+  assert.ok(badRes?.invalidError);
+  const emptyRes = searchMod.buildPinnedSubdomainSuggestions('');
+  assert.ok(emptyRes?.pinnedItems?.length > 0);
+  // Pin button inside .sub-offer pins parent straight into search bar
+  searchMod.runSearch('ai', true);
+  const pinBtn = result.querySelector('.sub-parent-pin');
+  assert.ok(pinBtn);
+  for (const fn of pinBtn.listeners.get('click') ?? []) fn();
+  assert.ok(ui.pinnedParents.includes('ai'));
+  assert.ok(result.querySelector('.sub-pinned-card'));
+ } finally {
+  globalThis.document = prevDoc;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+  if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
+  ui.cap = prevCap; ui.latestState = prevState; ui.escrowSubnames = prevSubs; ui.escrowMarket = prevMarket;
+  ui.cart = prevCart; ui.knownOwner = prevOwner; ui.ownerCleared = prevCleared; ui.reservedSet = prevRes;
+  ui.pinnedParents = prevPinned; ui.pinnedParentsDismissed = prevDismissed;
  }
 });
