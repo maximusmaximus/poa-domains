@@ -2612,6 +2612,18 @@ try {
     await expect(starEscrowCard.locator(".escrow-card-details")).toContainText(/Automatic settlement/i);
     await starEscrowCard.locator(".escrow-expand-btn").click();
     await expect(starEscrowCard.locator(".escrow-card-details")).toBeHidden();
+    // Clicking the domain heading link in Manage (#escrowMarket) navigates to its domain page instead of expanding the fold
+    const starDomainLink = starEscrowCard.locator("h3 a.domain-link");
+    await expect(starDomainLink).toHaveAttribute("href", "/d/star");
+    await starDomainLink.click();
+    await expect(pageGeom.locator("#domainTitle")).toContainText(/star/i);
+    await expect.poll(() => new URL(pageGeom.url()).pathname).toBe("/d/star");
+    await pageGeom.goBack();
+    if (!(await pageGeom.locator("#escrowMarket").isVisible())) {
+      await pageGeom.locator("#tabEscrow").click();
+    }
+    await expect(starEscrowCard).toHaveAttribute("data-escrow-expanded", "0");
+    await expect(starEscrowCard.locator(".escrow-card-details")).toBeHidden();
     const expandRights = await pageGeom.evaluate(() =>
       [...document.querySelectorAll("#escrowMarket article.card .escrow-expand-btn")].map((b) => Math.round(b.getBoundingClientRect().right)),
     );
