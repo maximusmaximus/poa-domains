@@ -3765,3 +3765,119 @@ test('/d/<domain> bio embeds with avatar/placeholder, 🧬 More metadata & minim
   ui.cap = prevCap; ui.latestState = prevState; ui.escrowMarket = prevMarket; ui.reservedSet = prevRes;
  }
 });
+
+test('MDX hardening: pipe-flattened block fallback, YAML frontmatter stripping, Callout tone/variant & trailing text, blockquote line breaks, and ***bold italic***', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const md = await import(`../reference-web/ui-profile-md.js?v=${revision}`);
+ const core = await import(`../reference-web/ui-core.js?v=${revision}`);
+ const prevDoc = globalThis.document;
+ try {
+  const mkEl = (tag) => {
+   const classes = new Set(), attrs = new Map();
+   const node = {
+    tagName: tag.toUpperCase(), textContent: '', dataset: {}, children: [], isConnected: true,
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    addEventListener: () => {},
+    append: (...kids) => { for (const k of kids) if (k && typeof k === 'object') node.children.push(k); },
+    replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
+    querySelectorAll: (sel) => {
+     const out = [];
+     const walk = (n) => {
+      for (const c of n.children || []) {
+       if ((sel.startsWith('.') && c.className && c.className.split(/\s+/).includes(sel.slice(1))) ||
+           (!sel.startsWith('.') && c.tagName === sel.toUpperCase())) out.push(c);
+       walk(c);
+      }
+     };
+     walk(node);
+     return out;
+    },
+   };
+   return node;
+  };
+  const collectText = (n) => (n.children && n.children.length ? n.children.map(collectText).join('') : (n.textContent || ''));
+  globalThis.document = {
+   createElement: (t) => mkEl(t),
+   createTextNode: (v) => ({ tagName: '#TEXT', textContent: String(v), children: [] }),
+  };
+
+  // 1) Exact pipe-flattened fuck.ai profile renders structured Callout, headings, blockquotes with <br>, Divider, and italic
+  const fuckAiBio =
+   '--- title: "fuck.ai" --- | <Callout>Two sides, one answer. You decide.</Callout> | ## Why you should | > "Man is a machine." - Julien Offray de La Mettrie, 1748 | > "We are all cyborgs now." - Donna Haraway | ## Why you shouldn\'t | > "We shape our tools." - Marshall McLuhan | > "Technology is a way." - Max Frisch | <Divider /> | *Say it out loud: fuck dot a i.*';
+  const box = mkEl('div');
+  md.renderProfileBio(box, fuckAiBio);
+  assert.equal(box.querySelectorAll('.md-c').length, 1, 'Callout rendered');
+  assert.equal(box.querySelectorAll('h5').length, 2, 'Two ## headings rendered');
+  const quotes = box.querySelectorAll('blockquote');
+  assert.equal(quotes.length, 2, 'Two quote groups rendered');
+  assert.equal(quotes[0].querySelectorAll('br').length, 1, 'Consecutive > lines separated by <br>');
+  assert.equal(quotes[1].querySelectorAll('br').length, 1, 'Consecutive > lines separated by <br>');
+  assert.equal(box.querySelectorAll('hr').length, 1, '<Divider /> rendered as <hr>');
+  assert.equal(box.querySelectorAll('em').length, 1, 'Trailing *italic* rendered');
+  const renderedText = collectText(box);
+  assert.ok(!renderedText.includes('title: "fuck.ai"'), 'Single-line frontmatter stripped');
+  assert.ok(!renderedText.includes('<Callout>'), 'No raw <Callout> text leaked');
+  assert.ok(!renderedText.includes('<Divider'), 'No raw <Divider /> text leaked');
+  assert.ok(renderedText.includes('Two sides, one answer. You decide.'));
+
+  // 2) Normal plain-text & inline pipe bios are NEVER falsely split
+  const plainPipe = mkEl('div');
+  md.renderProfileBio(plainPipe, 'Artist | Builder | Designer');
+  assert.equal(plainPipe.querySelectorAll('p').length, 1);
+  assert.equal(collectText(plainPipe), 'Artist | Builder | Designer');
+  const inlinePipe = mkEl('div');
+  md.renderProfileBio(inlinePipe, '<Badge tone="mint">Pro</Badge> | <Link href="https://minepoa.com">MinePoA</Link>');
+  assert.equal(inlinePipe.querySelectorAll('p').length, 1);
+  assert.equal(inlinePipe.querySelectorAll('.md-b').length, 1);
+  assert.equal(inlinePipe.querySelectorAll('a').length, 1);
+
+  // 3) Multi-line YAML frontmatter stripped cleanly while real horizontal rules stay <hr>
+  const fmBox = mkEl('div');
+  md.renderProfileBio(fmBox, '---\ntitle: "Demo"\nauthor: max\n---\n# Welcome');
+  assert.equal(fmBox.querySelectorAll('hr').length, 0);
+  assert.equal(fmBox.querySelectorAll('h4').length, 1);
+  assert.equal(collectText(fmBox), 'Welcome');
+  const hrBox = mkEl('div');
+  md.renderProfileBio(hrBox, '---\nNot frontmatter\n---\n---');
+  assert.equal(hrBox.querySelectorAll('hr').length, 3);
+  const emptyFm = mkEl('div');
+  md.renderProfileBio(emptyFm, '---\n---');
+  assert.equal(emptyFm.querySelectorAll('hr').length, 2);
+  const unclosedFm = mkEl('div');
+  md.renderProfileBio(unclosedFm, '---\ntitle: unclosed');
+  assert.equal(unclosedFm.querySelectorAll('hr').length, 1);
+
+  // 4) Callout tone/variant aliases, trailing text after </Callout>, and ***bold italic***
+  const aliasBox = mkEl('div');
+  md.renderProfileBio(
+   aliasBox,
+   '<Callout tone="warn">Careful</Callout> Trailing paragraph\n<Callout variant="tip">Helpful</Callout>\nCheck ***bold italic*** text.',
+  );
+  assert.equal(aliasBox.querySelectorAll('.md-cw').length, 1, 'tone="warn" maps to warn class');
+  assert.equal(aliasBox.querySelectorAll('.md-ct').length, 1, 'variant="tip" maps to tip class');
+  assert.ok(collectText(aliasBox).includes('Trailing paragraph'), 'Trailing text after </Callout> preserved');
+  assert.ok(!collectText(aliasBox).includes('<Callout'), 'Callout with trailing text still parses cleanly');
+  const strongs = aliasBox.querySelectorAll('strong');
+  assert.equal(strongs.length, 1);
+  assert.equal(strongs[0].querySelectorAll('em').length, 1);
+  assert.equal(collectText(strongs[0]), 'bold italic');
+
+  // 5) stripProfileMarkdown parity on flattened MDX & frontmatter
+  const stripped = md.stripProfileMarkdown(fuckAiBio);
+  assert.ok(stripped.startsWith('Two sides, one answer. You decide.'));
+  assert.ok(!stripped.includes('title:'));
+  assert.ok(!stripped.includes(' | '));
+  assert.equal(md.stripProfileMarkdown('--- title: "only" ---'), '');
+
+  // 6) ui-core fast-path triggers ui-profile-md on standalone --- frontmatter line
+  const coreHost = mkEl('div');
+  core.renderProfileBio(coreHost, '--- title: "only" ---');
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(coreHost.children.length, 0);
+ } finally {
+  globalThis.document = prevDoc;
+ }
+});

@@ -90,7 +90,7 @@
     },
     {
       "name": "build_profile_witness",
-      "description": "Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. Supports Markdown + safe declarative MDX (<Callout>, <Badge>, <Card>, <Link>, <Grid>, <Divider />) up to 2,000 chars / 40 lines with zero executable HTML/JS. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys."
+      "description": "Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. Supports multi-line Markdown + safe declarative MDX up to 2,000 chars / 40 lines with zero executable HTML/JS: use real \\n newlines (do not flatten lines with \" | \" or double-escaped \"\\\\n\") for headings (#..###), quotes (>), lists, <Callout type=\"info|tip|warn\" title=\"...\">, <Card title=\"...\">, <Grid cols=\"2|3\">, and <Divider />; inline <Badge tone=\"mint|gold|muted\">, <Link href=\"https://...\">, and /d/name embeds. Omit YAML frontmatter. Returns authoring warnings when syntax issues are detected. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys."
     },
     {
       "name": "quote_domain",
