@@ -3760,7 +3760,14 @@ test('/d/<domain> bio embeds with avatar/placeholder, 🧬 More metadata & minim
   assert.equal(prevSec.classList.contains('is-long-title'), true);
   assert.equal(prevSec.classList.contains('is-tight-title'), true);
 
-  // 4) Subdomain list pagination: <=50 renders all without button; >50 renders 50 + ⬇️ More loading next 100 per click
+  // Verify domain profile + archived profile both wrap POA: inside .domain-profile-fields (top divider above POA:)
+  assert.ok(byId.get('domainProfile').querySelector('.domain-profile-fields'), 'domain profile renders .domain-profile-fields');
+  assert.ok(prevDetails.querySelector('.domain-profile-fields'), 'archived previous profile renders .domain-profile-fields');
+  const styleCss = readFileSync('reference-web/style.css', 'utf8');
+  assert.match(styleCss, /\.domain-profile-fields,\.domain-more\{margin-top:\.65rem;padding-top:\.45rem;border-top:var\(--b2\)\}/);
+  assert.match(styleCss, /\.sub-pg\{display:flex;align-items:center;justify-content:space-between\}/);
+
+  // 4) Subdomain list pagination: <=50 renders all without pager; >50 renders 50/page with top-right ⬅️ / ➡️ arrows
   globalThis.document.createElement = origCE;
   const makeSubState = (parent, count) => {
    const pid = '7'.repeat(64);
@@ -3784,50 +3791,67 @@ test('/d/<domain> bio embeds with avatar/placeholder, 🧬 More metadata & minim
    return { time: 2000, sequence: 10 + count, offers: {}, auctions: {}, names, deeds };
   };
 
-  // Exactly 50 subdomains -> renders all 50, no More button
+  // Exactly 50 subdomains -> renders all 50, no pager bar or arrows
   ui.latestState = makeSubState('fifty', 50);
   domMod.renderDomainPage('fifty');
   const subEl = byId.get('domainSubdomains');
   assert.equal(subEl.querySelectorAll('.sub-row').length, 50);
-  assert.equal(subEl.querySelector('.sub-more-btn'), null);
+  assert.equal(subEl.querySelector('.sub-pg'), null);
+  assert.equal(subEl.querySelector('.sub-pg-prev'), null);
+  assert.equal(subEl.querySelector('.sub-pg-next'), null);
 
-  // 275 subdomains -> initial 50 + ⬇️ More · next 100 (225 left), then +100 -> 150, +100 -> 250, +25 -> 275 & removed
-  ui.latestState = makeSubState('coupon', 275);
+  // 125 subdomains -> 3 pages (50, 50, 25): Page 1 has ONLY ➡️ (never ⬅️), Page 2 has ⬅️ + ➡️, Page 3 has ONLY ⬅️ (never ➡️)
+  ui.latestState = makeSubState('coupon', 125);
   domMod.renderDomainPage('coupon');
   assert.equal(subEl.querySelectorAll('.sub-row').length, 50);
-  const moreBtn = subEl.querySelector('.sub-more-btn');
-  assert.ok(moreBtn && moreBtn.dataset.subMore === '1', 'expected ⬇️ More button when > 50 subdomains');
-  assert.equal(moreBtn.textContent, '⬇️ More · next 100 (225 left)');
-  assert.match(collectText(subEl), /Showing 50 of 275 subdomains/);
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 50 of 125 subdomains/);
+  assert.equal(subEl.querySelector('.sub-pg-prev'), null, 'left arrow must never appear on page 1');
+  const next1 = subEl.querySelector('.sub-pg-next');
+  assert.ok(next1 && next1.textContent === '➡️' && next1.getAttribute('aria-label') === 'Next 50 subdomains');
 
-  // Click 1 -> 150 rows
-  moreBtn.listeners.get('click')[0]();
-  assert.equal(subEl.querySelectorAll('.sub-row').length, 150);
-  assert.equal(moreBtn.textContent, '⬇️ More · next 100 (125 left)');
-
-  // Poll re-render on same domain preserves expanded 150 rows
-  domMod.renderDomainPage('coupon');
-  assert.equal(subEl.querySelectorAll('.sub-row').length, 150);
-  const moreBtn2 = subEl.querySelector('.sub-more-btn');
-  assert.equal(moreBtn2.textContent, '⬇️ More · next 100 (125 left)');
-
-  // Click 2 -> 250 rows (final 25 left)
-  moreBtn2.listeners.get('click')[0]();
-  assert.equal(subEl.querySelectorAll('.sub-row').length, 250);
-  assert.equal(moreBtn2.textContent, '⬇️ More · next 25');
-
-  // Click 3 -> all 275 rows shown, button removed
-  moreBtn2.listeners.get('click')[0]();
-  assert.equal(subEl.querySelectorAll('.sub-row').length, 275);
-  assert.equal(moreBtn2.hidden, true);
-  assert.equal(subEl.querySelector('.sub-more-btn'), null);
-
-  // Switching to another domain and back resets to initial 50 rows
-  ui.latestState = makeSubState('fifty', 50);
-  domMod.renderDomainPage('fifty');
-  ui.latestState = makeSubState('coupon', 275);
-  domMod.renderDomainPage('coupon');
+  // Click ➡️ -> Page 2 (items 51–100): both ⬅️ and ➡️ appear
+  next1.listeners.get('click')[0]();
   assert.equal(subEl.querySelectorAll('.sub-row').length, 50);
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 51–100 of 125 subdomains/);
+  assert.ok(subEl.querySelector('.sub-pg-prev')?.textContent === '⬅️');
+  assert.ok(subEl.querySelector('.sub-pg-next')?.textContent === '➡️');
+
+  // Poll re-render on same domain preserves Page 2
+  domMod.renderDomainPage('coupon');
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 51–100 of 125 subdomains/);
+  assert.ok(subEl.querySelector('.sub-pg-prev') && subEl.querySelector('.sub-pg-next'));
+
+  // Click ➡️ -> Page 3 (final page: 25 rows, items 101–125): ONLY ⬅️, right arrow must NOT appear
+  subEl.querySelector('.sub-pg-next').listeners.get('click')[0]();
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 25);
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 101–125 of 125 subdomains/);
+  assert.ok(subEl.querySelector('.sub-pg-prev')?.textContent === '⬅️');
+  assert.equal(subEl.querySelector('.sub-pg-next'), null, 'right arrow must never appear on the last page');
+
+  // Click ⬅️ twice -> back to Page 1: left arrow removed again
+  subEl.querySelector('.sub-pg-prev').listeners.get('click')[0]();
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 51–100 of 125 subdomains/);
+  subEl.querySelector('.sub-pg-prev').listeners.get('click')[0]();
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 50 of 125 subdomains/);
+  assert.equal(subEl.querySelector('.sub-pg-prev'), null);
+  assert.ok(subEl.querySelector('.sub-pg-next'));
+
+  // 51 subdomains -> Page 2 single-item label reads "Showing 51 of 51 subdomains" with only ⬅️
+  ui.latestState = makeSubState('fiftyone', 51);
+  domMod.renderDomainPage('fiftyone');
+  assert.equal(subEl.querySelector('.sub-pg-prev'), null);
+  subEl.querySelector('.sub-pg-next').listeners.get('click')[0]();
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 1);
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 51 of 51 subdomains/);
+  assert.ok(subEl.querySelector('.sub-pg-prev'));
+  assert.equal(subEl.querySelector('.sub-pg-next'), null);
+
+  // Switching to another domain and back resets to Page 1
+  ui.latestState = makeSubState('coupon', 125);
+  domMod.renderDomainPage('coupon');
+  assert.match(collectText(subEl.querySelector('.sub-pg')), /Showing 50 of 125 subdomains/);
+  assert.equal(subEl.querySelector('.sub-pg-prev'), null);
+  assert.ok(subEl.querySelector('.sub-pg-next'));
  } finally {
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
