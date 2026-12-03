@@ -32,6 +32,8 @@ import {
   buildCouponBatchPacket,
   COUPON_MAX_BATCH_SIZE,
   COUPON_MIN_MINED_POA,
+  COUPON_ROOT_PROFILE_REQUEST_ID,
+  ensureCouponRootProfile,
   extractCouponRedemptionTarget,
   extractSystemAddresses,
   formatPoaMicros,
@@ -84,7 +86,7 @@ export class PoaRegistry extends DurableObject<Env> {
   private engine!: CloudflareEngine;
   private escrowService?: Escrow;
   private principals!: Record<string, string>;
-  private pendingProtocolBackups: ProvisionedProtocolDomain[] = [];
+  private pendingProtocolBackups: Array<Pick<ProvisionedProtocolDomain, "packet" | "receipt">> = [];
   private cachedPublicState?: { sequence: number; prefix: string; suffix: string };
   private cachedSiteActiveCount?: { sequence: number; count: number };
   constructor(ctx: DurableObjectState, env: Env) {
@@ -353,6 +355,7 @@ export class PoaRegistry extends DurableObject<Env> {
           TREASURY_CRYPTO_AI_AUCTION_NAMES,
           "treasury-inventory-auction-v2",
           "treasury-coupon-root-v1",
+          COUPON_ROOT_PROFILE_REQUEST_ID,
         ]);
         sql.exec("CREATE TABLE IF NOT EXISTS provision_state (id INTEGER PRIMARY KEY CHECK(id=1), signature TEXT NOT NULL)");
         const cachedProvision = sql.exec<{ signature: string }>("SELECT signature FROM provision_state WHERE id=1").toArray()[0]?.signature;
@@ -370,6 +373,21 @@ export class PoaRegistry extends DurableObject<Env> {
           const couponRoot = provisionCouponRoot(this.engine, clock, treasuryKey);
           if (couponRoot) {
             console.log(JSON.stringify({ event: "treasury-coupon-root-provisioned", deedId: couponRoot.receipt.result?.deedId ?? null }));
+          }
+          const hasCouponMeta = sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='miner_coupon_meta'").toArray().length > 0;
+          const closedThroughEpoch = hasCouponMeta
+            ? Number(sql.exec<{ closed_through: number }>("SELECT closed_through FROM miner_coupon_meta WHERE id=1").toArray()[0]?.closed_through ?? -1)
+            : -1;
+          const couponProfile = ensureCouponRootProfile(this.engine, clock, treasuryKey, {
+            closedThroughEpoch: closedThroughEpoch >= 0 ? closedThroughEpoch : null,
+          });
+          if (couponProfile) {
+            this.pendingProtocolBackups.push(couponProfile);
+            console.log(JSON.stringify({
+              event: "treasury-coupon-root-profile-updated",
+              deedId: couponProfile.receipt.result?.deedId ?? null,
+              metadataVersion: couponProfile.receipt.result?.metadataVersion ?? null,
+            }));
           }
           const mintedInventory = provisionTreasuryAuctionDomains(
             this.engine,
@@ -1099,9 +1117,34 @@ export class PoaRegistry extends DurableObject<Env> {
         case "provision-root": {
           exact(value, ["action"]);
           const clock = new BootableSystemClock();
-          const res = provisionCouponRoot(this.engine, clock, this.#treasuryKey());
-          if (res) { this.cachedPublicState = undefined; this.cachedSiteActiveCount = undefined; }
-          return { status: 200, jsonText: JSON.stringify({ provisioned: Boolean(res), ...this.couponSummary() }) };
+          const treasuryKey = this.#treasuryKey();
+          const res = provisionCouponRoot(this.engine, clock, treasuryKey);
+          this.#ensureCouponTables();
+          const meta = this.ctx.storage.sql.exec<{ closed_through: number }>("SELECT closed_through FROM miner_coupon_meta WHERE id=1").toArray()[0];
+          const prof = ensureCouponRootProfile(this.engine, clock, treasuryKey, {
+            closedThroughEpoch: meta && Number(meta.closed_through) >= 0 ? Number(meta.closed_through) : null,
+          });
+          if (prof) {
+            this.ctx.waitUntil(backupCommittedProfile(this.env, prof.packet, prof.receipt).then(() => undefined, () => undefined));
+          }
+          if (res || prof) { this.cachedPublicState = undefined; this.cachedSiteActiveCount = undefined; }
+          return { status: 200, jsonText: JSON.stringify({ provisioned: Boolean(res), profileUpdated: Boolean(prof), ...this.couponSummary() }) };
+        }
+        case "refresh-root-profile": {
+          exact(value, ["action"]);
+          const clock = new BootableSystemClock();
+          this.#ensureCouponTables();
+          const meta = this.ctx.storage.sql.exec<{ closed_through: number }>("SELECT closed_through FROM miner_coupon_meta WHERE id=1").toArray()[0];
+          const prof = ensureCouponRootProfile(this.engine, clock, this.#treasuryKey(), {
+            closedThroughEpoch: meta && Number(meta.closed_through) >= 0 ? Number(meta.closed_through) : null,
+            force: true,
+          });
+          if (prof) {
+            this.cachedPublicState = undefined;
+            this.cachedSiteActiveCount = undefined;
+            this.ctx.waitUntil(backupCommittedProfile(this.env, prof.packet, prof.receipt).then(() => undefined, () => undefined));
+          }
+          return { status: 200, jsonText: JSON.stringify({ updated: Boolean(prof), ...this.couponSummary() }) };
         }
         case "seed-emissions": {
           this.#ensureCouponTables();

@@ -3759,6 +3759,75 @@ test('/d/<domain> bio embeds with avatar/placeholder, 🧬 More metadata & minim
   domMod.renderDomainPage('foundry');
   assert.equal(prevSec.classList.contains('is-long-title'), true);
   assert.equal(prevSec.classList.contains('is-tight-title'), true);
+
+  // 4) Subdomain list pagination: <=50 renders all without button; >50 renders 50 + ⬇️ More loading next 100 per click
+  globalThis.document.createElement = origCE;
+  const makeSubState = (parent, count) => {
+   const pid = '7'.repeat(64);
+   const names = { [parent]: { name: parent, activeId: pid, auctionId: null, generation: 1, version: 1 } };
+   const deeds = {
+    [pid]: {
+     id: pid, name: parent, parentId: null, generation: 1, owner, version: 1, ownerVersion: 1,
+     rights: { kind: 'permanent' }, rightsHash: 'a'.repeat(64), records: [], metadata: [],
+    },
+   };
+   for (let k = 0; k < count; k++) {
+    const lbl = `item${String(k).padStart(4, '0')}`;
+    const full = `${lbl}.${parent}`;
+    const did = k.toString(16).padStart(64, '0');
+    names[full] = { name: full, activeId: did, auctionId: null, generation: 1, version: 1 };
+    deeds[did] = {
+     id: did, name: full, parentId: pid, generation: 1, owner, version: 1, ownerVersion: 1,
+     rights: { kind: 'permanent' }, rightsHash: 'b'.repeat(64), records: [], metadata: [],
+    };
+   }
+   return { time: 2000, sequence: 10 + count, offers: {}, auctions: {}, names, deeds };
+  };
+
+  // Exactly 50 subdomains -> renders all 50, no More button
+  ui.latestState = makeSubState('fifty', 50);
+  domMod.renderDomainPage('fifty');
+  const subEl = byId.get('domainSubdomains');
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 50);
+  assert.equal(subEl.querySelector('.sub-more-btn'), null);
+
+  // 275 subdomains -> initial 50 + ⬇️ More · next 100 (225 left), then +100 -> 150, +100 -> 250, +25 -> 275 & removed
+  ui.latestState = makeSubState('coupon', 275);
+  domMod.renderDomainPage('coupon');
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 50);
+  const moreBtn = subEl.querySelector('.sub-more-btn');
+  assert.ok(moreBtn && moreBtn.dataset.subMore === '1', 'expected ⬇️ More button when > 50 subdomains');
+  assert.equal(moreBtn.textContent, '⬇️ More · next 100 (225 left)');
+  assert.match(collectText(subEl), /Showing 50 of 275 subdomains/);
+
+  // Click 1 -> 150 rows
+  moreBtn.listeners.get('click')[0]();
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 150);
+  assert.equal(moreBtn.textContent, '⬇️ More · next 100 (125 left)');
+
+  // Poll re-render on same domain preserves expanded 150 rows
+  domMod.renderDomainPage('coupon');
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 150);
+  const moreBtn2 = subEl.querySelector('.sub-more-btn');
+  assert.equal(moreBtn2.textContent, '⬇️ More · next 100 (125 left)');
+
+  // Click 2 -> 250 rows (final 25 left)
+  moreBtn2.listeners.get('click')[0]();
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 250);
+  assert.equal(moreBtn2.textContent, '⬇️ More · next 25');
+
+  // Click 3 -> all 275 rows shown, button removed
+  moreBtn2.listeners.get('click')[0]();
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 275);
+  assert.equal(moreBtn2.hidden, true);
+  assert.equal(subEl.querySelector('.sub-more-btn'), null);
+
+  // Switching to another domain and back resets to initial 50 rows
+  ui.latestState = makeSubState('fifty', 50);
+  domMod.renderDomainPage('fifty');
+  ui.latestState = makeSubState('coupon', 275);
+  domMod.renderDomainPage('coupon');
+  assert.equal(subEl.querySelectorAll('.sub-row').length, 50);
  } finally {
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);

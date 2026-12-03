@@ -5,7 +5,7 @@ import { Engine } from "./engine.js";
 import { cidFor, Metadata } from "./metadata.js";
 import { Deed, Receipt, rightsHash } from "./model.js";
 import { COUPON_ROOT_NAME } from "./new-name-prices.js";
-import { buildProfileWitness } from "./profile.js";
+import { buildProfileWitness, extractLatestProfile } from "./profile.js";
 import { BootableSystemClock } from "./seed.js";
 
 /** Strictly > 1,000,000.000000 POA mined in mainnet epochs (1 POA = 1,000,000 micros). */
@@ -14,8 +14,117 @@ export const COUPON_MIN_MINED_POA = "1000000.000000";
 export const COUPON_MAX_BATCH_SIZE = 250;
 
 export const COUPON_ROOT_REQUEST_ID = "treasury-coupon-root-v1";
-export const COUPON_ROOT_DESCRIPTION =
-  "Official PoA Domains Coupon root owned by Treasury. Each <word>.coupon subdomain is redeemable by its current holder for 1 free Standard root domain (100 POA value) or tradeable on the marketplace (minimum 50 POA).";
+export const COUPON_ROOT_PROFILE_REQUEST_ID = "treasury-coupon-root-profile-v2";
+
+export interface CouponRootProfileStats {
+  totalIssued: number;
+  activeCoupons: number;
+  redeemedCoupons: number;
+  uniqueHolders: number;
+  closedThroughEpoch?: number | null;
+}
+
+function fmtInt(n: number): string {
+  return Math.max(0, Math.floor(Number.isFinite(n) ? n : 0)).toLocaleString("en-US");
+}
+
+export function computeCouponRootStats(
+  engine: Engine,
+  closedThroughEpoch?: number | null,
+): CouponRootProfileStats {
+  const snap = engine.peekState();
+  const treasury = engine.config.treasury;
+  const rootId = snap.names[COUPON_ROOT_NAME]?.activeId ?? null;
+  const rootDeed = rootId ? snap.deeds[rootId] ?? null : null;
+  let activeCoupons = 0;
+  let redeemedCoupons = 0;
+  const holders = new Set<string>();
+  if (rootDeed && !rootDeed.retired && rootDeed.owner === treasury && rootDeed.parentId === null) {
+    for (const d of Object.values(snap.deeds)) {
+      if (d.parentId === rootDeed.id) {
+        if (d.retired) {
+          redeemedCoupons++;
+        } else {
+          activeCoupons++;
+          if (d.owner) holders.add(d.owner);
+        }
+      }
+    }
+  }
+  return {
+    totalIssued: activeCoupons + redeemedCoupons,
+    activeCoupons,
+    redeemedCoupons,
+    uniqueHolders: holders.size,
+    closedThroughEpoch: typeof closedThroughEpoch === "number" && closedThroughEpoch >= 0
+      ? Math.floor(closedThroughEpoch)
+      : null,
+  };
+}
+
+/**
+ * Builds the rich Markdown + safe MDX profile showcase for `/d/coupon`,
+ * staying strictly within profile limits (<= 2,000 chars, <= 40 lines) and MDX caps.
+ */
+export function buildCouponRootDescription(stats?: CouponRootProfileStats | null): string {
+  const hasStats = Boolean(stats && stats.totalIssued > 0);
+  const epochSuffix = hasStats && typeof stats!.closedThroughEpoch === "number" && stats!.closedThroughEpoch >= 0
+    ? ` · **Synced:** Epoch ${fmtInt(stats!.closedThroughEpoch)}`
+    : "";
+  const statsLines = hasStats
+    ? [
+        `- **Issued:** ${fmtInt(stats!.totalIssued)} (**${fmtInt(stats!.activeCoupons)}** active · **${fmtInt(stats!.redeemedCoupons)}** redeemed) · **${fmtInt(stats!.uniqueHolders)}** holders`,
+        `- **Value:** ${fmtInt(stats!.totalIssued * 100)} POA (\`100 POA\` each)${epochSuffix}`,
+        "- **Eligibility:** > 1M POA mined · **Min Sale:** 50 POA · **Expiry:** Never",
+      ]
+    : [
+        "- **Value:** 100 POA per coupon (1 free Standard root, **0 POA** redeem)",
+        "- **Eligibility:** Verified PoA miners (**> 1,000,000 POA** mined)",
+        "- **Secondary Market:** **50 POA** minimum listing · **Expiry:** Never",
+      ];
+  return [
+    "# 🎟️ PoA Domains Coupons",
+    '<Badge tone="mint">1 Free Root</Badge> <Badge tone="gold">100 POA Value</Badge> <Badge tone="mint">0 POA Redeem</Badge> <Badge tone="gold">50 POA Min Sale</Badge> <Badge tone="muted">No Expiry</Badge>',
+    "Permanent `<word>.coupon` deeds minted by /d/treasury for PoA miners (**> 1M POA** mined).",
+    '<Callout type="tip" title="📊 Live Program Stats">',
+    ...statsLines,
+    "</Callout>",
+    '<Grid cols="3">',
+    '<Card title="🎁 How It Works">',
+    "- Permanent `<word>.coupon` deed",
+    "- Transferable to any `poa1...` wallet",
+    "- Retires on redeem; never expires",
+    "</Card>",
+    '<Card title="⚡ Redeem (0 POA)">',
+    "- Any available **Standard** root",
+    "- Sign `redeemCoupon` (**0 POA**)",
+    "- Atomic swap in Manage or CLI/MCP",
+    "</Card>",
+    '<Card title="💰 Sell or Trade">',
+    "- List via /d/escrow from **50 POA**",
+    "- Run an auction or `transfer` free",
+    "- Current holder claims the domain",
+    "</Card>",
+    "</Grid>",
+    "> *Agent tip:* `GET /v1/coupons/eligibility?address=poa1...` returns eligibility and held coupons.",
+    "---",
+    "## 🤖 Quick Start",
+    "1. **Check:** Open Manage or query `/v1/coupons/eligibility`.",
+    "2. **Target:** Confirm a Standard root at `/v1/quote?name=<target>`.",
+    "3. **Act:** Sign `redeemCoupon` (**0 POA**) or list for **50+ POA**.",
+    "```bash",
+    "GET /v1/coupons/eligibility?address=poa1...",
+    "GET /v1/quote?name=<word>.coupon&action=redeemCoupon",
+    "```",
+    '<Callout type="warn" title="🛡️ Rules">',
+    "- **Standard roots only** — no Premium (`1–4` chars / 1 emoji), reserved, subnames, or auctions.",
+    "- **Cancel escrow first** before redeeming; always sign locally.",
+    "</Callout>",
+    '<Link href="https://poadomains.link/?tab=manage">Manage & Redeem</Link> <Link href="https://poadomains.link/?tab=listings">Listings</Link> <Link href="https://poadomains.link/llms.txt">Agent Docs</Link>',
+  ].join("\n");
+}
+
+export const COUPON_ROOT_DESCRIPTION = buildCouponRootDescription();
 export const COUPON_DEED_DESCRIPTION =
   "PoA Domains coupon: redeem for 1 free Standard root domain.";
 
@@ -101,6 +210,74 @@ export function provisionCouponRoot(
         name: COUPON_ROOT_NAME,
         expectedVersion: 0,
         expectedDeedId: null,
+        metadata: profileWitness,
+      },
+    };
+    const packet = signBody(body, [treasuryKey]);
+    const receipt = engine.submit(packet);
+    need(receipt.status === "succeeded", receipt.code);
+    return { packet, receipt };
+  } finally {
+    clock.overrideTime = prevOverride;
+  }
+}
+
+/**
+ * Idempotently publish or refresh the rich MDX showcase profile on the Treasury-owned
+ * `coupon` root domain with live program statistics.
+ */
+export function ensureCouponRootProfile(
+  engine: Engine,
+  clock: BootableSystemClock,
+  treasuryKey: KeyObject,
+  opts?: { closedThroughEpoch?: number | null; requestId?: string; force?: boolean },
+): ProvisionedCouponRoot | null {
+  const treasury = engine.config.treasury;
+  const snap = engine.peekState();
+  const rootId = snap.names[COUPON_ROOT_NAME]?.activeId ?? null;
+  const root = rootId ? snap.deeds[rootId] ?? null : null;
+  if (!root || root.retired || root.owner !== treasury || root.parentId !== null) return null;
+  const requestId = opts?.force
+    ? (opts.requestId ?? `${COUPON_ROOT_PROFILE_REQUEST_ID}-v${root.version + 1}`)
+    : (opts?.requestId ?? COUPON_ROOT_PROFILE_REQUEST_ID);
+  if (snap.requests[`${treasury}:${requestId}`]) return null;
+  const stats = computeCouponRootStats(engine, opts?.closedThroughEpoch);
+  const description = buildCouponRootDescription(stats);
+  const latest = extractLatestProfile(root);
+  if (latest && !latest.isDefault && latest.profile.description === description && latest.profile.poa === treasury) {
+    return null;
+  }
+  const prevOverride = clock.overrideTime;
+  try {
+    const nowSec = Math.max(Math.floor(Date.now() / 1000), snap.time);
+    clock.overrideTime = nowSec;
+    const profileWitness = buildProfileWitness({
+      name: COUPON_ROOT_NAME,
+      rightsHash: root.rightsHash,
+      poa: treasury,
+      description,
+    });
+    const body: Body = {
+      domain: DOMAIN,
+      revision: engine.config.revision,
+      chainId: engine.config.chainId,
+      genesisHash: engine.config.genesisHash,
+      registryId: engine.registryId,
+      policyHash: engine.policyHash,
+      normalizationHash: engine.config.normalizationHash,
+      signer: treasury,
+      coSigners: [],
+      requestId,
+      nonce: engine.nextNonce(treasury),
+      notBefore: 0,
+      deadline: nowSec + 600,
+      maxTotal: "0",
+      maxNetworkFee: "0",
+      action: "setMetadata",
+      params: {
+        name: COUPON_ROOT_NAME,
+        expectedDeedId: root.id,
+        expectedVersion: root.version,
         metadata: profileWitness,
       },
     };

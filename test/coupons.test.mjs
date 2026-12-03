@@ -23,8 +23,12 @@ import {
 } from "../dist/src/coupon-words.js";
 import {
   buildCouponBatchPacket,
+  buildCouponRootDescription,
+  computeCouponRootStats,
   COUPON_MIN_MINED_MICROS,
+  COUPON_ROOT_PROFILE_REQUEST_ID,
   couponDeedMetadata,
+  ensureCouponRootProfile,
   extractCouponRedemptionTarget,
   extractSystemAddresses,
   formatPoaMicros,
@@ -34,6 +38,8 @@ import {
   redeemedCouponMetadata,
   verifyAndExtractEpochRewards,
 } from "../dist/src/coupons.js";
+import { buildProfileWitness, extractLatestProfile, MAX_PROFILE_DESCRIPTION_CHARS, MAX_PROFILE_DESCRIPTION_LINES } from "../dist/src/profile.js";
+import { parseProfileMarkdown } from "../reference-web/ui-profile-md.js";
 import { escrowPacketBlocked, registryTitles } from "../dist/escrow-titles.mjs";
 
 function makeAccount() {
@@ -559,4 +565,104 @@ test("4,400 batched coupons mint in 18 commits cleanly and keep invariants + red
   const rawBytes = Buffer.byteLength(JSON.stringify({ state: snap, history: engine.history() }), "utf8");
   assert.ok(rawBytes < 5_200_000, `Expected <5.2MB for 4,400 batched coupons, got ${rawBytes}`);
   console.log(`BENCH 4,400 batched coupons: ${commits} commits in ${elapsedMs}ms, raw state+history=${(rawBytes / 1024 / 1024).toFixed(2)}MB`);
+});
+
+test("buildCouponRootDescription and ensureCouponRootProfile produce valid MDX showcase with live stats and idempotent updates", () => {
+  const { engine, clock, treasury, alice, bob } = makeEngine(true);
+
+  // Validate description across empty, realistic mainnet, and very large future stats
+  for (const stats of [
+    null,
+    { totalIssued: 4394, activeCoupons: 4394, redeemedCoupons: 0, uniqueHolders: 4394, closedThroughEpoch: 157 },
+    { totalIssued: 99999, activeCoupons: 50000, redeemedCoupons: 49999, uniqueHolders: 45123, closedThroughEpoch: 99999 },
+  ]) {
+    const desc = buildCouponRootDescription(stats);
+    assert.ok([...desc].length <= MAX_PROFILE_DESCRIPTION_CHARS, `len ${[...desc].length} <= ${MAX_PROFILE_DESCRIPTION_CHARS}`);
+    assert.ok(desc.split("\n").length <= MAX_PROFILE_DESCRIPTION_LINES, `lines ${desc.split("\n").length} <= ${MAX_PROFILE_DESCRIPTION_LINES}`);
+    const witness = buildProfileWitness({
+      name: COUPON_ROOT_NAME,
+      rightsHash: "a".repeat(64),
+      poa: treasury.id,
+      description: desc,
+    });
+    assert.ok(witness.cid.startsWith("b"));
+    const ast = parseProfileMarkdown(desc);
+    const seenTypes = new Set();
+    const leaked = [];
+    const walk = (nodes) => {
+      for (const n of nodes) {
+        seenTypes.add(n.t);
+        if (n.t === "text" && /<\/?(?:Callout|Card|Grid|Badge|Link|Divider)/i.test(n.v)) leaked.push(n.v);
+        if (n.in) walk(n.in);
+        if (n.ch) walk(n.ch);
+        if (n.items) for (const it of n.items) walk(it);
+      }
+    };
+    walk(ast);
+    assert.deepEqual(leaked, [], "no raw MDX tags leaked");
+    for (const t of ["h", "badge", "callout", "grid", "card", "dom", "quote", "hr", "ol", "pre", "a"]) {
+      assert.ok(seenTypes.has(t), `expected MDX/Markdown AST node type ${t}`);
+    }
+  }
+
+  // Missing root -> no-op
+  assert.equal(ensureCouponRootProfile(engine, clock, treasury.key), null);
+
+  // Provision coupon root, mint 2 coupons to alice & bob, then run ensureCouponRootProfile
+  provisionCouponRoot(engine, clock, treasury.key);
+  const batchPkt = buildCouponBatchPacket(engine, clock, treasury.key, "stats-batch-1", [
+    { label: "amber", recipient: alice.id },
+    { label: "cedar", recipient: bob.id },
+  ]);
+  assert.equal(engine.submit(batchPkt).status, "succeeded");
+  const stats1 = computeCouponRootStats(engine, 157);
+  assert.deepEqual(stats1, {
+    totalIssued: 2,
+    activeCoupons: 2,
+    redeemedCoupons: 0,
+    uniqueHolders: 2,
+    closedThroughEpoch: 157,
+  });
+
+  const upd1 = ensureCouponRootProfile(engine, clock, treasury.key, { closedThroughEpoch: 157 });
+  assert.ok(upd1);
+  assert.equal(upd1.receipt.status, "succeeded");
+  assert.equal(upd1.packet.body.action, "setMetadata");
+  assert.equal(upd1.packet.body.requestId, COUPON_ROOT_PROFILE_REQUEST_ID);
+  const rootAfter1 = engine.snapshot().deeds[engine.snapshot().names[COUPON_ROOT_NAME].activeId];
+  const prof1 = extractLatestProfile(rootAfter1);
+  assert.match(prof1.profile.description, /\*\*Issued:\*\* 2 \(\*\*2\*\* active · \*\*0\*\* redeemed\) · \*\*2\*\* holders/);
+  assert.match(prof1.profile.description, /Epoch 157/);
+
+  // Idempotent second call -> null (same requestId)
+  assert.equal(ensureCouponRootProfile(engine, clock, treasury.key, { closedThroughEpoch: 157 }), null);
+  // Force refresh with unchanged stats -> still null (avoids redundant metadata churn)
+  assert.equal(ensureCouponRootProfile(engine, clock, treasury.key, { closedThroughEpoch: 157, force: true }), null);
+
+  // After a coupon redemption, force refresh publishes updated live stats
+  const amberDeed = engine.snapshot().deeds[engine.snapshot().names["amber.coupon"].activeId];
+  const redeemPkt = signAction(
+    engine,
+    clock,
+    alice,
+    "redeemCoupon",
+    {
+      couponName: "amber.coupon",
+      expectedCouponDeedId: amberDeed.id,
+      expectedCouponVersion: amberDeed.version,
+      targetName: "starfield",
+      expectedTargetVersion: 0,
+      expectedTargetDeedId: null,
+      metadata: buildMetadataWitness("starfield"),
+    },
+    "redeem-for-stats-1",
+  );
+  assert.equal(engine.submit(redeemPkt).status, "succeeded");
+  const upd2 = ensureCouponRootProfile(engine, clock, treasury.key, { closedThroughEpoch: 158, force: true });
+  assert.ok(upd2);
+  assert.equal(upd2.receipt.status, "succeeded");
+  const rootAfter2 = engine.snapshot().deeds[engine.snapshot().names[COUPON_ROOT_NAME].activeId];
+  const prof2 = extractLatestProfile(rootAfter2);
+  assert.match(prof2.profile.description, /\*\*Issued:\*\* 2 \(\*\*1\*\* active · \*\*1\*\* redeemed\) · \*\*1\*\* holders/);
+  assert.match(prof2.profile.description, /Epoch 158/);
 });
