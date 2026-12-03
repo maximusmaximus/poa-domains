@@ -246,3 +246,20 @@ test("monitor: primary 503 flips to /api/status during cooldown and re-probes pr
   assert.equal((await monitor.getStatus({ bypassCache: true })).level, "online");
   assert.deepEqual(seen, ["/chain/poa-mainnet-1/api/status", "/api/status", "/api/status", "/chain/poa-mainnet-1/api/status"], "re-probes primary after cooldown");
 });
+
+test("monitor: stale degraded banner warns checkout may be held and peekStatus expires stale isolate holds", async () => {
+  assert.match(bannerCopy("degraded", true), /stale.*checkout may be held/i);
+  assert.match(bannerCopy("degraded"), /actions still work/i);
+  let clock = 2_000_000;
+  const monitor = createNetworkStatusMonitor({
+    now: () => clock,
+    requestMs: 50,
+    fetch: async () => { throw new Error("offline"); },
+  });
+  await monitor.getStatus({ bypassCache: true });
+  await monitor.getStatus({ bypassCache: true });
+  assert.equal(monitor.peekStatus().hold, true, "fresh down hold applies immediately");
+  clock += monitor.CACHE_MS * 2 + 1;
+  assert.equal(monitor.peekStatus().hold, false, "stale isolate-local hold expires instead of wedging forever");
+  assert.equal(monitor.peekStatus().level, "checking");
+});

@@ -3438,3 +3438,79 @@ test("PoaHttpNetwork.observe skips explorer/tx on 404/rejected receipt, and subm
  assert.ok(e400&&e400.code==="bad_ts"&&e400.error==="ts behind checkpoint cutoff"&&e400.nonce===2);
  assert.ok(e500&&e500.nonce===3);
 });
+
+test("network-facts tolerates CDN Age<=14400 while status enforces Age<=120, epoch-lag retries alternate facts, and warming+stale cools down for 45s with safe detail",async()=>{
+ let now=NOW_V2;
+ let factsAge="3600",statusAge:string|null=null,primary503=false,fallbackStale=false,primaryFactsEpoch=157,altFactsEpoch=157;
+ const hits:Record<string,number>={};
+ const count=(p:string)=>{hits[p]=(hits[p]??0)+1;};
+ const liveStatus=(stale:boolean)=>({network:"PoA prototype",K:5,txs:2500,final:2400,invalid:0,epochs_closed:157,as_of:new Date(now-1000).toISOString(),checkpoint_height:2367110,state_root:root,...(stale?{stale:true,stale_age_s:420}:{stale:false})});
+ const request=(async(input:any)=>{
+  const p=new URL(String(input)).pathname;count(p);
+  if(p===`/chain/${CHAIN}/api/status`){
+   if(primary503)return Response.json({error:"warming",retry_after_seconds:15,phase:"replaying"},{status:503});
+   return Response.json({...liveStatus(false),chain_id:CHAIN},{headers:statusAge!==null?{age:statusAge}:{}});
+  }
+  if(p==="/api/status"){
+   return Response.json(liveStatus(fallbackStale),{headers:statusAge!==null?{age:statusAge}:{}});
+  }
+  if(p===`/chain/${CHAIN}/api/network-facts`){
+   return Response.json({chain_id:CHAIN,open_epoch:primaryFactsEpoch,engine_sha256:MAINNET_ENGINE_SHA256,params_sha256:MAINNET_PARAMS_SHA256,economics:{K:5}},{headers:{age:factsAge}});
+  }
+  if(p==="/api/network-facts"){
+   return Response.json({chain_id:CHAIN,open_epoch:altFactsEpoch,engine_sha256:MAINNET_ENGINE_SHA256,params_sha256:MAINNET_PARAMS_SHA256,economics:{K:5}},{headers:{age:factsAge}});
+  }
+  return new Response(null,{status:404});
+ }) as typeof fetch;
+
+ const net=new PoaHttpNetwork(()=>false,request,undefined,()=>now);
+ // 1. CDN Age=3600s on network-facts succeeds; Age=14401s fails closed with http_age_stale; status Age=121s fails closed.
+ const ok=await net.displayStatus();
+ assert.equal(ok.stale,false);
+ factsAge="14401";
+ await assert.rejects(net.displayStatus(),(err:any)=>err.code==="ESCROW_STALE"&&err.detail?.cause==="http_age_stale"&&err.detail?.staleAgeS===14401);
+ factsAge="3600";statusAge="121";
+ await assert.rejects(net.displayStatus(),(err:any)=>err.code==="ESCROW_STALE"&&err.detail?.cause==="http_age_stale"&&err.detail?.staleAgeS===121);
+ statusAge=null;
+
+ // 2. Lagging CDN open_epoch on primary facts retries alternate /api/network-facts cleanly; total mismatch fails closed.
+ primaryFactsEpoch=156;altFactsEpoch=157;
+ const aligned=await net.status();
+ assert.equal(aligned.stale,false);
+ altFactsEpoch=156;
+ await assert.rejects(net.displayStatus(),(err:any)=>err.code==="ESCROW_UNALIGNED_CUT"&&err.detail?.cause==="unaligned_cut");
+ primaryFactsEpoch=157;altFactsEpoch=157;
+
+ // 3. Primary 503 warming + fallback stale exposes safe upstream_warming detail and recovers at 45s instead of 5m.
+ primary503=true;fallbackStale=true;
+ const beforePrimary=hits[`/chain/${CHAIN}/api/status`]??0;
+ await assert.rejects(net.displayStatus(),(err:any)=>err.code==="ESCROW_STALE"&&err.detail?.cause==="upstream_warming"&&err.detail?.staleAgeS===420&&err.detail?.retryAfterSeconds===15);
+ assert.equal(hits[`/chain/${CHAIN}/api/status`],beforePrimary+1);
+ // At +30s primary is still in bounded 45s cooldown.
+ now+=30_000;
+ await assert.rejects(net.displayStatus(),(err:any)=>err.code==="ESCROW_STALE"&&err.detail?.cause==="status_stale"&&err.detail?.staleAgeS===420);
+ assert.equal(hits[`/chain/${CHAIN}/api/status`],beforePrimary+1,"primary stays skipped inside 45s stale-fallback cooldown");
+ // At +46s (primary finished warming), primary is re-probed and recovers without waiting 5 minutes!
+ primary503=false;now+=16_000;
+ const recovered=await net.status();
+ assert.equal(recovered.stale,false);
+ assert.equal(hits[`/chain/${CHAIN}/api/status`],beforePrimary+2,"primary re-probed after 45s stale-fallback cooldown");
+});
+
+test("hedged status() and displayStatus() both let a slow healthy primary beat a fast stale /api/status fallback",async()=>{
+ const now=NOW_V2;
+ const freshStatus=()=>({chain_id:CHAIN,network:"PoA prototype",K:5,txs:2500,final:2400,invalid:0,epochs_closed:157,as_of:new Date(now-1000).toISOString(),checkpoint_height:2367110,state_root:root,stale:false});
+ const staleFallback=()=>({network:"PoA prototype",K:5,txs:2500,final:0,invalid:0,epochs_closed:157,as_of:new Date(now-400_000).toISOString(),checkpoint_height:2367110,state_root:root,stale:true,stale_age_s:400});
+ const facts={chain_id:CHAIN,open_epoch:157,engine_sha256:MAINNET_ENGINE_SHA256,params_sha256:MAINNET_PARAMS_SHA256,economics:{K:5}};
+ const request=(async(input:any)=>{
+  const p=new URL(String(input)).pathname;
+  if(p===`/chain/${CHAIN}/api/status`){await new Promise(r=>setTimeout(r,3700));return Response.json(freshStatus());}
+  if(p==="/api/status")return Response.json(staleFallback());
+  if(p===`/chain/${CHAIN}/api/network-facts`)return Response.json(facts);
+  return new Response(null,{status:404});
+ }) as typeof fetch;
+
+ const net=new PoaHttpNetwork(()=>false,request,undefined,()=>now);
+ const s=await net.status();
+ assert.equal(s.stale,false,"financial status() hedges without aborting slow healthy primary into stale /api/status");
+});

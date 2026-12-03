@@ -82,12 +82,14 @@ export function shouldHoldTransactions(level: NetworkLevel): boolean {
   return level === "down";
 }
 
-export function bannerCopy(level: NetworkLevel): string {
+export function bannerCopy(level: NetworkLevel, stale = false): string {
   switch (level) {
     case "online":
       return `${LEVEL_META.online.emoji} PoA network Online`;
     case "degraded":
-      return `${LEVEL_META.degraded.emoji} PoA network Slow — actions still work, expect delays`;
+      return stale
+        ? `${LEVEL_META.degraded.emoji} PoA network Slow — stale upstream reading; POA checkout may be held`
+        : `${LEVEL_META.degraded.emoji} PoA network Slow — actions still work, expect delays`;
     case "down":
       return `${LEVEL_META.down.emoji} PoA network Down — actions held ⏸️ until the network is back`;
     default:
@@ -109,7 +111,7 @@ function snapshot(
     label: meta.label,
     color: meta.color,
     hold: shouldHoldTransactions(level),
-    message: bannerCopy(level),
+    message: bannerCopy(level, Boolean(extras.detail?.stale)),
     chainId: CHAIN,
     livePoA: false,
     latencyMs: extras.latencyMs ?? null,
@@ -335,9 +337,12 @@ export function createNetworkStatusMonitor(deps: NetworkStatusDeps = {}) {
     return run;
   }
 
-  /** Non-probing read for write-hold: never increments failures on a POST path. */
+  /** Non-probing read for write-hold: never increments failures on a POST path, and expires stale isolate holds. */
   function peekStatus(): NetworkStatusSnapshot {
-    if (cache) return cache.snap;
+    if (cache) {
+      const ttl = cache.snap.hold ? CACHE_MS * 2 : STALE_MS;
+      if (now() - cache.at <= ttl) return cache.snap;
+    }
     return snapshot("checking", {
       checkedAt: now(),
       failures: consecutiveFailures,

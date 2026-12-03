@@ -328,3 +328,35 @@ test('subnameView retains all active OPEN offers and historical sold CANCELLED p
  assert.equal(view.filter(x=>x.status==='CANCELLED'&&x.sold.length>0).length,10,'all historical sold price tiers are preserved');
  assert.equal(view.filter(x=>x.status==='CANCELLED'&&x.sold.length===0).length,100,'empty cancelled price tiers are bounded to 100');
 });
+
+test('financial fresh() failure immediately invalidates optimistic readiness cache and blocks late inflight overwrite',async()=>{
+ const e=fixture();await e.escrow.pause(false);
+ let probes=0;
+ Object.assign(e.net,{displayStatus:async()=>{probes++;return await e.net.status();}});
+ // Warm optimistic readiness cache (10s TTL).
+ const first=await e.escrow.readiness();
+ assert.equal(first.held,false);assert.equal(probes,1);
+ // Upstream turns stale; uncached financial command fails AND invalidates publicFresh immediately.
+ e.net.stale=true;
+ await assert.rejects(()=>call(e,3,'intent',{amount:'1.000000'},'stale-invalidate','intent'),/ESCROW_STALE/);
+ // Without advancing clock 10s, next readiness() immediately re-probes and reports held:true + safe detail.
+ e.net.now+=1;
+ const afterFail=await e.escrow.readiness();
+ assert.equal(afterFail.held,true);
+ assert.equal(afterFail.code,'ESCROW_STALE');
+ assert.equal(afterFail.detail?.cause,'status_stale');
+ assert.equal(probes,2,'readiness immediately re-probed after fresh() failure');
+
+ // Late inflight optimistic display probe that started before fresh() failed cannot poison cache for subsequent callers.
+ e.net.stale=false;e.net.now+=20000;
+ let release!:(v:any)=>void;
+ Object.assign(e.net,{displayStatus:()=>{probes++;return new Promise(r=>{release=r;});}});
+ const inflight=e.escrow.readiness();
+ e.net.stale=true;
+ await assert.rejects(()=>call(e,3,'intent',{amount:'1.000000'},'race-invalidate','intent'),/ESCROW_STALE/);
+ release({chain:e.net.chain,asOf:e.net.now,stale:false,height:10,root:'a'.repeat(64),fee:'0.000000'});
+ assert.equal((await inflight).held,false);
+ Object.assign(e.net,{displayStatus:async()=>{probes++;return await e.net.status();}});
+ const next=await e.escrow.readiness();
+ assert.equal(next.held,true,'late optimistic probe did not poison publicFresh after fresh() failed');
+});
