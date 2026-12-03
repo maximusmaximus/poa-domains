@@ -6,11 +6,14 @@ import {
   canonicalProfileJson,
   cidForBytes,
   extractLatestProfile,
+  lintProfileDescription,
   MAX_PROFILE_DESCRIPTION_CHARS,
   MAX_PROFILE_DESCRIPTION_LINES,
   MAX_PROFILE_IMAGE_BYTES,
+  normalizeFlattenedBlockMdx,
   PROFILE_SCHEMA_V1,
   sniffImageFormat,
+  stripLeadingFrontmatter,
   stripProfileMarkdown,
   toEip55Address,
   validBtcAddress,
@@ -706,4 +709,113 @@ test("Profile description supports multi-line Markdown + safe MDX up to 2,000 ch
   assert.ok(!stripped.includes("```"));
   assert.equal(stripProfileMarkdown(""), "");
   assert.equal(stripProfileMarkdown("![tracker](https://evil.invalid/px.gif) hello"), "tracker hello");
+});
+
+test("Profile MDX helpers: conservative block-pipe normalization, YAML frontmatter stripping, OG parity, and MCP build_profile_witness warnings", async () => {
+  const fuckAiFlattened =
+    '--- title: "fuck.ai" --- | <Callout>Two sides, one answer. You decide.</Callout> | ## Why you should | > "Man is a machine." - Julien Offray de La Mettrie, 1748 | > "We are all cyborgs now." - Donna Haraway | ## Why you shouldn\'t | > "We shape our tools." - Marshall McLuhan | <Divider /> | *Say it out loud: fuck dot a i.*';
+
+  // 1) Conservative block-pipe normalization triggers only on 0-newline bios with >=2 block markers
+  const normalized = normalizeFlattenedBlockMdx(fuckAiFlattened);
+  assert.ok(normalized.includes('\n<Callout>Two sides'));
+  assert.ok(normalized.includes('\n## Why you should\n> "Man is a machine."'));
+  assert.ok(normalized.includes('\n<Divider />\n*Say it out loud: fuck dot a i.*'));
+  assert.equal(normalizeFlattenedBlockMdx("Artist | Builder | Designer"), "Artist | Builder | Designer");
+  assert.equal(
+    normalizeFlattenedBlockMdx('<Badge tone="mint">Pro</Badge> | <Link href="https://minepoa.com">MinePoA</Link>'),
+    '<Badge tone="mint">Pro</Badge> | <Link href="https://minepoa.com">MinePoA</Link>',
+  );
+  assert.equal(normalizeFlattenedBlockMdx("Intro | <Callout>Single</Callout>"), "Intro | <Callout>Single</Callout>");
+  assert.equal(normalizeFlattenedBlockMdx("Line 1\nLine 2 | ## Not flattened"), "Line 1\nLine 2 | ## Not flattened");
+
+  // 2) Safe leading YAML frontmatter stripping (zero YAML eval; preserves real horizontal rules)
+  assert.equal(stripLeadingFrontmatter('--- title: "fuck.ai" ---\n<Callout>Hi</Callout>'), "<Callout>Hi</Callout>");
+  assert.equal(stripLeadingFrontmatter('---\ntitle: "demo"\nauthor: max\n---\n# Hi'), "# Hi");
+  assert.equal(stripLeadingFrontmatter("---\n---"), "---\n---");
+  assert.equal(stripLeadingFrontmatter("---\nPlain horizontal rule"), "---\nPlain horizontal rule");
+  assert.equal(stripLeadingFrontmatter("---\ntitle: unclosed"), "---\ntitle: unclosed");
+  assert.equal(stripLeadingFrontmatter('--- title: "only" ---'), "");
+
+  // 3) OG stripping handles flattened MDX + frontmatter cleanly
+  const ogFuckAi = stripProfileMarkdown(fuckAiFlattened);
+  assert.ok(ogFuckAi.startsWith("Two sides, one answer. You decide."));
+  assert.ok(!ogFuckAi.includes("title:"));
+  assert.ok(!ogFuckAi.includes(" | "));
+  assert.ok(!ogFuckAi.includes("## "));
+  assert.ok(!ogFuckAi.includes("<Callout"));
+  assert.ok(!ogFuckAi.includes("<Divider"));
+  assert.ok(ogFuckAi.includes("· Say it out loud: fuck dot a i."));
+  assert.equal(stripProfileMarkdown('---\ntitle: "hidden"\n---\n# Clean\nBody'), "Clean Body");
+  assert.equal(stripProfileMarkdown('--- title: "only" ---'), "");
+
+  // 4) lintProfileDescription covers clean bios, flattened pipes, literal \\n, frontmatter, unknown tags, and caps
+  assert.deepEqual(lintProfileDescription(""), []);
+  assert.deepEqual(lintProfileDescription("   "), []);
+  assert.deepEqual(
+    lintProfileDescription('# Army\n<Callout type="tip">Ready</Callout>\n`<NotATag>`\n```html\n<div>ok</div>\n```'),
+    [],
+  );
+  const fuckAiWarnings = lintProfileDescription(fuckAiFlattened);
+  assert.ok(fuckAiWarnings.some((w) => w.includes('" | "')));
+  assert.ok(fuckAiWarnings.some((w) => w.includes("YAML frontmatter")));
+
+  const escapedNlWarnings = lintProfileDescription("# Heading\\n<Callout>Hi</Callout>\\n<Divider />");
+  assert.ok(escapedNlWarnings.some((w) => w.includes('literal "\\\\n"')));
+
+  const unknownTagWarnings = lintProfileDescription("<Button>A</Button> <div>B</div> <span>C</span> <Alert>D</Alert> <Extra>E</Extra>");
+  assert.ok(unknownTagWarnings.some((w) => w.includes("<Button>") && w.includes("<Alert>") && !w.includes("<Extra>")));
+
+  const capBio = [
+    ...Array.from({ length: 7 }, (_, i) => `# H${i + 1}`),
+    ...Array.from({ length: 5 }, (_, i) => `<Card title="C${i}">x</Card>`),
+    ...Array.from({ length: 4 }, () => `<Divider />`),
+    Array.from({ length: 11 }, (_, i) => `<Badge>B${i}</Badge>`).join(" "),
+    Array.from({ length: 13 }, (_, i) => `[L${i}](https://minepoa.com/${i})`).join(" "),
+  ].join("\n");
+  const capWarnings = lintProfileDescription(capBio);
+  assert.ok(
+    capWarnings.some((w) =>
+      ["headings>6", "mdxBlocks>8", "cards>4", "badges>10", "links>12"].every((k) => w.includes(k)),
+    ),
+  );
+
+  // 5) MCP build_profile_witness returns warnings: [] on clean MDX and actionable warnings on flattened MDX
+  const t = setup();
+  t.win("lintdemo", t.alice);
+  const mcp = new McpCore(
+    registryMcpProfile(async (method, path, query, body) => {
+      const r = registryRoute(t.e, { method, path, query: query ?? {}, packet: body ? JSON.stringify(body) : undefined, requestId: "mcp-lint" });
+      if (r.status >= 400) throw new Error(JSON.parse(r.jsonText).code);
+      return JSON.parse(r.jsonText);
+    }),
+  );
+  await mcp.handle(
+    JSON.stringify({
+      jsonrpc: "2.0",
+      id: 0,
+      method: "initialize",
+      params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "profile-lint-test", version: "1" } },
+    }),
+  );
+  await mcp.handle(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }));
+  const cleanRes = await mcp.handle(
+    JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "build_profile_witness", arguments: { name: "lintdemo", poa: SAMPLE_POA, description: "# Clean\n<Callout type=\"tip\">Ok</Callout>" } },
+    }),
+  );
+  assert.equal(cleanRes.result.isError, false);
+  assert.deepEqual(cleanRes.result.structuredContent.warnings, []);
+  const warnRes = await mcp.handle(
+    JSON.stringify({
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: { name: "build_profile_witness", arguments: { name: "lintdemo", poa: SAMPLE_POA, description: fuckAiFlattened } },
+    }),
+  );
+  assert.equal(warnRes.result.isError, false);
+  assert.ok(warnRes.result.structuredContent.warnings.length >= 2);
 });

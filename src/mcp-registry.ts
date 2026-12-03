@@ -1,7 +1,7 @@
 import { authenticate } from "./auth.js";
 import { Fault, need } from "./core.js";
 import { buildMetadataWitness } from "./interface.js";
-import { buildProfileWitness, extractLatestProfile } from "./profile.js";
+import { buildProfileWitness, extractLatestProfile, lintProfileDescription } from "./profile.js";
 import { McpProfile, McpProtocolError, MCP_INSTRUCTIONS } from "./mcp-core.js";
 import {
   ACTION_SCHEMAS,
@@ -269,24 +269,33 @@ export function registryMcpProfile(
     {
       name: "build_profile_witness",
       description:
-        "Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. Supports Markdown + safe declarative MDX (<Callout>, <Badge>, <Card>, <Link>, <Grid>, <Divider />) up to 2,000 chars / 40 lines with zero executable HTML/JS. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys.",
+        'Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. Supports multi-line Markdown + safe declarative MDX up to 2,000 chars / 40 lines with zero executable HTML/JS: use real \\n newlines (do not flatten lines with " | " or double-escaped "\\\\n") for headings (#..###), quotes (>), lists, <Callout type="info|tip|warn" title="...">, <Card title="...">, <Grid cols="2|3">, and <Divider />; inline <Badge tone="mint|gold|muted">, <Link href="https://...">, and /d/name embeds. Omit YAML frontmatter. Returns authoring warnings when syntax issues are detected. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys.',
       inputSchema: objectSchema(
         {
           name: NAME,
           poa: { type: "string", maxLength: 80 },
           btc: { anyOf: [{ type: "null" }, { type: "string", maxLength: 90 }] },
           eth: { anyOf: [{ type: "null" }, { type: "string", maxLength: 64 }] },
-          description: { type: "string", maxLength: 8000 },
+          description: {
+            type: "string",
+            maxLength: 8000,
+            description:
+              'Optional multi-line Markdown or safe MDX bio (<=2,000 chars, <=40 lines). Use real \\n newlines for block headings, quotes, lists, <Callout>, <Card>, <Grid>, and <Divider />; omit YAML frontmatter.',
+          },
           image: { anyOf: [{ type: "null" }, { type: "string", maxLength: 2048 }] },
         },
         ["name"],
       ),
-      outputSchema: output({
-        cid: S,
-        document: PROFILE_DOC,
-        setMetadataParams: O,
-        publicNotice: S,
-      }),
+      outputSchema: output(
+        {
+          cid: S,
+          document: PROFILE_DOC,
+          setMetadataParams: O,
+          publicNotice: S,
+          warnings: { type: "array", items: S },
+        },
+        ["cid", "document", "setMetadataParams", "publicNotice"],
+      ),
       call: async (args: any) => {
         await beforeWitness?.(args);
         const res = await read("/v1/resolve", { name: args.name });
@@ -318,6 +327,7 @@ export function registryMcpProfile(
           },
           publicNotice:
             "All domain profile fields are PUBLIC and will be published publicly in the registry, backed up to R2, and pinned to IPFS.",
+          warnings: lintProfileDescription(meta.document.description),
         };
       },
     },
@@ -706,7 +716,7 @@ export function registryMcpProfile(
       if (name === "buy_a_domain" || name === "update_domain_profile" || name === "set_primary_name" || name === "bid_on_poa_auction") await beforeWitness?.({ name: args.name });
       const guidance =
         name === "update_domain_profile"
-          ? "\nNotify the user that all domain profile fields (POA address, BTC address, ETH address, description, image) are PUBLIC and will be published publicly, backed up to R2, and pinned to IPFS. If uploading an avatar file (PNG/JPG/WebP/GIF <= 5 MB), POST it to /v1/media/upload to obtain ipfs://<cid>. Call get_domain_profile, then build_profile_witness to validate and build setMetadata params, confirm with the user, sign locally with the domain owner's key (maxTotal \"0\", maxNetworkFee \"0\"), run simulate_intent, submit_intent, and verify via get_receipt."
+          ? "\nNotify the user that all domain profile fields (POA address, BTC address, ETH address, description, image) are PUBLIC and will be published publicly, backed up to R2, and pinned to IPFS. If uploading an avatar file (PNG/JPG/WebP/GIF <= 5 MB), POST it to /v1/media/upload to obtain ipfs://<cid>. Use real \\n newlines in description for Markdown/MDX blocks (never flatten lines with \" | \") and omit YAML frontmatter. Call get_domain_profile, then build_profile_witness to validate and build setMetadata params (review any returned warnings), confirm with the user, sign locally with the domain owner's key (maxTotal \"0\", maxNetworkFee \"0\"), run simulate_intent, submit_intent, and verify via get_receipt."
           : name === "set_primary_name"
             ? "\nCall resolve_domain and quote_domain with action:\"setPrimaryName\" to verify the user's key owns this active domain and get exact expectedDeedId and expectedVersion. Confirm with the user, sign locally with action:\"setPrimaryName\" (maxTotal \"0\", maxNetworkFee \"0\", coSigners []), run simulate_intent, submit_intent, and verify via get_receipt and get_owner_profile. Setting a main domain binds it to the owner's public key across Owner Profiles; transferring or retiring the domain automatically clears it."
             : name === "bid_on_poa_auction"

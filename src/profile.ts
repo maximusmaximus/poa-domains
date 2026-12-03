@@ -239,13 +239,105 @@ export function validProfileDescription(value: unknown): string {
   return value;
 }
 
+const BLOCK_PIPE_BEFORE_RE = / +\| +(?=<(?:Callout|Card|Grid|Divider)\b|#{1,3} +|> ?)/g;
+const BLOCK_PIPE_AFTER_RE = /(<\/(?:Callout|Card|Grid)>|<Divider *\/?>) +\| +/g;
+const SINGLE_LINE_FM_RE = /^---[ \t]+[a-zA-Z0-9_-]{1,32}[ \t]*:[ \t]*[^\n]{1,160}[ \t]+---$/;
+const YAML_KV_LINE_RE = /^[ \t]*[a-zA-Z0-9_-]{1,32}[ \t]*:[ \t]*[^\n]{0,200}$/;
+const ALLOWED_MDX_TAGS = new Set(["Callout", "Badge", "Card", "Link", "Grid", "Divider"]);
+
+/** Conservative fallback: only splits " | " into "\n" when a 0-newline bio has >=2 explicit block-MDX/Markdown boundaries. */
+export function normalizeFlattenedBlockMdx(value: string): string {
+  if (value.includes("\n") || !value.includes(" | ")) return value;
+  const hits = value.match(BLOCK_PIPE_BEFORE_RE);
+  if (!hits || hits.length < 2) return value;
+  return value.replace(BLOCK_PIPE_BEFORE_RE, "\n").replace(BLOCK_PIPE_AFTER_RE, "$1\n");
+}
+
+/** Safely strips an optional leading YAML frontmatter block (multi-line or single-line) without evaluating YAML. */
+export function stripLeadingFrontmatter(value: string): string {
+  const lines = value.split("\n");
+  const first = lines[0]?.trim() ?? "";
+  if (SINGLE_LINE_FM_RE.test(first)) return lines.slice(1).join("\n");
+  if (first === "---") {
+    const limit = Math.min(lines.length, 12);
+    for (let i = 1; i < limit; i++) {
+      const line = lines[i]!;
+      if (line.trim() === "---") return i >= 2 ? lines.slice(i + 1).join("\n") : value;
+      if (!YAML_KV_LINE_RE.test(line)) return value;
+    }
+  }
+  return value;
+}
+
+/** Non-breaking authoring lint warnings for Markdown / safe MDX profile bios (used by MCP build_profile_witness). */
+export function lintProfileDescription(value: unknown): string[] {
+  const raw = String(value ?? "").replace(/\r\n?/g, "\n");
+  if (!raw.trim()) return [];
+  const warnings: string[] = [];
+  const pipeFlattened =
+    !raw.includes("\n") &&
+    raw.includes(" | ") &&
+    (raw.match(BLOCK_PIPE_BEFORE_RE)?.length ?? 0) >= 2;
+  if (pipeFlattened) {
+    warnings.push(
+      'Detected single-line block Markdown/MDX separated by " | " with no newlines. Use real \\n line breaks (up to 40 lines) so headings, quotes, <Callout>, <Card>, <Grid>, and <Divider /> render cleanly.',
+    );
+  }
+  if (
+    !raw.includes("\n") &&
+    raw.includes("\\n") &&
+    /(?:^|\\n)[ \t]*(?:<(?:Callout|Card|Grid|Divider)\b|#{1,3}[ \t]+|>[ \t]?|[-*][ \t]+)/.test(raw)
+  ) {
+    warnings.push(
+      'Detected literal "\\\\n" sequences with no real line breaks. Pass actual \\n newlines in JSON strings instead of double-escaped "\\\\n".',
+    );
+  }
+  const normalized = normalizeFlattenedBlockMdx(raw);
+  const strippedFm = stripLeadingFrontmatter(normalized);
+  if (strippedFm !== normalized) {
+    warnings.push(
+      "Leading YAML frontmatter (--- ... ---) is stripped during rendering and not used for page titles; omit it or use a # Heading instead.",
+    );
+  }
+  const noCode = strippedFm.replace(/```[^\n]*\n?[\s\S]*?```/g, " ").replace(/`[^`\n]*`/g, " ");
+  const unknownTags: string[] = [];
+  for (const m of noCode.matchAll(/<([A-Za-z][A-Za-z0-9-]*)(?=[\s/>])/g)) {
+    const tag = m[1]!;
+    if (!ALLOWED_MDX_TAGS.has(tag) && !unknownTags.includes(tag)) {
+      unknownTags.push(tag);
+      if (unknownTags.length >= 4) break;
+    }
+  }
+  if (unknownTags.length) {
+    warnings.push(
+      `Unsupported tag(s) (${unknownTags.map((t) => `<${t}>`).join(", ")}) render as plain text. Supported declarative MDX tags: <Callout>, <Badge>, <Card>, <Link>, <Grid>, <Divider />.`,
+    );
+  }
+  const noImg = noCode.replace(/!\[[^\]\n]*\]\([^)\n]*\)/g, " ");
+  const exceeded: string[] = [];
+  if ((noCode.match(/^[ \t]*#{1,3}[ \t]+\S/gm)?.length ?? 0) > 6) exceeded.push("headings>6");
+  if ((noCode.match(/^[ \t]*<(?:Callout|Card|Grid|Divider)\b/gm)?.length ?? 0) > 8) exceeded.push("mdxBlocks>8");
+  if ((noCode.match(/<Card(?:\s[^<>]*)?>/g)?.length ?? 0) > 4) exceeded.push("cards>4");
+  if ((noCode.match(/<Badge(?:\s[^<>]*)?>/g)?.length ?? 0) > 10) exceeded.push("badges>10");
+  const linkMatches = noImg.match(
+    /\[[^\]\n]+\]\([^)\n]+\)|<Link(?:\s[^<>]*)?>|(?:^|[\s(\[{,:;·—–\-"'<>])\/d\/[^\s<>()[\]{}"'`\\?#]+/g,
+  );
+  if ((linkMatches?.length ?? 0) > 12) exceeded.push("links>12");
+  if (exceeded.length) {
+    warnings.push(`Exceeded safe rendering cap (${exceeded.join(", ")}); extra items degrade to plain text.`);
+  }
+  return warnings;
+}
+
 /** Strips Markdown & safe MDX markup into clean single-line plain text (for OG/X cards & summaries). */
 export function stripProfileMarkdown(value: unknown): string {
-  const s = String(value ?? "");
+  const s = stripLeadingFrontmatter(
+    normalizeFlattenedBlockMdx(String(value ?? "").replace(/\r\n?/g, "\n")),
+  );
   if (!s) return "";
   return s
     .replace(/```[^\n]*\n?([\s\S]*?)```/g, " $1 ")
-    .replace(/<Divider\s*\/>/g, " · ")
+    .replace(/<Divider\s*\/?>/g, " · ")
     .replace(/<\/?(?:Callout|Badge|Card|Grid|Link)(?:\s+[^>]*)?>/g, " ")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
