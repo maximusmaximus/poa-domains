@@ -3649,6 +3649,8 @@ try {
     await pageNew.locator("#searchInput").fill("voyager");
     await expect(pageNew.locator('#searchSuggestions [role="option"]').first()).toContainText("Subdomains 25 POA");
     await expect(pageNew.locator('#searchSuggestions [data-indented="true"]', { hasText: "app.voyager" })).toBeVisible();
+    await expect(pageNew.locator('#searchSuggestions [data-indented="true"]', { hasText: "app.voyager" })).toContainText("Unavailable");
+    await expect(pageNew.locator('#searchSuggestions [data-indented="true"]', { hasText: "app.voyager" })).toHaveClass(/is-unavailable/);
     await expect(pageNew.locator('#searchSuggestions [data-indented="true"]', { hasText: "*.voyager" })).toContainText("Subdomains available · 25 POA");
     await pageNew.locator("#searchBtn").click();
     await expect(pageNew.locator("#searchResult")).toContainText("Unavailable");
@@ -3656,6 +3658,8 @@ try {
     await expect(pageNew.locator('#searchResult .sub-box a[href="/d/app.voyager"]')).toBeVisible();
     await pageNew.locator("#searchInput").fill("ap");
     await expect(pageNew.locator('#searchSuggestions [role="option"]', { hasText: "app.voyager" })).toBeVisible();
+    await expect(pageNew.locator('#searchSuggestions [role="option"]', { hasText: "app.voyager" })).toContainText("Unavailable");
+    await expect(pageNew.locator('#searchSuggestions [role="option"]', { hasText: "app.voyager" })).toHaveClass(/is-unavailable/);
     await pageNew.locator("#searchInput").fill("");
     await pageNew.keyboard.press("Escape");
     await pageNew.goto(`${h.url}/d/voyager`);
@@ -4782,6 +4786,86 @@ try {
       h.payload.state.deeds = prevDeeds;
       h.payload.state.names = prevNames;
       h.payload.state.primaryNames = prevPrimary;
+    }
+  }
+
+  // 16) Large-scale (1,000+) COUPON subdomain autocomplete: cached O(1) index responsiveness, red Unavailable on owned subdomains,
+  // gold For sale on listed subdomains, zero "🌿 Subdomain" rows, zero duplicate non-indented *.coupon flood
+  {
+    const prevDeeds = { ...h.payload.state.deeds };
+    const prevNames = { ...h.payload.state.names };
+    const prevSeq = h.payload.state.sequence;
+    try {
+      const couponOwner = "poa19CouponTreasury1111111111111111111111111111";
+      const holderOwner = "poa18CouponHolder111111111111111111111111111111";
+      const couponId = "c".repeat(64);
+      h.payload.state.deeds[couponId] = {
+        id: couponId, name: "coupon", parentId: null, generation: 1, owner: couponOwner, version: 1, ownerVersion: 1,
+        rights: { kind: "permanent" }, rightsHash: "a".repeat(64), records: [], metadata: [],
+      };
+      h.payload.state.names.coupon = { name: "coupon", activeId: couponId, auctionId: null, generation: 1, version: 1 };
+      const addCouponSub = (label, idx) => {
+        const subName = `${label}.coupon`;
+        const id = `cc${idx.toString(16).padStart(62, "0")}`;
+        h.payload.state.deeds[id] = {
+          id, name: subName, parentId: couponId, generation: 1, owner: holderOwner, version: 1, ownerVersion: 1,
+          rights: { kind: "permanent" }, rightsHash: "b".repeat(64), records: [], metadata: [],
+        };
+        h.payload.state.names[subName] = { name: subName, activeId: id, auctionId: null, generation: 1, version: 1 };
+      };
+      addCouponSub("abacus", 1);
+      addCouponSub("abiding", 2);
+      addCouponSub("beacon", 3);
+      for (let i = 4; i <= 1000; i++) addCouponSub(`sub${String(i).padStart(4, "0")}`, i);
+      h.payload.state.sequence = (prevSeq || 1) + 1;
+
+      const ctxAc = await browser.newContext({ viewport: { width: 360, height: 800 } });
+      const pageAc = await ctxAc.newPage();
+      const acErrs = [];
+      pageAc.on("pageerror", (e) => acErrs.push(e.message));
+      await pageAc.route("**/v1/escrow/market", (r) => r.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            { id: "9".repeat(64), kind: "fixed", status: "OPEN", name: "beacon.coupon", price: "50.000000", seller: holderOwner, high: null, closes: 0 },
+          ],
+          serverTime: Date.now(),
+        }),
+      }));
+      await pageAc.goto(h.url);
+      await pageAc.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await pageAc.locator("#termsAgreeBtn").click();
+      await pageAc.locator("#searchInput").fill("COUPON");
+      await expect(pageAc.locator('#searchSuggestions [role="option"]').first()).toBeVisible();
+      const opts = await pageAc.locator('#searchSuggestions [role="option"]').evaluateAll((els) => els.map((el) => ({
+        text: el.innerText.trim(),
+        cls: el.className,
+        indented: el.dataset.indented === "true",
+        status: el.dataset.status,
+      })));
+      assert.equal(opts[0].status, "taken");
+      assert.match(opts[0].cls, /\bis-unavailable\b/);
+      assert.match(opts[0].text, /Unavailable/);
+      const beaconOpt = opts.find((o) => /beacon\.coupon/i.test(o.text));
+      assert.ok(beaconOpt && beaconOpt.indented && /For sale · 50 POA/i.test(beaconOpt.text), `Listed beacon.coupon keeps For sale badge: ${JSON.stringify(beaconOpt)}`);
+      const abacusOpt = opts.find((o) => /abacus\.coupon/i.test(o.text));
+      assert.ok(abacusOpt && abacusOpt.indented && /\bis-unavailable\b/.test(abacusOpt.cls) && /Unavailable/.test(abacusOpt.text), `Owned abacus.coupon renders red Unavailable: ${JSON.stringify(abacusOpt)}`);
+      assert.equal(opts.filter((o) => /🌿\s*Subdomain/i.test(o.text)).length, 0, "Zero green Subdomain badges");
+      assert.equal(opts.filter((o) => !o.indented && /\.coupon\b/i.test(o.text)).length, 0, "Zero duplicate non-indented *.coupon flood");
+      // Direct label match for unlisted owned subdomain shows red Unavailable
+      await pageAc.locator("#searchInput").fill("sub0042");
+      const subOpt = pageAc.locator('#searchSuggestions [role="option"]', { hasText: /sub0042\.coupon/i });
+      await expect(subOpt).toBeVisible();
+      await expect(subOpt).toContainText("Unavailable");
+      await expect(subOpt).toHaveClass(/is-unavailable/);
+      await auditUiGeometry(pageAc, "mobile-360:coupon-autocomplete-1000");
+      assert.deepEqual(acErrs, []);
+      await ctxAc.close();
+    } finally {
+      h.payload.state.deeds = prevDeeds;
+      h.payload.state.names = prevNames;
+      h.payload.state.sequence = prevSeq;
     }
   }
 
