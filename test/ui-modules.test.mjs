@@ -2663,9 +2663,10 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
   assert.match(collectText(tags), /❌/);
   assert.ok(result.querySelector('.sub-pinned-card'), 'inline pinned card stays on Find');
 
-  // Typing 'dad' on left suggests dad.ai, primary dad, other subdomains under ai, and dad.dao inline
+  // Typing 'dad' on left suggests dad.ai, primary dad, other subdomains under ai, and dad.dao inline (after 75ms debounce)
   input.value = 'dad';
   for (const fn of input.listeners.get('input') ?? []) fn();
+  await new Promise(r => setTimeout(r, 95));
   const pinnedRes = searchMod.buildPinnedSubdomainSuggestions('dad');
   assert.equal(pinnedRes.pinnedItems[0].name, 'dad.ai');
   assert.equal(pinnedRes.primaryItem.name, 'dad');
@@ -2767,6 +2768,7 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
   assert.ok(result.querySelector('.sub-pinned-card'));
   input.value = 'agent';
   for (const fn of input.listeners.get('input') ?? []) fn();
+  await new Promise(r => setTimeout(r, 95));
   assert.ok(list.children.length > 0);
   // Click quick-cart pill (available -> adds, in-cart -> opens floating cart)
   const quickPill = list.querySelectorAll('span').find(s => s.dataset?.quickCart === '1');
@@ -2781,6 +2783,7 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
   assert.equal(list.hidden, true);
   input.value = 'bad!label';
   for (const fn of input.listeners.get('input') ?? []) fn();
+  await new Promise(r => setTimeout(r, 95));
   assert.match(collectText(result), /valid|character|invalid|letter|name/i);
   // 3) .sub-offer edge branches: empty submit, invalid label, unavailable (agent.ai), in-cart (dad.ai), Enter key, & background guard
   searchMod.runSearch('ai', true);
@@ -3348,5 +3351,256 @@ test('Markdown + safe MDX profile engine renders all constructs safely, blocks X
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
   if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
   ui.cap = prevCap; ui.latestState = prevState; ui.knownOwner = prevOwner; ui.ownerCleared = prevCleared;
+ }
+});
+
+test('cached subdomain index, O(1) sale lookup, memoized variantOwner, 75ms debounce, and red Unavailable owned subdomains', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const core = await import(`../reference-web/ui-core.js?v=${revision}`);
+ const searchMod = await import(`../reference-web/ui-search.js?v=${revision}`);
+ const prevDoc = globalThis.document;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ const prevHist = Object.getOwnPropertyDescriptor(globalThis, 'history');
+ const prevCap = ui.cap, prevState = ui.latestState, prevMarket = ui.escrowMarket, prevSubs = ui.escrowSubnames;
+ const prevTime = ui.escrowMarketServerTime, prevCart = ui.cart, prevOwner = ui.knownOwner, prevCleared = ui.ownerCleared;
+ const prevPinned = ui.pinnedParents, prevDismissed = ui.pinnedParentsDismissed, prevRes = ui.reservedSet;
+ try {
+  const byId = new Map();
+  const mkEl = (tag, id = '') => {
+   const listeners = new Map(), attrs = new Map(), classes = new Set();
+   const node = {
+    tagName: tag.toUpperCase(), id, value: '', placeholder: '', textContent: '', hidden: false, disabled: false,
+    dataset: {}, style: {}, children: [], scrollTop: 0,
+    classList: {
+     add: (...c) => c.forEach(x => classes.add(x)),
+     remove: (...c) => c.forEach(x => classes.delete(x)),
+     toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : f ? classes.add(c) : classes.delete(c)),
+     contains: (c) => classes.has(c),
+    },
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    hasAttribute: (k) => attrs.has(k),
+    removeAttribute: (k) => attrs.delete(k),
+    addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+    listeners,
+    append: (...kids) => { for (const k of kids) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.push(k); } else if (k !== undefined && k !== null) node.children.push({ textContent: String(k), children: [] }); } },
+    prepend: (...kids) => { for (const k of kids.reverse()) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.unshift(k); } } },
+    replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
+    remove: () => { if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(c => c !== node); },
+    closest: (sel) => { let cur = node; while (cur) { if (sel.startsWith('.') && cur.classList?.contains(sel.slice(1))) return cur; cur = cur.parentNode; } return null; },
+    querySelectorAll: (sel) => {
+     const out = [];
+     const walk = (n) => {
+      for (const c of n.children || []) {
+       if (!c || typeof c !== 'object') continue;
+       const ok = (sel === '[role="option"]' && c.getAttribute?.('role') === 'option')
+        || (sel.startsWith('.') && c.classList?.contains(sel.slice(1)))
+        || (c.tagName === sel.toUpperCase());
+       if (ok) out.push(c);
+       walk(c);
+      }
+     };
+     walk(node);
+     return out;
+    },
+    querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; },
+    focus() { globalThis.document.activeElement = node; },
+   };
+   if (id) byId.set(id, node);
+   return node;
+  };
+  const collectText = (n) => !n ? '' : [n.textContent || '', ...(n.children || []).map(collectText)].join(' ');
+  globalThis.document = {
+   createElement: (t) => mkEl(t),
+   getElementById: (id) => byId.get(id) ?? null,
+   querySelector: () => null,
+   querySelectorAll: () => [],
+   activeElement: null,
+  };
+  Object.defineProperty(globalThis, 'location', { value: { origin: 'http://127.0.0.1:8787', pathname: '/', search: '', href: 'http://127.0.0.1:8787/' }, configurable: true });
+  Object.defineProperty(globalThis, 'history', { value: { replaceState: () => {}, pushState: () => {} }, configurable: true });
+
+  const input = mkEl('input', 'searchInput');
+  const list = mkEl('ul', 'searchSuggestions'); list.hidden = true;
+  const autofill = mkEl('span', 'searchAutofill'); autofill.hidden = true;
+  const result = mkEl('div', 'searchResult');
+  mkEl('div', 'searchParentTags').hidden = true;
+  mkEl('div', 'ideasStatus');
+
+  const owner = 'poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U';
+  const buyer = 'poa13YVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5V';
+  const mkDeed = (name, id, parentId = null, deedOwner = owner) => ({
+   id, name, parentId, generation: 1, owner: deedOwner, version: 1, ownerVersion: 1,
+   rights: { kind: 'permanent' }, rightsHash: 'a'.repeat(64), records: [], metadata: [],
+  });
+  const now = 1_780_000_000_000;
+  const couponId = 'c'.repeat(64);
+  const voyId = 'v'.repeat(64);
+  const emojiId = 'e'.repeat(64);
+  const names = {
+   coupon: { name: 'coupon', activeId: couponId, auctionId: null, generation: 1, version: 1 },
+   voyager: { name: 'voyager', activeId: voyId, auctionId: null, generation: 1, version: 1 },
+   '👍': { name: '👍', activeId: emojiId, auctionId: null, generation: 1, version: 1 },
+  };
+  const deeds = {
+   [couponId]: mkDeed('coupon', couponId),
+   [voyId]: mkDeed('voyager', voyId),
+   [emojiId]: mkDeed('👍', emojiId),
+  };
+  const addSub = (subName, parentId, hexNum) => {
+   const id = hexNum.toString(16).padStart(64, '0');
+   names[subName] = { name: subName, activeId: id, auctionId: null, generation: 1, version: 1 };
+   deeds[id] = mkDeed(subName, id, parentId, buyer);
+   return id;
+  };
+  addSub('beacon.coupon', couponId, 1);
+  addSub('spark.coupon', couponId, 2);
+  addSub('nova.coupon', couponId, 3);
+  addSub('old.coupon', couponId, 4);
+  for (let i = 5; i <= 1200; i++) addSub(`sub${String(i).padStart(4, '0')}.coupon`, couponId, i);
+  addSub('app.voyager', voyId, 9001);
+  addSub('orphan.alias', voyId, 9002);
+
+  const emojiOwnership = { multiMemberClasses: [['1F44D', ['1F44D', '1F44D 1F3FD']]] };
+  ui.cap = {
+   poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } },
+   escrow: { enabled: true, subnameSales: true },
+   emojiManifest: { sequences: { '👍': { canonical: '👍', category: 'people' }, '👍🏽': { canonical: '👍🏽', category: 'people' } } },
+   emojiOwnership,
+  };
+  ui.latestState = { time: 2000, sequence: 100, offers: {}, auctions: {}, names, deeds };
+  ui.escrowMarketServerTime = now;
+  ui.escrowMarket = [
+   { id: '1'.repeat(64), kind: 'fixed', status: 'OPEN', name: 'beacon.coupon', price: '50.000000', seller: buyer, high: null, closes: 0 },
+   { id: '2'.repeat(64), kind: 'auction', status: 'OPEN', name: 'spark.coupon', price: '50.000000', seller: buyer, high: { amount: '80.000000', payer: owner }, closes: now + 600_000 },
+   { id: '3'.repeat(64), kind: 'auction', status: 'OPEN', name: 'nova.coupon', price: '100.000000', seller: buyer, awaitingFirstBid: true, high: null, closes: 0 },
+   { id: '4'.repeat(64), kind: 'auction', status: 'OPEN', name: 'old.coupon', price: '50.000000', seller: buyer, high: { amount: '60.000000', payer: owner }, closes: now - 1000 },
+  ];
+  ui.escrowSubnames = [];
+  ui.cart = [];
+  ui.pinnedParents = [];
+  ui.pinnedParentsDismissed = new Set();
+  ui.reservedSet = new Set();
+  ui.knownOwner = '';
+  ui.ownerCleared = true;
+
+  // 1) Cached index returns identical reference & accurate O(1) lookups
+  const subs1 = core.allPublicSubdomains();
+  const subs2 = core.allPublicSubdomains();
+  assert.strictEqual(subs1, subs2, 'allPublicSubdomains returns cached array reference');
+  assert.equal(subs1.length, 1202);
+  assert.deepEqual(core.subdomainRootsIndex(), ['alias', 'coupon', 'voyager']);
+  assert.equal(core.subdomainSaleStatus('beacon.coupon')?.kind, 'fixed');
+  assert.equal(core.subdomainSaleStatus('spark.coupon')?.kind, 'auction');
+  assert.equal(core.subdomainSaleStatus('nova.coupon')?.kind, 'auction');
+  assert.equal(core.subdomainSaleStatus('old.coupon'), null, 'expired auction excluded');
+  assert.equal(core.subdomainSaleStatus('sub0005.coupon'), null, 'unlisted owned subdomain has no sale');
+  const couponSubs = core.registeredSubdomainsOf('coupon');
+  assert.equal(couponSubs.length, 1200);
+  assert.deepEqual(couponSubs.slice(0, 3).map(s => s.name), ['beacon.coupon', 'nova.coupon', 'spark.coupon'], 'listed/auctioned subdomains sort first');
+  const voySubs = core.registeredSubdomainsOf('voyager');
+  assert.deepEqual(voySubs.map(s => s.name), ['app.voyager', 'orphan.alias'], 'parentId-linked children merged with parent-name children');
+
+  // 2) Memoized ownershipView + ASCII fast path in variantOwner
+  const ov1 = core.ownershipView();
+  const ov2 = core.ownershipView();
+  assert.strictEqual(ov1, ov2, 'ownershipView memoized per emojiOwnership reference');
+  assert.equal(core.variantOwner('coupon'), null, 'ASCII fast path skips emoji index');
+  assert.equal(core.variantOwner('👍🏽'), '👍', 'emoji variant conflict still caught');
+
+  // 3) Autocomplete for "coupon" shows red Unavailable on owned subdomains, gold on listed, zero "🌿 Subdomain", zero duplicate non-indented .coupon rows
+  searchMod.wireSearchAutocomplete();
+  input.value = 'coupon';
+  searchMod.updateSearchSuggestions();
+  assert.equal(list.hidden, false);
+  const rows = list.children.map(li => ({
+   text: collectText(li).trim(),
+   cls: li.className,
+   status: li.dataset.status,
+   indented: li.dataset.indented === 'true',
+  }));
+  assert.equal(rows[0].status, 'taken');
+  assert.match(rows[0].cls, /\bis-unavailable\b/);
+  assert.match(rows[0].text, /Unavailable/);
+  const indentedCoupon = rows.filter(r => r.indented && r.text.includes('.coupon'));
+  assert.equal(indentedCoupon.length, 3);
+  assert.ok(indentedCoupon.every(r => !r.text.includes('🌿 Subdomain')), 'never renders green Subdomain label');
+  const nonIndentedCoupon = rows.filter(r => !r.indented && /\.coupon\b/.test(r.text));
+  assert.equal(nonIndentedCoupon.length, 0, 'zero duplicate non-indented *.coupon flood when coupon root is shown');
+
+  // When unlisted owned subdomains appear under parent (e.g. voyager -> app.voyager), they render red Unavailable!
+  input.value = 'voyager';
+  searchMod.updateSearchSuggestions();
+  const appRow = list.children.find(li => collectText(li).includes('app.voyager'));
+  assert.ok(appRow, 'indented app.voyager rendered');
+  assert.equal(appRow.dataset.status, 'taken');
+  assert.match(appRow.className, /\bis-unavailable\b/);
+  assert.match(collectText(appRow), /🔴 Unavailable/);
+  assert.doesNotMatch(collectText(appRow), /🌿 Subdomain/);
+
+  // Direct label match via lt(): unlisted sub0005.coupon -> red Unavailable; listed beacon.coupon -> For sale
+  input.value = 'sub0005';
+  searchMod.updateSearchSuggestions();
+  const subMatch = list.children.find(li => collectText(li).includes('sub0005.coupon'));
+  assert.ok(subMatch, 'label match finds sub0005.coupon');
+  assert.equal(subMatch.dataset.status, 'taken');
+  assert.match(subMatch.className, /\bis-unavailable\b/);
+  assert.match(collectText(subMatch), /🔴 Unavailable/);
+
+  input.value = 'beacon';
+  searchMod.updateSearchSuggestions();
+  const saleMatch = list.children.find(li => collectText(li).includes('beacon.coupon'));
+  assert.ok(saleMatch, 'label match finds listed beacon.coupon');
+  assert.equal(saleMatch.dataset.status, 'for-sale');
+  assert.match(saleMatch.className, /\bis-auction\b/);
+  assert.match(collectText(saleMatch), /For sale · 50 POA/);
+
+  // 4) Non-POA registry mode O(1) sale index (resale offer + live auction) + cache invalidation
+  ui.cap = { ...ui.cap, poaOnly: { status: 'off' }, increment: { numerator: 11, denominator: 10 }, reserve: '100' };
+  const sub5Id = names['sub0005.coupon'].activeId;
+  ui.latestState = {
+   ...ui.latestState, sequence: 101,
+   offers: { o1: { id: 'o1', kind: 'resale', parentId: sub5Id, price: '250', asset: 'POA', cancelled: false, uses: 0, maxUses: 1, validUntil: 9999 } },
+   auctions: { a1: { id: 'a1', name: 'sub0006.coupon', status: 'live', reserve: '300', asset: 'POA', high: null } },
+  };
+  assert.equal(core.subdomainSaleStatus('sub0005.coupon')?.kind, 'fixed');
+  assert.equal(core.subdomainSaleStatus('sub0006.coupon')?.kind, 'auction');
+  assert.notStrictEqual(core.allPublicSubdomains(), subs1, 'cache invalidates on state/cap change');
+
+  // 5) 75ms debounce coalescing, instant empty close, and ArrowDown -> type -> Enter clearing stale selection
+  ui.cap = { ...ui.cap, poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } } };
+  input.value = 'voyager';
+  searchMod.updateSearchSuggestions();
+  for (const fn of input.listeners.get('keydown') ?? []) fn({ key: 'ArrowDown', preventDefault: () => {} });
+  for (const q of ['s', 'su', 'sub', 'sub0', 'sub0005']) {
+   input.value = q;
+   for (const fn of input.listeners.get('input') ?? []) fn();
+  }
+  await new Promise(r => setTimeout(r, 95));
+  assert.ok(list.children.some(li => collectText(li).includes('sub0005.coupon')), 'debounced render reflects final query');
+  input.value = '';
+  for (const fn of input.listeners.get('input') ?? []) fn();
+  assert.equal(list.hidden, true, 'empty input closes dropdown immediately');
+
+  // 6) Scale performance: 10 hot autocomplete runs over 1,200 subdomains finish well under 150ms
+  const t0 = performance.now();
+  for (const q of ['co', 'cou', 'coup', 'coupo', 'coupon', 'sub00', 'sub001', 'sub0010', 'bea', 'voy']) {
+   input.value = q;
+   searchMod.updateSearchSuggestions();
+  }
+  const elapsedMs = performance.now() - t0;
+  assert.ok(elapsedMs < 150, `10 hot autocomplete passes over 1,200 subdomains took ${elapsedMs.toFixed(1)}ms (expected <150ms)`);
+ } finally {
+  searchMod.closeSearchSuggestions();
+  await new Promise(r => setTimeout(r, 130));
+  globalThis.document = prevDoc;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+  if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
+  ui.cap = prevCap; ui.latestState = prevState; ui.escrowMarket = prevMarket; ui.escrowSubnames = prevSubs;
+  ui.escrowMarketServerTime = prevTime; ui.cart = prevCart; ui.knownOwner = prevOwner; ui.ownerCleared = prevCleared;
+  ui.pinnedParents = prevPinned; ui.pinnedParentsDismissed = prevDismissed; ui.reservedSet = prevRes;
  }
 });
