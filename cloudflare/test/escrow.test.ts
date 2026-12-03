@@ -941,7 +941,7 @@ test("subnames: a parent that changed hands voids the listing; the holder can ca
  const t={domain:"poa-domains.local.intent.v1",revision:f.engine.config.revision,chainId:CHAIN,genesisHash:f.engine.config.genesisHash,registryId:f.engine.registryId,policyHash:f.engine.policyHash,normalizationHash:f.engine.config.normalizationHash,
   signer:who(2),coSigners:[],requestId:"move-parent",nonce:f.engine.nextNonce(who(2)),notBefore:0,deadline:2000000000,maxTotal:"0",maxNetworkFee:"0",action:"transfer",params:{name:"parent",expectedDeedId:root.id,expectedVersion:root.version,recipient:who(4)}};
  assert.equal(f.engine.submit(signBody(t,[key(2)])).status,"succeeded");
- await assert.rejects(f.e.command(command(who(3),"b","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000")})),/ESCROW_TITLE|ESCROW_SUB_STALE/);
+ await assert.rejects(f.e.command(command(who(3),"b","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000")})),/^Error: ESCROW_SUB_STALE$/);
  assert.equal(f.e.state().available[who(3)],"200000000");assert.equal(owner(f.engine,"shop.parent"),null);
  await f.e.command(command(who(2),"c2","cancel-sub",{listing}));assert.equal(f.e.state().subListings![listing]!.status,"CANCELLED");
  await assert.rejects(f.e.command(command(who(3),"b2","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000",{},"b2")})),/ESCROW_SUB_CLOSED/);
@@ -3564,4 +3564,75 @@ test("registryTitles: live native offer blocks list/open, while stale (post-tran
  f2.net.now+=100_000;
  const listedExp=await f2.e.command(command(who(2),"list-after-exp","list",{name:"parent",price:"100.000000"})) as any;
  assert.equal(f2.e.state().auctions[listedExp.auction]!.status,"OPEN");
+});
+
+test("subnames: closeStaleSubListings runs while paused, skips when disabled/halted/at-capacity, and buy-sub always returns ESCROW_SUB_STALE",async()=>{
+ const directTransfer=(eng:Engine,from:number,to:number,name:string,reqId:string)=>{
+  const s0=eng.snapshot(),d=s0.deeds[s0.names[name]!.activeId!]!;
+  const body={domain:"poa-domains.local.intent.v1",revision:eng.config.revision,chainId:CHAIN,genesisHash:eng.config.genesisHash,registryId:eng.registryId,policyHash:eng.policyHash,normalizationHash:eng.config.normalizationHash,
+   signer:who(from),coSigners:[],requestId:reqId,nonce:eng.nextNonce(who(from)),notBefore:0,deadline:2000000000,maxTotal:"0",maxNetworkFee:"0",action:"transfer",params:{name,expectedDeedId:d.id,expectedVersion:d.version,recipient:who(to)}};
+  assert.equal(eng.submit(signBody(body,[key(from)])).status,"succeeded");
+ };
+
+ // 1) Runs cleanly while paused (matching local cancel-sub), and buy-sub returns ESCROW_SUB_STALE for both owner change and round-trip ownerVersion bump.
+ {
+  const f=subFixture();await fund(f as any,3,"200.000000");
+  const {listing}=await f.e.command(command(who(2),"lp-1","list-sub",{parent:"parent",price:"100.000000"})) as any;
+  assert.equal(f.e.hasStaleSubListings("parent"),false);
+  directTransfer(f.engine,2,4,"parent","xfer-stale-1");
+  directTransfer(f.engine,4,2,"parent","xfer-stale-2");
+  assert.equal(f.e.hasStaleSubListings("parent"),true);
+  await assert.rejects(
+   f.e.command(command(who(3),"bs-rt","buy-sub",{listing,name:"shop.parent",amount:"100.000000",registration:subRegistration(f.engine,3,"shop.parent","100000000")})),
+   /^Error: ESCROW_SUB_STALE$/,
+  );
+  // Pausing escrow does NOT prevent local zero-POA stale cleanup.
+  await f.e.pause(true);
+  const closed=f.e.closeStaleSubListings();
+  assert.deepEqual(closed,[listing]);
+  assert.equal(f.e.hasStaleSubListings(),false);
+  assert.equal(f.e.state().subListings![listing]!.status,"CANCELLED");
+  invariant(f.e.state());replay(f.journal.rows,policy);
+ }
+
+ // 2) Disabled, halted, and admissionLimit-full guards skip cleanly with zero journal writes while hasStaleSubListings() stays true.
+ {
+  let enabled=true;
+  const f=subFixture();
+  const gated=new Escrow(f.journal,f.net,signer(),registryTitles(f.engine),policy,()=>f.net.now,()=>enabled,()=>{},()=>false,()=>true);
+  await gated.pause(false);
+  const {listing}=await gated.command(command(who(2),"lg-1","list-sub",{parent:"parent",price:"100.000000"})) as any;
+  directTransfer(f.engine,2,4,"parent","xfer-guard-1");
+  assert.equal(gated.hasStaleSubListings("parent"),true);
+
+  // Disabled skips cleanly.
+  enabled=false;
+  const seqBeforeDisabled=gated.state().sequence;
+  assert.deepEqual(gated.closeStaleSubListings("parent"),[]);
+  assert.equal(gated.state().sequence,seqBeforeDisabled);
+  enabled=true;
+
+  // Halted skips cleanly.
+  f.journal.append("test-halt",{},(s)=>{s.halt="TEST_HALT";});
+  const seqBeforeHalt=gated.state().sequence;
+  assert.deepEqual(gated.closeStaleSubListings("parent"),[]);
+  assert.equal(gated.state().sequence,seqBeforeHalt);
+  assert.equal(gated.hasStaleSubListings("parent"),true);
+  f.journal.append("test-unhalt",{},(s)=>{s.halt=null;});
+
+  // Admission capacity exhausted skips cleanly.
+  const j=f.journal as any;
+  const origCap=j.capacityInfo;
+  j.capacityInfo=()=>({checkpointSequence:0,admissionLimit:1,hardLimit:PILOT_JOURNAL_LIMIT,compacting:false});
+  const seqBeforeCap=gated.state().sequence;
+  assert.deepEqual(gated.closeStaleSubListings("parent"),[]);
+  assert.equal(gated.state().sequence,seqBeforeCap);
+  assert.equal(gated.hasStaleSubListings("parent"),true);
+
+  // Once headroom returns, cleanup succeeds.
+  j.capacityInfo=origCap;
+  assert.deepEqual(gated.closeStaleSubListings("parent"),[listing]);
+  assert.equal(gated.hasStaleSubListings("parent"),false);
+  assert.equal(gated.state().subListings![listing]!.status,"CANCELLED");
+ }
 });
