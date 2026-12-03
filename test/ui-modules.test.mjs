@@ -3604,3 +3604,164 @@ test('cached subdomain index, O(1) sale lookup, memoized variantOwner, 75ms debo
   ui.pinnedParents = prevPinned; ui.pinnedParentsDismissed = prevDismissed; ui.reservedSet = prevRes;
  }
 });
+
+test('/d/<domain> bio embeds with avatar/placeholder, 🧬 More metadata & minimized profile updates, and long domain header overflow fit', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const md = await import(`../reference-web/ui-profile-md.js?v=${revision}`);
+ const core = await import(`../reference-web/ui-core.js?v=${revision}`);
+ const domMod = await import(`../reference-web/ui-domain.js?v=${revision}`);
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const prevDoc = globalThis.document;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ const prevCap = ui.cap, prevState = ui.latestState, prevMarket = ui.escrowMarket, prevRes = ui.reservedSet;
+ try {
+  const byId = new Map();
+  const mkEl = (tag, id = '') => {
+   const listeners = new Map(), attrs = new Map(), classes = new Set();
+   const node = {
+    tagName: tag.toUpperCase(), id, value: '', textContent: '', hidden: false, disabled: false,
+    isConnected: true, dataset: {}, style: {}, children: [], clientWidth: 0, scrollWidth: 0,
+    classList: {
+     add: (...c) => c.forEach(x => classes.add(x)),
+     remove: (...c) => c.forEach(x => classes.delete(x)),
+     toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : f ? classes.add(c) : classes.delete(c)),
+     contains: (c) => classes.has(c),
+    },
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    removeAttribute: (k) => attrs.delete(k),
+    addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+    listeners,
+    append: (...kids) => { for (const k of kids) { if (k && typeof k === 'object') { k.parentNode = node; node.children.push(k); } else if (k !== undefined && k !== null) node.children.push({ textContent: String(k), children: [] }); } },
+    prepend: (...kids) => { for (const k of kids.reverse()) { if (k && typeof k === 'object') { k.parentNode = node; node.children.unshift(k); } } },
+    replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
+    remove: () => { if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(c => c !== node); },
+    querySelectorAll: (sel) => {
+     const out = [];
+     const walk = (n) => {
+      for (const c of n.children || []) {
+       if (!c || typeof c !== 'object') continue;
+       const ok = (sel.startsWith('.') && c.classList?.contains(sel.slice(1)))
+        || (sel.startsWith('[data-embed-domain]') && Boolean(c.dataset?.embedDomain))
+        || (c.tagName === sel.toUpperCase());
+       if (ok) out.push(c);
+       walk(c);
+      }
+     };
+     walk(node);
+     return out;
+    },
+    querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; },
+   };
+   if (id) byId.set(id, node);
+   return node;
+  };
+  const collectText = (n) => !n ? '' : [n.textContent || '', ...(n.children || []).map(collectText)].join(' ');
+  globalThis.document = {
+   createElement: (t) => mkEl(t),
+   createElementNS: (_, t) => mkEl(t),
+   createTextNode: (v) => ({ textContent: String(v), children: [] }),
+   getElementById: (id) => byId.get(id) ?? null,
+   querySelector: () => null,
+   querySelectorAll: () => [],
+  };
+  Object.defineProperty(globalThis, 'location', { value: { origin: 'https://poadomains.link', pathname: '/d/foundry', search: '', href: 'https://poadomains.link/d/foundry' }, configurable: true });
+
+  // 1) Parse & render bare /d/xeroemoji, trailing punctuation, explicit [xeroemoji](/d/xeroemoji), <Link>, code immunity, traversal rejection, SPA nav
+  const navCalls = [];
+  const box = mkEl('div');
+  md.renderProfileBio(
+   box,
+   'Visit /d/xeroemoji. Also /d/gratitude.coupon, [xeroemoji](/d/xeroemoji), <Link href="/d/army">/d/army</Link>, [Parent](/d/ai), `/d/incode`, /d/../bad, and https://poadomains.link/d/rawurl',
+   {
+    createDomainAvatar: (name) => { const av = mkEl('span'); av.className = 'domain-header-avatar domain-header-avatar-xs'; av.dataset.avatarFor = name; return av; },
+    isRegisteredDomain: (name) => name === 'xeroemoji',
+    navigateDomain: (name) => navCalls.push(name),
+   },
+  );
+  const embeds = box.querySelectorAll('[data-embed-domain]');
+  assert.deepEqual(embeds.map(e => e.dataset.embedDomain), ['xeroemoji', 'gratitude.coupon', 'xeroemoji', 'army']);
+  assert.equal(embeds[0].querySelector('.domain-header-avatar').dataset.avatarFor, 'xeroemoji');
+  assert.match(embeds[0].querySelector('.domain-tile').className, /\bis-registered\b/);
+  assert.doesNotMatch(embeds[1].querySelector('.domain-tile').className, /\bis-registered\b/);
+  // Trailing period left outside embed link
+  assert.match(collectText(box), /xeroemoji\s*\./);
+  // Inline code `/d/incode` stays <code>, not embedded; /d/../bad stays plain text
+  assert.equal(box.querySelectorAll('code').length, 1);
+  assert.equal(box.querySelectorAll('code')[0].textContent, '/d/incode');
+  // Custom label [Parent](/d/ai) keeps label + wires SPA nav
+  const links = box.querySelectorAll('a');
+  const parentLink = links.find(a => a.textContent === 'Parent');
+  assert.ok(parentLink && parentLink.href === '/d/ai');
+  for (const fn of embeds[0].listeners.get('click') ?? []) fn({ preventDefault: () => {} });
+  for (const fn of parentLink.listeners.get('click') ?? []) fn({ preventDefault: () => {} });
+  assert.deepEqual(navCalls, ['xeroemoji', 'ai']);
+
+  // Standalone fallback without createDomainAvatar renders placeholder initial glyph
+  const boxFallback = mkEl('div');
+  md.renderProfileBio(boxFallback, 'Check /d/xeroemoji');
+  const fbEmbed = boxFallback.querySelector('[data-embed-domain]');
+  assert.ok(fbEmbed && fbEmbed.querySelector('.domain-avatar-glyph')?.textContent === 'X');
+
+  // 2) ui-core renderProfileBio triggers on single-line bare /d/xeroemoji
+  const bioHost = mkEl('div');
+  core.renderProfileBio(bioHost, 'Single line /d/xeroemoji');
+  await new Promise(r => setTimeout(r, 30));
+  assert.ok(bioHost.querySelector('[data-embed-domain]')?.dataset.embedDomain === 'xeroemoji');
+
+  // 3) ui-domain renders 🧬 More on metadata + minimizes previous profile updates behind 🧬 More + sets is-long-title/is-tight-title on overflow
+  for (const id of [
+   'domainSection', 'domainTitle', 'domainCopyLink', 'domainStatus', 'domainOwner', 'domainProfile',
+   'domainListing', 'domainSubdomains', 'domainActions', 'domainOwnerTools', 'domainOwnerLockNotice',
+   'poaSellTools', 'poaSellActions', 'poaSellBtn', 'poaAuctionBtn', 'poaSubnamePriceRow', 'poaSubnameTools',
+   'poaSubnameBtn', 'subnamePriceInput', 'subnamePromptBox', 'subnamePromptStatus', 'unitSellTools',
+   'listingPromptStatus', 'listPriceInput', 'domainPreviousFields', 'domainHistory', 'couponRedeemTools',
+  ]) mkEl('div', id);
+  const owner = 'poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U';
+  const fId = '9'.repeat(64);
+  ui.cap = { poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } }, escrow: { enabled: true, subnameSales: true }, emojiManifest: { sequences: {} } };
+  ui.escrowMarket = [];
+  ui.reservedSet = new Set();
+  ui.latestState = {
+   time: 2000, sequence: 10, offers: {}, auctions: {},
+   names: { foundry: { name: 'foundry', activeId: fId, auctionId: null, generation: 1, version: 3 } },
+   deeds: {
+    [fId]: {
+     id: fId, name: 'foundry', parentId: null, generation: 1, owner, version: 3, ownerVersion: 1,
+     rights: { kind: 'permanent' }, rightsHash: 'a'.repeat(64), records: [],
+     metadata: [
+      { cid: 'b' + '1'.repeat(58), document: { schema: 'poa-domains.profile.v1', version: 1, name: 'foundry', rightsHash: 'a'.repeat(64), poa: owner, btc: null, eth: null, description: 'Old v1', image: null } },
+      { cid: 'b' + '2'.repeat(58), document: { schema: 'poa-domains.profile.v1', version: 1, name: 'foundry', rightsHash: 'a'.repeat(64), poa: owner, btc: null, eth: null, description: 'Current /d/xeroemoji', image: null } },
+     ],
+    },
+   },
+  };
+  domMod.renderDomainPage('foundry');
+  assert.equal(byId.get('domainProfile').querySelector('summary')?.textContent, '🧬 More');
+  const prevDetails = byId.get('domainPreviousFields').querySelector('details');
+  assert.ok(prevDetails && prevDetails.classList.contains('domain-prev-more'));
+  assert.equal(prevDetails.querySelector('summary')?.textContent, '🧬 More');
+  assert.match(collectText(prevDetails), /Old v1/);
+  // Simulate overflowing domain title -> is-long-title + is-tight-title applied cleanly
+  const titleEl = byId.get('domainTitle');
+  const origRC = titleEl.replaceChildren.bind(titleEl);
+  titleEl.replaceChildren = (...kids) => { origRC(...kids); };
+  const prevSec = byId.get('domainSection');
+  // Patch domain-name widths via createElement hook on next render
+  const origCE = globalThis.document.createElement;
+  globalThis.document.createElement = (tag) => {
+   const el = origCE(tag);
+   if (tag === 'a') { el.clientWidth = 140; el.scrollWidth = 230; }
+   return el;
+  };
+  domMod.renderDomainPage('foundry');
+  assert.equal(prevSec.classList.contains('is-long-title'), true);
+  assert.equal(prevSec.classList.contains('is-tight-title'), true);
+ } finally {
+  globalThis.document = prevDoc;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+  ui.cap = prevCap; ui.latestState = prevState; ui.escrowMarket = prevMarket; ui.reservedSet = prevRes;
+ }
+});

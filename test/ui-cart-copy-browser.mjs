@@ -853,8 +853,8 @@ try {
   assert.equal(await pageUx.locator("#domainProfile script").count(), 0);
   await expect(pageUx.locator("#domainProfile")).toContainText("0x5aAe...eAed");
   await expect(pageUx.locator("#domainProfile")).toContainText("bc1qw5...f3t4");
-  // Avatar link and Content ID are folded inside inline "More" until unfolded
-  await expect(pageUx.locator("#domainProfile details.domain-more > summary")).toHaveText("More");
+  // Avatar link and Content ID are folded inside inline "🧬 More" until unfolded
+  await expect(pageUx.locator("#domainProfile details.domain-more > summary")).toHaveText("🧬 More");
   await expect(pageUx.locator("#domainProfile details.domain-more code").first()).toBeHidden();
   await pageUx.locator("#domainProfile details.domain-more > summary").click();
   await expect(pageUx.locator("#domainProfile details.domain-more")).toContainText(`ipfs://${mockAvatarCid}`);
@@ -2276,20 +2276,30 @@ try {
           if (rc.left < rs.left - 1 || rc.right > rs.right + 1 || rc.top < rs.top - 1 || rc.bottom > rs.bottom + 1) {
             problems.push(`DOMAIN_COPY_OUTSIDE_MODULE copy=${JSON.stringify(rc)} sec=${JSON.stringify(rs)}`);
           }
-          const gap = ri.left - rc.right;
-          if (gap < 4 || gap > 16) problems.push(`DOMAIN_COPY_INFO_GAP gap=${gap.toFixed(1)}px`);
-          const cyDiff = Math.abs((ri.top + ri.bottom) / 2 - (rc.top + rc.bottom) / 2);
-          if (cyDiff > 2.5) problems.push(`DOMAIN_COPY_INFO_VALIGN diff=${cyDiff.toFixed(1)}px`);
+          const isLong = domSec.classList.contains("is-long-title");
+          if (isLong) {
+            const rDiff = Math.abs(ri.right - rc.right);
+            if (rDiff > 2.5) problems.push(`DOMAIN_LONG_COPY_INFO_RALIGN diff=${rDiff.toFixed(1)}px`);
+            const vGap = ri.top - rc.bottom;
+            if (vGap < 2 || vGap > 18) problems.push(`DOMAIN_LONG_COPY_INFO_VGAP gap=${vGap.toFixed(1)}px`);
+          } else {
+            const gap = ri.left - rc.right;
+            if (gap < 4 || gap > 16) problems.push(`DOMAIN_COPY_INFO_GAP gap=${gap.toFixed(1)}px`);
+            const cyDiff = Math.abs((ri.top + ri.bottom) / 2 - (rc.top + rc.bottom) / 2);
+            if (cyDiff > 2.5) problems.push(`DOMAIN_COPY_INFO_VALIGN diff=${cyDiff.toFixed(1)}px`);
+          }
           const hDiff = Math.abs(ri.height - rc.height);
           if (hDiff > 2.5) problems.push(`DOMAIN_COPY_INFO_HEIGHT diff=${hDiff.toFixed(1)}px`);
           const wDiff = Math.abs(ri.width - rc.width);
           if (wDiff > 2.5) problems.push(`DOMAIN_COPY_INFO_WIDTH diff=${wDiff.toFixed(1)}px (${rc.width.toFixed(1)} vs ${ri.width.toFixed(1)})`);
           if (vis(title)) {
             const rt = title.getBoundingClientRect();
-            const overlapX = Math.min(rt.right, rc.right) - Math.max(rt.left, rc.left);
-            const overlapY = Math.min(rt.bottom, rc.bottom) - Math.max(rt.top, rc.top);
-            if (overlapX > 1 && overlapY > 1) {
-              problems.push(`DOMAIN_COPY_OVERLAPS_TITLE overlap=${overlapX.toFixed(1)}x${overlapY.toFixed(1)}px`);
+            for (const [lbl, rb] of [["COPY", rc], ["INFO", ri]]) {
+              const overlapX = Math.min(rt.right, rb.right) - Math.max(rt.left, rb.left);
+              const overlapY = Math.min(rt.bottom, rb.bottom) - Math.max(rt.top, rb.top);
+              if (overlapX > 1 && overlapY > 1) {
+                problems.push(`DOMAIN_${lbl}_OVERLAPS_TITLE overlap=${overlapX.toFixed(1)}x${overlapY.toFixed(1)}px`);
+              }
             }
           }
         }
@@ -4862,6 +4872,104 @@ try {
       await auditUiGeometry(pageAc, "mobile-360:coupon-autocomplete-1000");
       assert.deepEqual(acErrs, []);
       await ctxAc.close();
+    } finally {
+      h.payload.state.deeds = prevDeeds;
+      h.payload.state.names = prevNames;
+      h.payload.state.sequence = prevSeq;
+    }
+  }
+
+  // 17) Long domain header overflow (link right + info down -> full domain visible), 🧬 More metadata toggle,
+  //     /d/<domain> auto-embed pills with avatar image or placeholder in front, and minimized domain profile updates behind 🧬 More
+  {
+    const prevDeeds = { ...h.payload.state.deeds };
+    const prevNames = { ...h.payload.state.names };
+    const prevSeq = h.payload.state.sequence;
+    try {
+      const uxOwn = "poa17UxPolishOwner11111111111111111111111111111";
+      const longId = "f1".repeat(32);
+      const embedRootId = "f2".repeat(32);
+      const targetAvatarId = "f3".repeat(32);
+      const targetCid = "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku";
+      const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHklEQVR42mNg+M/wHwgZoJhRDaMGI2oYNRhRw3AAAP6fCxG95zR4AAAAAElFTkSuQmCC", "base64");
+      h.payload.state.deeds[longId] = {
+        id: longId, name: "gratitude.coupon", parentId: null, generation: 1, owner: uxOwn, version: 1, ownerVersion: 1,
+        rights: { kind: "permanent" }, rightsHash: "a".repeat(64), records: [], metadata: [],
+      };
+      h.payload.state.names["gratitude.coupon"] = { name: "gratitude.coupon", activeId: longId, auctionId: null, generation: 1, version: 1 };
+      h.payload.state.deeds[targetAvatarId] = {
+        id: targetAvatarId, name: "xeroemoji", parentId: null, generation: 1, owner: uxOwn, version: 2, ownerVersion: 1,
+        rights: { kind: "permanent" }, rightsHash: "b".repeat(64), records: [],
+        metadata: [{ cid: targetCid, document: { schema: "poa-domains.profile.v1", version: 1, name: "xeroemoji", rightsHash: "b".repeat(64), poa: uxOwn, btc: null, eth: null, description: "Xero Emoji Foundry", image: `ipfs://${targetCid}` } }],
+      };
+      h.payload.state.names.xeroemoji = { name: "xeroemoji", activeId: targetAvatarId, auctionId: null, generation: 1, version: 2 };
+      h.payload.state.deeds[embedRootId] = {
+        id: embedRootId, name: "foundry", parentId: null, generation: 1, owner: uxOwn, version: 4, ownerVersion: 1,
+        rights: { kind: "permanent" }, rightsHash: "c".repeat(64), records: [],
+        metadata: [
+          { cid: "b" + "1".repeat(58), document: { schema: "poa-domains.profile.v1", version: 1, name: "foundry", rightsHash: "c".repeat(64), poa: uxOwn, btc: null, eth: null, description: "Old archived bio v1", image: null } },
+          { cid: "b" + "2".repeat(58), document: { schema: "poa-domains.profile.v1", version: 1, name: "foundry", rightsHash: "c".repeat(64), poa: uxOwn, btc: null, eth: null, description: "Old archived bio v2", image: null } },
+          { cid: targetCid, document: { schema: "poa-domains.profile.v1", version: 1, name: "foundry", rightsHash: "c".repeat(64), poa: uxOwn, btc: null, eth: null, description: "Built with /d/xeroemoji and /d/gratitude.coupon.\n\n<Callout type=\"tip\">See /d/xeroemoji</Callout>", image: `ipfs://${targetCid}` } },
+        ],
+      };
+      h.payload.state.names.foundry = { name: "foundry", activeId: embedRootId, auctionId: null, generation: 1, version: 4 };
+      h.payload.state.sequence = (prevSeq || 1) + 2;
+
+      const ctxUx4 = await browser.newContext({ viewport: { width: 360, height: 800 } });
+      const pageUx4 = await ctxUx4.newPage();
+      const errsUx4 = [];
+      pageUx4.on("pageerror", (e) => errsUx4.push(e.message));
+      await pageUx4.route("**/v1/media/**", (r) => r.fulfill({ status: 200, contentType: "image/png", body: tinyPng }));
+
+      // (a) Long domain header at 360px: 🔗 moves right, ℹ️ pushes slightly down, GRATITUDE.COUPON renders full length!
+      await pageUx4.goto(`${h.url}/d/gratitude.coupon`);
+      await pageUx4.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await pageUx4.locator("#termsAgreeBtn").click();
+      await pageUx4.waitForFunction(() => document.getElementById("domainSection")?.classList.contains("is-long-title"));
+      const longGeom = await pageUx4.evaluate(() => {
+        const dn = document.querySelector("#domainTitle .domain-name");
+        const rc = document.getElementById("domainCopyLink").getBoundingClientRect();
+        const ri = document.querySelector("#domainSection > .module-info").getBoundingClientRect();
+        return {
+          truncated: dn.scrollWidth > dn.clientWidth + 1,
+          rightAligned: Math.abs(rc.right - ri.right) <= 2.5,
+          infoBelowCopy: ri.top > rc.bottom,
+        };
+      });
+      assert.ok(!longGeom.truncated && longGeom.rightAligned && longGeom.infoBelowCopy, `Long domain header layout: ${JSON.stringify(longGeom)}`);
+      await auditUiGeometry(pageUx4, "mobile-360:long-domain-header");
+
+      // (b) /d/foundry: 🧬 More metadata toggle, /d/xeroemoji (avatar img) + /d/gratitude.coupon (G placeholder) embeds,
+      //     and previous profile updates minimized behind 🧬 More until clicked!
+      await pageUx4.goto(`${h.url}/d/foundry`);
+      await pageUx4.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await expect(pageUx4.locator("#domainSection")).not.toHaveClass(/is-long-title/);
+      await expect(pageUx4.locator("#domainProfile details.domain-more > summary")).toHaveText("🧬 More");
+      const xeroEmbed = pageUx4.locator('#domainProfile .domain-profile-bio a[data-embed-domain="xeroemoji"]').first();
+      await expect(xeroEmbed).toBeVisible();
+      await expect(xeroEmbed.locator("img.domain-avatar-img")).toHaveAttribute("src", `/v1/media/${targetCid}`);
+      await expect(xeroEmbed.locator(".domain-tile")).toHaveText(/xeroemoji/i);
+      const gratEmbed = pageUx4.locator('#domainProfile .domain-profile-bio a[data-embed-domain="gratitude.coupon"]');
+      await expect(gratEmbed).toBeVisible();
+      await expect(gratEmbed.locator(".domain-header-avatar .domain-avatar-glyph")).toHaveText("G");
+      await expect(gratEmbed.locator(".domain-tile")).toHaveText(/gratitude\.coupon/i);
+
+      // Minimized profile updates behind 🧬 More
+      const prevMore = pageUx4.locator("#domainPreviousFields details.domain-prev-more");
+      await expect(prevMore).toBeVisible();
+      await expect(prevMore.locator("> summary")).toHaveText("🧬 More");
+      await expect(pageUx4.locator("#domainPreviousFields .domain-prev-entry").first()).toBeHidden();
+      await prevMore.locator("> summary").click();
+      await expect(pageUx4.locator("#domainPreviousFields .domain-prev-entry")).toHaveCount(2);
+      await expect(pageUx4.locator("#domainPreviousFields")).toContainText("Old archived bio v2");
+      await auditUiGeometry(pageUx4, "mobile-360:domain-embeds-min-updates");
+
+      // Clicking embedded /d/xeroemoji navigates cleanly to /d/xeroemoji
+      await xeroEmbed.click();
+      await expect(pageUx4.locator("#domainTitle")).toContainText(/xeroemoji/i);
+
+      assert.deepEqual(errsUx4, []);
+      await ctxUx4.close();
     } finally {
       h.payload.state.deeds = prevDeeds;
       h.payload.state.names = prevNames;
