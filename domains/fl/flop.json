@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifiuyoxmtlhbnov663scahgwrrkhfkho2tclc5lfi7xdyyvqf3amy",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifiuyoxmtlhbnov663scahgwrrkhfkho2tclc5lfi7xdyyvqf3amy",
+    "description": "PoA Domains: flop",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "337eaba3d20270bb742808dc8473d93b6accfe448d69fc280886ca035ac3ec5a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/flop.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifiuyoxmtlhbnov663scahgwrrkhfkho2tclc5lfi7xdyyvqf3amy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifiuyoxmtlhbnov663scahgwrrkhfkho2tclc5lfi7xdyyvqf3amy",
+      "document": {
+        "description": "PoA Domains: flop",
+        "name": "flop",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "flop",
+  "owner": "poa17h84nm2QAevHNw5H9TPWmaKoeeBdNq7r1Qp55wPZkWUh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

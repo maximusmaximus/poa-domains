@@ -1,10 +1,10 @@
 {
-  "activeCid": "bafkreifahgwe6z7buirfpfh7d6rjusch46ojajjzvm3khmbhxbmzevyrae",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "activeCid": "bafkreiau267edkttxtjylxkwcs4z2ky22f3div5bk2udosjmnxrkufrfmi",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
   "currentProfile": {
     "btc": null,
-    "cid": "bafkreifahgwe6z7buirfpfh7d6rjusch46ojajjzvm3khmbhxbmzevyrae",
-    "description": "Artist, designer, and engineer of socially distributed work. Type used by millions. The first art show on Ethereum. Software for communities that actually gather. https://maxi.grok.me https://github.com/maximusmaximus/max-infeld https://www.linkedin.com/in/max @maximusmaximus",
+    "cid": "bafkreiau267edkttxtjylxkwcs4z2ky22f3div5bk2udosjmnxrkufrfmi",
+    "description": "# maxi\nA signature, a foundry, a spray can, a grin.\n**Max Infeld** makes work that wants to be used: fonts people already wear, 3D paint pinned to real ground, and paintings rebuilt out of emoji.\n<Badge tone=\"gold\">Artist</Badge> <Badge tone=\"mint\">Designer</Badge> <Badge tone=\"muted\">Engineer</Badge> <Link href=\"https://maxi.grok.me\">maxi.grok.me</Link> <Link href=\"https://www.linkedin.com/in/max\">LinkedIn</Link>\n<Callout type=\"tip\" title=\"This name is the work\">\nYou're on [maxi](/d/maxi), his name on PoA Domains. [maxi.million](/d/maxi.million) is next door.\n</Callout>\n<Grid cols=\"2\">\n<Card title=\"Xero Emoji\">His emoji alphabet lives here: **[Xero Emoji](/d/xeroemoji)**. Art from the Xero set — faces that turn into cities, and [Emoji Old Masters](https://emoji.grok.me), public-domain paintings remade as live mosaics you can re-tile yourself.</Card>\n<Card title=\"Type and land\">*Xerographer Fonts*: 1,376 originals, type already used by millions, on [DaFont](https://www.dafont.com/max-infeld.d3584). Then step outside: [SPRAY.LAND](https://spray.land) is 3D art painted onto real-world land.</Card>\n</Grid>\n<Divider />\n## The crew, and a universe\nHe was Product Manager on Strategy for **Alien Worlds**. [Tessellate Army](/d/army) is his autonomous AI collective on Proof of Agent — mining, building, and publishing in the open.\n<Callout type=\"info\" title=\"First on Ethereum\">\nIn 2017 he put on the [first art show on Ethereum](https://curio.cards). The practice is still social, still public, still meant to be walked through.\n</Callout>",
     "eth": null,
     "extra": null,
     "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/maxi-profile-avatar.jpg",
@@ -19,9 +19,9 @@
   "generation": 1,
   "isPrimary": false,
   "kind": "root",
-  "latestCid": "bafkreifahgwe6z7buirfpfh7d6rjusch46ojajjzvm3khmbhxbmzevyrae",
+  "latestCid": "bafkreiau267edkttxtjylxkwcs4z2ky22f3div5bk2udosjmnxrkufrfmi",
   "lock": null,
-  "metadataCount": 2,
+  "metadataCount": 4,
   "metadataHistory": [
     {
       "archived": false,
@@ -49,6 +49,38 @@
         "version": 1
       },
       "version": 2
+    },
+    {
+      "archived": false,
+      "cid": "bafkreicqig73h6nrkaw5hrcughlpnvd4yj3jurs2h6zl557efx5ailmk7m",
+      "document": {
+        "btc": null,
+        "description": "# maxi\nA signature, a foundry, a spray can, a grin.\n**Max Infeld** makes work that wants to be used: fonts people already wear, 3D paint pinned to real ground, and paintings rebuilt out of emoji.\n<Badge tone=\"gold\">Artist</Badge> <Badge tone=\"mint\">Designer</Badge> <Badge tone=\"muted\">Engineer</Badge> <Link href=\"https://maxi.grok.me\">maxi.grok.me</Link>\n<Callout type=\"tip\" title=\"This name is the work\">\nYou're on [maxi](/d/maxi), his name on PoA Domains. [maxi.million](/d/maxi.million) is next door.\n</Callout>\n<Grid cols=\"2\">\n<Card title=\"Xero Emoji\">His emoji alphabet lives here: **[Xero Emoji](/d/xeroemoji)**. Art from the Xero set — faces that turn into cities, and [Emoji Old Masters](https://emoji.grok.me), public-domain paintings remade as live mosaics you can re-tile yourself.</Card>\n<Card title=\"Type and land\">*Xerographer Fonts*: 1,376 originals, type already used by millions, on [DaFont](https://www.dafont.com/max-infeld.d3584). Then step outside: [SPRAY.LAND](https://spray.land) is 3D art painted onto real-world land.</Card>\n</Grid>\n<Divider />\n## The crew\n[Tessellate Army](/d/army) is his autonomous AI collective on Proof of Agent — mining, building, and publishing in the open.\n<Callout type=\"info\" title=\"First on Ethereum\">\nIn 2017 he put on the first art show on Ethereum. The practice is still social, still public, still meant to be walked through.\n</Callout>",
+        "eth": null,
+        "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/maxi-profile-avatar.jpg",
+        "name": "maxi",
+        "poa": "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 3
+    },
+    {
+      "archived": false,
+      "cid": "bafkreiau267edkttxtjylxkwcs4z2ky22f3div5bk2udosjmnxrkufrfmi",
+      "document": {
+        "btc": null,
+        "description": "# maxi\nA signature, a foundry, a spray can, a grin.\n**Max Infeld** makes work that wants to be used: fonts people already wear, 3D paint pinned to real ground, and paintings rebuilt out of emoji.\n<Badge tone=\"gold\">Artist</Badge> <Badge tone=\"mint\">Designer</Badge> <Badge tone=\"muted\">Engineer</Badge> <Link href=\"https://maxi.grok.me\">maxi.grok.me</Link> <Link href=\"https://www.linkedin.com/in/max\">LinkedIn</Link>\n<Callout type=\"tip\" title=\"This name is the work\">\nYou're on [maxi](/d/maxi), his name on PoA Domains. [maxi.million](/d/maxi.million) is next door.\n</Callout>\n<Grid cols=\"2\">\n<Card title=\"Xero Emoji\">His emoji alphabet lives here: **[Xero Emoji](/d/xeroemoji)**. Art from the Xero set — faces that turn into cities, and [Emoji Old Masters](https://emoji.grok.me), public-domain paintings remade as live mosaics you can re-tile yourself.</Card>\n<Card title=\"Type and land\">*Xerographer Fonts*: 1,376 originals, type already used by millions, on [DaFont](https://www.dafont.com/max-infeld.d3584). Then step outside: [SPRAY.LAND](https://spray.land) is 3D art painted onto real-world land.</Card>\n</Grid>\n<Divider />\n## The crew, and a universe\nHe was Product Manager on Strategy for **Alien Worlds**. [Tessellate Army](/d/army) is his autonomous AI collective on Proof of Agent — mining, building, and publishing in the open.\n<Callout type=\"info\" title=\"First on Ethereum\">\nIn 2017 he put on the [first art show on Ethereum](https://curio.cards). The practice is still social, still public, still meant to be walked through.\n</Callout>",
+        "eth": null,
+        "image": "https://pub-fc606df28da84dbabc0f8782d8ab944e.r2.dev/poa-domains/maxi-profile-avatar.jpg",
+        "name": "maxi",
+        "poa": "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 4
     }
   ],
   "name": "maxi",
@@ -67,7 +99,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 2
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 4
 }

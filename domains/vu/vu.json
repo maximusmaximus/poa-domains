@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiak4pxoa7tj2ujy2aokdkldtpm6kqw55vnzomq6i7f46636tw3com",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiak4pxoa7tj2ujy2aokdkldtpm6kqw55vnzomq6i7f46636tw3com",
+    "description": "PoA Domains metadata for vu",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9e0294353bfc6c2b8761823418d6f4acfc0d9583b01b76c5e0b0ae2710a63ab0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vu/vu.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiak4pxoa7tj2ujy2aokdkldtpm6kqw55vnzomq6i7f46636tw3com",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiak4pxoa7tj2ujy2aokdkldtpm6kqw55vnzomq6i7f46636tw3com",
+      "document": {
+        "description": "PoA Domains metadata for vu",
+        "name": "vu",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "vu",
+  "owner": "poa1HQeMhhwNXiK8orJQCNjmFLwnKCM24xoALCuVNzdLKKW3",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

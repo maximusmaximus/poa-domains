@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreibx7mmw6slbfxlqeiurorv6tsj37a2a43aud4gi3qr3uih72wncqm",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreibx7mmw6slbfxlqeiurorv6tsj37a2a43aud4gi3qr3uih72wncqm",
-    "description": "PoA Domains metadata for dev.moon",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "c7c13e17fb2080d46f4641497954b63f0336b0b2f2431d99d5c6ed1aa700a523",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreibx7mmw6slbfxlqeiurorv6tsj37a2a43aud4gi3qr3uih72wncqm",
       "document": {
         "description": "PoA Domains metadata for dev.moon",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "dev.moon",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": "moon",
   "parentId": "c09f093aafbc0f3b2edee5551c5bcaeb6dd89b887d258597f350854aec1a576b",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "2614da92ca4aaf8904d3ea142470a6efb817048c9dd0d2c08d7281e1733ae277",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

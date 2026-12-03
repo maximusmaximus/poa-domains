@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibqez64a5v3ruz2axpxdn2kxoiussldysxiobsem5f3htzzqhe2wq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibqez64a5v3ruz2axpxdn2kxoiussldysxiobsem5f3htzzqhe2wq",
+    "description": "PoA Domains metadata for qom",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bc338fb1d13b126c865936b35db84826b908b38a2dac7b078d749a7a9b904153",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qo/qom.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibqez64a5v3ruz2axpxdn2kxoiussldysxiobsem5f3htzzqhe2wq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibqez64a5v3ruz2axpxdn2kxoiussldysxiobsem5f3htzzqhe2wq",
+      "document": {
+        "description": "PoA Domains metadata for qom",
+        "name": "qom",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "qom",
+  "owner": "poa17xa7QhK7uW4SQqtzyCjSgdRxFBmPJKJfWcv8QJF9RnJs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

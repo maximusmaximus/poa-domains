@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicp4woyzwxdeuppq5f3sfrkv6qd743562wpsfouh44ifihyji5npi",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicp4woyzwxdeuppq5f3sfrkv6qd743562wpsfouh44ifihyji5npi",
+    "description": "PoA Domains: ralph",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7538e2df3890583cd43dee6a629f5113e2f5851c1da4548049deb867096102c9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/ralph.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicp4woyzwxdeuppq5f3sfrkv6qd743562wpsfouh44ifihyji5npi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicp4woyzwxdeuppq5f3sfrkv6qd743562wpsfouh44ifihyji5npi",
+      "document": {
+        "description": "PoA Domains: ralph",
+        "name": "ralph",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ralph",
+  "owner": "poa1EAiyfDLdLTjjjvvEPCSUsRht2s1FWBp81XQKLfa4RJAF",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

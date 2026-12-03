@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreienriulnbbapxqvagh2v5vc7o4x4v3pelrsvxbvyu2pje5llxb4xa",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreienriulnbbapxqvagh2v5vc7o4x4v3pelrsvxbvyu2pje5llxb4xa",
-    "description": "PoA Domains metadata for prime.agent",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "285c42bcb5f235fea1b012ba81f9912d72d60f966de351f6846d11bf6ab902e9",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreienriulnbbapxqvagh2v5vc7o4x4v3pelrsvxbvyu2pje5llxb4xa",
       "document": {
         "description": "PoA Domains metadata for prime.agent",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "prime.agent",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": "agent",
   "parentId": "64fd5f1bacf165fbea8bb92e86bd4d82492f279053e1705d3091d4f0e6d55013",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "0d398e2f65b64ee648a28f36a5ab736c89b38c1a60caf5bcd0d4239fecb7333a",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

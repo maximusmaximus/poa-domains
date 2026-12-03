@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidcia2f5tbzd6hm6nu4unmotkayiddequ4mismee4c6a3q6tipcme",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidcia2f5tbzd6hm6nu4unmotkayiddequ4mismee4c6a3q6tipcme",
+    "description": "PoA Domains: joker",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3fd57ca6298c546da740e91d2437d9e388369c8af1e4ab687376ff559a6c8cec",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/jo/joker.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidcia2f5tbzd6hm6nu4unmotkayiddequ4mismee4c6a3q6tipcme",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidcia2f5tbzd6hm6nu4unmotkayiddequ4mismee4c6a3q6tipcme",
+      "document": {
+        "description": "PoA Domains: joker",
+        "name": "joker",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "joker",
+  "owner": "poa16GHH7p5adJfQC69MDtdCZkyKwuPwuu1sQzva3i1rVNU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

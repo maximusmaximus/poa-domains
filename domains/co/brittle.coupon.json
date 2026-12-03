@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib5txjw6gzh4mx737xngfkgasytq6nugqsf4tid7gdcrasm2zjrwq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib5txjw6gzh4mx737xngfkgasytq6nugqsf4tid7gdcrasm2zjrwq",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "11c2b47d4567d21d59ec29f9de4d32b7878a44f7f678ce6506b2f414f1e3f8ef",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/brittle.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreib5txjw6gzh4mx737xngfkgasytq6nugqsf4tid7gdcrasm2zjrwq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib5txjw6gzh4mx737xngfkgasytq6nugqsf4tid7gdcrasm2zjrwq",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "brittle.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "brittle.coupon",
+  "owner": "poa1GkSGPVSQgPRzEi2khcMfXHRHpoQyUQL7FfByBGK8E74e",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

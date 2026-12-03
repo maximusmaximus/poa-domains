@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigftp2wojxgwr66efmhzsbvl372h4uvnctp2yd27nvdx37xxp6tsm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigftp2wojxgwr66efmhzsbvl372h4uvnctp2yd27nvdx37xxp6tsm",
+    "description": "PoA Domains metadata for zcash",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6d1b7dfcd850eca5a9a4e2016c51db4d6cf7191daee9df7bb0b072fe972f98e5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zc/zcash.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigftp2wojxgwr66efmhzsbvl372h4uvnctp2yd27nvdx37xxp6tsm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigftp2wojxgwr66efmhzsbvl372h4uvnctp2yd27nvdx37xxp6tsm",
+      "document": {
+        "description": "PoA Domains metadata for zcash",
+        "name": "zcash",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zcash",
+  "owner": "poa14EyjFKy81ijtLnfeLtVanP2Wtv6WcHdYz3GcqNF8Q83x",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

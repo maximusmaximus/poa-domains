@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia5pmdpnjotjly5tafwofi6eyahunsjzm6usky6ap2lw7fo7nbiuy",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia5pmdpnjotjly5tafwofi6eyahunsjzm6usky6ap2lw7fo7nbiuy",
+    "description": "PoA Domains: guffaw",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a878d02242de94b3b932eda40b0632cf2a51bf13a2c8528aa075ce1c62883a8b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gu/guffaw.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia5pmdpnjotjly5tafwofi6eyahunsjzm6usky6ap2lw7fo7nbiuy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia5pmdpnjotjly5tafwofi6eyahunsjzm6usky6ap2lw7fo7nbiuy",
+      "document": {
+        "description": "PoA Domains: guffaw",
+        "name": "guffaw",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "guffaw",
+  "owner": "poa1GdgmbT99NTikzToyTVcP33Eu5AaV6EGR9g3edn6t3P1x",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

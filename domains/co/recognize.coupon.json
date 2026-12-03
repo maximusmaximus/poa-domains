@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibk2k3w7sgsazmi2z2kkvdzsomfll2jymc6esiadv3jep23pp65dq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibk2k3w7sgsazmi2z2kkvdzsomfll2jymc6esiadv3jep23pp65dq",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f5a8dc4d199ad0d1c16e3b5ef4cbebcf4387cc77a8513b1f047e68580ca43deb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/recognize.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibk2k3w7sgsazmi2z2kkvdzsomfll2jymc6esiadv3jep23pp65dq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibk2k3w7sgsazmi2z2kkvdzsomfll2jymc6esiadv3jep23pp65dq",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "recognize.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "recognize.coupon",
+  "owner": "poa1B1KJnmGdTEE9DVwEmGJJZ7yXbM77iBxnRXupyT527sir",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

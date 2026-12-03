@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibdv5zcfssjlkcnpkhlxi4bxps3ftd2qbqeklg4ostvv5fgf6izju",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibdv5zcfssjlkcnpkhlxi4bxps3ftd2qbqeklg4ostvv5fgf6izju",
+    "description": "PoA Domains metadata for philemon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1d09aa7238f3864c66aa7e59eecc258779f4edc2d15a484a3abab80f042d38c4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ph/philemon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibdv5zcfssjlkcnpkhlxi4bxps3ftd2qbqeklg4ostvv5fgf6izju",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibdv5zcfssjlkcnpkhlxi4bxps3ftd2qbqeklg4ostvv5fgf6izju",
+      "document": {
+        "description": "PoA Domains metadata for philemon",
+        "name": "philemon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "philemon",
+  "owner": "poa17AjfELASFNimbAGNPBBDCx64bcEcJfLmKc8eCGZboKRe",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

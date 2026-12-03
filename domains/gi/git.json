@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigmp4lxmpjrk5q4ts6e55y3my67kue5tshugwimlzegnzzgm47okm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigmp4lxmpjrk5q4ts6e55y3my67kue5tshugwimlzegnzzgm47okm",
+    "description": "PoA Domains: git",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f653066a0806fe1af09580483937e2a16bbd4287e5c7bd98b5e04772c7a7fc28",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gi/git.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigmp4lxmpjrk5q4ts6e55y3my67kue5tshugwimlzegnzzgm47okm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigmp4lxmpjrk5q4ts6e55y3my67kue5tshugwimlzegnzzgm47okm",
+      "document": {
+        "description": "PoA Domains: git",
+        "name": "git",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "git",
+  "owner": "poa1597pxqSK78NPSK1ZQvzGDGMq9iEnhYRBB4YMT5h2StQV",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

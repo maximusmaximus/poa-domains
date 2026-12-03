@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid3jrntwkxnra6skbvbo3qdofgfked4vbyzp7xuyttrn5y3olriye",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid3jrntwkxnra6skbvbo3qdofgfked4vbyzp7xuyttrn5y3olriye",
+    "description": "PoA Domains: plop",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ab055514ea3104a85b79296845efbc0d989cfa0aa1b58314235ae29ada811b9c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pl/plop.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid3jrntwkxnra6skbvbo3qdofgfked4vbyzp7xuyttrn5y3olriye",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid3jrntwkxnra6skbvbo3qdofgfked4vbyzp7xuyttrn5y3olriye",
+      "document": {
+        "description": "PoA Domains: plop",
+        "name": "plop",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "plop",
+  "owner": "poa14y4Lw6Vu8ZHT2HkUSLF1gmxfBdybg8FLLALmmWX5ViMn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

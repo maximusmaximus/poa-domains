@@ -1,0 +1,62 @@
+{
+  "activeCid": "bafkreihimwvhcurgstphiyf6342e6ghocev36jvjmh7dgavev4lylepdu4",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihimwvhcurgstphiyf6342e6ghocev36jvjmh7dgavev4lylepdu4",
+    "description": "Official PoA Domains Coupon root owned by Treasury. Each <word>.coupon subdomain is redeemable by its current holder for 1 free Standard root domain (100 POA value) or tradeable on the marketplace (minimum 50 POA).",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "encumbranceVersion": 25,
+  "expiry": null,
+  "file": "domains/co/coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihimwvhcurgstphiyf6342e6ghocev36jvjmh7dgavev4lylepdu4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihimwvhcurgstphiyf6342e6ghocev36jvjmh7dgavev4lylepdu4",
+      "document": {
+        "btc": null,
+        "description": "Official PoA Domains Coupon root owned by Treasury. Each <word>.coupon subdomain is redeemable by its current holder for 1 free Standard root domain (100 POA value) or tradeable on the marketplace (minimum 50 POA).",
+        "eth": null,
+        "image": null,
+        "name": "coupon",
+        "poa": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 1
+    }
+  ],
+  "name": "coupon",
+  "owner": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 26
+}

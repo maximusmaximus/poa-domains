@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih7zw5jpzhswd7py3lcet73hegihrlortdd6c53vmyk4emxvsp3sa",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih7zw5jpzhswd7py3lcet73hegihrlortdd6c53vmyk4emxvsp3sa",
+    "description": "PoA Domains metadata for way",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7c6fda15fc41e108450057da161d01268dd5f9592eb16db7198f4ed860fff1b4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wa/way.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih7zw5jpzhswd7py3lcet73hegihrlortdd6c53vmyk4emxvsp3sa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih7zw5jpzhswd7py3lcet73hegihrlortdd6c53vmyk4emxvsp3sa",
+      "document": {
+        "description": "PoA Domains metadata for way",
+        "name": "way",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "way",
+  "owner": "poa12pPiLeLBrjj7FHGr2z9XA1wbjMW7SBYwZBzW2hfHS84q",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidoyez3dtyn3rnq7gzmsbz2z6p4yyqqjptkp5xuiokago2idvhn4a",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidoyez3dtyn3rnq7gzmsbz2z6p4yyqqjptkp5xuiokago2idvhn4a",
+    "description": "PoA Domains: hogwash",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5ecd58233f8a634789740d7f8f25e4162339a0c7d8204a78a7c1e2c93be1d805",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ho/hogwash.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidoyez3dtyn3rnq7gzmsbz2z6p4yyqqjptkp5xuiokago2idvhn4a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidoyez3dtyn3rnq7gzmsbz2z6p4yyqqjptkp5xuiokago2idvhn4a",
+      "document": {
+        "description": "PoA Domains: hogwash",
+        "name": "hogwash",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hogwash",
+  "owner": "poa1BTorBFui2XTS7i6hNRBhtvcxW4owiAGYktd7eoL1roBt",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

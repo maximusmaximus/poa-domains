@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiemq3yysgkkg4j6ksn673rvdv7c4ji5g3xpyitckciavjxs346gvq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiemq3yysgkkg4j6ksn673rvdv7c4ji5g3xpyitckciavjxs346gvq",
+    "description": "PoA Domains metadata for telemetry",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b2edac64a7094c40c71692b66d4db5265529cc4fa0433f311baef40cbf5fe027",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/te/telemetry.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiemq3yysgkkg4j6ksn673rvdv7c4ji5g3xpyitckciavjxs346gvq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiemq3yysgkkg4j6ksn673rvdv7c4ji5g3xpyitckciavjxs346gvq",
+      "document": {
+        "description": "PoA Domains metadata for telemetry",
+        "name": "telemetry",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "telemetry",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

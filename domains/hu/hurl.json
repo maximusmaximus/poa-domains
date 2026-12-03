@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigzqdzbersszsqvdembah5g6sszg6qetioi5v3v2bvicedk3aitqq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigzqdzbersszsqvdembah5g6sszg6qetioi5v3v2bvicedk3aitqq",
+    "description": "PoA Domains: hurl",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f01f93d1c3ff0310b02132140aa9f6c7b869deb1531a8b5f5a3695c82184cc43",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hu/hurl.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigzqdzbersszsqvdembah5g6sszg6qetioi5v3v2bvicedk3aitqq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigzqdzbersszsqvdembah5g6sszg6qetioi5v3v2bvicedk3aitqq",
+      "document": {
+        "description": "PoA Domains: hurl",
+        "name": "hurl",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hurl",
+  "owner": "poa12F51S3Ui5VhaQpwaDSeYCTM7XYeWXA2WAuXLmDXwQd5z",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

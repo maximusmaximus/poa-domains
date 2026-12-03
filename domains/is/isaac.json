@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib2uh6kzl3l4po6ef7npuq7opofye7lfzjiqjnwotydh4e2yocpfi",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib2uh6kzl3l4po6ef7npuq7opofye7lfzjiqjnwotydh4e2yocpfi",
+    "description": "PoA Domains metadata for isaac",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c91024ab559e5aa0d25a2ed1450564eb22fe087f90c31d516a0b15f2ec01610e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/is/isaac.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib2uh6kzl3l4po6ef7npuq7opofye7lfzjiqjnwotydh4e2yocpfi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib2uh6kzl3l4po6ef7npuq7opofye7lfzjiqjnwotydh4e2yocpfi",
+      "document": {
+        "description": "PoA Domains metadata for isaac",
+        "name": "isaac",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "isaac",
+  "owner": "poa1Zsstskoar849CrciJYbJQ1xj7gu51WSsRusF54ijyd3",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

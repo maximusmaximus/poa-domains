@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifkibiq4jm6p4gxutfnkz4fe5fmptrzudhc2iawv3ck5epvimdqyi",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifkibiq4jm6p4gxutfnkz4fe5fmptrzudhc2iawv3ck5epvimdqyi",
+    "description": "PoA Domains metadata for ebal",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ef5127b93731713771774e38b17e6bed7adfb61d0c2795069c63e6dd607c7c6c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/eb/ebal.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifkibiq4jm6p4gxutfnkz4fe5fmptrzudhc2iawv3ck5epvimdqyi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifkibiq4jm6p4gxutfnkz4fe5fmptrzudhc2iawv3ck5epvimdqyi",
+      "document": {
+        "description": "PoA Domains metadata for ebal",
+        "name": "ebal",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ebal",
+  "owner": "poa1Ccx6DChicgNW8fJqvnvkNvm2HM9LCC3FodyU61WucQAN",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

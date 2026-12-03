@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaqxwqodt3nnx7ngkrsv35twml2flmu4tevl3mwseyb5wgjv7p4pe",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaqxwqodt3nnx7ngkrsv35twml2flmu4tevl3mwseyb5wgjv7p4pe",
+    "description": "PoA Domains metadata for nebo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0d272a077870681fa85fa156a9e50603e05e96bae3a5ae04d7fe68b11b184dea",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ne/nebo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaqxwqodt3nnx7ngkrsv35twml2flmu4tevl3mwseyb5wgjv7p4pe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaqxwqodt3nnx7ngkrsv35twml2flmu4tevl3mwseyb5wgjv7p4pe",
+      "document": {
+        "description": "PoA Domains metadata for nebo",
+        "name": "nebo",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nebo",
+  "owner": "poa19gZzFtKBMW1bSTwRzbB9sRVzWpque5k46uuQYbxWzbNi",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

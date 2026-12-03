@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiepcnfjo4xvdv7wsk4hax3qdmpcwnhgmkb5qareo7ul6tpopv57xa",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiepcnfjo4xvdv7wsk4hax3qdmpcwnhgmkb5qareo7ul6tpopv57xa",
+    "description": "PoA Domains metadata for lev",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f5309c3cb4d8f20c3e11b407cbe4a3be48468fd2818abfa5595c6474533643d7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/le/lev.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiepcnfjo4xvdv7wsk4hax3qdmpcwnhgmkb5qareo7ul6tpopv57xa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiepcnfjo4xvdv7wsk4hax3qdmpcwnhgmkb5qareo7ul6tpopv57xa",
+      "document": {
+        "description": "PoA Domains metadata for lev",
+        "name": "lev",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lev",
+  "owner": "poa14x6BLvvaqgJjHAPTJXSkt1fygofBMQy6rEEVvn4N15iG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihwtu4m4nltymbikabr6myopirvghlrjpnxkvuh2cx7dqvcsujyky",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihwtu4m4nltymbikabr6myopirvghlrjpnxkvuh2cx7dqvcsujyky",
+    "description": "PoA Domains metadata for 9x",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "324e4a69512249c14818b668a02e548d4a4e794214f3c17b8e919d02b169c60f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/9x/9x.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihwtu4m4nltymbikabr6myopirvghlrjpnxkvuh2cx7dqvcsujyky",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihwtu4m4nltymbikabr6myopirvghlrjpnxkvuh2cx7dqvcsujyky",
+      "document": {
+        "description": "PoA Domains metadata for 9x",
+        "name": "9x",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "9x",
+  "owner": "poa19fESpne3CMfCzV98raFfmNts8qubvhj7wCiP5XMUtPtb",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

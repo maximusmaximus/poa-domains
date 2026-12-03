@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigcf3wnijbp3sacncjglyb33d2yeltbz6cgmugmv7uy43igzn3xme",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigcf3wnijbp3sacncjglyb33d2yeltbz6cgmugmv7uy43igzn3xme",
+    "description": "PoA Domains metadata for alchemy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "da287d211df666f4f0c5f80b4fdd63d921df411170a2095c1a8a6b94e51d20da",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/al/alchemy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigcf3wnijbp3sacncjglyb33d2yeltbz6cgmugmv7uy43igzn3xme",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigcf3wnijbp3sacncjglyb33d2yeltbz6cgmugmv7uy43igzn3xme",
+      "document": {
+        "description": "PoA Domains metadata for alchemy",
+        "name": "alchemy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "alchemy",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

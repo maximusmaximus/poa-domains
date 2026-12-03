@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaka3va5vpplcb2i3ao6pimmvo5kyxrclykgrlzf67vvetf6wrmqa",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaka3va5vpplcb2i3ao6pimmvo5kyxrclykgrlzf67vvetf6wrmqa",
+    "description": "PoA Domains metadata for 041",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b16c9a9d2deb3bc93afc086a9b3f8cfcdc430657fede0f8edbbf816f8a4b1254",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/04/041.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaka3va5vpplcb2i3ao6pimmvo5kyxrclykgrlzf67vvetf6wrmqa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaka3va5vpplcb2i3ao6pimmvo5kyxrclykgrlzf67vvetf6wrmqa",
+      "document": {
+        "description": "PoA Domains metadata for 041",
+        "name": "041",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "041",
+  "owner": "poa1EH3Y6caezZ6qyLeLZyXW27yqzpFsZd5YJb4EtXD6DEsj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie3q4hgvlgdyhuvtzscdzjkydgfatynzcsu4dninqkur3njoglmnu",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie3q4hgvlgdyhuvtzscdzjkydgfatynzcsu4dninqkur3njoglmnu",
+    "description": "PoA Domains metadata for amos",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ebcc7ade7ab015a58aacbaefc7567146ae20337a1764f01c74581bb9fd42c960",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/am/amos.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie3q4hgvlgdyhuvtzscdzjkydgfatynzcsu4dninqkur3njoglmnu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie3q4hgvlgdyhuvtzscdzjkydgfatynzcsu4dninqkur3njoglmnu",
+      "document": {
+        "description": "PoA Domains metadata for amos",
+        "name": "amos",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "amos",
+  "owner": "poa1zVreeYQVmSUqK4rPxHCVaNuTPfR2ZgiecMnjGW3rbmW",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

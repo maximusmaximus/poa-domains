@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie4fuljoanru4hnxkmhzdl7ofotlejaqjaiazk36qwrptutv753rm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie4fuljoanru4hnxkmhzdl7ofotlejaqjaiazk36qwrptutv753rm",
+    "description": "PoA Domains: slime",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "16bab2cdc52e4be4b871f962f6912a4467a366a03a0e332e10d88aaa847f4dbf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sl/slime.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie4fuljoanru4hnxkmhzdl7ofotlejaqjaiazk36qwrptutv753rm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie4fuljoanru4hnxkmhzdl7ofotlejaqjaiazk36qwrptutv753rm",
+      "document": {
+        "description": "PoA Domains: slime",
+        "name": "slime",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "slime",
+  "owner": "poa1AxbT9J1gK4M74xwBBjJy9bBuA4yt88MRcD3HyuyW2RqD",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

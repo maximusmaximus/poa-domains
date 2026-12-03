@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih3velj2mflzam3jerfinzmxcyxwyzsuccoxu5ppej3clzzciyohe",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih3velj2mflzam3jerfinzmxcyxwyzsuccoxu5ppej3clzzciyohe",
+    "description": "PoA Domains metadata for cortex",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5ba9471dc3434002791324c7cf172e316ef7ef57b352ab7d4414c8a8c61d8c01",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cortex.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih3velj2mflzam3jerfinzmxcyxwyzsuccoxu5ppej3clzzciyohe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih3velj2mflzam3jerfinzmxcyxwyzsuccoxu5ppej3clzzciyohe",
+      "document": {
+        "description": "PoA Domains metadata for cortex",
+        "name": "cortex",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cortex",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiggktnd3ozn3pl3vicrq7k7vl2kxk5z2avomeniovkfrtryjf7nxe",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiggktnd3ozn3pl3vicrq7k7vl2kxk5z2avomeniovkfrtryjf7nxe",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dd8018787d58b2770fc2ee33a7f44c4bd1a6beeb1b172aa05ad438248941c255",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/pancake.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiggktnd3ozn3pl3vicrq7k7vl2kxk5z2avomeniovkfrtryjf7nxe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiggktnd3ozn3pl3vicrq7k7vl2kxk5z2avomeniovkfrtryjf7nxe",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "pancake.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pancake.coupon",
+  "owner": "poa1EhE7TURTsfBxAr5aLFeTgtg5CRsA6x7sSb2gj4b7uYcc",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

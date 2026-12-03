@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiete6wf3fv2ujkel7km6okog5ep2jghh6zizza3pvwrp24n2ito4m",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiete6wf3fv2ujkel7km6okog5ep2jghh6zizza3pvwrp24n2ito4m",
+    "description": "PoA Domains: rascal",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c252c448f0405f881094329c98ba496856d6fa9047e31c54386baf4598713487",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/rascal.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiete6wf3fv2ujkel7km6okog5ep2jghh6zizza3pvwrp24n2ito4m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiete6wf3fv2ujkel7km6okog5ep2jghh6zizza3pvwrp24n2ito4m",
+      "document": {
+        "description": "PoA Domains: rascal",
+        "name": "rascal",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rascal",
+  "owner": "poa14C1SavqC1YkzJycwe8ZnNw2i3w1KMrHXopMknXdbLNzZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

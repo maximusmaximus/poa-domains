@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigl3jkpgaxxeucj4a23ygefhocf4ekyfnno66pcg3pgvxqxoj5buu",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigl3jkpgaxxeucj4a23ygefhocf4ekyfnno66pcg3pgvxqxoj5buu",
+    "description": "PoA Domains: plonker",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "43128b97287a402f5d8ace7e970781e0fa539da608b419817d7c00eb45ea0d39",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pl/plonker.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigl3jkpgaxxeucj4a23ygefhocf4ekyfnno66pcg3pgvxqxoj5buu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigl3jkpgaxxeucj4a23ygefhocf4ekyfnno66pcg3pgvxqxoj5buu",
+      "document": {
+        "description": "PoA Domains: plonker",
+        "name": "plonker",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "plonker",
+  "owner": "poa122BNVfiUZTm4PipRQtiu9EEdRHpo9hn8xsMH9tLJo8P1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

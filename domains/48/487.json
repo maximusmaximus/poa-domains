@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiadl3h4aew7zgz6mmy2zqn74e43fovts6ica5b45a3piymyxzhxqm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiadl3h4aew7zgz6mmy2zqn74e43fovts6ica5b45a3piymyxzhxqm",
+    "description": "PoA Domains metadata for 487",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5c911c7f75edc82ac41f531e471ad032c377b7b819426099ec6aaa8184d069b1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/48/487.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiadl3h4aew7zgz6mmy2zqn74e43fovts6ica5b45a3piymyxzhxqm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiadl3h4aew7zgz6mmy2zqn74e43fovts6ica5b45a3piymyxzhxqm",
+      "document": {
+        "description": "PoA Domains metadata for 487",
+        "name": "487",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "487",
+  "owner": "poa15om6vgnAmhF6UUjZnJPkCgvcneYnDGfCDKkYFifdmXLo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

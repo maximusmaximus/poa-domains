@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihrclduzk3rnjoly6322uofpfy7cnjgfhpdbsw3k76bj2bjd3l3oy",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihrclduzk3rnjoly6322uofpfy7cnjgfhpdbsw3k76bj2bjd3l3oy",
+    "description": "PoA Domains: bozo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "41759c68c8c940a9be3172869228153f08564cb889391b1a93e07ac9a062f1e1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bo/bozo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihrclduzk3rnjoly6322uofpfy7cnjgfhpdbsw3k76bj2bjd3l3oy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihrclduzk3rnjoly6322uofpfy7cnjgfhpdbsw3k76bj2bjd3l3oy",
+      "document": {
+        "description": "PoA Domains: bozo",
+        "name": "bozo",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bozo",
+  "owner": "poa14rantJFjv3hHCqSxx5GnCNm4euRyX162aEn5FjTd9bAZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

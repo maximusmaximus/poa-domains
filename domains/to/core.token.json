@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreigbkdul37dtpggsj6s4bw52i4voidkb5wui3c5qfprdr5z4crh23u",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreigbkdul37dtpggsj6s4bw52i4voidkb5wui3c5qfprdr5z4crh23u",
-    "description": "PoA Domains metadata for core.token",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "6ed99c86dc3ed78bb25b20897791476c857f375354185834515e1fe5413399d4",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreigbkdul37dtpggsj6s4bw52i4voidkb5wui3c5qfprdr5z4crh23u",
       "document": {
         "description": "PoA Domains metadata for core.token",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "core.token",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": "token",
   "parentId": "ce2090488f1b8234694e759eea6cc654eb9ce5adf266ee0881781fe5187fd991",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "19aa98347c4dbf039de981d0a3481282096b51ae18f0589f438813851c39b9fc",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

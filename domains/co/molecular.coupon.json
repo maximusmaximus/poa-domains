@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiahuefr23owcp2eyqh2alrmf5v5hjlk4kyd3saswtftgbb4fx7arm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiahuefr23owcp2eyqh2alrmf5v5hjlk4kyd3saswtftgbb4fx7arm",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4808971f05f197b79d23bb63b5f1698118ba4e130c572b669708d7e4af3c4eae",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/molecular.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiahuefr23owcp2eyqh2alrmf5v5hjlk4kyd3saswtftgbb4fx7arm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiahuefr23owcp2eyqh2alrmf5v5hjlk4kyd3saswtftgbb4fx7arm",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "molecular.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "molecular.coupon",
+  "owner": "poa135DK2TRUJMy2PUXjdaspZyEBzoswWT1zG3jkdXdcLxGA",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

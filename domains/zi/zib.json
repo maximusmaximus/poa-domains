@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigdetsoo4ql7zu4hklcxrl4mtieivrrytd3du7rfswpk7k7vahh2y",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigdetsoo4ql7zu4hklcxrl4mtieivrrytd3du7rfswpk7k7vahh2y",
+    "description": "PoA Domains metadata for zib",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5668b96a5401a523cc8849e9c8ac39481e87c8919302b032adcf0e9f22f76353",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zi/zib.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigdetsoo4ql7zu4hklcxrl4mtieivrrytd3du7rfswpk7k7vahh2y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigdetsoo4ql7zu4hklcxrl4mtieivrrytd3du7rfswpk7k7vahh2y",
+      "document": {
+        "description": "PoA Domains metadata for zib",
+        "name": "zib",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zib",
+  "owner": "poa137fLraywVwUe8dfHHwCyYnzotrZh8gL2nKKSg3tFpcsv",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

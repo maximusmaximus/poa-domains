@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia5dlhypiapp7qle2hwubj47axfeqqc2w36raituwuediesdih5jy",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia5dlhypiapp7qle2hwubj47axfeqqc2w36raituwuediesdih5jy",
+    "description": "PoA Domains metadata for fut",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1c3ff1bb0c53ed833dc1d04e934b0f740dc384666ba09553471757698b91a8f4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fu/fut.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia5dlhypiapp7qle2hwubj47axfeqqc2w36raituwuediesdih5jy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia5dlhypiapp7qle2hwubj47axfeqqc2w36raituwuediesdih5jy",
+      "document": {
+        "description": "PoA Domains metadata for fut",
+        "name": "fut",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fut",
+  "owner": "poa15h3UAPTP9qPrbP2JrDC6ZDEityx2G2JQXVxEv7bYLFtd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

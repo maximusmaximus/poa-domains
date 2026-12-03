@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaovkfs6mlpxozivlwjaqq2t2xcmhkyj6gsupzoc6izgfwcxzddpq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaovkfs6mlpxozivlwjaqq2t2xcmhkyj6gsupzoc6izgfwcxzddpq",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4819b89211b086aad93f39af53e081b1c5fa93991682b356ba8949671dc144c7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/overfed.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiaovkfs6mlpxozivlwjaqq2t2xcmhkyj6gsupzoc6izgfwcxzddpq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaovkfs6mlpxozivlwjaqq2t2xcmhkyj6gsupzoc6izgfwcxzddpq",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "overfed.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "overfed.coupon",
+  "owner": "poa1JBHQoyWCEnkKmw1q6yMG6gMBQ3DUDczmxxw5sAAXeonH",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

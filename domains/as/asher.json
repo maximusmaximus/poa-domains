@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibxplpxflcfpgcszsmellji7gby5gusce65rs6r5iqgtqrhtlgrli",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibxplpxflcfpgcszsmellji7gby5gusce65rs6r5iqgtqrhtlgrli",
+    "description": "PoA Domains metadata for asher",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "66afc2acc8eb2f321bbc05e5adbb93a5d24cee469e62ade6245e0d5e05b91cd4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/as/asher.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibxplpxflcfpgcszsmellji7gby5gusce65rs6r5iqgtqrhtlgrli",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibxplpxflcfpgcszsmellji7gby5gusce65rs6r5iqgtqrhtlgrli",
+      "document": {
+        "description": "PoA Domains metadata for asher",
+        "name": "asher",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "asher",
+  "owner": "poa18LcuHqEzGpPby5nqv1YkqABogE4PcuN2NstFeToNr8Uy",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

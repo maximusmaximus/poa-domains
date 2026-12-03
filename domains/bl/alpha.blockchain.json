@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreibii5cwmwvxp44wzy3ms7m6ilvpyukapylbfyp43wjsnw2uosv4oy",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreibii5cwmwvxp44wzy3ms7m6ilvpyukapylbfyp43wjsnw2uosv4oy",
-    "description": "PoA Domains metadata for alpha.blockchain",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "feeda53d14eb209e493ac3ee00eead553f20ca72ddd9f8612679698fafa591a1",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreibii5cwmwvxp44wzy3ms7m6ilvpyukapylbfyp43wjsnw2uosv4oy",
       "document": {
         "description": "PoA Domains metadata for alpha.blockchain",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "alpha.blockchain",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa1EQZ6tmn3rdj6rYUm1cMZvo5AmnPizm2TNV5oRCHR4mFb",
+  "ownerVersion": 2,
   "parent": "blockchain",
   "parentId": "49de90a598149c15fe84ad7ade2a40624e5e5703a1b03a2ee33097a3ac5538f4",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "3024ec9e4cb71031007285ef482785dd9833b7f07d343ae5aa075b9963466987",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

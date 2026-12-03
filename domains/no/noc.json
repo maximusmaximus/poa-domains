@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiatzx3yu53qi55ifkn34fxmofno64aomb7vxtn2txssczndib764a",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiatzx3yu53qi55ifkn34fxmofno64aomb7vxtn2txssczndib764a",
+    "description": "PoA Domains metadata for noc",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "43fe1c398ffd94dbb3ba7a5f2bed8675cb09287040b27b38551a72ca57c05d00",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/no/noc.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiatzx3yu53qi55ifkn34fxmofno64aomb7vxtn2txssczndib764a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiatzx3yu53qi55ifkn34fxmofno64aomb7vxtn2txssczndib764a",
+      "document": {
+        "description": "PoA Domains metadata for noc",
+        "name": "noc",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "noc",
+  "owner": "poa19C8YmVu3tBbvPx1BJtRNHM1mahfNNUWrfmuK9kKQqxaR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

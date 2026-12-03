@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigoxldobe5cqyv552zquqejh7544inovkyfco2aaochskdx3r5g5q",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigoxldobe5cqyv552zquqejh7544inovkyfco2aaochskdx3r5g5q",
+    "description": "PoA Domains metadata for x9",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3ab0edcf5ca7d5be5950712f946350c9e3b555ffc939da8a93677710903730c9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/x9/x9.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigoxldobe5cqyv552zquqejh7544inovkyfco2aaochskdx3r5g5q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigoxldobe5cqyv552zquqejh7544inovkyfco2aaochskdx3r5g5q",
+      "document": {
+        "description": "PoA Domains metadata for x9",
+        "name": "x9",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "x9",
+  "owner": "poa185qhsuggmyAUwW5RG4RNBMTokeRStD6QrTh12ZZVeEsQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

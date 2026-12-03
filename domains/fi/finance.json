@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreihvemmwpfr7jn275eosmswyxglaqrqujfesrta2hnkdcet4rq4jfe",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreihvemmwpfr7jn275eosmswyxglaqrqujfesrta2hnkdcet4rq4jfe",
-    "description": "PoA Domains metadata for finance",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "482061485646155672bb78391403ae529efff9074f1c22f3aa9844ca57a09c1d",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreihvemmwpfr7jn275eosmswyxglaqrqujfesrta2hnkdcet4rq4jfe",
       "document": {
         "description": "PoA Domains metadata for finance",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "finance",
-  "owner": "poa18HYDZGbmGqg9JWHfJ4ewXrbS8aakoLQcgfTqArG5KyD4",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie5q5mlmuoordwgyadopartdngxyx5puufekj6t65swmeevfddeae",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie5q5mlmuoordwgyadopartdngxyx5puufekj6t65swmeevfddeae",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6f9d591ca4a7a419e28947f123f2ade59758f6b12cc27e712ea94710ba9cc7e8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/earplugs.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreie5q5mlmuoordwgyadopartdngxyx5puufekj6t65swmeevfddeae",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie5q5mlmuoordwgyadopartdngxyx5puufekj6t65swmeevfddeae",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "earplugs.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "earplugs.coupon",
+  "owner": "poa1EuV1o8YaCzYg3dhmb1PB9P1bm4U4K8AEgJGcbmNkMAyX",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreieh7oo36gq2l5qmofvwylmshoblfzijxq7d2stbsm2zwtgejdwbaa",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreieh7oo36gq2l5qmofvwylmshoblfzijxq7d2stbsm2zwtgejdwbaa",
-    "description": "PoA Domains metadata for dev.bot",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "f3e54924d6dc40654d206a1ca5d47308ff396bfbd3a25eb13d7306261885e72e",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreieh7oo36gq2l5qmofvwylmshoblfzijxq7d2stbsm2zwtgejdwbaa",
       "document": {
         "description": "PoA Domains metadata for dev.bot",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "dev.bot",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": "bot",
   "parentId": "d374f730b93c350d8a718e75a7be1a7a0a2f9cc232daa589876c49086abc8f88",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "d8c373a7b3fc7a7f768ba0578b67dbcc2a0d5f14d357b8aca5c970f938180d26",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

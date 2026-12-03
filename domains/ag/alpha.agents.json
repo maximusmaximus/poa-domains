@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreihjsib4o4xggr2netvswjf2m4d3nadb2fn2h3qidp74zefdiwkicu",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreihjsib4o4xggr2netvswjf2m4d3nadb2fn2h3qidp74zefdiwkicu",
-    "description": "PoA Domains metadata for alpha.agents",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "5d5b8d7f8b6244f7081d8b71c4beb7f485bdb5e8500d85a4c25ccc3e2f43cef3",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreihjsib4o4xggr2netvswjf2m4d3nadb2fn2h3qidp74zefdiwkicu",
       "document": {
         "description": "PoA Domains metadata for alpha.agents",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "alpha.agents",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": "agents",
   "parentId": "a416f3ea1fa2b6cad38a192d17c720858a6e6ad5cea111b9827febc2d43f2b8b",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "b276b91a16dd8df7faa445814bcbf3104c46371f6e4dea5e29d4972cd009f9ff",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

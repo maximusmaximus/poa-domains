@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiarbhqgi42yhd6akgcdjq7eucce27j5is3pwpdjclue7afdrug6iu",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiarbhqgi42yhd6akgcdjq7eucce27j5is3pwpdjclue7afdrug6iu",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "001510840003430e2d0541ff2e2afc283af1dc6af965075933b6e28794a39a6c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/hardhat.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiarbhqgi42yhd6akgcdjq7eucce27j5is3pwpdjclue7afdrug6iu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiarbhqgi42yhd6akgcdjq7eucce27j5is3pwpdjclue7afdrug6iu",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "hardhat.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hardhat.coupon",
+  "owner": "poa19NWP9b4i3e2ifsv51ZaXpwj15YcdKdsMLnWtm3Xxv6eZ",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

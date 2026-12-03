@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihjhgqb43i7nxxq4hnuu74j5vbaybjmow3q3z2vsbmi7dxd3kadvy",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihjhgqb43i7nxxq4hnuu74j5vbaybjmow3q3z2vsbmi7dxd3kadvy",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7d5879dc42b54b3512515cd8c851addd7cc81de6dd38d1f7ce97b3a891a76ae2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/oversleep.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihjhgqb43i7nxxq4hnuu74j5vbaybjmow3q3z2vsbmi7dxd3kadvy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihjhgqb43i7nxxq4hnuu74j5vbaybjmow3q3z2vsbmi7dxd3kadvy",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "oversleep.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "oversleep.coupon",
+  "owner": "poa1dGnBMSr1E9s2934ZFRk4pg4h7bygRcbHzGpkPa2NELJ",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

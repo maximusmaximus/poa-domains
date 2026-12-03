@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigkzodfgcs7htxr7ij552axkjlc2njh52vpfyiepkvyb7ytgoqwty",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigkzodfgcs7htxr7ij552axkjlc2njh52vpfyiepkvyb7ytgoqwty",
+    "description": "PoA Domains: blarf",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dc88c64d4e7ac39524b6abf9f8a4467fe2bef7a91f3c91c000a82cc505b21381",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bl/blarf.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigkzodfgcs7htxr7ij552axkjlc2njh52vpfyiepkvyb7ytgoqwty",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigkzodfgcs7htxr7ij552axkjlc2njh52vpfyiepkvyb7ytgoqwty",
+      "document": {
+        "description": "PoA Domains: blarf",
+        "name": "blarf",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "blarf",
+  "owner": "poa1FGk7ggicpF7oHTovLQMnpuxN4oxW4hcAFZxPfi4fnmgm",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

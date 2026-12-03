@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaaadsq7ttidmqmiajtc7lubd7g2kjyt4sratk4ipfptguskr4fbm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaaadsq7ttidmqmiajtc7lubd7g2kjyt4sratk4ipfptguskr4fbm",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "56aafb2869866d89fdff0460da649cac9ff7836b3ca0dd16b02db23c90e3b505",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/envision.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreiaaadsq7ttidmqmiajtc7lubd7g2kjyt4sratk4ipfptguskr4fbm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaaadsq7ttidmqmiajtc7lubd7g2kjyt4sratk4ipfptguskr4fbm",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "envision.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "envision.coupon",
+  "owner": "poa14ttdssp7wvsDfKPUzW19bYUitcubravyjrh3PC2rNtSd",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

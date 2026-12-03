@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidqlmd7be5cpowuphrqgfmo5ycdhtagr44nppfmqrzwgayemy2hjm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidqlmd7be5cpowuphrqgfmo5ycdhtagr44nppfmqrzwgayemy2hjm",
+    "description": "PoA Domains metadata for enoch",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6b611412b41dd5d22eec0e531d1095c61cd5ea032fea0a36b10979260949a0e9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/en/enoch.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidqlmd7be5cpowuphrqgfmo5ycdhtagr44nppfmqrzwgayemy2hjm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidqlmd7be5cpowuphrqgfmo5ycdhtagr44nppfmqrzwgayemy2hjm",
+      "document": {
+        "description": "PoA Domains metadata for enoch",
+        "name": "enoch",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "enoch",
+  "owner": "poa1UzYw1w3iusYG9EuL7vh9n7K1ReHb9ifFYzfTC2vdNS1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

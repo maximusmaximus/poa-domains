@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih3cxkqgnrlb6x7fpk3rcqovuqql46su5fay45bxvqxkixbbzwcta",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih3cxkqgnrlb6x7fpk3rcqovuqql46su5fay45bxvqxkixbbzwcta",
+    "description": "PoA Domains metadata for abrahamshield",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d96590bad559fb00a7e7eeb8b9b99f322cca1ba6cd644f8d879d0e8a262b85da",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ab/abrahamshield.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih3cxkqgnrlb6x7fpk3rcqovuqql46su5fay45bxvqxkixbbzwcta",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih3cxkqgnrlb6x7fpk3rcqovuqql46su5fay45bxvqxkixbbzwcta",
+      "document": {
+        "description": "PoA Domains metadata for abrahamshield",
+        "name": "abrahamshield",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "abrahamshield",
+  "owner": "poa1HVUW88kTamTmfqH1pQdpzqhwjiNwdRGxe5tCtDYKFbiT",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

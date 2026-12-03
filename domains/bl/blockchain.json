@@ -1,9 +1,9 @@
 {
   "activeCid": null,
-  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
   "currentProfile": null,
   "deedId": "49de90a598149c15fe84ad7ade2a40624e5e5703a1b03a2ee33097a3ac5538f4",
-  "encumbranceVersion": 12,
+  "encumbranceVersion": 14,
   "expiry": null,
   "file": "domains/bl/blockchain.json",
   "generation": 1,
@@ -41,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 14
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 16
 }

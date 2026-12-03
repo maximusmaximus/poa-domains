@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigncta72dirlxud3c5bp6lpgsslk573l55vi6gsdsjwxvnp37z3fe",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigncta72dirlxud3c5bp6lpgsslk573l55vi6gsdsjwxvnp37z3fe",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8572c68b308d97cf800f083915876c56ebfa81ad20f7a27cc9cfe3b4286dfe4f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/stiffen.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigncta72dirlxud3c5bp6lpgsslk573l55vi6gsdsjwxvnp37z3fe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigncta72dirlxud3c5bp6lpgsslk573l55vi6gsdsjwxvnp37z3fe",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "stiffen.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "stiffen.coupon",
+  "owner": "poa13N4TbymaQKBd2h1Mv2bVVyirTxAFGFmWAMg6YakTR6LA",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigmklxy3z3q2r6da4etbcotssul66mgbsyfcmkgmswn3ljbndv7ea",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigmklxy3z3q2r6da4etbcotssul66mgbsyfcmkgmswn3ljbndv7ea",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f189efc4c38085ba2b832fcaf807126f0ca8391bfb2e8d7b2aaf6f0e6e04a43b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/dweller.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigmklxy3z3q2r6da4etbcotssul66mgbsyfcmkgmswn3ljbndv7ea",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigmklxy3z3q2r6da4etbcotssul66mgbsyfcmkgmswn3ljbndv7ea",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "dweller.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dweller.coupon",
+  "owner": "poa12eoPSLUqEAdR1N8JuZP11JhxyyVk2JWSg9SaX73niQo7",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

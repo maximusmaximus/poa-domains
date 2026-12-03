@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid4hs63svu3c7qjqwae7fje7255copyswvjh5ymk66zn2cckvxjo4",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid4hs63svu3c7qjqwae7fje7255copyswvjh5ymk66zn2cckvxjo4",
+    "description": "PoA Domains metadata for a6",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "17bfe261cb8da41c7543db52d5e433ed20cc13c21cf0fb0a01b108e256a0194c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/a6/a6.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid4hs63svu3c7qjqwae7fje7255copyswvjh5ymk66zn2cckvxjo4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid4hs63svu3c7qjqwae7fje7255copyswvjh5ymk66zn2cckvxjo4",
+      "document": {
+        "description": "PoA Domains metadata for a6",
+        "name": "a6",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "a6",
+  "owner": "poa18NTw11BqUkJvkT9wJJL286hf7yhR2unUgDcYrLPQDNnd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

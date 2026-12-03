@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic6lhl7ljm2jfpnkbv3u43aojyd6vf22kwpdx2pxrwkvp7jj7m2oa",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic6lhl7ljm2jfpnkbv3u43aojyd6vf22kwpdx2pxrwkvp7jj7m2oa",
+    "description": "PoA Domains metadata for dan",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e44fdffcadad436e501612f2efe313f645e94384face1b542d79148c3944cc8d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/dan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic6lhl7ljm2jfpnkbv3u43aojyd6vf22kwpdx2pxrwkvp7jj7m2oa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic6lhl7ljm2jfpnkbv3u43aojyd6vf22kwpdx2pxrwkvp7jj7m2oa",
+      "document": {
+        "description": "PoA Domains metadata for dan",
+        "name": "dan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dan",
+  "owner": "poa13U6CMguawPqESX4RXPXyySTkBmbF9AxrMQRkvLj6YY1q",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

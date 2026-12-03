@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibascrpwnsfow7eeah7ebg3tbeh4zx6fsxz5m7owhpqbdjd3vr4le",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibascrpwnsfow7eeah7ebg3tbeh4zx6fsxz5m7owhpqbdjd3vr4le",
+    "description": "PoA Domains metadata for obadiah",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ac18db33f5f7dd53f74e3495fdc6bdb39764eb5f8f0437aa892b8b53ad92113e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ob/obadiah.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibascrpwnsfow7eeah7ebg3tbeh4zx6fsxz5m7owhpqbdjd3vr4le",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibascrpwnsfow7eeah7ebg3tbeh4zx6fsxz5m7owhpqbdjd3vr4le",
+      "document": {
+        "description": "PoA Domains metadata for obadiah",
+        "name": "obadiah",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "obadiah",
+  "owner": "poa13Jkd9z5SCQgHWnD71JFuu6wbJ2oP5ap3sS1sc4dLnbyp",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

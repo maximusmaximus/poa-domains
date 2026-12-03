@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib2wklthmdd4i4ahl5shga4chk6j67cb776pmi4vvx2ybs3mx7lme",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib2wklthmdd4i4ahl5shga4chk6j67cb776pmi4vvx2ybs3mx7lme",
+    "description": "PoA Domains metadata for sss",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9c39a2f1ac81e822496269e1829b7ddb2d88af58e3f1b1f98c8aac82ac732a8b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ss/sss.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib2wklthmdd4i4ahl5shga4chk6j67cb776pmi4vvx2ybs3mx7lme",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib2wklthmdd4i4ahl5shga4chk6j67cb776pmi4vvx2ybs3mx7lme",
+      "document": {
+        "description": "PoA Domains metadata for sss",
+        "name": "sss",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sss",
+  "owner": "poa14EyjFKy81ijtLnfeLtVanP2Wtv6WcHdYz3GcqNF8Q83x",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

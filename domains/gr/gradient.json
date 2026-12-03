@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiedygiohvdhfsnvhx5kadk6cgpltcd22nsjdxkz7sclakmj7qxfci",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiedygiohvdhfsnvhx5kadk6cgpltcd22nsjdxkz7sclakmj7qxfci",
+    "description": "PoA Domains metadata for gradient",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3eab6b5ca4e83ea4507e9c10eb847fa45d3c02ff6b62da409fcf89c583e24c60",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/gradient.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiedygiohvdhfsnvhx5kadk6cgpltcd22nsjdxkz7sclakmj7qxfci",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiedygiohvdhfsnvhx5kadk6cgpltcd22nsjdxkz7sclakmj7qxfci",
+      "document": {
+        "description": "PoA Domains metadata for gradient",
+        "name": "gradient",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gradient",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

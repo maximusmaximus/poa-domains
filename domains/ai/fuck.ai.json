@@ -1,30 +1,30 @@
 {
-  "activeCid": "bafkreifvjdfvtcjn4x66nmak2doigej6gn3q7lcqktm3elz4a4r6mhkr54",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
+  "activeCid": "bafkreicmvffclmb3atfiuc6i46kduffggdmckysaw6dma2gluzmmuneprm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
   "currentProfile": {
     "btc": null,
-    "cid": "bafkreifvjdfvtcjn4x66nmak2doigej6gn3q7lcqktm3elz4a4r6mhkr54",
-    "description": "POA subdomain",
+    "cid": "bafkreicmvffclmb3atfiuc6i46kduffggdmckysaw6dma2gluzmmuneprm",
+    "description": "As an order: \"Fuck AI.\" - go on then, it is up there and it does not bite. | As a review: \"Fuck AI.\" - sunk cost, habit, and you will come back anyway.",
     "eth": null,
     "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
+    "image": "ipfs://bafkreicewj4xohtpuslipwa7phegilex4juhilv4p7qo4fgu5pbkx7lj5q",
+    "poa": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
   },
   "deedId": "37976dc5c02e5eefcc2b6ef46c22af144de25fb2451ca55ba361f8c75a8cff52",
   "encumbranceVersion": 0,
   "expiry": null,
   "file": "domains/ai/fuck.ai.json",
   "generation": 1,
-  "isPrimary": false,
+  "isPrimary": true,
   "kind": "subdomain",
-  "latestCid": "bafkreifvjdfvtcjn4x66nmak2doigej6gn3q7lcqktm3elz4a4r6mhkr54",
+  "latestCid": "bafkreicmvffclmb3atfiuc6i46kduffggdmckysaw6dma2gluzmmuneprm",
   "lock": null,
-  "metadataCount": 1,
+  "metadataCount": 2,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreifvjdfvtcjn4x66nmak2doigej6gn3q7lcqktm3elz4a4r6mhkr54",
       "document": {
         "description": "POA subdomain",
@@ -33,15 +33,31 @@
         "schema": "poa-domains.metadata.v1"
       },
       "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreicmvffclmb3atfiuc6i46kduffggdmckysaw6dma2gluzmmuneprm",
+      "document": {
+        "btc": null,
+        "description": "As an order: \"Fuck AI.\" - go on then, it is up there and it does not bite. | As a review: \"Fuck AI.\" - sunk cost, habit, and you will come back anyway.",
+        "eth": null,
+        "image": "ipfs://bafkreicewj4xohtpuslipwa7phegilex4juhilv4p7qo4fgu5pbkx7lj5q",
+        "name": "fuck.ai",
+        "poa": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+        "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
     }
   ],
   "name": "fuck.ai",
-  "owner": "poa14xKpH7LzbS7iUqvACrPt2qni1QV5ciy4SbwHvgffHN1u",
-  "ownerVersion": 1,
+  "owner": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+  "ownerVersion": 2,
   "parent": "ai",
   "parentId": "6bf01240a8e70687f8ef92faedc27ae3ee81ea06a722954096c0a7f820f21c1e",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +67,7 @@
   },
   "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 3
 }

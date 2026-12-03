@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreia6me3batoyxadbhvagytkcc47eedzbubzqhyrtevm362ny6niyei",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreia6me3batoyxadbhvagytkcc47eedzbubzqhyrtevm362ny6niyei",
-    "description": "PoA Domains metadata for ai.dao",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "1282ecaae4d0dac691c64a828546f890c66b37472033e581de9e1e3235ea719d",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreia6me3batoyxadbhvagytkcc47eedzbubzqhyrtevm362ny6niyei",
       "document": {
         "description": "PoA Domains metadata for ai.dao",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "ai.dao",
-  "owner": "poa1DrFeBdUs9HGojNihccLUYBvpLmSGx3ySjLyiCfRbzQqA",
-  "ownerVersion": 1,
+  "owner": "poa1GdgmbT99NTikzToyTVcP33Eu5AaV6EGR9g3edn6t3P1x",
+  "ownerVersion": 2,
   "parent": "dao",
   "parentId": "ae19b9e2e778a9042dcbfd7939e033f2a2a473f2b8d2a6cc7ec944e79b4e8502",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

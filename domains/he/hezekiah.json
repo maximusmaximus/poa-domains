@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicwi4ij276vi7rbbplxhamu4qtnrgvy54z22qojbh22dnh6agmiha",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicwi4ij276vi7rbbplxhamu4qtnrgvy54z22qojbh22dnh6agmiha",
+    "description": "PoA Domains metadata for hezekiah",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7161b298df605ad84665151e71c1113b2196b0e9def8990426906055818c75ba",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/he/hezekiah.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicwi4ij276vi7rbbplxhamu4qtnrgvy54z22qojbh22dnh6agmiha",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicwi4ij276vi7rbbplxhamu4qtnrgvy54z22qojbh22dnh6agmiha",
+      "document": {
+        "description": "PoA Domains metadata for hezekiah",
+        "name": "hezekiah",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hezekiah",
+  "owner": "poa14mDmktjEkwEK7z4kEm1RjodyPrJUgq3B7mHPeLAFAf1T",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

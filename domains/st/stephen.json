@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib62yy57irdzn6jyahdvxlk3wdb3ctdyxhrctzhtgzgm4bc5eugvm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib62yy57irdzn6jyahdvxlk3wdb3ctdyxhrctzhtgzgm4bc5eugvm",
+    "description": "PoA Domains metadata for stephen",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "220edc3e4b191d89bb99729f3468ac134c5a6909bb8bbbefa184b2a85a120472",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/stephen.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib62yy57irdzn6jyahdvxlk3wdb3ctdyxhrctzhtgzgm4bc5eugvm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib62yy57irdzn6jyahdvxlk3wdb3ctdyxhrctzhtgzgm4bc5eugvm",
+      "document": {
+        "description": "PoA Domains metadata for stephen",
+        "name": "stephen",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "stephen",
+  "owner": "poa19qXKMLCFth9JeDqQZKDqw3wXnioSyFfZvG2L7qDwcV49",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

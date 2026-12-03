@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreihyneza5fh6b7a3o3momofp52auzp7i6r7dmlld23bpidetjzs7sq",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreihyneza5fh6b7a3o3momofp52auzp7i6r7dmlld23bpidetjzs7sq",
-    "description": "PoA Domains metadata for tide",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "4088c6ee10d412c0f7e66617c01fc2ed73926a482b09caf81452b0322c373bcb",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreihyneza5fh6b7a3o3momofp52auzp7i6r7dmlld23bpidetjzs7sq",
       "document": {
         "description": "PoA Domains metadata for tide",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "tide",
-  "owner": "poa13eq9ipRa52Ztinf3Sd7q37cpyuZ3jKVDc3pUj1RTM3iJ",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

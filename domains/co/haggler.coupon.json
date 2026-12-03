@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreignbu4xjyznrlk74b2mkwneg24poo5nrp7enwpa6u52ysdahtnjhq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreignbu4xjyznrlk74b2mkwneg24poo5nrp7enwpa6u52ysdahtnjhq",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3ede8d7a2fcd9342469071d4d1bf92e30d7564e8cf17e0093767557cc91cb26d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/haggler.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreignbu4xjyznrlk74b2mkwneg24poo5nrp7enwpa6u52ysdahtnjhq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreignbu4xjyznrlk74b2mkwneg24poo5nrp7enwpa6u52ysdahtnjhq",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "haggler.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "haggler.coupon",
+  "owner": "poa18MWDrC1ZjrWTAbqGqSf2953MNLxsD69kiDMdY4WR5hmr",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

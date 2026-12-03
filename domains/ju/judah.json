@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiga7xjdwmaelobk3mkmviphs5hhidduvgy2adw5g5t54hnpisirym",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiga7xjdwmaelobk3mkmviphs5hhidduvgy2adw5g5t54hnpisirym",
+    "description": "PoA Domains metadata for judah",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "78e97aac942086e9a1da2ce5df993863c07ddf50cb42a80f5272ee1b6a9ca42b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ju/judah.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiga7xjdwmaelobk3mkmviphs5hhidduvgy2adw5g5t54hnpisirym",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiga7xjdwmaelobk3mkmviphs5hhidduvgy2adw5g5t54hnpisirym",
+      "document": {
+        "description": "PoA Domains metadata for judah",
+        "name": "judah",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "judah",
+  "owner": "poa1HjVWLvE2jVuDZcSUakLHeEV6rQ47hNJcqXp1DMWpD1Zn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

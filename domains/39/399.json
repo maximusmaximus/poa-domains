@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid3uye7c3ovf3d6rd4zuggb24wt5jc2dk5l5gnyxcq54whmeg7mjq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid3uye7c3ovf3d6rd4zuggb24wt5jc2dk5l5gnyxcq54whmeg7mjq",
+    "description": "PoA Domains metadata for 399",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "de43f0d69cdc78b1ee4adfe49aaba3992939e9101b6ecf7314020105c96bfd29",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/39/399.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid3uye7c3ovf3d6rd4zuggb24wt5jc2dk5l5gnyxcq54whmeg7mjq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid3uye7c3ovf3d6rd4zuggb24wt5jc2dk5l5gnyxcq54whmeg7mjq",
+      "document": {
+        "description": "PoA Domains metadata for 399",
+        "name": "399",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "399",
+  "owner": "poa185qhsuggmyAUwW5RG4RNBMTokeRStD6QrTh12ZZVeEsQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

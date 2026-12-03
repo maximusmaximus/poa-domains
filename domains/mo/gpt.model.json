@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreifdjlkjprkqczxbqdwfcabdahe4vfw4xv2gdkczozz7b4cgejs2lu",
-  "capturedAt": "2026-12-02T15:05:37.924Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreifdjlkjprkqczxbqdwfcabdahe4vfw4xv2gdkczozz7b4cgejs2lu",
-    "description": "PoA Domains metadata for gpt.model",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": null,
   "deedId": "94133daeb520e5e15462ab02b7e84d037041c5f0f6e6baa0269757bffaae74c3",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreifdjlkjprkqczxbqdwfcabdahe4vfw4xv2gdkczozz7b4cgejs2lu",
       "document": {
         "description": "PoA Domains metadata for gpt.model",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "gpt.model",
-  "owner": "poa17w5GU5goqfJHFLi215CuNQU36fJR1pH5vSFgbEC1a3po",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": "model",
   "parentId": "11138707e2dd136aaec5a03ef165ede44758201af17d73d92e16b5d60c4e61bb",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "ffca819184881cd5ac33208a1e2c00e2bca2e50e1baf711b8a37f0379783565d",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4015,
-  "stateHash": "44bc458c1d911c7312e11b68ee4b59f72461abd2ed53e1a8787030c1ed378f1e",
-  "version": 1
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 2
 }

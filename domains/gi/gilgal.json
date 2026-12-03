@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig2j7as5la63kktai3wblh7kvu6gz3d6iot32krmvkkmmocbsmkcq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig2j7as5la63kktai3wblh7kvu6gz3d6iot32krmvkkmmocbsmkcq",
+    "description": "PoA Domains metadata for gilgal",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4edfe5bb4725f4d361617ade6a03ec57ceacd1a673a5fcbf599420a7fe9d41c3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gi/gilgal.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig2j7as5la63kktai3wblh7kvu6gz3d6iot32krmvkkmmocbsmkcq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig2j7as5la63kktai3wblh7kvu6gz3d6iot32krmvkkmmocbsmkcq",
+      "document": {
+        "description": "PoA Domains metadata for gilgal",
+        "name": "gilgal",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gilgal",
+  "owner": "poa1GSaxNfaFdso1e4avJSiiP7vgAw1e2LEWdLcJxkWVVt7n",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

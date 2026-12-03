@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig2sfovtcahwkg7baiqrfsocolthovhwajvopvtk32l4t2eucl6ma",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig2sfovtcahwkg7baiqrfsocolthovhwajvopvtk32l4t2eucl6ma",
+    "description": "PoA Domains metadata for rebekah",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d32233bdf3c850dcd9db97460933fc32d286f240d6f730d9f51f906ba254249c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/rebekah.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig2sfovtcahwkg7baiqrfsocolthovhwajvopvtk32l4t2eucl6ma",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig2sfovtcahwkg7baiqrfsocolthovhwajvopvtk32l4t2eucl6ma",
+      "document": {
+        "description": "PoA Domains metadata for rebekah",
+        "name": "rebekah",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rebekah",
+  "owner": "poa14EyjFKy81ijtLnfeLtVanP2Wtv6WcHdYz3GcqNF8Q83x",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

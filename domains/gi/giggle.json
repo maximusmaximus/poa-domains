@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiafgkuc4k2g5cnxd2z4pl6gytemqrmbsbfwwrmf4b2v3d25h6grga",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiafgkuc4k2g5cnxd2z4pl6gytemqrmbsbfwwrmf4b2v3d25h6grga",
+    "description": "PoA Domains: giggle",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6de5b2a00ec4a001aa243e9fddbcb5dd710a4831239a0f74991887f6c3f35a99",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gi/giggle.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiafgkuc4k2g5cnxd2z4pl6gytemqrmbsbfwwrmf4b2v3d25h6grga",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiafgkuc4k2g5cnxd2z4pl6gytemqrmbsbfwwrmf4b2v3d25h6grga",
+      "document": {
+        "description": "PoA Domains: giggle",
+        "name": "giggle",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "giggle",
+  "owner": "poa1EQZ6tmn3rdj6rYUm1cMZvo5AmnPizm2TNV5oRCHR4mFb",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

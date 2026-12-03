@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihc6kydwh3r2ykztvu33gqbgct2nczip54rf4q3edpu7nxsgzqx6a",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihc6kydwh3r2ykztvu33gqbgct2nczip54rf4q3edpu7nxsgzqx6a",
+    "description": "PoA Domains metadata for mark",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2bbfd96eff528f8c91e24ac7f86c3d46b7c08d414f176b03d2cc4aeb4a384a3d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ma/mark.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihc6kydwh3r2ykztvu33gqbgct2nczip54rf4q3edpu7nxsgzqx6a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihc6kydwh3r2ykztvu33gqbgct2nczip54rf4q3edpu7nxsgzqx6a",
+      "document": {
+        "description": "PoA Domains metadata for mark",
+        "name": "mark",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mark",
+  "owner": "poa14YBfeZm1EY8G67vWnNGhrZMBM3eJtWn5JXciQdvHS4Af",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

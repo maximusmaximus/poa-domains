@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihers6b6477l3nrddftstp6d6irzois5ra3xrrg4bsd5ddxo7bige",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihers6b6477l3nrddftstp6d6irzois5ra3xrrg4bsd5ddxo7bige",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3b7253f2ff8e59e08954a218ad1d8efe58b1586126faa6fcbb21f9ddc7a0f537",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/divorcee.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreihers6b6477l3nrddftstp6d6irzois5ra3xrrg4bsd5ddxo7bige",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihers6b6477l3nrddftstp6d6irzois5ra3xrrg4bsd5ddxo7bige",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "divorcee.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "divorcee.coupon",
+  "owner": "poa1CyT82hH8ENxY7XXmQqmPYDgB6WPqmRd48fdgrRm2Ef9Z",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

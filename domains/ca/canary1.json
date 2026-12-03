@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihpg2gjven23ylb5uy6zvzoj62kegkzgu4w2nkoxaotrscikpcipe",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihpg2gjven23ylb5uy6zvzoj62kegkzgu4w2nkoxaotrscikpcipe",
+    "description": "PoA Domains metadata for canary1",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "064aacc3fdf05547008aaa3e7825448e4012e111795e2ec97f663a9c8a43a025",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/canary1.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihpg2gjven23ylb5uy6zvzoj62kegkzgu4w2nkoxaotrscikpcipe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihpg2gjven23ylb5uy6zvzoj62kegkzgu4w2nkoxaotrscikpcipe",
+      "document": {
+        "description": "PoA Domains metadata for canary1",
+        "name": "canary1",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "canary1",
+  "owner": "poa1Cq5gi8UAa3tL3bARLM8tQTN8P9JM7G1siTU2uAYy1ui5",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

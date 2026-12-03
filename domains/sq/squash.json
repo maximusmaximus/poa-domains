@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiapsnuv5tzyuhakvvgbaesnh233smwe3veev4dbzwvep7mtlcsidq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiapsnuv5tzyuhakvvgbaesnh233smwe3veev4dbzwvep7mtlcsidq",
+    "description": "PoA Domains: squash",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "55f1931a5c9ff886286b3774519288465fbc52fa48b6d360c986706cf7d2d5ca",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sq/squash.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiapsnuv5tzyuhakvvgbaesnh233smwe3veev4dbzwvep7mtlcsidq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiapsnuv5tzyuhakvvgbaesnh233smwe3veev4dbzwvep7mtlcsidq",
+      "document": {
+        "description": "PoA Domains: squash",
+        "name": "squash",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "squash",
+  "owner": "poa1C114qM9fjP5no1iUo2iWVsLWsjYTwnPx3CS294PFuYo1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

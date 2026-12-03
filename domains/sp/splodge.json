@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidjt7poxdzfh62qcf24nynwrogrp3gnvkat3dujxghxxhq4ojk7l4",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidjt7poxdzfh62qcf24nynwrogrp3gnvkat3dujxghxxhq4ojk7l4",
+    "description": "PoA Domains: splodge",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b2c233a3322fb2168deb3a4c29d2bc5c8ca59fdbd51208d25cac280b65715b3b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/splodge.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidjt7poxdzfh62qcf24nynwrogrp3gnvkat3dujxghxxhq4ojk7l4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidjt7poxdzfh62qcf24nynwrogrp3gnvkat3dujxghxxhq4ojk7l4",
+      "document": {
+        "description": "PoA Domains: splodge",
+        "name": "splodge",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "splodge",
+  "owner": "poa1C114qM9fjP5no1iUo2iWVsLWsjYTwnPx3CS294PFuYo1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

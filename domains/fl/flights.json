@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigpkxsqaxjjstd7iv3or6mbmhvefsat4ejgjq4c4ialofavdopxom",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigpkxsqaxjjstd7iv3or6mbmhvefsat4ejgjq4c4ialofavdopxom",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4ae3c62efd936792e5f2d0f0f2164a61a6aefb56c14b22a8b62303f0f1027d45",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/flights.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigpkxsqaxjjstd7iv3or6mbmhvefsat4ejgjq4c4ialofavdopxom",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigpkxsqaxjjstd7iv3or6mbmhvefsat4ejgjq4c4ialofavdopxom",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "flights",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "flights",
+  "owner": "poa114FCZjzdHYZH1bL4jBFZ1LFb78RW9Hd4PpJXTBZkdmyA",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

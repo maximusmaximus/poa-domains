@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiegcqce4iptfdh3l3eekq43fvefyzpo6gnwjwbldusve3ahbx6aaa",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiegcqce4iptfdh3l3eekq43fvefyzpo6gnwjwbldusve3ahbx6aaa",
+    "description": "PoA Domains metadata for jir",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b836655f1218b3f7d355136dcf557ee84886feb53d9f960ac052699f84c475aa",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ji/jir.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiegcqce4iptfdh3l3eekq43fvefyzpo6gnwjwbldusve3ahbx6aaa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiegcqce4iptfdh3l3eekq43fvefyzpo6gnwjwbldusve3ahbx6aaa",
+      "document": {
+        "description": "PoA Domains metadata for jir",
+        "name": "jir",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jir",
+  "owner": "poa15h3UAPTP9qPrbP2JrDC6ZDEityx2G2JQXVxEv7bYLFtd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

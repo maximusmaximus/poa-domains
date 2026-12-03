@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihohapocncqyyustvihg5qjbl7grwdz6v4ggfzoxcr5lqyjcgtxby",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihohapocncqyyustvihg5qjbl7grwdz6v4ggfzoxcr5lqyjcgtxby",
+    "description": "PoA Domains: putz",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8023b527defafec3a56fc3c46b3fc4ea6337d1b2f377a6a9bb251728084d00d6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pu/putz.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihohapocncqyyustvihg5qjbl7grwdz6v4ggfzoxcr5lqyjcgtxby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihohapocncqyyustvihg5qjbl7grwdz6v4ggfzoxcr5lqyjcgtxby",
+      "document": {
+        "description": "PoA Domains: putz",
+        "name": "putz",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "putz",
+  "owner": "poa1CzF1aW83sXX35AD62bN6Kfjf4p1sHfLPSvPDY4SeXWcx",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

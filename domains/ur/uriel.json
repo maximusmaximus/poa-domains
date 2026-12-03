@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibjf66btfq3g5j2obfgktekoou7o66huzvyhzhdylvl4bdpznkxly",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibjf66btfq3g5j2obfgktekoou7o66huzvyhzhdylvl4bdpznkxly",
+    "description": "PoA Domains metadata for uriel",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a8e077303fc4c0f033c865d8a8f8c281ff81ae47c015b8459f5937e7d1aecd11",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ur/uriel.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibjf66btfq3g5j2obfgktekoou7o66huzvyhzhdylvl4bdpznkxly",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibjf66btfq3g5j2obfgktekoou7o66huzvyhzhdylvl4bdpznkxly",
+      "document": {
+        "description": "PoA Domains metadata for uriel",
+        "name": "uriel",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "uriel",
+  "owner": "poa18FH1XHm9sLeL1VtSYsoYdcHtcXqLVR7bJGr5r2vi48Fn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

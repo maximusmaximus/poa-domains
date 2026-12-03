@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieurcthk6pbpciuevjaymi6vxew4iplvf4qn3lhgibsqvmnja36im",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieurcthk6pbpciuevjaymi6vxew4iplvf4qn3lhgibsqvmnja36im",
+    "description": "PoA Domains: lardass",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "20b5be89a50522394ac59c0a415c2c6b6d8c010c7d5f23fa18beb6a2c920dd69",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lardass.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieurcthk6pbpciuevjaymi6vxew4iplvf4qn3lhgibsqvmnja36im",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieurcthk6pbpciuevjaymi6vxew4iplvf4qn3lhgibsqvmnja36im",
+      "document": {
+        "description": "PoA Domains: lardass",
+        "name": "lardass",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lardass",
+  "owner": "poa1AAW24qNLkVyhmkFHvE4DJAmjAQ8wyrVMwv2BtmoDj7iH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

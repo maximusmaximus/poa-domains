@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigjm7gt4sxa6rzkmknioguiqiey4d2suufypohqecqlmkpsxt74ju",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigjm7gt4sxa6rzkmknioguiqiey4d2suufypohqecqlmkpsxt74ju",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bc71ec18e149ba74cb3f2d30131c24a9db513093f8880fb6aaa603319ab5c722",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/in/insure.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigjm7gt4sxa6rzkmknioguiqiey4d2suufypohqecqlmkpsxt74ju",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigjm7gt4sxa6rzkmknioguiqiey4d2suufypohqecqlmkpsxt74ju",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "insure",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "insure",
+  "owner": "poa114FCZjzdHYZH1bL4jBFZ1LFb78RW9Hd4PpJXTBZkdmyA",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

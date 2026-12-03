@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieepx6die454tiucqjtgkx247fli4px5b2inndh6phputomsidgbq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieepx6die454tiucqjtgkx247fli4px5b2inndh6phputomsidgbq",
+    "description": "PoA Domains: grime",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3b89f7d505efaa2b01a3f70e6b9998a3af183529a30e78ca2528a22115c6a455",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/grime.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieepx6die454tiucqjtgkx247fli4px5b2inndh6phputomsidgbq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieepx6die454tiucqjtgkx247fli4px5b2inndh6phputomsidgbq",
+      "document": {
+        "description": "PoA Domains: grime",
+        "name": "grime",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "grime",
+  "owner": "poa1AWki71UbBrf36Jg2ArzTrvzvXpBK6igoBBNx3FQeCJB2",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

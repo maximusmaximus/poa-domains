@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigu3cxp6ucqa7absvir5rsphyxemg2t46pha7hctm4f2qcjk63eci",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigu3cxp6ucqa7absvir5rsphyxemg2t46pha7hctm4f2qcjk63eci",
+    "description": "PoA Domains metadata for mordecai",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c4ad2ac3c86b524a2e9dc72675b17b1ca75452ea3c31afa1bd1ad9495c82ddc9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/mordecai.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigu3cxp6ucqa7absvir5rsphyxemg2t46pha7hctm4f2qcjk63eci",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigu3cxp6ucqa7absvir5rsphyxemg2t46pha7hctm4f2qcjk63eci",
+      "document": {
+        "description": "PoA Domains metadata for mordecai",
+        "name": "mordecai",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mordecai",
+  "owner": "poa1J6igxdYdYiK6cvKWeouUb8JHNCcgM1PQLZSrTnZ3jycZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiggzmoxg4ougfhjjlfrn3ors2biibkyz3twirxvu6tmycm4yt4b6u",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiggzmoxg4ougfhjjlfrn3ors2biibkyz3twirxvu6tmycm4yt4b6u",
+    "description": "PoA Domains metadata for sarah",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7888a196c2938a541047b2cf0b9a5058591c091fca6527536de6d9f064cb52aa",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/sarah.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiggzmoxg4ougfhjjlfrn3ors2biibkyz3twirxvu6tmycm4yt4b6u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiggzmoxg4ougfhjjlfrn3ors2biibkyz3twirxvu6tmycm4yt4b6u",
+      "document": {
+        "description": "PoA Domains metadata for sarah",
+        "name": "sarah",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sarah",
+  "owner": "poa13jdWx9mP2ztdRZAgU5T7SRVJGJbKusKXo7XVuwYTRHoo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

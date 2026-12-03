@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibm7z4hfseaeqn4hvk7afk4hr3jg3junehs77j742wtv2ol72stzi",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibm7z4hfseaeqn4hvk7afk4hr3jg3junehs77j742wtv2ol72stzi",
+    "description": "PoA Domains metadata for qqq",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dfe270e2ae390a3ea051055c86d62f40ae0cdc31efcf6f69d0a1af20702a6f38",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qq/qqq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibm7z4hfseaeqn4hvk7afk4hr3jg3junehs77j742wtv2ol72stzi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibm7z4hfseaeqn4hvk7afk4hr3jg3junehs77j742wtv2ol72stzi",
+      "document": {
+        "description": "PoA Domains metadata for qqq",
+        "name": "qqq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "qqq",
+  "owner": "poa1HQeMhhwNXiK8orJQCNjmFLwnKCM24xoALCuVNzdLKKW3",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

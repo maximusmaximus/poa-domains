@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigpbsllrp2ewdwpct5ogsuhbaonnjmfi2p7h7guy7iyyjojeqd4le",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigpbsllrp2ewdwpct5ogsuhbaonnjmfi2p7h7guy7iyyjojeqd4le",
+    "description": "PoA Domains metadata for sinai",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e6314c9bcee4f638569dc47647f7768df6598f8a14be5be467246b315ad8df32",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/sinai.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigpbsllrp2ewdwpct5ogsuhbaonnjmfi2p7h7guy7iyyjojeqd4le",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigpbsllrp2ewdwpct5ogsuhbaonnjmfi2p7h7guy7iyyjojeqd4le",
+      "document": {
+        "description": "PoA Domains metadata for sinai",
+        "name": "sinai",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sinai",
+  "owner": "poa142j8po1eXURxF5TsDy961adW22zxmaBaQ4pHzdSeYTQS",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

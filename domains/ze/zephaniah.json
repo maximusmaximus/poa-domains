@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih2k7aby6jmkn72rcjsq3amhd5rqmuceijm7qipjp4iajxx5dyrkm",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih2k7aby6jmkn72rcjsq3amhd5rqmuceijm7qipjp4iajxx5dyrkm",
+    "description": "PoA Domains metadata for zephaniah",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "190305bc15865759687c063ea396569a9f4e586fff9dbf4732ed6391fc569630",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ze/zephaniah.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih2k7aby6jmkn72rcjsq3amhd5rqmuceijm7qipjp4iajxx5dyrkm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih2k7aby6jmkn72rcjsq3amhd5rqmuceijm7qipjp4iajxx5dyrkm",
+      "document": {
+        "description": "PoA Domains metadata for zephaniah",
+        "name": "zephaniah",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zephaniah",
+  "owner": "poa1E2XxK2vxSruqVHPWyTam3bp5wa3RuGv2dwkSsLWSkhJx",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

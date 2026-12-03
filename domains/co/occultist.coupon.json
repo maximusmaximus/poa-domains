@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid2i2njmf6zt3ezm2lvystik5oxj3vnkkdss7kpo54ig5yy7rlmgi",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid2i2njmf6zt3ezm2lvystik5oxj3vnkkdss7kpo54ig5yy7rlmgi",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0decbde21eae5bb27dcfda05b6dd0718aa43d8cdbee7530657c0e72d9abc957a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/occultist.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreid2i2njmf6zt3ezm2lvystik5oxj3vnkkdss7kpo54ig5yy7rlmgi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid2i2njmf6zt3ezm2lvystik5oxj3vnkkdss7kpo54ig5yy7rlmgi",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "occultist.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "occultist.coupon",
+  "owner": "poa14xpMiTEVrQ53h9xjyuDy3oEeyYwpb7H1pc8dTcGqPWUC",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

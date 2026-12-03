@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibol44uwyjlzwnjk2dgt3kq6divrekxqxkncciiyd62zvzegm2nb4",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibol44uwyjlzwnjk2dgt3kq6divrekxqxkncciiyd62zvzegm2nb4",
+    "description": "PoA Domains metadata for treasury.dao",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ad816f3bdb9cbec7c348d767b5280659f61b54ce2b8985d34f0c7292b9dd4e49",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/treasury.dao.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreibol44uwyjlzwnjk2dgt3kq6divrekxqxkncciiyd62zvzegm2nb4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibol44uwyjlzwnjk2dgt3kq6divrekxqxkncciiyd62zvzegm2nb4",
+      "document": {
+        "description": "PoA Domains metadata for treasury.dao",
+        "name": "treasury.dao",
+        "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "treasury.dao",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": "dao",
+  "parentId": "ae19b9e2e778a9042dcbfd7939e033f2a2a473f2b8d2a6cc7ec944e79b4e8502",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}

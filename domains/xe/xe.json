@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiefltsvecohflha7nbtidxdznslyp7qonhruf722j5xhutqmxxkkq",
+  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiefltsvecohflha7nbtidxdznslyp7qonhruf722j5xhutqmxxkkq",
+    "description": "PoA Domains metadata for xe",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e1b32d4a020a160fb207ea109509269817caadcac2ff3445877b908af8d258ab",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/xe/xe.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiefltsvecohflha7nbtidxdznslyp7qonhruf722j5xhutqmxxkkq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiefltsvecohflha7nbtidxdznslyp7qonhruf722j5xhutqmxxkkq",
+      "document": {
+        "description": "PoA Domains metadata for xe",
+        "name": "xe",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "xe",
+  "owner": "poa185qhsuggmyAUwW5RG4RNBMTokeRStD6QrTh12ZZVeEsQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 4971,
+  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
+  "version": 1
+}
