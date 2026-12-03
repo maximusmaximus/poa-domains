@@ -170,6 +170,10 @@ export function checkoutPlan(expected, liveBindings) {
 // Structural diff against the 9758e4af surface snapshot: 0 breaking, 0 review, 0 informational.
 // Function table records a bodyHash change on panelFixed9. Canonical encoding, signBody/verifyBody,
 // txidOf, transfer body and receipt code unchanged.
+// /api/params pretty-printed (indent 2 + trailing newline) hashed on the box on Dec 3 2026 to a087b5a8… while
+// network-facts advertised engine 205dd175… (unchanged) / params a087b5a8…. K 5 and decimals 6 unchanged.
+// The only params field change is a new key slot_decide_from_ts=1796328000. Canonical encoding, signBody/verifyBody,
+// txidOf, transfer body and receipt code unchanged. Release current is v0.150-g. Engine remains in this allowlist.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
