@@ -165,6 +165,11 @@ export function checkoutPlan(expected, liveBindings) {
 // Structural diff against the 54354a9e surface snapshot: 0 breaking, 0 review, 1 informational (new export `_twinIdxStats`).
 // Function table records bodyHash changes on _twinIndex and replay and a new internal helper _blsGuard.
 // Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (515034 bytes, Last-Modified 2026-12-03T05:27:17Z) hashed on the box on Dec 2 2026 while
+// network-facts advertised engine 205dd175… / params 9a6086e0… (unchanged). Release current is v0.149-ew205.
+// Structural diff against the 9758e4af surface snapshot: 0 breaking, 0 review, 0 informational.
+// Function table records a bodyHash change on panelFixed9. Canonical encoding, signBody/verifyBody,
+// txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -185,6 +190,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "35fa996312e7ed81f8003a60be0eb91ffbbdfbcf95f6f691c9b305d76b9fe17a": true,
   "54354a9ec74551e6b8897e7462a36f6ca89bd3cb03ea65fb1db4b04cddfc0b99": true,
   "9758e4afea7d486a1ddb8a235c5d15b1917505fce9acab016be681d99d5d1629": true,
+  "205dd1753bc4983ed07bd3c1c7b040616c7cc1103ff7cbb8253aece09e2acae3": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;

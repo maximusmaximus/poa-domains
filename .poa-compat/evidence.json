@@ -830,6 +830,54 @@
         "scripts/worker-deploy.mjs",
         "test/worker-deploy.test.mjs"
       ]
+    },
+    {
+      "at": "2026-12-03T06:25:00.000Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned engine no longer matches the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "9758e4afea7d486a1ddb8a235c5d15b1917505fce9acab016be681d99d5d1629",
+        "params": "9a6086e06ddc21955610daf513a02c333c0ba3da05ee2778df52c345b014c8ea",
+        "client": "9758e4afea7d486a1ddb8a235c5d15b1917505fce9acab016be681d99d5d1629",
+        "release": "v0.148-ew9758"
+      },
+      "to": {
+        "engine": "205dd1753bc4983ed07bd3c1c7b040616c7cc1103ff7cbb8253aece09e2acae3",
+        "params": "9a6086e06ddc21955610daf513a02c333c0ba3da05ee2778df52c345b014c8ea",
+        "client": "205dd1753bc4983ed07bd3c1c7b040616c7cc1103ff7cbb8253aece09e2acae3",
+        "clientSize": 515034,
+        "clientLastModified": "Thu, 03 Dec 2026 05:27:17 GMT",
+        "release": "v0.149-ew205",
+        "releaseTxid": "49aa55eb00847f4dbeb4d45521fd9027c48c8318a56ad521dede174428debcda"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/client/poa.mjs"
+      },
+      "surface": {
+        "counts": {
+          "breaking": 0,
+          "review": 0,
+          "info": 0
+        },
+        "breaking": []
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        "cloudflare/test/quote-live-runtime.mjs",
+        ".poa-compat/surface.json",
+        "scripts/worker-deploy.mjs",
+        "test/worker-deploy.test.mjs"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"
