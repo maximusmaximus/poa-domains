@@ -1,4 +1,4 @@
-import { AUDITED_REGISTRY, hiddenName, publicRegistryRoute } from "./public-registry-view.js";
+import { AUDITED_REGISTRY, hiddenName, publicActivityState, publicPagePreview, publicRegistryRoute } from "./public-registry-view.js";
 import { buildActivityFeed, type ActivityQueryOptions } from "../src/activity.js";
 import { registryRoute, type RegistryCall, type RegistryReply } from "../src/registry-routes.js";
 import {
@@ -86,7 +86,7 @@ export class PoaRegistry extends DurableObject<Env> {
   private principals!: Record<string, string>;
   private pendingProtocolBackups: ProvisionedProtocolDomain[] = [];
   private cachedPublicState?: { sequence: number; prefix: string; suffix: string };
-  private cachedPublicStateObj?: { sequence: number; payload: Record<string, unknown> };
+  private cachedSiteActiveCount?: { sequence: number; count: number };
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => {
@@ -407,7 +407,7 @@ export class PoaRegistry extends DurableObject<Env> {
         }
       }
     }
-    console.log(JSON.stringify({ event: "registry-ready", sequence: this.engine.snapshot().sequence,
+    console.log(JSON.stringify({ event: "registry-ready", sequence: this.engine.sequence,
       durability: DURABILITY, livePoA: false, principals: this.principals }));
   }
   // Backup export. Registry rows are read synchronously (one consistent point in time);
@@ -417,7 +417,7 @@ export class PoaRegistry extends DurableObject<Env> {
     const saved = JSON.parse(sql.exec<{ value: string }>("SELECT value FROM bootstrap WHERE id=1").one().value) as Bootstrap;
     const journal: JournalRow[] = sql.exec<{ sequence: number; record: string }>("SELECT sequence, record FROM journal ORDER BY sequence ASC")
       .toArray().map((r) => ({ sequence: Number(r.sequence), record: String(r.record) }));
-    const sequence = this.engine.snapshot().sequence, stateHash = this.engine.stateHash();
+    const sequence = this.engine.sequence, stateHash = this.engine.stateHash();
     need(journal.length === sequence, "BACKUP_SEQUENCE_MISMATCH");
     const head = { sequence, stateHash, journalHead: journalHeadOf(journal) };
     const createdAt = new Date().toISOString();
@@ -453,12 +453,12 @@ export class PoaRegistry extends DurableObject<Env> {
     });
     this.escrowService = undefined;
     this.cachedPublicState = undefined;
-    this.cachedPublicStateObj = undefined;
+    this.cachedSiteActiveCount = undefined;
     try { this.#initialize(); }
     catch { this.ctx.abort("Restore validation failed"); throw new Error("RESTORE_VALIDATION_FAILED"); }
     const rows = sql.exec<{ sequence: number; record: string }>("SELECT sequence, record FROM journal ORDER BY sequence ASC").toArray()
       .map((r) => ({ sequence: Number(r.sequence), record: String(r.record) }));
-    return { sequence: this.engine.snapshot().sequence, stateHash: this.engine.stateHash(), journalHead: journalHeadOf(rows), principals: this.principals,
+    return { sequence: this.engine.sequence, stateHash: this.engine.stateHash(), journalHead: journalHeadOf(rows), principals: this.principals,
       ...(escrow ? { escrowSourceHead: digest(escrow) } : {}) };
   }
   private escrowPolicy(): Policy {
@@ -622,7 +622,7 @@ export class PoaRegistry extends DurableObject<Env> {
       const es=escrow.state();
       const base={items:marketView(es,path==="domain"?query.name:undefined,escrow.instantSettlement(),STANDARD_POA_AUCTION_MS),serverTime:Date.now()};
       if(path==="market"){
-        const snap=this.engine.snapshot();
+        const snap=this.engine.peekState();
         return {...base,telemetry:{waitTime:waitTimeTelemetry(es,{treasury:this.engine.config.treasury,receipts:snap.receipts})}};
       }
       return base;
@@ -726,7 +726,7 @@ export class PoaRegistry extends DurableObject<Env> {
       chainId: CHAIN,
     });
     if (!planned) return;
-    const nowSec = Math.max(Math.floor(nowMs / 1000), this.engine.snapshot().time);
+    const nowSec = Math.max(Math.floor(nowMs / 1000), this.engine.time);
     await escrow.command(verifyCommand(planned.packet, this.engine.registryId, nowSec));
   }
   async alarm(): Promise<void> {
@@ -809,7 +809,7 @@ export class PoaRegistry extends DurableObject<Env> {
     const totalQualified = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons").one().n);
     const totalMinted = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons WHERE status = 'minted'").one().n);
     const pendingMint = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons WHERE status = 'pending'").one().n);
-    const snap = this.engine.snapshot();
+    const snap = this.engine.peekState();
     const rootId = snap.names[COUPON_ROOT_NAME]?.activeId ?? null;
     const rootDeed = rootId ? snap.deeds[rootId] ?? null : null;
     let activeCouponsOnRegistry = 0;
@@ -854,7 +854,7 @@ export class PoaRegistry extends DurableObject<Env> {
       "SELECT mined_micros, coupon_name, status, deed_id, minted_at FROM miner_coupons WHERE mining_addr = ?",
       addr,
     ).toArray()[0];
-    const snap = this.engine.snapshot();
+    const snap = this.engine.peekState();
     const treasury = this.engine.config.treasury;
     const minedMicros = BigInt(em?.mined_micros ?? mc?.mined_micros ?? "0");
     const eligible = isEligibleMinedMicros(minedMicros);
@@ -913,7 +913,7 @@ export class PoaRegistry extends DurableObject<Env> {
       "SELECT word_cursor, closed_through, last_sync_ms, system_addresses_json FROM miner_coupon_meta WHERE id=1",
     ).toArray()[0];
     const startCursor = meta ? Number(meta.word_cursor) : 0;
-    const snap = this.engine.snapshot();
+    const snap = this.engine.peekState();
     const taken = new Set<string>(Object.keys(snap.names));
     for (const r of sql.exec<{ coupon_name: string | null }>("SELECT coupon_name FROM miner_coupons WHERE coupon_name IS NOT NULL")) {
       if (r.coupon_name) taken.add(r.coupon_name);
@@ -930,7 +930,7 @@ export class PoaRegistry extends DurableObject<Env> {
     } finally {
       clock.overrideTime = prevOverride;
     }
-    const afterSnap = this.engine.snapshot();
+    const afterSnap = this.engine.peekState();
     const nowMs = Date.now();
     this.ctx.storage.transactionSync(() => {
       for (const item of items) {
@@ -952,7 +952,7 @@ export class PoaRegistry extends DurableObject<Env> {
       }
     });
     this.cachedPublicState = undefined;
-    this.cachedPublicStateObj = undefined;
+    this.cachedSiteActiveCount = undefined;
     const remainingPending = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM miner_coupons WHERE status = 'pending'").one().n);
     return {
       minted: items.length,
@@ -1074,7 +1074,7 @@ export class PoaRegistry extends DurableObject<Env> {
           exact(value, ["action"]);
           const clock = new BootableSystemClock();
           const res = provisionCouponRoot(this.engine, clock, this.#treasuryKey());
-          if (res) { this.cachedPublicState = undefined; this.cachedPublicStateObj = undefined; }
+          if (res) { this.cachedPublicState = undefined; this.cachedSiteActiveCount = undefined; }
           return { status: 200, jsonText: JSON.stringify({ provisioned: Boolean(res), ...this.couponSummary() }) };
         }
         case "seed-emissions": {
@@ -1165,20 +1165,9 @@ export class PoaRegistry extends DurableObject<Env> {
       return { status: 500, jsonText: JSON.stringify({ code: "REGISTRY_UNAVAILABLE", accepted: false }) };
     }
   }
-  /** Builds /v1/activity inside the DO without shipping the multi-MB /v1/state string over DO RPC. */
+  /** Builds /v1/activity directly from zero-clone publicActivityState without parsing or caching 14+ MB /v1/state. */
   activityFeed(opts: ActivityQueryOptions, origin: string): RegistryReply {
-    const e = this.engine;
-    let statePayload: Record<string, unknown> | null = null;
-    if (this.cachedPublicStateObj && this.cachedPublicStateObj.sequence === e.sequence) {
-      statePayload = { ...this.cachedPublicStateObj.payload, observedServerTime: e.observedTime() };
-    } else {
-      const reply = this.handle({ method: "GET", path: "/v1/state", query: {}, requestId: "activity" });
-      if (reply.status === 200) {
-        const parsed = JSON.parse(reply.jsonText) as Record<string, unknown>;
-        this.cachedPublicStateObj = { sequence: e.sequence, payload: parsed };
-        statePayload = parsed;
-      }
-    }
+    const statePayload = publicActivityState(this.engine);
     let marketItems: unknown[] = [];
     let subnameItems: unknown[] = [];
     if (String(this.env.POA_ESCROW_ENABLED) === "true") {
@@ -1193,6 +1182,39 @@ export class PoaRegistry extends DurableObject<Env> {
       status: 200,
       jsonText: JSON.stringify(buildActivityFeed(statePayload, marketItems, { ...opts, origin, escrowSubnames: subnameItems })),
     };
+  }
+  /** Builds a tiny (<2 KB) page/OG preview inside the DO so poadomains-web never downloads /v1/state for HTML/OG pages. */
+  pagePreview(kind: string, segment = ""): RegistryReply {
+    if (kind !== "site" && kind !== "d" && kind !== "p") {
+      return { status: 400, jsonText: JSON.stringify({ code: "QUERY_NOT_ALLOWED", accepted: false }) };
+    }
+    let escrowData: { market?: readonly unknown[]; subnames?: readonly unknown[] } | null = null;
+    if (kind !== "site" && String(this.env.POA_ESCROW_ENABLED) === "true") {
+      try {
+        const esc = this.escrow();
+        const es = esc.state();
+        if (kind === "d") {
+          let canonical = segment.trim();
+          try { if (canonical) canonical = normalizeName(canonical, this.engine.normalizationMode).canonical; } catch {}
+          const dot = canonical.indexOf(".");
+          const subParent = dot > 0 ? canonical.slice(dot + 1) : canonical;
+          escrowData = {
+            market: marketView(es, canonical || undefined, esc.instantSettlement(), STANDARD_POA_AUCTION_MS),
+            subnames: subParent ? subnameView(es, subParent, (l) => esc.isSubListingLive(l)) : [],
+          };
+        } else {
+          escrowData = {
+            market: marketView(es, undefined, esc.instantSettlement(), STANDARD_POA_AUCTION_MS),
+            subnames: subnameView(es, undefined, (l) => esc.isSubListingLive(l)),
+          };
+        }
+      } catch {}
+    }
+    const payload = publicPagePreview(this.engine, kind, segment, escrowData, this.cachedSiteActiveCount);
+    if (kind === "site" && typeof payload.activeCount === "number") {
+      this.cachedSiteActiveCount = { sequence: this.engine.sequence, count: payload.activeCount };
+    }
+    return { status: 200, jsonText: JSON.stringify(payload) };
   }
   // RPC only; the public Worker bounds/validates HTTP before invoking this method.
   // No await between reading registry state and synchronously appending a commit.

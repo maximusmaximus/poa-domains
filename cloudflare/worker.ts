@@ -19,6 +19,10 @@ import { BackupKind, RETENTION_DAYS, backupObjectKey, kindForCron } from "./back
 export { PoaRegistry } from "./registry.js";
 
 const SECURITY: Record<string, string> = { "cache-control": "no-store", ...UI_SECURITY };
+let cachedTreasuryAddrs: {
+  key: string;
+  value: { escrow: string | null; treasury: string | null };
+} | null = null;
 function json(status: number, body: unknown, read = false): Response {
   return Response.json(body, { status, headers: { ...SECURITY, ...(read ? { "access-control-allow-origin": "*" } : {}) } });
 }
@@ -174,7 +178,31 @@ const gateway = {
       if(u.pathname.startsWith("/v1/media/")) return handleMediaGet(request,env,u.pathname.slice("/v1/media/".length));
       if(u.pathname === "/v1/treasury") {
         const stub = env.REGISTRY.getByName(SINGLETON);
-        return handleTreasuryRequest(request, env, () => stub.treasuryAddresses());
+        const cacheKey = `${String(env.POA_ESCROW_ENABLED) === "true"}|${env.POA_ESCROW_ADDRESS ?? ""}`;
+        return handleTreasuryRequest(request, env, async () => {
+          if (cachedTreasuryAddrs && cachedTreasuryAddrs.key === cacheKey) return cachedTreasuryAddrs.value;
+          const addrs = await stub.treasuryAddresses();
+          const plain = { escrow: addrs.escrow, treasury: addrs.treasury };
+          if (plain.treasury || plain.escrow) cachedTreasuryAddrs = { key: cacheKey, value: plain };
+          return plain;
+        });
+      }
+      if(u.pathname === "/v1/page-preview") {
+        if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
+        const keys = [...u.searchParams.keys()];
+        need(new Set(keys).size === keys.length, "DUPLICATE_QUERY");
+        need(keys.every((k) => k === "kind" || k === "name"), "QUERY_NOT_ALLOWED");
+        const kind = u.searchParams.get("kind") ?? "";
+        const name = u.searchParams.get("name") ?? "";
+        need(kind === "site" || kind === "d" || kind === "p", "QUERY_NOT_ALLOWED");
+        if (request.method === "HEAD") {
+          return new Response(null, { status: 200, headers: { ...SECURITY, "content-type": "application/json", "access-control-allow-origin": "*" } });
+        }
+        const reply = await env.REGISTRY.getByName(SINGLETON).pagePreview(kind, name);
+        return new Response(reply.jsonText, {
+          status: reply.status,
+          headers: { ...SECURITY, "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" },
+        });
       }
       if(u.pathname === "/v1/activity") {
         if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
@@ -281,6 +309,10 @@ const gateway = {
           if (!/^image\/(?:png|jpe?g)\b/i.test(contentType)) return null;
           return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
         };
+        const readPagePreview = async (kind: "site" | "d" | "p", segment?: string) => {
+          const reply = await env.REGISTRY.getByName(SINGLETON).pagePreview(kind, segment ?? "");
+          return reply.status === 200 ? JSON.parse(reply.jsonText) : null;
+        };
         const ogDeps = {
           security: SECURITY,
           fail,
@@ -288,6 +320,7 @@ const gateway = {
           readState: readPublicState,
           readName,
           readEscrow: readEscrowAll,
+          readPagePreview,
           readDomainAvatar,
           fetchEmoji: host === "localhost" || host === "127.0.0.1" ? null : fetch,
           ctx,
@@ -311,6 +344,7 @@ const gateway = {
               (req) => escrowHttp(req, env, () => env.REGISTRY.getByName(SINGLETON)),
             ),
           readEscrowAll,
+          readPagePreview,
           publicOrigin: env.PUBLIC_EXPLORER_URL,
           onOgSpec: (spec) => {
             if (ctx?.waitUntil) ctx.waitUntil(warmOgImage(spec, ogDeps));

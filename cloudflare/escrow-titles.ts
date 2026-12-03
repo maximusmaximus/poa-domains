@@ -56,7 +56,7 @@ export function escrowPacketBlocked(escrowState: State, engine: Engine, packet: 
     return true;
   }
 
-  const snap = engine.snapshot();
+  const snap = engine.peekState();
   const reservedNames = new Set<string>();
   const reservedKeys = new Set<string>();
   const reservedDeedIds = new Set<string>();
@@ -148,6 +148,21 @@ export function escrowPacketBlocked(escrowState: State, engine: Engine, packet: 
       return true;
   }
 }
+function hasLiveNativeOffer(
+  s: Readonly<ReturnType<Engine["peekState"]>>,
+  d: { id: string; owner: string; ownerVersion: number },
+  nowSec: number,
+): boolean {
+  return Object.values(s.offers).some(
+    (o) =>
+      o.parentId === d.id &&
+      !o.cancelled &&
+      o.uses < o.maxUses &&
+      o.owner === d.owner &&
+      o.ownerVersion === d.ownerVersion &&
+      nowSec < o.validUntil,
+  );
+}
 export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
   need(e.config.increment.kind === "eosStrict10", "ESCROW_INCREMENT_POLICY");
   const buildAutoSettlePacket = (
@@ -160,13 +175,13 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
     ownerVersion?: number,
   ): Packet => {
     need(Boolean(treasuryKey), "ESCROW_TITLE_NOT_READY");
-    const s = e.snapshot();
+    const s = e.peekState();
     const d = s.deeds[s.names[name]?.activeId ?? ""];
     need(d && d.owner === seller && !d.lock && d.rights.kind === "permanent" && !d.retired, "ESCROW_TITLE_NOT_READY");
     if (deedId !== undefined) need(d.id === deedId, "ESCROW_TITLE_NOT_READY");
     if (ownerVersion !== undefined) need(d.ownerVersion === ownerVersion, "ESCROW_TITLE_NOT_READY");
-    need(!Object.values(s.offers).some(o => o.parentId === d.id && !o.cancelled && o.uses < o.maxUses), "ESCROW_ENCUMBERED_TITLE");
     const nowSec = Math.max(e.observedTime(), s.time);
+    need(!hasLiveNativeOffer(s, d, nowSec), "ESCROW_ENCUMBERED_TITLE");
     const body = {
       domain: DOMAIN,
       revision: e.config.revision,
@@ -204,9 +219,10 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
   };
   return {
       terms: (name, seller) => {
-        const s = e.snapshot(), d = s.deeds[s.names[name]?.activeId ?? ""];
+        const s = e.peekState(), d = s.deeds[s.names[name]?.activeId ?? ""];
         need(d && d.owner === seller && !d.lock && d.rights.kind === "permanent" && !d.retired, "ESCROW_TITLE");
-        need(!Object.values(s.offers).some(o => o.parentId === d.id && !o.cancelled && o.uses < o.maxUses), "ESCROW_ENCUMBERED_TITLE");
+        const nowSec = Math.max(e.observedTime(), s.time);
+        need(!hasLiveNativeOffer(s, d, nowSec), "ESCROW_ENCUMBERED_TITLE");
         const premium = normalizeName(name, e.normalizationMode).tier === "premium";
         const dur = premium ? PREMIUM_POA_AUCTION_MS : STANDARD_POA_AUCTION_MS;
         const minPrice = isTreasuryCouponDeed(d, s, e.config.treasury)
@@ -233,7 +249,7 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
       // POA new-name checkout. Explicit schedule, not the immutable registry auction reserve:
       // standard/common 100.000000 POA, premium 1000.000000 POA (1 POA = 1,000,000 micros).
       issueTerms: (name) => {
-        const s = e.snapshot(), row = s.names[name];
+        const s = e.peekState(), row = s.names[name];
         need(!row?.activeId && !row?.auctionId, "ESCROW_NAME_TAKEN");
         const n = normalizeName(name, e.normalizationMode), a = e.config.assets.POA;
         need(a && n.labels.length === 1, "ESCROW_ISSUE_NAME");
@@ -249,7 +265,7 @@ export function registryTitles(e: Engine, treasuryKey?: KeyObject): TitleStore {
       issue: (packet: Packet) => { need(e.submitEscrowIssue(packet).status === "succeeded", "ESCROW_ISSUE_COMMIT"); },
       // POA subname sales: only the current holder of a permanent, unlocked, unretired root may sell.
       subTerms: (parent, seller) => {
-        const s = e.snapshot(), d = s.deeds[s.names[parent]?.activeId ?? ""];
+        const s = e.peekState(), d = s.deeds[s.names[parent]?.activeId ?? ""];
         need(d && d.owner === seller && !d.parentId && !d.lock && d.rights.kind === "permanent" && !d.retired, "ESCROW_TITLE");
         need(d.name !== COUPON_ROOT_NAME, "ESCROW_TITLE");
         need(normalizeName(parent, e.normalizationMode).labels.length === 1, "ESCROW_TITLE");

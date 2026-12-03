@@ -3514,3 +3514,54 @@ test("hedged status() and displayStatus() both let a slow healthy primary beat a
  const s=await net.status();
  assert.equal(s.stale,false,"financial status() hedges without aborting slow healthy primary into stale /api/status");
 });
+
+test("registryTitles: live native offer blocks list/open, while stale (post-transfer) or expired native offer does not encumber title",async()=>{
+ const f=subFixture();
+ const nowSec=Math.floor(f.net.now/1000);
+ const root=f.engine.peekActiveDeed("parent")!;
+ // 1. Original owner who(2) creates a live native createChildOffer on parent (validUntil = nowSec + 1000).
+ const offerPkt=signBody({
+  domain:DOMAIN,revision:f.engine.config.revision,chainId:f.engine.config.chainId,genesisHash:f.engine.config.genesisHash,
+  registryId:f.engine.registryId,policyHash:f.engine.policyHash,normalizationHash:f.engine.config.normalizationHash,
+  signer:who(2),coSigners:[],requestId:"native-offer-1",nonce:f.engine.nextNonce(who(2)),notBefore:0,deadline:nowSec+3600,
+  maxTotal:"0",maxNetworkFee:"0",action:"createChildOffer",
+  params:{parent:"parent",parentDeedId:root.id,expectedOwnerVersion:root.ownerVersion,asset:"POA",price:"100000000",validUntil:nowSec+1000,rights:{kind:"permanent"},labels:null,maxUses:5},
+ },[key(2)]);
+ assert.equal(f.engine.submit(offerPkt).status,"succeeded");
+ // Live offer blocks list/open with ESCROW_ENCUMBERED_TITLE.
+ await assert.rejects(f.e.command(command(who(2),"list-enc","list",{name:"parent",price:"100.000000"})),/ESCROW_ENCUMBERED_TITLE/);
+ await assert.rejects(f.e.command(command(who(2),"open-enc","open",{name:"parent",reserve:"100.000000"})),/ESCROW_ENCUMBERED_TITLE/);
+
+ // 2. Direct transfer of parent from who(2) -> who(4) increments ownerVersion while native offer stays uncancelled.
+ const cur=f.engine.peekActiveDeed("parent")!;
+ const xferPkt=signBody({
+  domain:DOMAIN,revision:f.engine.config.revision,chainId:f.engine.config.chainId,genesisHash:f.engine.config.genesisHash,
+  registryId:f.engine.registryId,policyHash:f.engine.policyHash,normalizationHash:f.engine.config.normalizationHash,
+  signer:who(2),coSigners:[],requestId:"native-offer-xfer",nonce:f.engine.nextNonce(who(2)),notBefore:0,deadline:nowSec+3600,
+  maxTotal:"0",maxNetworkFee:"0",action:"transfer",
+  params:{name:"parent",expectedDeedId:cur.id,expectedVersion:cur.version,recipient:who(4)},
+ },[key(2)]);
+ assert.equal(f.engine.submit(xferPkt).status,"succeeded");
+ // New owner who(4) is NOT blocked by who(2)'s stale uncancelled native offer (both terms() and autoSettle).
+ const listed=await f.e.command(command(who(4),"list-after-xfer","list",{name:"parent",price:"120.000000"})) as any;
+ assert.equal(f.e.state().auctions[listed.auction]!.status,"OPEN");
+ const autoTitles=registryTitles(f.engine,key(5));
+ autoTitles.validateAutoSettle!("parent",who(4),who(3),listed.auction,"120000000");
+
+ // 3. Expired native offer (validUntil <= observedTime) also does not block the current owner.
+ const f2=subFixture();
+ const t2=Math.floor(f2.net.now/1000);
+ const d2=f2.engine.peekActiveDeed("parent")!;
+ const expOffer=signBody({
+  domain:DOMAIN,revision:f2.engine.config.revision,chainId:f2.engine.config.chainId,genesisHash:f2.engine.config.genesisHash,
+  registryId:f2.engine.registryId,policyHash:f2.engine.policyHash,normalizationHash:f2.engine.config.normalizationHash,
+  signer:who(2),coSigners:[],requestId:"native-offer-exp",nonce:f2.engine.nextNonce(who(2)),notBefore:0,deadline:t2+3600,
+  maxTotal:"0",maxNetworkFee:"0",action:"createChildOffer",
+  params:{parent:"parent",parentDeedId:d2.id,expectedOwnerVersion:d2.ownerVersion,asset:"POA",price:"100000000",validUntil:t2+50,rights:{kind:"permanent"},labels:null,maxUses:5},
+ },[key(2)]);
+ assert.equal(f2.engine.submit(expOffer).status,"succeeded");
+ await assert.rejects(f2.e.command(command(who(2),"list-before-exp","list",{name:"parent",price:"100.000000"})),/ESCROW_ENCUMBERED_TITLE/);
+ f2.net.now+=100_000;
+ const listedExp=await f2.e.command(command(who(2),"list-after-exp","list",{name:"parent",price:"100.000000"})) as any;
+ assert.equal(f2.e.state().auctions[listedExp.auction]!.status,"OPEN");
+});

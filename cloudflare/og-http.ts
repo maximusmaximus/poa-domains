@@ -27,6 +27,7 @@ export interface OgDeps {
   readState: () => Promise<any>;
   readName: (encodedSegment: string) => Promise<{ status: number; body: any } | null>;
   readEscrow?: () => Promise<OgEscrowSnapshot | null>;
+  readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>;
   readDomainAvatar?: (encodedName: string) => Promise<{ contentType: string; bytes: Uint8Array } | null>;
   fetchEmoji?: typeof fetch | null;
   ctx?: EdgeCacheContext;
@@ -173,11 +174,23 @@ function hasPublicActiveDeed(statePayload: any, rawName: string): boolean {
   return Boolean(deed && !deed.retired);
 }
 
-/** Resolves domain OG preview from edge-cached state + escrow, calling readName only when absent from public state (withheld check). */
+/** Resolves domain OG preview from compact /v1/page-preview when available, falling back to state + escrow + name. */
 export async function resolveDomainOgSpec(
   segment: string,
-  deps: Pick<OgDeps, "readState" | "readName" | "readEscrow" | "publicOrigin">,
+  deps: Pick<OgDeps, "readState" | "readName" | "readEscrow" | "readPagePreview" | "publicOrigin">,
 ): Promise<OgPreviewSpec> {
+  if (deps.readPagePreview) {
+    const preview = await deps.readPagePreview("d", segment).catch(() => null);
+    if (preview && preview.preview === true) {
+      return buildDomainOgPreview(
+        segment,
+        preview.state ?? null,
+        preview.nameLookup ?? null,
+        preview.escrow ?? null,
+        deps.publicOrigin || API_ORIGIN,
+      );
+    }
+  }
   const [statePayload, escrow] = await Promise.all([
     deps.readState().catch(() => null),
     deps.readEscrow ? deps.readEscrow().catch(() => null) : Promise.resolve(null),
@@ -193,8 +206,20 @@ export async function resolveDomainOgSpec(
 
 export async function resolveOwnerOgSpec(
   segment: string,
-  deps: Pick<OgDeps, "readState" | "readName" | "readEscrow" | "publicOrigin">,
+  deps: Pick<OgDeps, "readState" | "readName" | "readEscrow" | "readPagePreview" | "publicOrigin">,
 ): Promise<OgPreviewSpec> {
+  if (deps.readPagePreview) {
+    const preview = await deps.readPagePreview("p", segment).catch(() => null);
+    if (preview && preview.preview === true) {
+      return buildOwnerOgPreview(
+        segment,
+        preview,
+        preview.nameLookup ?? null,
+        preview.escrow ?? null,
+        deps.publicOrigin || API_ORIGIN,
+      );
+    }
+  }
   const [statePayload, escrow] = await Promise.all([
     deps.readState().catch(() => null),
     deps.readEscrow ? deps.readEscrow().catch(() => null) : Promise.resolve(null),
@@ -292,7 +317,8 @@ export async function handleOgImageRequest(
 
   let spec: OgPreviewSpec;
   if (siteMatch) {
-    const statePayload = await deps.readState().catch(() => null);
+    const preview = deps.readPagePreview ? await deps.readPagePreview("site").catch(() => null) : null;
+    const statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
     spec = buildSiteOgPreview("home", statePayload, origin);
   } else {
     const kind = entityMatch![1] as "d" | "p";

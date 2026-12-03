@@ -465,3 +465,53 @@ test("quiet-period extension rejects safe-integer clock overflow atomically whil
   );
   assert.equal(c.deed("alpha").owner, c.alice.id);
 });
+
+test("stateHash sequence cache, O(1) ownershipConflict index, and zero-clone read immutability stay exact across mutations and replay", async () => {
+  const { hash } = await import("../src/core.js");
+  const { Engine } = await import("../src/engine.js");
+  const { readContext, readName, readAuction, readPage } = await import("../src/registry-reads.js");
+  const c = setup();
+  const commits: any[] = [];
+  c.e.attach({ append: (cm) => { commits.push(structuredClone(cm)); }, close: () => {} });
+
+  // Genesis cached stateHash matches fresh hash of snapshot
+  assert.equal(c.e.stateHash(), hash("local-state/v1", c.e.snapshot()));
+  const h0 = c.e.stateHash();
+  assert.equal(c.e.stateHash(), h0);
+
+  // After announce + bid + finalize, cached stateHash & O(1) ownershipConflict update immediately
+  const aucId = c.announce("👍");
+  assert.notEqual(c.e.stateHash(), h0);
+  assert.equal(c.e.stateHash(), hash("local-state/v1", c.e.snapshot()));
+  assert.equal(c.e.ownershipConflict("👍🏽"), "👍");
+  assert.equal(c.e.ownershipConflict("👍"), null);
+
+  // Zero-clone reads return isolated copies: mutating them must not mutate Engine state
+  const aucRead = readAuction(c.e, aucId);
+  (aucRead.auction as any).reserve = "999999";
+  assert.notEqual(c.e.peekState().auctions[aucId]!.reserve, "999999");
+  const pageRead = readPage(c.e, "auctions", { limit: "10" });
+  (pageRead.items[0] as any).status = "mutated";
+  assert.equal(c.e.peekState().auctions[aucId]!.status, "live");
+  assert.equal(readContext(c.e).stateHash, c.e.stateHash());
+
+  c.clock.advance(86400);
+  ok(c.send("bid", { auctionId: aucId, expectedVersion: 1, asset: "POA", amount: "1000", beneficiary: c.alice.id }, c.alice));
+  c.clock.advance(86400);
+  ok(c.send("finalize", { auctionId: aucId, expectedVersion: 2 }, c.carol));
+  const nameRead = readName(c.e, "👍");
+  (nameRead.deed as any).owner = "mutated";
+  assert.equal(c.e.peekActiveDeed("👍")!.owner, c.alice.id);
+  assert.equal(c.e.stateHash(), hash("local-state/v1", c.e.snapshot()));
+
+  // replayBatch and restoreVerifiedSnapshot preserve exact cached stateHash and ownershipConflict
+  const replayed = new Engine(c.e.config, { now: () => c.clock.now() });
+  replayed.replayBatch(commits);
+  assert.equal(replayed.stateHash(), c.e.stateHash());
+  assert.equal(replayed.ownershipConflict("👍🏽"), "👍");
+
+  const restored = new Engine(c.e.config, { now: () => c.clock.now() });
+  restored.restoreVerifiedSnapshot(c.e.snapshot(), c.e.history(), c.e.stateHash());
+  assert.equal(restored.stateHash(), c.e.stateHash());
+  assert.equal(restored.ownershipConflict("👍🏽"), "👍");
+});

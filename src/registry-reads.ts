@@ -11,35 +11,37 @@ import { isTreasuryCouponDeed, POA_MIN_LISTING_PRICE, POA_NEW_NAME_PRICES, poaNe
 import { poaOnlyRegistry } from "./engine.js";
 
 export function readContext(e: Engine) {
-  const state=e.snapshot();
-  return { observedServerTime:e.observedTime(), registryTime:state.time,
-    sequence:state.sequence, stateHash:e.stateHash(), finality:"registry-committed" };
+  return { observedServerTime:e.observedTime(), registryTime:e.time,
+    sequence:e.sequence, stateHash:e.stateHash(), finality:"registry-committed" };
 }
 export function resourceId(value: string | undefined): string {
   need(typeof value==="string" && /^[a-f0-9]{64}$/.test(value),"RESOURCE_ID"); return value;
 }
 export function readName(e: Engine, raw: string) {
   let decoded:string; try { decoded=decodeURIComponent(raw); } catch { need(false,"NAME"); }
-  const name=normalizeName(decoded!,e.normalizationMode).canonical,s=e.snapshot(),entry=s.names[name];
+  const name=normalizeName(decoded!,e.normalizationMode).canonical,s=e.peekState(),entry=s.names[name];
   need(entry,"NOT_FOUND");
-  return {name,entry,deed:entry.activeId?s.deeds[entry.activeId]:null,
-    auction:entry.auctionId?s.auctions[entry.auctionId]:null,ownershipConflict:e.ownershipConflict(name),
+  const deed=entry.activeId?s.deeds[entry.activeId]??null:null;
+  const auction=entry.auctionId?s.auctions[entry.auctionId]??null:null;
+  return {name,entry:structuredClone(entry),deed:deed?structuredClone(deed):null,
+    auction:auction?structuredClone(auction):null,ownershipConflict:e.ownershipConflict(name),
     history:e.historyForName(name),...readContext(e)};
 }
 export function readAuction(e: Engine, raw: string) {
-  const auction=e.snapshot().auctions[resourceId(raw)]; need(auction,"RESOURCE_NOT_FOUND");
-  return {auction,closeEligible:e.closeEligible(auction),...readContext(e)};
+  const auction=e.peekState().auctions[resourceId(raw)]; need(auction,"RESOURCE_NOT_FOUND");
+  return {auction:structuredClone(auction),closeEligible:e.closeEligible(auction),...readContext(e)};
 }
 export function readOffer(e: Engine, raw: string) {
-  const s=e.snapshot(),offer=s.offers[resourceId(raw)]; need(offer,"RESOURCE_NOT_FOUND");
-  return {offer,parentDeed:s.deeds[offer.parentId],...readContext(e)};
+  const s=e.peekState(),offer=s.offers[resourceId(raw)]; need(offer,"RESOURCE_NOT_FOUND");
+  const parentDeed=s.deeds[offer.parentId];
+  return {offer:structuredClone(offer),parentDeed:parentDeed?structuredClone(parentDeed):undefined,...readContext(e)};
 }
 /** Cursors bind collection, sequence AND hash; no duplicates across concurrent writes. */
 export function readPage(e: Engine, kind:"auctions"|"offers", q:Record<string,string>) {
   need(Object.keys(q).every(k=>k==="limit"||k==="cursor"),"QUERY_NOT_ALLOWED");
   const limitText=q.limit??"50";
   need(/^[1-9][0-9]{0,2}$/.test(limitText)&&Number(limitText)<=100,"PAGE_LIMIT");
-  const limit=Number(limitText),s=e.snapshot(),stateHash=e.stateHash();
+  const limit=Number(limitText),s=e.peekState(),stateHash=e.stateHash();
   const values=Object.values(s[kind]).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   let start=0;
   if(q.cursor!==undefined) {
@@ -48,7 +50,7 @@ export function readPage(e: Engine, kind:"auctions"|"offers", q:Record<string,st
     need(parts[2]===String(s.sequence)&&parts[3]===stateHash,"STALE_CURSOR");
     const at=values.findIndex(x=>x.id===parts[4]); need(at>=0,"PAGE_CURSOR"); start=at+1;
   }
-  const items=values.slice(start,start+limit);
+  const items=values.slice(start,start+limit).map(item=>structuredClone(item));
   const nextCursor=start+limit<values.length?`v1:${kind}:${s.sequence}:${stateHash}:${items.at(-1)!.id}`:null;
   return {items,nextCursor,limit,...readContext(e)};
 }
@@ -58,7 +60,7 @@ export function quote(e: Engine, q:Record<string,string>) {
   const normalized=normalizeName(q.name,e.normalizationMode),name=normalized.canonical,action=q.action;
   need(typeof action==="string"&&Object.hasOwn(ACTIONS,action),"UNSUPPORTED_ACTION");
   need(!e.admission.permanentOnly||!["renewLease","expireLease"].includes(action),"PERMANENT_OWNERSHIP_ONLY");
-  const signer=q.signer===undefined?null:principal(q.signer),s=e.snapshot(),now=e.observedTime();
+  const signer=q.signer===undefined?null:principal(q.signer),s=e.peekState(),now=e.observedTime();
   const entry=s.names[name],deed=entry?.activeId?s.deeds[entry.activeId]:null;
   const conflict=e.ownershipConflict(name),requiredInputs:string[]=[];
   const required=(key:string)=>{requiredInputs.push(key);return null;};
@@ -102,7 +104,7 @@ export function quote(e: Engine, q:Record<string,string>) {
       const policy=e.config.assets[asset];need(policy,"ASSET");
       if(deed) {params=identity();reserve=required("reserve");}
       else {expectedVersion=0;reserve=normalized.tier==="premium"?policy.premiumReserve:policy.standardReserve;params={name,expectedDeedId:null,expectedVersion:0};}
-      params={...params,asset,reserve,openAt:0,metadata:deed?deed.metadata.at(-1):buildMetadataWitness(name)};
+      params={...params,asset,reserve,openAt:0,metadata:deed?structuredClone(deed.metadata.at(-1)):buildMetadataWitness(name)};
       break;
     }
     case "bid": {
@@ -318,7 +320,7 @@ export function buildLivePriceQuote(
 ): { status: number; body: Record<string, unknown> } {
   const target = parseLiveQuoteTarget(e, q);
   const ctx = readContext(e);
-  const s = e.snapshot();
+  const s = e.peekState();
   const nowMs = live?.nowMs ?? Date.now();
   const caps = live?.escrowCapabilities ?? defaultLiveEscrowCapabilities(e);
   const isNetworkHold = Boolean(live?.networkHold || caps.networkFreshnessHeld);

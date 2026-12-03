@@ -57,7 +57,7 @@ export function provisionProtocolDomains(
     for (const spec of PROTOCOL_DOMAIN_SPECS) {
       const targetPoa = spec.poaAddress({ treasury, escrow: escrowAddress });
       if (!targetPoa) continue;
-      const snap = engine.snapshot();
+      const snap = engine.peekState();
       if (snap.names[spec.name]?.activeId) continue;
       const nowSec = Math.max(Math.floor(Date.now() / 1000), snap.time);
       clock.overrideTime = nowSec;

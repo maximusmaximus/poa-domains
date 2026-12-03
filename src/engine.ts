@@ -161,6 +161,12 @@ export class Engine {
   }
   /** Current committed sequence (cheap public read). */
   get sequence(): number { return this.state.sequence; }
+  /** Current committed registry timestamp in seconds (cheap public read). */
+  get time(): number { return this.state.time; }
+  /** Zero-clone read-only view of committed state for trusted internal projections/queries. Never mutate. */
+  peekState(): Readonly<State> { return this.state; }
+  /** Zero-clone read-only view of derived chronological history. Never mutate. */
+  peekHistory(): readonly RegistryHistoryEntry[] { return this.historyLog; }
   /** Cheap O(1) read of one active deed by canonical name (avoids full-state clone). */
   peekActiveDeed(name: string): Deed | null {
     const id = this.state.names[name]?.activeId;
@@ -181,8 +187,12 @@ export class Engine {
     candidate.state = structuredClone(this.state);
     return candidate.submit(packet);
   }
+  private cachedStateHash?: { sequence: number; value: string };
   stateHash(): string {
-    return hash("local-state/v1", this.state);
+    if (this.cachedStateHash?.sequence === this.state.sequence) return this.cachedStateHash.value;
+    const value = hash("local-state/v1", this.state);
+    this.cachedStateHash = { sequence: this.state.sequence, value };
+    return value;
   }
   durability(): string {
     return this.storage ? "fsynced-journal" : "volatile-memory";
@@ -397,7 +407,9 @@ export class Engine {
     need(hash("local-state/v1", state) === expectedStateHash, "REPLAY_MISMATCH");
     this.state = state;
     this.historyLog = history;
+    this.cachedStateHash = { sequence: state.sequence, value: expectedStateHash };
     this.ownershipKeys.clear();
+    this.ownershipIndex = undefined;
   }
   submit(packet: unknown): Receipt {
     this.admit(packet);
@@ -467,13 +479,27 @@ export class Engine {
     }
     return k;
   }
-  /** Another owned or auctioned name in the same ownership class, or null. */
+  private ownershipIndex?: { sequence: number; byKey: Map<string, string[]> };
+  /** Another owned or auctioned name in the same ownership class, or null (O(1) via sequence-keyed index). */
   ownershipConflict(name: string): string | null {
     const key = this.keyOf(name);
     if (key === null) return null;
-    for (const [other, e] of Object.entries(this.state.names)) {
-      if (other === name || (!e.activeId && !e.auctionId)) continue;
-      if (this.keyOf(other) === key) return other;
+    if (this.ownershipIndex?.sequence !== this.state.sequence) {
+      const byKey = new Map<string, string[]>();
+      for (const [other, e] of Object.entries(this.state.names)) {
+        if (!e.activeId && !e.auctionId) continue;
+        const ok = this.keyOf(other);
+        if (ok === null) continue;
+        const list = byKey.get(ok);
+        if (list) list.push(other);
+        else byKey.set(ok, [other]);
+      }
+      this.ownershipIndex = { sequence: this.state.sequence, byKey };
+    }
+    const matches = this.ownershipIndex.byKey.get(key);
+    if (!matches) return null;
+    for (const other of matches) {
+      if (other !== name) return other;
     }
     return null;
   }
@@ -589,6 +615,8 @@ export class Engine {
     }
     const prev = this.state;
     this.state = next;
+    this.cachedStateHash = committed ? { sequence: next.sequence, value: committed.stateHash } : undefined;
+    this.ownershipIndex = undefined;
     if (status === "succeeded") {
       this.historyLog.push(this.deriveHistoryEntry(prev, next, b, receipt));
     }

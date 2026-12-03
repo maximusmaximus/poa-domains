@@ -23,7 +23,7 @@ export function registryRoute(e: Engine, call: RegistryCall, options: RegistryRo
   const reply = (status: number, body: unknown) => { const result=status>=400?errorReply(status,body,call.requestId??"registry"): {status,body}; return {status:result.status,jsonText:JSON.stringify(result.body)}; };
   const ok = (body: unknown) => reply(200,body);
   if(call.method==='GET') {
-    if(call.path==='/healthz') return ok({status:'ok',processAlive:true,chainId:e.config.chainId,revision:e.config.revision,sequence:e.snapshot().sequence,durability:e.durability(),...options.health});
+    if(call.path==='/healthz') return ok({status:'ok',processAlive:true,chainId:e.config.chainId,revision:e.config.revision,sequence:e.sequence,durability:e.durability(),...options.health});
     if(call.path==='/v1/capabilities') {
       need(Object.keys(call.query).every(k=>k==='include') && (call.query.include===undefined||call.query.include==='emoji'),'QUERY_NOT_ALLOWED');
       const cap={...capabilities(e),...options.capabilities};
@@ -45,7 +45,7 @@ export function registryRoute(e: Engine, call: RegistryCall, options: RegistryRo
     if(call.path.startsWith('/v1/names/')) return ok(readName(e,call.path.slice('/v1/names/'.length)));
     if(call.path.startsWith('/v1/auctions/')) return ok(readAuction(e,call.path.slice('/v1/auctions/'.length)));
     if(call.path.startsWith('/v1/offers/')) return ok(readOffer(e,call.path.slice('/v1/offers/'.length)));
-    if(call.path==='/v1/state') return ok({state:e.snapshot(),history:e.history(),stateHash:e.stateHash(),observedServerTime:e.observedTime(),durability:e.durability(),finality:'registry-committed'});
+    if(call.path==='/v1/state') return ok({state:e.peekState(),history:e.peekHistory(),stateHash:e.stateHash(),observedServerTime:e.observedTime(),durability:e.durability(),finality:'registry-committed'});
     if(call.path==='/v1/resolve') return ok(e.resolve(normalizeName(call.query.name,e.normalizationMode).canonical));
     if(call.path==='/v1/nonce') return ok({nonce:e.nextNonce(call.query.signer??'')});
     if(call.path.startsWith('/v1/receipts/')) {

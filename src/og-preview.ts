@@ -214,7 +214,9 @@ export function buildSiteOgPreview(
   const baseOrigin = normalizeOrigin(origin);
   const state = unwrapState(statePayload);
   let activeCount = 0;
-  if (state?.names && state?.deeds) {
+  if (typeof statePayload?.activeCount === "number" && Number.isFinite(statePayload.activeCount)) {
+    activeCount = Math.max(0, Math.trunc(statePayload.activeCount));
+  } else if (state?.names && state?.deeds) {
     for (const entry of Object.values<any>(state.names)) {
       const deed = entry?.activeId ? state.deeds[entry.activeId] : null;
       if (deed && !deed.retired) activeCount++;
@@ -598,7 +600,7 @@ export function buildOwnerOgPreview(
   }
 
   const state = unwrapState(statePayload);
-  let owner = safeQuery;
+  let owner = typeof statePayload?.owner === "string" && statePayload.owner ? statePayload.owner : safeQuery;
   if (state?.names?.[safeQuery]?.activeId) {
     const deed = state.deeds?.[state.names[safeQuery].activeId];
     if (deed && !deed.retired && typeof deed.owner === "string") owner = deed.owner;
@@ -607,7 +609,9 @@ export function buildOwnerOgPreview(
   }
   const primary = owner ? primaryNameFor(state, owner) : null;
   let heldCount = 0;
-  if (state?.names && state?.deeds && owner) {
+  if (typeof statePayload?.heldCount === "number" && Number.isFinite(statePayload.heldCount)) {
+    heldCount = Math.max(0, Math.trunc(statePayload.heldCount));
+  } else if (state?.names && state?.deeds && owner) {
     for (const entry of Object.values<any>(state.names)) {
       const deed = entry?.activeId ? state.deeds[entry.activeId] : null;
       if (deed && !deed.retired && deed.owner === owner) heldCount++;
