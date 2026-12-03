@@ -34,6 +34,15 @@ export function text(v: unknown, max = 2048): string {
   );
   return v;
 }
+export function multilineText(v: unknown, max = 16384): string {
+  need(
+    typeof v === "string" &&
+      v.length <= max &&
+      !/[\u0000-\u0009\u000b-\u001f\ud800-\udfff]/u.test(v),
+    "STRING",
+  );
+  return v;
+}
 export function integer(
   v: unknown,
   min = 0,
@@ -63,7 +72,7 @@ export function bounded(n: bigint): string {
 export function canonical(v: any): string {
   if (v === null || typeof v === "boolean") return JSON.stringify(v);
   if (typeof v === "string") {
-    text(v, 1000000);
+    multilineText(v, 1000000);
     return JSON.stringify(v);
   }
   if (typeof v === "number") {
@@ -88,7 +97,7 @@ export const hash = (domain: string, value: any) =>
 export function noSecrets(v: any, depth = 0, maxArray = 256): void {
   need(depth <= 24, "DEPTH");
   if (typeof v === "string") {
-    text(v, 16384);
+    multilineText(v, 16384);
     need(!/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/.test(v), "SECRET_FIELD");
   } else if (Array.isArray(v)) {
     need(v.length <= maxArray, "SIZE");
@@ -118,13 +127,14 @@ export function parseJSON(source: string, limit = 65536, maxArray = 256): any {
   const ws = () => {
     while (i < source.length && /[ \n\r\t]/.test(source[i]!)) i++;
   };
-  const str = (): string => {
+  const str = (allowNewlines = true): string => {
     const start = i++;
     while (i < source.length) {
       const c = source[i++];
       if (c === '"') {
         const s = JSON.parse(source.slice(start, i));
-        text(s, limit);
+        if (allowNewlines) multilineText(s, limit);
+        else text(s, limit);
         return s;
       }
       if (c === "\\") i++;
@@ -135,7 +145,7 @@ export function parseJSON(source: string, limit = 65536, maxArray = 256): any {
     need(depth <= 24, "DEPTH");
     ws();
     const c = source[i];
-    if (c === '"') return str();
+    if (c === '"') return str(true);
     if (c === "{" || c === "[") {
       i++;
       ws();
@@ -153,7 +163,7 @@ export function parseJSON(source: string, limit = 65536, maxArray = 256): any {
           out.push(value(depth + 1));
         } else {
           need(source[i] === '"', "JSON");
-          const k = str();
+          const k = str(false);
           need(!keys.has(k), "DUPLICATE_KEY");
           keys.add(k);
           ws();

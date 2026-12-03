@@ -52,6 +52,7 @@ export function buildReferenceBundle(directory: string) {
     "ui-maintenance.js",
     "ui-manage.js",
     "ui-motion.js",
+    "ui-profile-md.js",
     "ui-search-log.js",
     "ui-ticker.js",
     "ui-a11y.js",

@@ -7,9 +7,11 @@ import {
   cidForBytes,
   extractLatestProfile,
   MAX_PROFILE_DESCRIPTION_CHARS,
+  MAX_PROFILE_DESCRIPTION_LINES,
   MAX_PROFILE_IMAGE_BYTES,
   PROFILE_SCHEMA_V1,
   sniffImageFormat,
+  stripProfileMarkdown,
   toEip55Address,
   validBtcAddress,
   validEthAddress,
@@ -32,12 +34,15 @@ import {
   collectPreviousDomainFields,
   extractDomainProfile,
   findDomainSalesAndAuctions,
+  MAX_PROFILE_DESCRIPTION_LINES as UI_MAX_PROFILE_DESCRIPTION_LINES,
+  parsePublicJSON,
   profileImageMediaPath,
   SALE_FIELDS_WARNING,
   toEip55Address as uiToEip55Address,
 } from "../reference-web/shared.js";
 import { SUGGESTION_WORDS, suggestNames } from "../reference-web/ideas-generator.js";
-import { canonical } from "../dist/src/core.js";
+import { canonical, parseJSON } from "../dist/src/core.js";
+import { parseMcpJSON } from "../dist/src/mcp-json.js";
 import { Engine, LEGACY_LEASE_POLICY, TRANSFER_FIELD_RESET_TIME } from "../dist/src/engine.js";
 import { nativeAddress } from "../dist/src/native-crypto.js";
 import { setup, witness as makeWitness } from "../dist/test/helpers.js";
@@ -609,4 +614,96 @@ test("Ownership transfer drops attached records & profile fields, archives previ
   assert.equal(poaSales.kind, "poa-fixed");
   assert.equal(poaSales.activePoaSales.length, 1);
   assert.equal(poaSales.pastPoaItems.length, 1);
+});
+
+test("Profile description supports multi-line Markdown + safe MDX up to 2,000 chars / 40 lines, blocks bidi/controls, and strips cleanly for OG", async () => {
+  assert.equal(MAX_PROFILE_DESCRIPTION_CHARS, 2000);
+  assert.equal(MAX_PROFILE_DESCRIPTION_LINES, 40);
+  assert.equal(UI_MAX_PROFILE_DESCRIPTION_LINES, 40);
+
+  const mdxBio = [
+    "# Builder Hub",
+    "We ship **PoA** tools & *agents* with ~~legacy~~ `v2` APIs.",
+    '<Badge tone="mint">Verified</Badge> <Link href="https://minepoa.com">MinePoA</Link>',
+    '<Callout type="tip" title="Subdomains">',
+    "Explore [AI](/d/ai) or [Treasury](/d/treasury).",
+    "</Callout>",
+    "<Divider />",
+    "```txt",
+    "hello world",
+    "```",
+  ].join("\n");
+
+  assert.equal(validProfileDescription(mdxBio), mdxBio);
+  assert.equal(checkProfileDescription(mdxBio).ok, true);
+
+  // Full end-to-end round-trip: multi-line MDX bio -> witness -> parseJSON -> setMetadata -> parsePublicJSON -> cidForDocument parity
+  const t = setup();
+  const deed = t.win("builder", t.alice);
+  const mdxWitness = buildProfileWitness({
+    name: "builder",
+    rightsHash: deed.rightsHash,
+    poa: SAMPLE_POA,
+    description: mdxBio,
+  });
+  assert.equal(await cidForDocument(mdxWitness.document), mdxWitness.cid);
+  const pkt = t.packet("setMetadata", {
+    name: "builder",
+    expectedDeedId: deed.id,
+    expectedVersion: deed.version,
+    metadata: mdxWitness,
+  }, t.alice);
+  const parsedPkt = parseJSON(JSON.stringify(pkt));
+  assert.equal(parseMcpJSON(JSON.stringify({ description: mdxBio })).description, mdxBio);
+  assert.throws(() => parseJSON('{"bad\\nkey":1}'), /STRING/);
+  assert.throws(() => parseMcpJSON('{"bad\\nkey":1}'), /STRING/);
+  assert.throws(() => parsePublicJSON('{"bad\\nkey":1}'), /Unsafe string/);
+  const r = registryRoute(t.e, { method: "POST", path: "/v1/intents", packet: JSON.stringify(parsedPkt), requestId: "mdx-roundtrip" });
+  assert.equal(r.status, 200);
+  const parsedState = parsePublicJSON(JSON.stringify(t.e.snapshot()));
+  assert.equal(extractDomainProfile(parsedState.deeds[deed.id]).profile.description, mdxBio);
+
+  // CRLF line endings normalize cleanly to LF in witness + browser validation
+  const crlf = "Line 1\r\nLine 2\rLine 3";
+  const witness = buildProfileWitness({
+    name: "agent.ai",
+    rightsHash: "a".repeat(64),
+    poa: SAMPLE_POA,
+    description: crlf,
+  });
+  assert.equal(witness.document.description, "Line 1\nLine 2\nLine 3");
+  assert.equal(checkProfileDescription(crlf).value, "Line 1\nLine 2\nLine 3");
+
+  // Exactly 40 lines allowed; 41 lines rejected on both backend and UI
+  const ok40 = Array.from({ length: 40 }, (_, i) => `L${i + 1}`).join("\n");
+  assert.equal(validProfileDescription(ok40), ok40);
+  assert.equal(checkProfileDescription(ok40).ok, true);
+  const bad41 = Array.from({ length: 41 }, (_, i) => `L${i + 1}`).join("\n");
+  assert.throws(() => validProfileDescription(bad41), /INVALID_PROFILE_DESCRIPTION/);
+  assert.equal(checkProfileDescription(bad41).ok, false);
+
+  // Unicode bidi override & control characters rejected on both backend and UI
+  for (const bad of ["hi\u202eevil", "hi\u2066override", "hi\u200frtl", "hi\u200eltr", "hi\tindent", "hi\x07bell"]) {
+    assert.throws(() => validProfileDescription(bad), /INVALID_PROFILE_DESCRIPTION/, JSON.stringify(bad));
+    assert.equal(checkProfileDescription(bad).ok, false, JSON.stringify(bad));
+  }
+
+  // Secret leakage rejected
+  const fakePem = ["-----BEGIN ", "PRIVATE KEY-----", "\nabc"].join("");
+  assert.throws(() => validProfileDescription(fakePem), /SECRET_FIELD/);
+  assert.equal(checkProfileDescription(fakePem).ok, false);
+
+  // OG plain-text stripping cleans Markdown & MDX markup without losing readable text
+  const stripped = stripProfileMarkdown(mdxBio);
+  assert.ok(stripped.includes("Builder Hub"));
+  assert.ok(stripped.includes("PoA"));
+  assert.ok(stripped.includes("Verified"));
+  assert.ok(stripped.includes("MinePoA"));
+  assert.ok(stripped.includes("AI"));
+  assert.ok(!stripped.includes("<Callout"));
+  assert.ok(!stripped.includes("<Badge"));
+  assert.ok(!stripped.includes("**"));
+  assert.ok(!stripped.includes("```"));
+  assert.equal(stripProfileMarkdown(""), "");
+  assert.equal(stripProfileMarkdown("![tracker](https://evil.invalid/px.gif) hello"), "tracker hello");
 });

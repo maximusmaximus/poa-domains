@@ -1543,6 +1543,7 @@ test('intro POA emoji variations pick per letter without immediate repeats and w
   applySiteTitle({ creative: false, random: () => 0.2 });
   assert.equal(ring.children.length, 10);
  } finally {
+  await new Promise(r => setTimeout(r, 40));
   globalThis.document = prevDoc;
   globalThis.localStorage = prevStorage;
  }
@@ -1818,6 +1819,7 @@ test('dot-subdomain search preview dynamically ranks open subdomain offers, pric
    if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
   }
  } finally {
+  await new Promise(r => setTimeout(r, 40));
   globalThis.document = prevDoc;
   ui.cap = prevCap;
   ui.latestState = prevState;
@@ -1931,6 +1933,7 @@ test('transient 502/503/504/network retry and gentle live-update revision check 
   refreshBtn.click();
   assert.equal(reloaded, true);
  } finally {
+  await new Promise(r => setTimeout(r, 40));
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
  }
@@ -2059,6 +2062,7 @@ test('COLRv1 emoji canvas probe, runtime fallback, manifest idea cache, and defe
   renderMod.markExploreMarketDirty();
   assert.ok(byId.get('leaderboard').children.length > 0);
  } finally {
+  await new Promise(r => setTimeout(r, 40));
   globalThis.document = prevDoc;
   ui.cap = prevCap;
   ui.latestState = prevState;
@@ -2472,6 +2476,7 @@ test('leading-dot .word search, domain page .word checker with top options & cos
   renderExploreNames(ui.latestState);
   assert.match(collectText(byId.get('names')), /1 Free Standard Domain Coupon/);
  } finally {
+  await new Promise(r => setTimeout(r, 40));
   globalThis.document = prevDoc;
   if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
   if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
@@ -3047,5 +3052,301 @@ test('inline subdomain builder stays on view, pins right-side removable parent t
   ui.pinnedParents = prevPinned; ui.pinnedParentsDismissed = prevDismissed;
   ui.networkStatus = { level: 'online', hold: false, lastKnown: false };
   ui.escrowCaps = null; ui.registryReadFailed = false; ui.cartNotice = null;
+ }
+});
+
+test('Markdown + safe MDX profile engine renders all constructs safely, blocks XSS/tracking/phishing/overflow abuse, and wires live Manage preview & info popovers', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const md = await import(`../reference-web/ui-profile-md.js?v=${revision}`);
+ const core = await import(`../reference-web/ui-core.js?v=${revision}`);
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const { renderManagement } = await import(`../reference-web/ui-manage.js?v=${revision}`);
+ const { renderDomainPage } = await import(`../reference-web/ui-domain.js?v=${revision}`);
+
+ // 1. safeProfileHref allowlist & abuse blocks
+ assert.deepEqual(md.safeProfileHref('/d/ai'), { href: '/d/ai', external: false, host: '' });
+ assert.deepEqual(md.safeProfileHref('/d/agent.ai'), { href: '/d/agent.ai', external: false, host: '' });
+ assert.deepEqual(md.safeProfileHref('/p/poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U'), { href: '/p/poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U', external: false, host: '' });
+ assert.deepEqual(md.safeProfileHref('https://minepoa.com/docs?tab=1'), { href: 'https://minepoa.com/docs?tab=1', external: true, host: 'minepoa.com' });
+ for (const bad of [
+  '', '   ', 'http://insecure.example', 'javascript:alert(1)', 'data:text/html,<h1>hi</h1>',
+  'vbscript:msgbox(1)', '//evil.com/x', '/d/../admin', '/d/ai?x=1', '/admin/secret',
+  'https://user:pass@evil.com', 'https://evil.com/?token=abc', 'https://evil.com/?api_key=1',
+  'https://evil.com/?secret=1', 'https://evil.com/?password=1', 'https://evil.com/?authorization=1',
+  'https://evil.com/\u202e', 'https://evil.com/bad url', 'https://not a url',
+  'https://a.example/' + 'x'.repeat(512),
+ ]) {
+  assert.equal(md.safeProfileHref(bad), null, `expected rejected href: ${bad}`);
+ }
+
+ // 2. stripProfileMarkdown parity
+ assert.equal(md.stripProfileMarkdown(''), '');
+ assert.equal(
+  md.stripProfileMarkdown('# Title\n**Bold** *em* ~~old~~ `code` <Badge tone="gold">Pro</Badge> [Link](https://minepoa.com) <Divider />'),
+  'Title Bold em old code Pro Link ·',
+ );
+
+ // 3. Build rich Node DOM harness for renderProfileBio, Manage live preview, and /d/<sub.domain>
+ const prevDoc = globalThis.document;
+ const prevFetch = globalThis.fetch;
+ const prevCap = ui.cap, prevState = ui.latestState, prevOwner = ui.knownOwner, prevCleared = ui.ownerCleared;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+ const prevHist = Object.getOwnPropertyDescriptor(globalThis, 'history');
+ try {
+  globalThis.fetch = async () => ({ ok: true, status: 200, headers: new Headers(), json: async () => ({ deposits: [], balance: '0' }), text: async () => '{}' });
+  const byId = new Map();
+  const mkEl = (tag, id = '') => {
+   const listeners = new Map(), attrs = new Map(), classes = new Set();
+   const node = {
+    tagName: tag.toUpperCase(), id, value: '', textContent: '', hidden: false, disabled: false, isConnected: true,
+    dataset: {}, children: [], style: {},
+    classList: {
+     add: (...c) => c.forEach(x => classes.add(x)),
+     remove: (...c) => c.forEach(x => classes.delete(x)),
+     toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : f ? classes.add(c) : classes.delete(c)),
+     contains: (c) => classes.has(c),
+    },
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    hasAttribute: (k) => attrs.has(k),
+    removeAttribute: (k) => attrs.delete(k),
+    addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+    listeners,
+    append: (...kids) => { for (const k of kids) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.push(k); } else if (k !== undefined && k !== null) node.children.push({ tagName: '#TEXT', textContent: String(k), children: [] }); } },
+    prepend: (...kids) => { for (const k of kids.reverse()) { if (k && typeof k === 'object') { k.parentNode = node; k.parentElement = node; node.children.unshift(k); } } },
+    replaceChildren: (...kids) => { node.children = []; node.append(...kids); },
+    remove: () => { if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(c => c !== node); },
+    querySelectorAll: (sel) => {
+     const out = [];
+     const walk = (n) => {
+      for (const ch of n.children || []) {
+       const tag = (ch.tagName || '').toLowerCase();
+       if (
+        sel === tag ||
+        (sel.startsWith('.') && ch.classList?.contains(sel.slice(1))) ||
+        (sel.startsWith('#') && ch.id === sel.slice(1)) ||
+        (sel === '[data-profile-field="description"]' && ch.dataset?.profileField === 'description') ||
+        (sel === '[data-profile-preview="1"]' && ch.dataset?.profilePreview === '1') ||
+        (sel === '[data-mdx]' && Boolean(ch.dataset?.mdx))
+       ) out.push(ch);
+       walk(ch);
+      }
+     };
+     walk(node);
+     return out;
+    },
+    querySelector: (sel) => node.querySelectorAll(sel)[0] ?? null,
+    contains: () => false,
+    focus: () => {},
+   };
+   if (id) byId.set(id, node);
+   return node;
+  };
+  const collectText = (n) => !n ? '' : [n.textContent || '', ...(n.children || []).map(collectText)].join('');
+  Object.defineProperty(globalThis, 'location', { value: { pathname: '/', search: '', origin: 'https://poadomains.link' }, configurable: true });
+  Object.defineProperty(globalThis, 'history', { value: { pushState: () => {}, replaceState: () => {} }, configurable: true });
+  globalThis.document = {
+   activeElement: null,
+   body: mkEl('body'),
+   getElementById: (id) => byId.get(id) ?? null,
+   createElement: (tag) => mkEl(tag),
+   createElementNS: (_ns, tag) => mkEl(tag),
+   createTextNode: (v) => ({ tagName: '#TEXT', textContent: String(v), children: [] }),
+   createDocumentFragment: () => mkEl('frag'),
+   querySelectorAll: () => [],
+   addEventListener: () => {},
+   removeEventListener: () => {},
+   dispatchEvent: () => true,
+  };
+
+  // Full Markdown + Safe MDX rendering
+  const box = mkEl('div');
+  const fullMd = [
+   '# Main Title',
+   '## Sub Title',
+   '### Small Title',
+   'Text with **bold**, *italic*, ~~strike~~, `inline()`, <Badge tone="mint">Mint</Badge> <Badge tone="gold">Gold</Badge> <Badge tone="muted">Muted</Badge> and <Badge>Default</Badge>.',
+   'Line two in same paragraph with [Internal](/d/ai), [Safe](https://app.minepoa.com), [minepoa.com](https://app.minepoa.com), [poadomains.link](https://evil.phish/login), and <Link href="https://minepoa.com">Site</Link>.',
+   '> Quoted line one',
+   '> Quoted line two',
+   '- Bullet A',
+   '* Bullet B',
+   '1. Step one',
+   '2. Step two',
+   '---',
+   '```js',
+   'const x = 1;',
+   '```',
+   '<Callout type="info" title="Notice">Single line callout</Callout>',
+   '<Callout type="tip">',
+   'Multi-line tip body',
+   '</Callout>',
+   '<Callout type="warn" title="Careful">',
+   'Warn body',
+   '</Callout>',
+   '<Grid cols="3">',
+   '<Card title="Left">Card one</Card>',
+   '<Card title="Mid">Card two</Card>',
+   '<Card title="Right">Card three</Card>',
+   '</Grid>',
+   '<Divider />',
+   '<Grid cols="2">',
+   '<Grid cols="2">Nested same tag</Grid>',
+   '</Grid>',
+  ].join('\n');
+  md.renderProfileBio(box, fullMd);
+  assert.equal(box.querySelectorAll('h4').length, 1);
+  assert.equal(box.querySelectorAll('h5').length, 1);
+  assert.equal(box.querySelectorAll('h6').length, 1);
+  assert.equal(box.querySelectorAll('strong').length, 1);
+  assert.equal(box.querySelectorAll('em').length, 1);
+  assert.equal(box.querySelectorAll('del').length, 1);
+  assert.equal(box.querySelectorAll('blockquote').length, 1);
+  assert.equal(box.querySelectorAll('ul').length, 1);
+  assert.equal(box.querySelectorAll('ol').length, 1);
+  assert.equal(box.querySelectorAll('pre').length, 1);
+  assert.equal(box.querySelectorAll('hr').length, 2);
+  assert.ok(box.querySelectorAll('br').length >= 1);
+  assert.equal(box.querySelectorAll('.md-b').length, 4);
+  assert.equal(box.querySelectorAll('.md-c').length, 3);
+  assert.equal(box.querySelectorAll('.md-k').length, 3);
+  assert.equal(box.querySelectorAll('.md-g3').length, 1);
+  assert.equal(box.querySelectorAll('.md-g').length, 1, '9th MDX block capped at 8');
+  const nestBox = mkEl('div');
+  md.renderProfileBio(nestBox, '<Grid cols="2">\n<Grid cols="2">Inner</Grid>\n</Grid>');
+  assert.equal(nestBox.querySelectorAll('.md-g').length, 2, 'nested same-tag Grid parsed cleanly');
+  const oneLineGrid = mkEl('div');
+  md.renderProfileBio(oneLineGrid, '<Grid cols="2"><Card title="API">**Fast**</Card><Card title="Sec">Safe</Card></Grid>');
+  assert.equal(oneLineGrid.querySelectorAll('.md-g').length, 1);
+  assert.equal(oneLineGrid.querySelectorAll('.md-k').length, 2, 'single-line sibling Cards inside Grid render cleanly');
+  const links = box.querySelectorAll('a');
+  assert.equal(links.length, 5);
+  assert.equal(links[0].href, '/d/ai');
+  assert.equal(links[0].target, undefined);
+  assert.equal(links[1].rel, 'noopener noreferrer nofollow ugc');
+  assert.equal(links[1].target, '_blank');
+  assert.equal(links[2].textContent, 'minepoa.com', 'valid subdomain does not append spoof suffix');
+  assert.equal(links[3].textContent, 'poadomains.link (evil.phish)', 'mismatched domain label appends real hostname');
+  assert.equal(links[4].dataset.mdx, 'link');
+
+  // Anti-abuse & hostile payload rendering (zero script/img/iframe/a from unsafe URLs/props/unclosed tags/caps)
+  const hostile = mkEl('div');
+  const abuseInput = [
+   '<script>alert(1)</script><img src=x onerror=alert(1)><iframe src="https://evil.com"></iframe>',
+   '![tracker](https://evil.invalid/pixel.gif)',
+   '[xss](javascript:alert(1)) [data](data:text/html,hi) [http](http://evil.com)',
+   '<Callout type={alert(1)}>expr prop rejected</Callout>',
+   '<Callout badattr>malformed prop rejected</Callout>',
+   '<Callout type="info" extra junk>trailing junk rejected</Callout>',
+   '<Callout type="info">unclosed tag degrades to text',
+   '<Grid cols="2"><Card title="A"><Callout type="warn">Depth 3 rejected</Callout></Card></Grid>',
+   ...Array.from({ length: 8 }, (_, i) => `# Heading ${i + 1}`),
+   Array.from({ length: 15 }, (_, i) => `[L${i}](https://minepoa.com/${i})`).join(' '),
+   Array.from({ length: 12 }, (_, i) => `<Badge>B${i}</Badge>`).join(' '),
+  ].join('\n');
+  md.renderProfileBio(hostile, abuseInput);
+  assert.equal(hostile.querySelectorAll('script').length, 0);
+  assert.equal(hostile.querySelectorAll('img').length, 0);
+  assert.equal(hostile.querySelectorAll('iframe').length, 0);
+  assert.equal(hostile.querySelectorAll('h4').length, 6, 'headings capped at 6');
+  assert.equal(hostile.querySelectorAll('a').length, 12, 'links capped at 12');
+  assert.equal(hostile.querySelectorAll('.md-b').length, 10, 'badges capped at 10');
+  assert.ok(collectText(hostile).includes('![tracker](https://evil.invalid/pixel.gif)'), 'tracking image renders as inert text');
+  assert.ok(collectText(hostile).includes('<script>alert(1)</script>'), 'raw HTML stays inert text');
+  md.renderProfileBio(null, 'ignored');
+  md.renderProfileBio(hostile, '   ');
+  assert.equal(hostile.children.length, 0);
+
+  // ui-core renderProfileBio fast path (plain text) & async lazy Markdown/MDX upgrade
+  const bioEl = mkEl('div');
+  core.renderProfileBio(null, 'x');
+  core.renderProfileBio(bioEl, '   ');
+  assert.equal(bioEl.children.length, 0);
+  core.renderProfileBio(bioEl, 'Plain bio <script>alert(1)</script>');
+  assert.equal(bioEl.children.length, 1);
+  assert.equal(bioEl.children[0].tagName, 'P');
+  assert.equal(bioEl.children[0].textContent, 'Plain bio <script>alert(1)</script>');
+  core.renderProfileBio(bioEl, '**Bold** <Badge tone="gold">Pro</Badge>');
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(bioEl.querySelectorAll('strong').length, 1);
+  assert.equal(bioEl.querySelectorAll('.md-b').length, 1);
+  // Cached second call renders synchronously
+  core.renderProfileBio(bioEl, '<Callout type="tip">Instant</Callout>');
+  assert.equal(bioEl.querySelectorAll('.md-c').length, 1);
+
+  // ui-help.js "i" popovers document Markdown + safe MDX & anti-abuse rules
+  const helpSrc = readFileSync('reference-web/ui-help.js', 'utf8');
+  assert.match(helpSrc, /Markdown and safe MDX/i);
+  assert.match(helpSrc, /<Callout>/);
+  assert.match(helpSrc, /zero raw HTML/i);
+  assert.match(helpSrc, /safe Markdown & MDX/i);
+
+  // Subdomain (/d/agent.ai) bio renders Markdown + MDX & Manage editor shows live preview + "i" info
+  for (const id of [
+   'domainSection', 'info-domainSection', 'domainCopyLink', 'domainTitle', 'domainStatus', 'domainOwner',
+   'domainProfile', 'domainListing', 'domainSubdomains', 'domainActions', 'domainOwnerTools',
+   'poaSellTools', 'poaSellActions', 'poaSellBtn', 'poaAuctionBtn', 'poaSubnamePriceRow', 'poaSubnameTools',
+   'poaSubnameBtn', 'subnamePriceInput', 'subnamePromptBox', 'subnamePromptStatus', 'unitSellTools',
+   'listingPromptStatus', 'listPriceInput', 'domainPreviousFields', 'domainHistory', 'couponRedeemTools',
+   'couponTargetInput', 'couponRedeemBtn', 'couponTargetLive', 'couponRedeemPromptBox', 'couponRedeemStatus',
+   'manageNames', 'manageOwner', 'manageOwnerClear', 'manageOwnerNotice', 'manageListedSaleList',
+   'manageListedAuctionList', 'manageSubdomainsContent', 'manageSubdomainsHead', 'managePromptPanel',
+   'managePrompt', 'managePromptMeta', 'copyManagePrompt', 'downloadManageJSON', 'clearManagePrompt',
+   'managePromptStatus', 'floatingCartPanel',
+  ]) mkEl('div', id);
+  const owner = 'poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U';
+  const parentDeed = { id: '1'.repeat(64), name: 'ai', parentId: null, generation: 1, owner, version: 1, ownerVersion: 1, rights: { kind: 'permanent' }, rightsHash: 'a'.repeat(64), records: [], metadata: [] };
+  const subDeed = {
+   id: '2'.repeat(64), name: 'agent.ai', parentId: parentDeed.id, generation: 1, owner, version: 1, ownerVersion: 1,
+   rights: { kind: 'permanent' }, rightsHash: 'b'.repeat(64), records: [],
+   metadata: [{
+    cid: 'b' + 'c'.repeat(58),
+    document: {
+     schema: 'poa-domains.profile.v1', version: 1, name: 'agent.ai', rightsHash: 'b'.repeat(64),
+     poa: owner, btc: null, eth: null, image: null,
+     description: '## Subdomain Agent\n<Badge tone="mint">Live</Badge> [Parent](/d/ai)',
+    },
+   }],
+  };
+  ui.cap = { poaOnly: { status: 'on', newNames: { standard: '100.000000', premium: '1000.000000' } }, escrow: { enabled: true, subnameSales: true }, emojiManifest: { sequences: {} } };
+  ui.latestState = {
+   time: 1000, sequence: 5, offers: {}, auctions: {},
+   names: { ai: { name: 'ai', activeId: parentDeed.id, auctionId: null, generation: 1, version: 1 }, 'agent.ai': { name: 'agent.ai', activeId: subDeed.id, auctionId: null, generation: 1, version: 1 } },
+   deeds: { [parentDeed.id]: parentDeed, [subDeed.id]: subDeed },
+  };
+  ui.knownOwner = owner;
+  ui.ownerCleared = false;
+  byId.get('manageOwner').value = owner;
+
+  renderDomainPage('agent.ai');
+  const profBio = byId.get('domainProfile').querySelector('.domain-profile-bio');
+  assert.ok(profBio, 'subdomain renders .domain-profile-bio');
+  assert.equal(profBio.querySelectorAll('h5').length, 1, 'subdomain renders Markdown heading');
+  assert.equal(profBio.querySelectorAll('.md-b').length, 1, 'subdomain renders MDX Badge');
+  assert.equal(profBio.querySelectorAll('a').length, 1, 'subdomain renders internal /d/ai link');
+  assert.equal(profBio.querySelectorAll('a')[0].href, '/d/ai');
+
+  renderManagement({ force: true });
+  const manageNames = byId.get('manageNames');
+  const descInputs = manageNames.querySelectorAll('[data-profile-field="description"]');
+  const previews = manageNames.querySelectorAll('[data-profile-preview="1"]');
+  assert.equal(descInputs.length, 2, 'both root and subdomain have profile description editors');
+  assert.equal(previews.length, 2, 'both root and subdomain have live preview containers');
+  descInputs[0].value = '<Callout type="tip">Updated **preview**</Callout>';
+  for (const fn of descInputs[0].listeners.get('input') ?? []) fn();
+  assert.equal(previews[0].hidden, false);
+  assert.equal(previews[0].querySelectorAll('.md-c').length, 1);
+  assert.equal(previews[0].querySelectorAll('strong').length, 1);
+  assert.match(collectText(manageNames), /Markdown \+ safe MDX bio/);
+  assert.match(collectText(manageNames), /2000 chars · 1 \/ 40 lines/);
+ } finally {
+  await new Promise(r => setTimeout(r, 130));
+  globalThis.fetch = prevFetch;
+  globalThis.document = prevDoc;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+  if (prevHist) Object.defineProperty(globalThis, 'history', prevHist);
+  ui.cap = prevCap; ui.latestState = prevState; ui.knownOwner = prevOwner; ui.ownerCleared = prevCleared;
  }
 });

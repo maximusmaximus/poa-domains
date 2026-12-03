@@ -1,4 +1,4 @@
-import { need, Fault, text } from "./core.js";
+import { need, Fault, text, multilineText } from "./core.js";
 export function parseMcpJSON(
   source: string,
   limit = 65536,
@@ -9,13 +9,14 @@ export function parseMcpJSON(
   const ws = () => {
     while (i < source.length && /[ \n\r\t]/.test(source[i]!)) i++;
   };
-  const str = (): string => {
+  const str = (allowNewlines = true): string => {
     const start = i++;
     while (i < source.length) {
       const c = source[i++];
       if (c === '"') {
         const s = JSON.parse(source.slice(start, i));
-        text(s, limit);
+        if (allowNewlines) multilineText(s, limit);
+        else text(s, limit);
         return s;
       }
       if (c === "\\") i++;
@@ -26,7 +27,7 @@ export function parseMcpJSON(
     need(depth <= 24, "DEPTH");
     ws();
     const c = source[i];
-    if (c === '"') return str();
+    if (c === '"') return str(true);
     if (c === "{" || c === "[") {
       i++;
       ws();
@@ -44,7 +45,7 @@ export function parseMcpJSON(
           out.push(value(depth + 1));
         } else {
           need(source[i] === '"', "JSON");
-          const k = str();
+          const k = str(false);
           need(!keys.has(k), "DUPLICATE_KEY");
           keys.add(k);
           ws();

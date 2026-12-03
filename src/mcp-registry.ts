@@ -269,14 +269,14 @@ export function registryMcpProfile(
     {
       name: "build_profile_witness",
       description:
-        "Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys.",
+        "Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. Supports Markdown + safe declarative MDX (<Callout>, <Badge>, <Card>, <Link>, <Grid>, <Divider />) up to 2,000 chars / 40 lines with zero executable HTML/JS. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys.",
       inputSchema: objectSchema(
         {
           name: NAME,
           poa: { type: "string", maxLength: 80 },
           btc: { anyOf: [{ type: "null" }, { type: "string", maxLength: 90 }] },
           eth: { anyOf: [{ type: "null" }, { type: "string", maxLength: 64 }] },
-          description: { type: "string", maxLength: 1120 },
+          description: { type: "string", maxLength: 8000 },
           image: { anyOf: [{ type: "null" }, { type: "string", maxLength: 2048 }] },
         },
         ["name"],
