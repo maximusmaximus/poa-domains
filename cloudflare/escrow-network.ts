@@ -1,5 +1,5 @@
 /** Fixed-origin native transport. Public node data is explicitly trusted, not a consensus verifier. */
-import { DisplayReadError, type ReadTiming } from "./display-freshness.js";
+import { DisplayReadError, FreshnessError, type ReadTiming } from "./display-freshness.js";
 import { integer, need } from "../src/core.js";
 import { CHAIN, Transfer, address, digest, micros, txid, verifyTransfer } from "./escrow-codec.js";
 import { Context, Cut, Network, Observation, Status } from "./escrow.js";
@@ -10,6 +10,10 @@ export const PILOT_DAILY = "1000000.000000";
 /** K=5 peer attestations: the same threshold Escrow.final() requires for open-window money. */
 const PEER_FINAL_ATTESTATIONS = 5;
 const PRIMARY_SLOW_TTL_MS = 300_000;
+/** Bounded cooldown when primary failed and fallback /api/status is stale, so recovery after warming takes <=45s instead of 5m. */
+const STALE_FALLBACK_COOLDOWN_MS = 45_000;
+/** minepoa.com caches immutable-per-epoch network-facts with public, max-age=14400 on CDN; content is still verified by pins + open_epoch. */
+const FACTS_MAX_AGE_S = 14_400;
 /** Same cap readStatus uses on primary routes before hedging/falling over to a fallback alias. */
 const PRIMARY_READ_TIMEOUT_MS = 3500;
 const RECEIPT_PRIMARY_TIMEOUT_MS = 3500;
@@ -82,18 +86,48 @@ export class PoaHttpNetwork implements Network {
   private headers(base:Record<string,string>):Record<string,string> {
     const t=this.apiToken?.trim();return t?{...base,Authorization:`Bearer ${t}`}:base;
   }
-  private async get(path:string, limit=2000000, displaySignal?:AbortSignal, suppressHttpLog=false):Promise<any> {
-    const r=await this.request(`https://minepoa.com${path}`,{signal:displaySignal ?? AbortSignal.timeout(12000),redirect:"manual",headers:this.headers({Accept:"application/json"})});
+  private async get(path:string, limit=2000000, signal?:AbortSignal, suppressHttpLog=false, maxAgeSec=120):Promise<any> {
+    const r=await this.request(`https://minepoa.com${path}`,{signal:signal ?? AbortSignal.timeout(12000),redirect:"manual",headers:this.headers({Accept:"application/json"})});
     // workerd supports manual, not error. Never follow a redirected node URL.
     if(r.status>=300&&r.status<400){await r.body?.cancel();throw new Error("ESCROW_NODE_REDIRECT");}
     if(r.status===404)return null;
     if(r.status===401||r.status===403){await r.body?.cancel();throw new Error("ESCROW_NODE_AUTH");}
     if(!r.ok){
-      await r.body?.cancel();
+      let warming=false;let retryAfterSeconds:number|undefined;
+      const ra=r.headers.get("retry-after");
+      if(ra!==null&&/^\d+$/.test(ra)){const n=Number(ra);if(n>=1&&n<=3600)retryAfterSeconds=n;}
+      if(r.status===503&&r.body){
+        const reader=r.body.getReader();let sz=0;const parts:Uint8Array[]=[];
+        try{
+          while(sz<=2048){
+            const {done,value}=await reader.read();if(done)break;
+            sz+=value.byteLength;
+            if(sz<=2048)parts.push(value);else{await reader.cancel();break;}
+          }
+          if(sz>0&&sz<=2048){
+            const buf=new Uint8Array(sz);let off=0;for(const part of parts){buf.set(part,off);off+=part.length;}
+            const parsed=JSON.parse(new TextDecoder("utf-8").decode(buf)) as {error?:unknown;retry_after_seconds?:unknown};
+            if(parsed&&typeof parsed==="object"&&parsed.error==="warming"){
+              warming=true;
+              if(typeof parsed.retry_after_seconds==="number"&&Number.isInteger(parsed.retry_after_seconds)&&parsed.retry_after_seconds>=1&&parsed.retry_after_seconds<=3600){
+                retryAfterSeconds=parsed.retry_after_seconds;
+              }
+            }
+          }
+        }catch{ /* Bounded diagnostic peek only; never leak upstream text. */ }
+        finally{reader.releaseLock();}
+      }else{
+        await r.body?.cancel();
+      }
       if(!suppressHttpLog)console.error(JSON.stringify({event:"escrow-node-http",path:path.slice(0,64),status:r.status}));
-      throw Object.assign(new Error("ESCROW_NODE_HTTP"),{httpStatus:r.status});
+      throw Object.assign(new Error("ESCROW_NODE_HTTP"),{httpStatus:r.status,warming,retryAfterSeconds});
     }
-    const age=r.headers.get("age");if(age!==null)need(/^\d+$/.test(age)&&Number(age)<=120,"ESCROW_STALE");
+    const age=r.headers.get("age");
+    if(age!==null&&(!/^\d+$/.test(age)||Number(age)>maxAgeSec)){
+      await r.body?.cancel();
+      const staleAgeS=/^\d+$/.test(age)&&Number.isSafeInteger(Number(age))?Number(age):undefined;
+      throw new FreshnessError("ESCROW_STALE",{cause:"http_age_stale",...(staleAgeS!==undefined?{staleAgeS}:{})});
+    }
     const reader=r.body!.getReader();let size=0;const chunks:Uint8Array[]=[];
     try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;
       if(size>limit){await reader.cancel();throw new Error("ESCROW_NODE_RESPONSE_LIMIT");}chunks.push(value);}}
@@ -124,11 +158,14 @@ export class PoaHttpNetwork implements Network {
   private async getFirstTracked(
     paths:string[],
     limit=2000000,
-    displaySignal?:AbortSignal,
+    sharedSignal?:AbortSignal,
     firstPathTimeoutMs?:number,
     startedAt?:number,
-  ):Promise<{value:any;refused:boolean;timedOutFirst:boolean;httpFailedFirst:boolean}> {
+    maxAgeSec=120,
+    accept?:(v:any)=>boolean,
+  ):Promise<{value:any;refused:boolean;timedOutFirst:boolean;httpFailedFirst:boolean;pathUsed:string|null;primaryWarming:boolean;primaryRetryAfterS:number|null}> {
     let lastErr:unknown;let refused=false;let timedOutFirst=false;let httpFailedFirst=false;
+    let primaryWarming=false;let primaryRetryAfterS:number|null=null;
     let suppressedHttp:{path:string;status:number}|null=null;
     for(let i=0;i<paths.length;i++){
       const path=paths[i]!;
@@ -136,11 +173,12 @@ export class PoaHttpNetwork implements Network {
       try{
         let v:any;
         if(isFallbackCapable&&firstPathTimeoutMs!==undefined&&firstPathTimeoutMs>0){
-          if(displaySignal){
-            // Keep one shared AbortSignal across display aliases. If primary stalls past firstPathTimeoutMs,
-            // hedge the fallback alias in parallel while keeping primary in flight in case fallback 404s/fails.
+          if(sharedSignal){
+            // Keep one shared total-budget AbortSignal across primary and fallback aliases. If primary stalls
+            // past firstPathTimeoutMs, hedge the fallback in parallel while keeping primary in flight in
+            // case fallback 404s, fails, or returns a stale digest while a slow healthy primary finishes.
             const HEDGE=Symbol("hedge");
-            const primaryAttempt=this.get(path,limit,displaySignal,true);
+            const primaryAttempt=this.get(path,limit,sharedSignal,true,maxAgeSec);
             type Settled<T>={ok:true;value:T}|{ok:false;error:unknown};
             const pState:Promise<Settled<any>>=primaryAttempt.then(
               value=>({ok:true as const,value}),
@@ -149,9 +187,9 @@ export class PoaHttpNetwork implements Network {
             let timer:ReturnType<typeof setTimeout>|undefined;
             const cap=new Promise<typeof HEDGE>(resolve=>{timer=setTimeout(()=>resolve(HEDGE),firstPathTimeoutMs);});
             const raced=await Promise.race([pState,cap]).finally(()=>clearTimeout(timer));
-            if(raced===HEDGE&&!displaySignal.aborted){
-              const fState:Promise<Settled<{value:any;refused:boolean;timedOutFirst:boolean;httpFailedFirst:boolean}>>=
-                this.getFirstTracked(paths.slice(1),limit,displaySignal).then(
+            if(raced===HEDGE&&!sharedSignal.aborted){
+              const fState:Promise<Settled<{value:any;refused:boolean;timedOutFirst:boolean;httpFailedFirst:boolean;pathUsed:string|null;primaryWarming:boolean;primaryRetryAfterS:number|null}>>=
+                this.getFirstTracked(paths.slice(1),limit,sharedSignal,undefined,undefined,maxAgeSec,accept).then(
                   value=>({ok:true as const,value}),
                   error=>({ok:false as const,error}),
                 );
@@ -160,11 +198,19 @@ export class PoaHttpNetwork implements Network {
                 fState.then(s=>({src:"fallback" as const,s})),
               ]);
               if(winner.src==="fallback"){
-                if(winner.s.ok&&winner.s.value.value!==null){
-                  return {value:winner.s.value.value,refused:winner.s.value.refused,timedOutFirst:true,httpFailedFirst:false};
+                if(winner.s.ok&&winner.s.value.value!==null&&(!accept||accept(winner.s.value.value))){
+                  return {value:winner.s.value.value,refused:winner.s.value.refused,timedOutFirst:true,httpFailedFirst:false,pathUsed:winner.s.value.pathUsed,primaryWarming:false,primaryRetryAfterS:null};
                 }
                 const ps=await pState;
-                if(ps.ok&&ps.value!==null)return {value:ps.value,refused:false,timedOutFirst:false,httpFailedFirst:false};
+                if(ps.ok&&ps.value!==null&&(!accept||accept(ps.value)))return {value:ps.value,refused:false,timedOutFirst:false,httpFailedFirst:false,pathUsed:path,primaryWarming:false,primaryRetryAfterS:null};
+                if(winner.s.ok&&winner.s.value.value!==null){
+                  const pErr=ps.ok?undefined:ps.error;
+                  const pHttp=pErr instanceof Error&&pErr.message==="ESCROW_NODE_HTTP";
+                  const pWarm=pHttp&&Boolean((pErr as {warming?:boolean}).warming);
+                  const pRetry=pHttp&&typeof (pErr as {retryAfterSeconds?:number}).retryAfterSeconds==="number"?(pErr as {retryAfterSeconds?:number}).retryAfterSeconds!:null;
+                  return {value:winner.s.value.value,refused:winner.s.value.refused,timedOutFirst:!pHttp,httpFailedFirst:pHttp,pathUsed:winner.s.value.pathUsed,primaryWarming:pWarm,primaryRetryAfterS:pRetry};
+                }
+                if(ps.ok&&ps.value!==null)return {value:ps.value,refused:false,timedOutFirst:false,httpFailedFirst:false,pathUsed:path,primaryWarming:false,primaryRetryAfterS:null};
                 if(!winner.s.ok)throw winner.s.error;
                 if(!ps.ok){
                   if(ps.error instanceof Error&&ps.error.message==="ESCROW_NODE_HTTP"){
@@ -172,15 +218,19 @@ export class PoaHttpNetwork implements Network {
                   }
                   throw ps.error;
                 }
-                return {value:null,refused:winner.s.value.refused,timedOutFirst:true,httpFailedFirst:false};
+                return {value:null,refused:winner.s.value.refused,timedOutFirst:true,httpFailedFirst:false,pathUsed:null,primaryWarming:false,primaryRetryAfterS:null};
               }else{
-                if(winner.s.ok&&winner.s.value!==null)return {value:winner.s.value,refused:false,timedOutFirst:false,httpFailedFirst:false};
-                const primaryRefused=!winner.s.ok&&winner.s.error instanceof Error&&winner.s.error.message==="ESCROW_NODE_AUTH";
-                const primaryHttp=!winner.s.ok&&winner.s.error instanceof Error&&winner.s.error.message==="ESCROW_NODE_HTTP";
+                if(winner.s.ok&&winner.s.value!==null&&(!accept||accept(winner.s.value)))return {value:winner.s.value,refused:false,timedOutFirst:false,httpFailedFirst:false,pathUsed:path,primaryWarming:false,primaryRetryAfterS:null};
+                const primaryErr=winner.s.ok?undefined:winner.s.error;
+                const primaryRefused=primaryErr instanceof Error&&primaryErr.message==="ESCROW_NODE_AUTH";
+                const primaryHttp=primaryErr instanceof Error&&primaryErr.message==="ESCROW_NODE_HTTP";
+                const pWarm=primaryHttp&&Boolean((primaryErr as {warming?:boolean}).warming);
+                const pRetry=primaryHttp&&typeof (primaryErr as {retryAfterSeconds?:number}).retryAfterSeconds==="number"?(primaryErr as {retryAfterSeconds?:number}).retryAfterSeconds!:null;
                 const fs=await fState;
-                if(fs.ok&&fs.value.value!==null){
-                  return {value:fs.value.value,refused:primaryRefused||fs.value.refused,timedOutFirst:!primaryRefused&&!primaryHttp,httpFailedFirst:primaryHttp};
+                if(fs.ok&&fs.value.value!==null&&(!accept||accept(fs.value.value)||!winner.s.ok||winner.s.value===null)){
+                  return {value:fs.value.value,refused:primaryRefused||fs.value.refused,timedOutFirst:!primaryRefused&&!primaryHttp,httpFailedFirst:primaryHttp,pathUsed:fs.value.pathUsed,primaryWarming:pWarm,primaryRetryAfterS:pRetry};
                 }
+                if(winner.s.ok&&winner.s.value!==null)return {value:winner.s.value,refused:false,timedOutFirst:false,httpFailedFirst:false,pathUsed:path,primaryWarming:false,primaryRetryAfterS:null};
                 if(!fs.ok)throw fs.error;
                 if(!winner.s.ok){
                   if(primaryHttp){
@@ -188,30 +238,35 @@ export class PoaHttpNetwork implements Network {
                   }
                   throw winner.s.error;
                 }
-                return {value:null,refused:primaryRefused||fs.value.refused,timedOutFirst:!primaryRefused&&!primaryHttp,httpFailedFirst:primaryHttp};
+                return {value:null,refused:primaryRefused||fs.value.refused,timedOutFirst:!primaryRefused&&!primaryHttp,httpFailedFirst:primaryHttp,pathUsed:null,primaryWarming:pWarm,primaryRetryAfterS:pRetry};
               }
             }
             const ps=raced===HEDGE?await pState:raced;
             if(!ps.ok)throw ps.error;
             v=ps.value;
           }else{
-            v=await this.get(path,limit,AbortSignal.timeout(firstPathTimeoutMs),true);
+            v=await this.get(path,limit,AbortSignal.timeout(firstPathTimeoutMs),true,maxAgeSec);
           }
-        }else if(!displaySignal&&i>0&&startedAt!==undefined){
+        }else if(!sharedSignal&&i>0&&startedAt!==undefined){
           const remaining=Math.max(1000,12000-Math.max(0,this.clock()-startedAt));
-          v=await this.get(path,limit,AbortSignal.timeout(remaining),isFallbackCapable);
+          v=await this.get(path,limit,AbortSignal.timeout(remaining),isFallbackCapable,maxAgeSec);
         }else{
-          v=await this.get(path,limit,displaySignal,isFallbackCapable);
+          v=await this.get(path,limit,sharedSignal,isFallbackCapable,maxAgeSec);
         }
-        if(v!==null)return {value:v,refused,timedOutFirst,httpFailedFirst};
+        if(v!==null)return {value:v,refused,timedOutFirst,httpFailedFirst,pathUsed:path,primaryWarming,primaryRetryAfterS};
       }catch(e){
         if(e instanceof Error&&e.message==="ESCROW_NODE_AUTH"){refused=true;lastErr=e;continue;}
         if(e instanceof Error&&e.message==="ESCROW_NODE_HTTP"){
-          if(isFallbackCapable){httpFailedFirst=true;suppressedHttp={path,status:(e as {httpStatus?:number}).httpStatus??0};}
+          if(isFallbackCapable){
+            httpFailedFirst=true;
+            suppressedHttp={path,status:(e as {httpStatus?:number}).httpStatus??0};
+            if((e as {warming?:boolean}).warming)primaryWarming=true;
+            if(typeof (e as {retryAfterSeconds?:number}).retryAfterSeconds==="number")primaryRetryAfterS=(e as {retryAfterSeconds?:number}).retryAfterSeconds!;
+          }
           else suppressedHttp=null;
           lastErr=e;continue;
         }
-        if(isFallbackCapable&&isTimeoutError(e)&&!displaySignal?.aborted){timedOutFirst=true;lastErr=e;continue;}
+        if(isFallbackCapable&&isTimeoutError(e)&&!sharedSignal?.aborted){timedOutFirst=true;lastErr=e;continue;}
         throw e;
       }
     }
@@ -219,7 +274,7 @@ export class PoaHttpNetwork implements Network {
       console.error(JSON.stringify({event:"escrow-node-http",path:suppressedHttp.path.slice(0,64),status:suppressedHttp.status}));
     }
     if(lastErr)throw lastErr;
-    return {value:null,refused,timedOutFirst,httpFailedFirst};
+    return {value:null,refused,timedOutFirst,httpFailedFirst,pathUsed:null,primaryWarming,primaryRetryAfterS};
   }
   async status():Promise<Status> { return this.readStatus(false); }
   /** Read-only observation using the SAME protocol and rollback checks.
@@ -231,7 +286,7 @@ export class PoaHttpNetwork implements Network {
   private async readStatus(display:boolean):Promise<Status> {
     const started=integer(this.clock());
     const timing:ReadTiming={statusMs:null,factsMs:null,totalMs:0};
-    const displaySignal=display?AbortSignal.timeout(DISPLAY_TOTAL_TIMEOUT_MS):undefined;
+    const readSignal=display?AbortSignal.timeout(DISPLAY_TOTAL_TIMEOUT_MS):AbortSignal.timeout(12000);
     const primaryInCooldown=started<this.primaryStatusSlowUntil;
     const statusPaths=primaryInCooldown?["/api/status",`/chain/${CHAIN}/api/status`]:[`/chain/${CHAIN}/api/status`,"/api/status"];
     const primaryCap=primaryInCooldown?RECEIPT_PRIMARY_TIMEOUT_MS:PRIMARY_READ_TIMEOUT_MS;
@@ -239,15 +294,31 @@ export class PoaHttpNetwork implements Network {
     const factsPaths=factsInCooldown
       ?["/api/network-facts",`/chain/${CHAIN}/api/network-facts`,"/api/network/facts"]
       :[`/chain/${CHAIN}/api/network-facts`,"/api/network-facts","/api/network/facts"];
+    const isFreshStatusCandidate=(cand:any):boolean=>{
+      if(!cand||typeof cand!=="object")return false;
+      if(cand.stale===true)return false;
+      if(typeof cand.stale_age_s==="number"&&cand.stale_age_s>120)return false;
+      if(typeof cand.as_of==="string"){
+        const parsed=Date.parse(cand.as_of);
+        if(!Number.isSafeInteger(parsed)||this.clock()-parsed>120000)return false;
+      }
+      return true;
+    };
     try {
       // If PoA refuses the chain status route, its public summary is not a substitute: it is a
       // stale digest without a chain id. Hold honestly as "ledger locked" (ESCROW_NODE_AUTH)
       // instead of reporting a misleading network-identity mismatch.
+      let statusFallbackUsed=false;
+      let statusPrimaryWarming=false;
+      let statusPrimaryRetryAfterS:number|null=null;
       const statusRead=(async()=>{
         try{
-          const r=await this.getFirstTracked(statusPaths,2000000,displaySignal,primaryCap,started);
+          const r=await this.getFirstTracked(statusPaths,2000000,readSignal,primaryCap,started,120,isFreshStatusCandidate);
           if(r.refused&&!(r.value&&typeof r.value==="object"&&r.value.chain_id===CHAIN))throw new Error("ESCROW_NODE_AUTH");
           const fallbackUsed=r.timedOutFirst||r.httpFailedFirst;
+          statusFallbackUsed=fallbackUsed;
+          statusPrimaryWarming=r.primaryWarming;
+          statusPrimaryRetryAfterS=r.primaryRetryAfterS;
           if(primaryInCooldown){
             if(fallbackUsed)this.primaryStatusSlowUntil=0;
           }else if(fallbackUsed){
@@ -259,9 +330,11 @@ export class PoaHttpNetwork implements Network {
           return r.value;
         }finally{if(display)timing.statusMs=Math.max(0,this.clock()-started);}
       })();
+      let factsPathUsed:string|null=null;
       const factsRead=(async()=>{
         try{
-          const r=await this.getFirstTracked(factsPaths,2000000,displaySignal,PRIMARY_READ_TIMEOUT_MS,started);
+          const r=await this.getFirstTracked(factsPaths,2000000,readSignal,PRIMARY_READ_TIMEOUT_MS,started,FACTS_MAX_AGE_S);
+          factsPathUsed=r.pathUsed;
           const fallbackUsed=r.timedOutFirst||r.httpFailedFirst;
           if(factsInCooldown){
             if(fallbackUsed)this.primaryFactsSlowUntil=0;
@@ -284,11 +357,34 @@ export class PoaHttpNetwork implements Network {
         if(failure?.status==="rejected")throw failure.reason;
         [s,f]=settled.map(v=>(v as PromiseFulfilledResult<any>).value);
       }else [s,f]=await Promise.all(pending);
-      const observedAt=integer(this.clock());
-      need(observedAt>=started && (display || observedAt-started<=12000),"ESCROW_STALE");
+      let observedAt=integer(this.clock());
+      if(!(observedAt>=started && (display || observedAt-started<=12000))){
+        throw new FreshnessError("ESCROW_STALE",{cause:"read_duration"});
+      }
     need(f?.chain_id===CHAIN&&s?.K===5&&(s.chain_id===undefined||s.chain_id===CHAIN),"ESCROW_NODE_CHAIN");
     if(f.economics?.K!==undefined)need(integer(f.economics.K)===5,"ESCROW_NODE_CHAIN");
-    if(s.epochs_closed!==undefined&&f.open_epoch!==undefined)need(integer(s.epochs_closed)===integer(f.open_epoch),"ESCROW_UNALIGNED_CUT");
+    // If CDN-cached network-facts lagged by an epoch boundary, retry an alternate facts path once before failing closed.
+    if(s.epochs_closed!==undefined&&f.open_epoch!==undefined&&integer(s.epochs_closed)!==integer(f.open_epoch)){
+      const altFacts=factsPaths.filter(p=>p!==factsPathUsed);
+      if(altFacts.length&&!readSignal.aborted){
+        try{
+          const alt=await this.getFirstTracked(altFacts,2000000,readSignal,undefined,undefined,FACTS_MAX_AGE_S);
+          if(alt.value&&alt.value.chain_id===CHAIN&&alt.value.open_epoch!==undefined&&integer(alt.value.open_epoch)===integer(s.epochs_closed)){
+            f=alt.value;
+            this.primaryFactsSlowUntil=0;
+            observedAt=integer(this.clock());
+            if(!(observedAt>=started&&(display||observedAt-started<=12000))){
+              throw new FreshnessError("ESCROW_STALE",{cause:"read_duration"});
+            }
+          }
+        }catch(e){
+          if(e instanceof FreshnessError)throw e;
+        }
+      }
+      if(integer(s.epochs_closed)!==integer(f.open_epoch)){
+        throw new FreshnessError("ESCROW_UNALIGNED_CUT",{cause:"unaligned_cut"});
+      }
+    }
     // On live minepoa.com, checkpoint compaction resets `txs` to the current open window while
     // `final` retains a wider finalized count (e.g. txs: 1177, final: 4285), so validate non-negative
     // integer counters without assuming final <= txs.
@@ -317,7 +413,18 @@ export class PoaHttpNetwork implements Network {
     const staleFlagBad=hasExplicitFreshness&&!implicitFreshStatus&&s.stale!==false;
     const stale=staleFlagBad || !Number.isSafeInteger(asOf) ||
       asOf>observedAt+5000 || observedAt-asOf>120000 || ageInvalid;
-    need(!stale,"ESCROW_STALE");
+    if(stale){
+      // Bound cooldown to 45s when fallback /api/status is itself stale, so recovery after warming does not wait 5 minutes.
+      if(!primaryInCooldown&&statusFallbackUsed){
+        this.primaryStatusSlowUntil=Math.min(this.primaryStatusSlowUntil,started+STALE_FALLBACK_COOLDOWN_MS);
+      }
+      const computedAgeS=Number.isSafeInteger(age)&&age>=0?age:(Number.isSafeInteger(asOf)&&observedAt>=asOf?Math.floor((observedAt-asOf)/1000):undefined);
+      throw new FreshnessError("ESCROW_STALE",{
+        cause:statusPrimaryWarming?"upstream_warming":"status_stale",
+        ...(computedAgeS!==undefined?{staleAgeS:computedAgeS}:{}),
+        ...(statusPrimaryRetryAfterS!==null?{retryAfterSeconds:statusPrimaryRetryAfterS}:{}),
+      });
+    }
     this.lastHeight=height;
     if(cutoff!==undefined){this.lastCutoff=cutoff;this.lastCutoffHeight=height;}
     const effectiveCutoff=cutoff!==undefined?cutoff:(this.lastCutoffHeight===height?this.lastCutoff:undefined);

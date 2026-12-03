@@ -1,9 +1,22 @@
 /** Public display diagnostics only. Never contains URLs, node bodies, keys or identifiers. */
 export interface ReadTiming { statusMs: number | null; factsMs: number | null; totalMs: number; }
+export type FreshnessCause =
+  | "upstream_warming"
+  | "status_stale"
+  | "http_age_stale"
+  | "read_duration"
+  | "as_of_expired"
+  | "unaligned_cut";
+export interface FreshnessDetail {
+  cause: FreshnessCause;
+  staleAgeS?: number;
+  retryAfterSeconds?: number;
+}
 export interface DisplayReadiness {
   held: boolean; reason: string | null; asOf: number | null;
   code: string | null; checkedAt: number; durationMs: number; slow: boolean;
   timing: ReadTiming | null;
+  detail?: FreshnessDetail;
 }
 const REASONS: Record<string, string> = {
   ESCROW_NODE_TIMEOUT: "The public network read timed out. Payments stay held.",
@@ -34,8 +47,18 @@ export function displayCode(error: unknown): string {
   return "ESCROW_NODE_UNAVAILABLE";
 }
 export const displayReason = (code: string): string => "Network freshness or verification is held. " + (Object.hasOwn(REASONS, code) ? REASONS[code]! : REASONS.ESCROW_NODE_UNAVAILABLE!);
-/** Only this locally-created safe error may carry timing into a public response. */
+/** Locally-created safe error carrying bounded enum/numeric freshness diagnostics (never raw upstream text). */
+export class FreshnessError extends Error {
+  constructor(code: string, readonly detail: FreshnessDetail) { super(code); }
+}
+/** Only this locally-created safe error may carry timing/detail into a public response. */
 export class DisplayReadError extends Error {
   readonly code: string;
-  constructor(error: unknown, readonly timing: ReadTiming) { const code = displayCode(error); super(code); this.code = code; }
+  readonly detail?: FreshnessDetail;
+  constructor(error: unknown, readonly timing: ReadTiming, detail?: FreshnessDetail) {
+    const code = displayCode(error);
+    super(code);
+    this.code = code;
+    this.detail = detail ?? (error instanceof FreshnessError ? error.detail : undefined);
+  }
 }

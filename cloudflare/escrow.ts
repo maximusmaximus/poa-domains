@@ -1,4 +1,4 @@
-import { DisplayReadError, displayCode, displayReason, type DisplayReadiness, type ReadTiming } from "./display-freshness.js";
+import { DisplayReadError, FreshnessError, displayCode, displayReason, type DisplayReadiness, type ReadTiming } from "./display-freshness.js";
 import { Fault, canonical, exact, integer, need, obj, text } from "../src/core.js";
 import { Packet, authenticate } from "../src/auth.js";
 import { CHAIN, Command, Signer, Transfer, address, decimal, digest, micros, txid, verifyTransfer } from "./escrow-codec.js";
@@ -848,12 +848,17 @@ export class Escrow {
   private halt(code:string): void { if(this.state().halt!==code)this.journal.append("halt",{code},s=>{s.halt=code;}); }
   private publicFresh?: { until: number; value: DisplayReadiness };
   private publicInflight?: Promise<DisplayReadiness>;
+  private readinessEpoch = 0;
+  private clearOptimisticReadiness(): void {
+    this.readinessEpoch++;
+    if (this.publicFresh && !this.publicFresh.value.held) this.publicFresh = undefined;
+  }
   /** Display-only single flight. Its TTL starts at settlement, not request start.
    * Commands still call fresh() directly and never read either display field. */
   readiness(): Promise<DisplayReadiness> {
     if (this.publicInflight) return this.publicInflight;
     if (this.publicFresh && this.publicFresh.until > this.now()) return Promise.resolve(this.publicFresh.value);
-    const started = this.now();
+    const started = this.now(), epoch = this.readinessEpoch;
     const probe = async (): Promise<DisplayReadiness> => {
       try {
         const status = await (this.network.displayStatus?.() ?? this.network.status());
@@ -863,16 +868,21 @@ export class Escrow {
           slow: durationMs >= 3000, timing: status.readTiming ?? null };
       } catch (error) {
         const checkedAt = this.now(), durationMs = Math.max(0, checkedAt - started), code = displayCode(error);
+        const detail = error instanceof DisplayReadError ? error.detail : error instanceof FreshnessError ? error.detail : undefined;
         return { held: true, reason: displayReason(code), asOf: null, code, checkedAt, durationMs,
-          slow: durationMs >= 3000, timing: error instanceof DisplayReadError ? error.timing : null };
+          slow: durationMs >= 3000, timing: error instanceof DisplayReadError ? error.timing : null,
+          ...(detail ? { detail } : {}) };
       }
     };
     this.publicInflight = probe().then(value => {
-      // Never serve a successful display beyond the same financial age boundary.
+      // Never serve a successful display beyond the same financial age boundary, and never let an
+      // in-flight optimistic display probe overwrite a newer financial fresh() failure.
       // Respect minepoa.com's 15s retry backoff on stale/HTTP holds; commands still call uncached fresh().
       const ttlMs = value.held && (value.code === "ESCROW_STALE" || value.code === "ESCROW_NODE_HTTP" || value.code === "ESCROW_PROTOCOL_CHANGED") ? 15000 : 10000;
-      this.publicFresh = { until: Math.min(this.now() + ttlMs,
-        value.asOf === null ? Infinity : value.asOf + this.policy.maxAgeMs), value };
+      if (value.held || this.readinessEpoch === epoch) {
+        this.publicFresh = { until: Math.min(this.now() + ttlMs,
+          value.asOf === null ? Infinity : value.asOf + this.policy.maxAgeMs), value };
+      }
       return value;
     }).finally(() => { this.publicInflight = undefined; });
     return this.publicInflight;
@@ -907,8 +917,9 @@ export class Escrow {
   private async fresh(): Promise<Status> {
     let status:Status;
     try { status=await this.network.status(); }
-    catch { throw new Error("ESCROW_NETWORK_HELD"); }
-    return this.verifyFresh(status);
+    catch { this.clearOptimisticReadiness(); throw new Error("ESCROW_NETWORK_HELD"); }
+    try { return this.verifyFresh(status); }
+    catch (error) { this.clearOptimisticReadiness(); throw error; }
   }
   /** Classify raw transport/subrequest/parse errors from external node reads as retryable network holds
    * instead of unclassified storage failures that would abort the Durable Object. */
@@ -921,7 +932,11 @@ export class Escrow {
   }
   private verifyFresh(status: Status): Status {
     need(status.chain===CHAIN,"ESCROW_CHAIN");
-    need(status.stale===false && Number.isSafeInteger(status.asOf) && status.asOf<=this.now()+5000 && this.now()-status.asOf<=this.policy.maxAgeMs,"ESCROW_STALE");
+    const now=this.now();
+    if(!(status.stale===false && Number.isSafeInteger(status.asOf) && status.asOf<=now+5000 && now-status.asOf<=this.policy.maxAgeMs)){
+      const staleAgeS=Number.isSafeInteger(status.asOf)&&now>=status.asOf?Math.floor((now-status.asOf)/1000):undefined;
+      throw new FreshnessError("ESCROW_STALE",{cause:status.stale?"status_stale":"as_of_expired",...(staleAgeS!==undefined?{staleAgeS}:{})});
+    }
     need(status.fee==="0.000000","ESCROW_FEE_POLICY"); integer(status.height); need(/^[0-9a-f]{64}$/.test(status.root),"ESCROW_CHECKPOINT");
     return status;
   }
