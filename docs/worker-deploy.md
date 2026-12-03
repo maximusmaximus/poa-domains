@@ -140,7 +140,7 @@ variables** (these are not secrets or deployment overrides):
 | `POA_ESCROW_PER_TX` | `250000.000000` |
 | `POA_ESCROW_DAILY` | `1000000.000000` |
 | `POA_ESCROW_ENGINE_SHA256` | `205dd1753bc4983ed07bd3c1c7b040616c7cc1103ff7cbb8253aece09e2acae3` |
-| `POA_ESCROW_PARAMS_SHA256` | `9a6086e06ddc21955610daf513a02c333c0ba3da05ee2778df52c345b014c8ea` |
+| `POA_ESCROW_PARAMS_SHA256` | `a087b5a8913def21dedc61a82f768f1d49e235ce487282a4e4b4898d6a0a5616` |
 
 Re-read live policy at approval time; do not replay this observation over a later
 operator change. The existing runner refuses missing/mismatched values, preserves
