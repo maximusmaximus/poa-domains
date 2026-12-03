@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {Engine} from '../dist/src/engine.js';
 import {mainnetConfig} from '../dist/src/config.js';
 import {ManualClock} from '../dist/src/clock.js';
-import {publicRegistryRoute,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
+import {publicRegistryRoute,publicActivityState,publicPagePreview,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
 import {publicNameUnavailable,registryUnit} from '../reference-web/shared.js';
 import {original,auditedEngine,get} from './fixtures/audited-engine.mjs';
 const collections=['names','deeds','auctions','offers','balances','credits','nonces','receipts','requests','bids'];
@@ -104,4 +104,32 @@ test('Engine derives accurate per-domain commit history without altering stateHa
  assert.equal(eng.peekActiveDeed('does-not-exist'),null);
  assert.equal(eng.peekDeed(d1.id)?.name,'maxi');
  assert.equal(eng.peekDeed('0'.repeat(64)),null);
+
+ // Zero-clone publicActivityState produces identical activity feed items to full /v1/state without shipping deed metadata
+ const {buildActivityFeed}=await import('../dist/src/activity.js');
+ const slimAct=publicActivityState(eng);
+ assert.equal(slimAct.state.deeds[d1.id].metadata,undefined,'activity projection strips heavy deed metadata');
+ const feedFromFull=buildActivityFeed(stateResp,[],{origin:'https://poadomains.link',serverTimeMs:1795763000000});
+ const feedFromSlim=buildActivityFeed(slimAct,[],{origin:'https://poadomains.link',serverTimeMs:1795763000000});
+ assert.deepEqual(feedFromSlim.items,feedFromFull.items);
+
+ // publicPagePreview returns compact site/domain/owner previews and enforces audited withholding
+ const sitePrev=publicPagePreview(eng,'site');
+ assert.equal(sitePrev.activeCount,2);
+ const domPrev=publicPagePreview(eng,'d','maxi',{market:[],subnames:[{parent:'maxi',status:'OPEN',price:'100.000000',seller:bob.id}]});
+ assert.equal(domPrev.withheld,false);
+ assert.equal(domPrev.state.deeds[d1.id].metadata.length,1);
+ assert.equal(domPrev.escrow.subnames.length,1);
+ const ownerPrev=publicPagePreview(eng,'p',bob.id,{market:[{seller:bob.id,status:'OPEN'},{seller:alice.id,status:'OPEN'}],subnames:[]});
+ assert.equal(ownerPrev.heldCount,2);
+ assert.equal(ownerPrev.escrow.market.length,1);
+
+ const audited=auditedEngine();
+ assert.equal(publicPagePreview(audited,'site').activeCount,0);
+ assert.equal(publicPagePreview(audited,'d','nexus').withheld,true);
+ assert.equal(publicPagePreview(audited,'d','👩🏿‍🦰').withheld,true);
+ assert.equal(publicPagePreview(audited,'p',HIDDEN.accounts[0]).withheld,true);
+ assert.equal(publicPagePreview(audited,'p','nexus').withheld,true);
+ assert.deepEqual(publicActivityState(audited).state.deeds,{});
+ assert.deepEqual(publicActivityState(audited).state.receipts,{});
 });

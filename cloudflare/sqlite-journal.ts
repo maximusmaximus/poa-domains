@@ -115,7 +115,7 @@ export class SQLiteJournal implements Persistence {
   #saveSnapshot(stateHash: string): void {
     const seq = this.engine.sequence;
     if (seq <= 0) return;
-    const raw = JSON.stringify({ state: this.engine.snapshot(), history: this.engine.history() });
+    const raw = JSON.stringify({ state: this.engine.peekState(), history: this.engine.peekHistory() });
     const count = Math.ceil(raw.length / this.chunkChars);
     const sql = this.storage.sql;
     this.storage.transactionSync(() => {

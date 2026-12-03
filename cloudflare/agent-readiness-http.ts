@@ -33,6 +33,7 @@ export interface NegotiablePageDeps {
   readName: (encodedSegment: string) => Promise<{ status: number; body: any } | null>;
   readEscrow?: (segment: string, kind: "d" | "p") => Promise<{ market?: any[]; subnames?: any[] } | null>;
   readEscrowAll?: () => Promise<OgEscrowSnapshot | null>;
+  readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>;
   publicOrigin?: string;
   onOgSpec?: (spec: OgPreviewSpec) => void;
 }
@@ -147,7 +148,11 @@ export async function handleNegotiablePage(
         headers,
       });
     }
-    const statePayload = u.pathname === "/" ? await deps.readState().catch(() => null) : null;
+    let statePayload: any = null;
+    if (u.pathname === "/") {
+      const preview = deps.readPagePreview ? await deps.readPagePreview("site").catch(() => null) : null;
+      statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
+    }
     const spec = buildSiteOgPreview(
       u.pathname === "/terms" ? "terms" : "home",
       statePayload,
@@ -213,6 +218,7 @@ export async function handleNegotiablePage(
     readEscrow:
       deps.readEscrowAll ??
       (deps.readEscrow ? () => deps.readEscrow!(segment, kind) : undefined),
+    readPagePreview: deps.readPagePreview,
     publicOrigin: deps.publicOrigin || API_ORIGIN,
   };
   const spec =

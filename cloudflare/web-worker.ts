@@ -112,6 +112,11 @@ export async function handleWebRequest(
       return res.status === 200 ? await res.json() : null;
     };
     const readPublicState = () => readCachedRegistryJson("/v1/state");
+    const readPagePreview = (kind: "site" | "d" | "p", segment?: string) => {
+      const qs = new URLSearchParams({ kind });
+      if (kind !== "site" && segment !== undefined) qs.set("name", segment);
+      return readCachedRegistryJson(`/v1/page-preview?${qs.toString()}`);
+    };
     const readEscrowAll = async () => {
       const toItems = (data: any) => (Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []);
       const [mData, sData] = await Promise.all([
@@ -148,6 +153,7 @@ export async function handleWebRequest(
       readState: readPublicState,
       readName,
       readEscrow: readEscrowAll,
+      readPagePreview,
       readDomainAvatar,
       fetchEmoji: host === "localhost" || host === "127.0.0.1" ? null : fetch,
       ctx,
@@ -192,6 +198,7 @@ export async function handleWebRequest(
       readEscrow: (segment, kind) =>
         readEscrowSnapshot(true, origin, segment, kind, fetchRegistry),
       readEscrowAll,
+      readPagePreview,
       publicOrigin: env.PUBLIC_EXPLORER_URL,
       onOgSpec: (spec) => {
         if (ctx?.waitUntil) ctx.waitUntil(warmOgImage(spec, ogDeps));
@@ -202,6 +209,15 @@ export async function handleWebRequest(
     if (error instanceof Fault) {
       return fail(error.code === "BODY_TOO_LARGE" ? 413 : 400, { code: error.code, accepted: false });
     }
+    let path = "/";
+    try { path = new URL(request.url).pathname; } catch {}
+    console.error(JSON.stringify({
+      event: "web-registry-unavailable",
+      path,
+      requestId,
+      code: error instanceof Error ? error.name : "Error",
+      message: error instanceof Error ? error.message.slice(0, 160) : String(error).slice(0, 160),
+    }));
     return fail(503, { code: "REGISTRY_UNAVAILABLE", accepted: false });
   }
 }

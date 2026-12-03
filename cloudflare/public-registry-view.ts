@@ -221,20 +221,18 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
     const allowedProtocolWrite = isAllowedProtocolPacket(e, p);
     if((!allowedProtocolWrite && hiddenReference(p)) || [p?.body?.params?.name,p?.body?.params?.parent].some(n=>typeof n==="string"&&hiddenName(e,n))) return denied(call);
   }
-  const original=registryRoute(e,call,options);
-  if(original.status>=400)return original;
-  const data=JSON.parse(original.jsonText);
-  if(call.path==="/healthz") delete data.principals;
-  if(call.path==="/v1/state") {
-    const state=data.state;
-    // Filter complete collection entries (including reference indexes, nonces and
-    // balances), never individual financial fields inside an otherwise real row.
-    // Protocol domains ("escrow", "treasury") owned by config.treasury remain public,
-    // while legacy seed balances stay withheld.
-    const rawDeeds = state.deeds ?? {};
-    const rawReceipts = state.receipts ?? {};
-    for(const key of ["names","deeds","auctions","offers","balances","credits","nonces","receipts","requests","bids"]) {
-      state[key]=Object.fromEntries(Object.entries(state[key]??{}).filter(([k,v])=>{
+  if(call.method==="GET" && call.path==="/v1/state") {
+    const raw = e.peekState();
+    const rawDeeds = raw.deeds;
+    const rawReceipts = raw.receipts;
+    const filteredState: Record<string, unknown> = {
+      revision: raw.revision,
+      configHash: raw.configHash,
+      sequence: raw.sequence,
+      time: raw.time,
+    };
+    for(const key of ["names","deeds","auctions","offers","balances","credits","nonces","receipts","requests","bids"] as const) {
+      filteredState[key]=Object.fromEntries(Object.entries(raw[key]??{}).filter(([k,v])=>{
         if (key === "deeds" && isPublicProtocolDeed(e, v)) return true;
         if (key === "receipts" && isPublicProtocolReceipt(e, v, rawDeeds, treasuryPublic)) return true;
         if (key === "requests" && typeof v === "string" && isPublicProtocolReceipt(e, rawReceipts[v], rawDeeds, treasuryPublic)) return true;
@@ -242,23 +240,39 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
         return !hiddenReference(k)&&!hiddenReference(v);
       }));
     }
-    if (state.primaryNames && typeof state.primaryNames === "object") {
+    const filteredNames = filteredState.names as Record<string, { activeId?: string | null }>;
+    const filteredDeeds = filteredState.deeds as Record<string, unknown>;
+    if (raw.primaryNames && typeof raw.primaryNames === "object") {
       const filteredPrimary = Object.fromEntries(
-        Object.entries(state.primaryNames).filter(([k, v]) => {
+        Object.entries(raw.primaryNames).filter(([k, v]) => {
           if (typeof v !== "string") return false;
-          const activeId = state.names?.[v]?.activeId;
-          if (k === e.config.treasury && activeId && isPublicProtocolDeed(e, state.deeds?.[activeId])) return true;
+          const activeId = filteredNames[v]?.activeId;
+          if (k === e.config.treasury && activeId && isPublicProtocolDeed(e, filteredDeeds[activeId])) return true;
           return !hiddenReference(k) && !hiddenReference(v) && Boolean(activeId);
         }),
       );
-      if (Object.keys(filteredPrimary).length) state.primaryNames = filteredPrimary;
-      else delete state.primaryNames;
+      if (Object.keys(filteredPrimary).length) filteredState.primaryNames = filteredPrimary;
     }
-    if (Array.isArray(data.history)) {
-      data.history = data.history.filter((entry: unknown) => isPublicHistoryEntry(e, entry, treasuryPublic));
-    }
-    data.publicView={filtered:true,policy:PUBLIC_VIEW_POLICY,stateHashScope:"complete-stored-state",sequenceScope:"complete-stored-state"};
-  } else if(call.path==="/v1/capabilities") {
+    const history = e.peekHistory().filter((entry: unknown) => isPublicHistoryEntry(e, entry, treasuryPublic));
+    return {
+      status: 200,
+      jsonText: JSON.stringify({
+        state: filteredState,
+        history,
+        stateHash: e.stateHash(),
+        observedServerTime: e.observedTime(),
+        durability: e.durability(),
+        finality: "registry-committed",
+        publicView: { filtered: true, policy: PUBLIC_VIEW_POLICY, stateHashScope: "complete-stored-state", sequenceScope: "complete-stored-state" },
+        pricing: POA_PRICING,
+      }),
+    };
+  }
+  const original=registryRoute(e,call,options);
+  if(original.status>=400)return original;
+  const data=JSON.parse(original.jsonText);
+  if(call.path==="/healthz") delete data.principals;
+  if(call.path==="/v1/capabilities") {
     // No internal-unit fields on the production view: new accounts start empty and pay in POA.
     for(const k of ["onboardingGrantPoa","onboardingGrantRegistryUnits","newAccountRegistryUnits"]) delete data[k];
     data.publicView={filtered:true,policy:PUBLIC_VIEW_POLICY,hiddenNamesRemainReserved:true,unavailableNameKeys:HIDDEN.names.map(n=>unavailableKey(hintNameKey(e,n))),unavailableAccountKeys:HIDDEN.accounts.map(unavailableKey)};
@@ -273,7 +287,7 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
   } else if(call.path==="/v1/auctions" || call.path==="/v1/offers") {
     // Page over the public collection, not a private page: no hidden-ID cursors.
     const kind=call.path.endsWith("auctions")?"auctions":"offers";
-    const values=Object.values(e.snapshot()[kind]).filter(v=>!hiddenReference(v)).sort((a,b)=>a.id.localeCompare(b.id));
+    const values=Object.values(e.peekState()[kind]).filter(v=>!hiddenReference(v)).sort((a,b)=>a.id.localeCompare(b.id));
     if(q.cursor && tokens.has(q.cursor.split(":").at(-1)!)) return denied(call);
     const at=q.cursor?values.findIndex(v=>v.id===q.cursor!.split(":").at(-1))+1:0;
     data.items=values.slice(at,at+data.limit);
@@ -295,4 +309,298 @@ export function publicRegistryRoute(e: Engine, call: RegistryCall, options: Regi
   }
   data.pricing=POA_PRICING;
   return {status:original.status,jsonText:JSON.stringify(data)};
+}
+
+function isPublicDeedForView(e: Engine, deed: any, audited: boolean): boolean {
+  if (!deed || typeof deed !== "object") return false;
+  if (!audited) return true;
+  if (isPublicProtocolDeed(e, deed)) return true;
+  return !hiddenReference(deed.id) && !hiddenReference(deed);
+}
+
+function resolvePublicPrimaryName(
+  e: Engine,
+  raw: ReturnType<Engine["peekState"]>,
+  owner: string,
+  audited: boolean,
+): string | null {
+  const name = raw.primaryNames?.[owner];
+  if (typeof name !== "string" || !name) return null;
+  const activeId = raw.names[name]?.activeId;
+  if (!activeId) return null;
+  const deed = raw.deeds[activeId];
+  if (!deed || deed.retired || deed.owner !== owner) return null;
+  if (audited) {
+    if (owner === e.config.treasury && isPublicProtocolDeed(e, deed)) return name;
+    if (hiddenReference(owner) || hiddenReference(name) || !isPublicDeedForView(e, deed, true)) return null;
+  }
+  return name;
+}
+
+/** Compact zero-clone state projection for /v1/activity (avoids serializing or caching 14+ MB deed metadata). */
+export function publicActivityState(e: Engine): Record<string, unknown> {
+  const raw = e.peekState();
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const treasuryPublic = audited ? hasPublicProtocolDomains(e) : false;
+
+  const slimDeeds: Record<string, { id: string; name: string; owner: string; parentId: string | null; retired: boolean }> = {};
+  for (const [id, d] of Object.entries(raw.deeds)) {
+    if (!isPublicDeedForView(e, d, audited)) continue;
+    slimDeeds[id] = { id: d.id, name: d.name, owner: d.owner, parentId: d.parentId, retired: d.retired };
+  }
+
+  const primaryNames: Record<string, string> = {};
+  const names: Record<string, { activeId: string | null }> = {};
+  if (raw.primaryNames) {
+    for (const owner of Object.keys(raw.primaryNames)) {
+      const pName = resolvePublicPrimaryName(e, raw, owner, audited);
+      if (pName) {
+        primaryNames[owner] = pName;
+        names[pName] = { activeId: raw.names[pName]?.activeId ?? null };
+      }
+    }
+  }
+
+  const filterMap = <T>(src: Record<string, T>, predicate: (k: string, v: T) => boolean): Record<string, T> => {
+    if (!audited) return src;
+    return Object.fromEntries(Object.entries(src).filter(([k, v]) => predicate(k, v)));
+  };
+
+  const auctions = filterMap(raw.auctions, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+  const bids = filterMap(raw.bids, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+  const offers = filterMap(raw.offers, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+  const receipts = filterMap(raw.receipts, (k, v) =>
+    isPublicProtocolReceipt(e, v, raw.deeds, treasuryPublic) || (!hiddenReference(k) && !hiddenReference(v)),
+  );
+  const history = audited
+    ? e.peekHistory().filter((entry) => isPublicHistoryEntry(e, entry, treasuryPublic))
+    : e.peekHistory();
+
+  return {
+    state: {
+      sequence: raw.sequence,
+      time: raw.time,
+      names,
+      deeds: slimDeeds,
+      auctions,
+      bids,
+      offers,
+      receipts,
+      ...(Object.keys(primaryNames).length ? { primaryNames } : {}),
+    },
+    history,
+    stateHash: e.stateHash(),
+    observedServerTime: e.observedTime(),
+  };
+}
+
+function slimPreviewDeed(deed: any) {
+  const lastMeta = Array.isArray(deed.metadata) && deed.metadata.length ? [deed.metadata[deed.metadata.length - 1]] : [];
+  return {
+    id: deed.id,
+    name: deed.name,
+    owner: deed.owner,
+    retired: Boolean(deed.retired),
+    metadata: lastMeta,
+  };
+}
+
+export interface PagePreviewEscrowInput {
+  market?: readonly any[];
+  subnames?: readonly any[];
+}
+
+/** Tiny (<2 KB) page/OG preview payload built inside the DO without shipping /v1/state to the edge Worker. */
+export function publicPagePreview(
+  e: Engine,
+  kind: "site" | "d" | "p",
+  segment = "",
+  escrow?: PagePreviewEscrowInput | null,
+  cachedSiteCount?: { sequence: number; count: number },
+): Record<string, unknown> {
+  const raw = e.peekState();
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const treasuryPublic = audited ? hasPublicProtocolDomains(e) : false;
+
+  if (kind === "site") {
+    let activeCount = 0;
+    if (cachedSiteCount && cachedSiteCount.sequence === raw.sequence) {
+      activeCount = cachedSiteCount.count;
+    } else {
+      for (const [name, entry] of Object.entries(raw.names)) {
+        if (!entry?.activeId) continue;
+        if (audited && hiddenReference(name) && !protocolDomainSet.has(name)) continue;
+        const deed = raw.deeds[entry.activeId];
+        if (!deed || deed.retired) continue;
+        if (!isPublicDeedForView(e, deed, audited)) continue;
+        activeCount++;
+      }
+    }
+    return { preview: true, kind: "site", activeCount, sequence: raw.sequence };
+  }
+
+  const safeInput = segment.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 256);
+
+  if (kind === "d") {
+    let normalized: ReturnType<typeof normalizeName> | null = null;
+    try {
+      if (safeInput) normalized = normalizeName(safeInput, e.normalizationMode);
+    } catch {}
+    const displayName = normalized?.canonical ?? safeInput;
+    if (audited && safeInput) {
+      let isHidden = HIDDEN.names.some((n) => displayName === n || displayName.endsWith("." + n));
+      if (!isHidden) {
+        try { isHidden = hiddenName(e, safeInput); } catch {}
+      }
+      if (isHidden) {
+        return {
+          preview: true,
+          kind: "d",
+          withheld: true,
+          nameLookup: { status: 409, body: { code: "PUBLIC_RECORD_WITHHELD" } },
+          state: null,
+          escrow: null,
+        };
+      }
+    }
+    const entry = raw.names[displayName] ?? raw.names[safeInput];
+    const rawDeed = entry?.activeId ? raw.deeds[entry.activeId] ?? null : null;
+    if (rawDeed && !isPublicDeedForView(e, rawDeed, audited)) {
+      return {
+        preview: true,
+        kind: "d",
+        withheld: true,
+        nameLookup: { status: 409, body: { code: "PUBLIC_RECORD_WITHHELD" } },
+        state: null,
+        escrow: null,
+      };
+    }
+
+    const isSub = normalized ? normalized.labels.length === 2 : displayName.includes(".");
+    const parentName = normalized && normalized.labels.length === 2
+      ? normalized.labels[1]!.canonical
+      : isSub ? displayName.split(".")[1] ?? null : null;
+
+    const marketItems = Array.isArray(escrow?.market)
+      ? escrow!.market.filter((m) => m && m.name === displayName && (m.status === "OPEN" || m.status === "SETTLING"))
+      : [];
+    const subnameItems = Array.isArray(escrow?.subnames)
+      ? escrow!.subnames.filter(
+          (s) => s && s.status === "OPEN" && ((!isSub && s.parent === displayName) || (isSub && parentName && s.parent === parentName)),
+        )
+      : [];
+
+    const primaryNames: Record<string, string> = {};
+    const addPrimary = (addr: unknown) => {
+      if (typeof addr !== "string" || !addr || primaryNames[addr]) return;
+      const p = resolvePublicPrimaryName(e, raw, addr, audited);
+      if (p) primaryNames[addr] = p;
+    };
+    if (rawDeed) addPrimary(rawDeed.owner);
+    for (const m of marketItems) {
+      addPrimary(m.seller);
+      addPrimary(m.high?.payer);
+    }
+
+    const names: Record<string, { activeId: string | null }> = {};
+    const deeds: Record<string, ReturnType<typeof slimPreviewDeed>> = {};
+    if (entry?.activeId && rawDeed) {
+      names[displayName] = { activeId: entry.activeId };
+      deeds[rawDeed.id] = slimPreviewDeed(rawDeed);
+    }
+    return {
+      preview: true,
+      kind: "d",
+      withheld: false,
+      state: {
+        names,
+        deeds,
+        ...(Object.keys(primaryNames).length ? { primaryNames } : {}),
+      },
+      nameLookup: null,
+      escrow: { market: marketItems, subnames: subnameItems },
+    };
+  }
+
+  // kind === "p"
+  let owner = safeInput;
+  let resolvedFromDeed: any = null;
+  if (safeInput) {
+    let lookupName = safeInput;
+    try { lookupName = normalizeName(safeInput, e.normalizationMode).canonical; } catch {}
+    const entry = raw.names[safeInput] ?? raw.names[lookupName];
+    const deed = entry?.activeId ? raw.deeds[entry.activeId] ?? null : null;
+    if (deed && !deed.retired && typeof deed.owner === "string") {
+      resolvedFromDeed = deed;
+      owner = deed.owner;
+    }
+  }
+  if (audited && safeInput) {
+    let isHidden = false;
+    try { isHidden = hiddenName(e, safeInput); } catch {}
+    if (!isHidden && resolvedFromDeed && !isPublicDeedForView(e, resolvedFromDeed, true)) isHidden = true;
+    if (!isHidden && hiddenReference(owner, treasuryPublic ? e.config.treasury : undefined)) isHidden = true;
+    if (isHidden) {
+      return {
+        preview: true,
+        kind: "p",
+        withheld: true,
+        nameLookup: { status: 409, body: { code: "PUBLIC_RECORD_WITHHELD" } },
+        state: null,
+        escrow: null,
+      };
+    }
+  }
+
+  let heldCount = 0;
+  if (owner) {
+    for (const [name, entry] of Object.entries(raw.names)) {
+      if (!entry?.activeId) continue;
+      if (audited && hiddenReference(name) && !protocolDomainSet.has(name)) continue;
+      const deed = raw.deeds[entry.activeId];
+      if (!deed || deed.retired || deed.owner !== owner) continue;
+      if (!isPublicDeedForView(e, deed, audited)) continue;
+      heldCount++;
+    }
+  }
+
+  const names: Record<string, { activeId: string | null }> = {};
+  const deeds: Record<string, ReturnType<typeof slimPreviewDeed>> = {};
+  const primaryNames: Record<string, string> = {};
+  if (resolvedFromDeed && isPublicDeedForView(e, resolvedFromDeed, audited)) {
+    names[safeInput] = { activeId: resolvedFromDeed.id };
+    deeds[resolvedFromDeed.id] = slimPreviewDeed(resolvedFromDeed);
+  }
+  const primary = owner ? resolvePublicPrimaryName(e, raw, owner, audited) : null;
+  if (primary) {
+    primaryNames[owner] = primary;
+    const pId = raw.names[primary]?.activeId;
+    const pDeed = pId ? raw.deeds[pId] : null;
+    if (pId && pDeed && !pDeed.retired && isPublicDeedForView(e, pDeed, audited)) {
+      names[primary] = { activeId: pId };
+      deeds[pId] = slimPreviewDeed(pDeed);
+    }
+  }
+
+  const marketItems = Array.isArray(escrow?.market)
+    ? escrow!.market.filter((m) => m && m.seller === owner && m.status === "OPEN").map((m) => ({ seller: m.seller, status: m.status }))
+    : [];
+  const subnameItems = Array.isArray(escrow?.subnames)
+    ? escrow!.subnames.filter((s) => s && s.seller === owner && s.status === "OPEN").map((s) => ({ seller: s.seller, status: s.status }))
+    : [];
+
+  return {
+    preview: true,
+    kind: "p",
+    withheld: false,
+    owner,
+    heldCount,
+    state: {
+      names,
+      deeds,
+      ...(Object.keys(primaryNames).length ? { primaryNames } : {}),
+    },
+    nameLookup: null,
+    escrow: { market: marketItems, subnames: subnameItems },
+  };
 }

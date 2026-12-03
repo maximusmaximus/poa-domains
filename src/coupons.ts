@@ -66,7 +66,7 @@ export function provisionCouponRoot(
   treasuryKey: KeyObject,
 ): ProvisionedCouponRoot | null {
   const treasury = engine.config.treasury;
-  const snap = engine.snapshot();
+  const snap = engine.peekState();
   if (snap.names[COUPON_ROOT_NAME]?.activeId || snap.names[COUPON_ROOT_NAME]?.auctionId) return null;
   if (snap.requests[`${treasury}:${COUPON_ROOT_REQUEST_ID}`]) return null;
   const rootRightsHash = rightsHash({ kind: "permanent" }, null);
@@ -126,7 +126,7 @@ export function buildCouponBatchPacket(
   items: readonly CouponBatchItem[],
 ): Packet {
   need(items.length >= 1 && items.length <= COUPON_MAX_BATCH_SIZE, "COUPON_BATCH_LIMIT");
-  const snap = engine.snapshot();
+  const snap = engine.peekState();
   const treasury = engine.config.treasury;
   const rootId = snap.names[COUPON_ROOT_NAME]?.activeId;
   const root = rootId ? snap.deeds[rootId] : null;

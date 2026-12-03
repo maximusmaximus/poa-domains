@@ -5,11 +5,22 @@
  */
 
 export interface EdgeCacheRule {
-  readonly id: "capabilities" | "state" | "market" | "subnames" | "activity";
+  readonly id:
+    | "capabilities"
+    | "state"
+    | "market"
+    | "subnames"
+    | "activity"
+    | "escrow-capabilities"
+    | "treasury"
+    | "network-status"
+    | "page-preview";
   /** Served immediately without background refresh while age <= freshMs. */
   readonly freshMs: number;
   /** Served immediately with async ctx.waitUntil() refresh while freshMs < age <= freshMs + staleMs. */
   readonly staleMs: number;
+  /** Additional grace window during which a cached 200 rescues a 5xx/throwing origin fetch. */
+  readonly staleIfErrorMs?: number;
   /** Client-facing Cache-Control header. */
   readonly clientCacheControl: string;
 }
@@ -33,6 +44,7 @@ const CAPABILITIES_RULE: EdgeCacheRule = Object.freeze({
   id: "capabilities",
   freshMs: 300_000, // 5 min fresh (static per deploy)
   staleMs: 600_000, // 10 min SWR window
+  staleIfErrorMs: 3_600_000,
   clientCacheControl: "public, max-age=60, stale-while-revalidate=300",
 });
 
@@ -40,6 +52,7 @@ const STATE_RULE: EdgeCacheRule = Object.freeze({
   id: "state",
   freshMs: 8_000, // 8s fresh
   staleMs: 25_000, // 25s SWR window
+  staleIfErrorMs: 300_000,
   clientCacheControl: "no-cache",
 });
 
@@ -47,6 +60,7 @@ const MARKET_RULE: EdgeCacheRule = Object.freeze({
   id: "market",
   freshMs: 8_000,
   staleMs: 25_000,
+  staleIfErrorMs: 300_000,
   clientCacheControl: "no-cache",
 });
 
@@ -54,6 +68,7 @@ const SUBNAMES_RULE: EdgeCacheRule = Object.freeze({
   id: "subnames",
   freshMs: 8_000,
   staleMs: 25_000,
+  staleIfErrorMs: 300_000,
   clientCacheControl: "no-cache",
 });
 
@@ -61,6 +76,39 @@ const ACTIVITY_RULE: EdgeCacheRule = Object.freeze({
   id: "activity",
   freshMs: 6_000,
   staleMs: 20_000,
+  staleIfErrorMs: 300_000,
+  clientCacheControl: "no-cache",
+});
+
+const ESCROW_CAPABILITIES_RULE: EdgeCacheRule = Object.freeze({
+  id: "escrow-capabilities",
+  freshMs: 8_000,
+  staleMs: 25_000,
+  staleIfErrorMs: 300_000,
+  clientCacheControl: "no-cache",
+});
+
+const TREASURY_RULE: EdgeCacheRule = Object.freeze({
+  id: "treasury",
+  freshMs: 30_000,
+  staleMs: 120_000,
+  staleIfErrorMs: 600_000,
+  clientCacheControl: "no-cache",
+});
+
+const NETWORK_STATUS_RULE: EdgeCacheRule = Object.freeze({
+  id: "network-status",
+  freshMs: 8_000,
+  staleMs: 25_000,
+  staleIfErrorMs: 300_000,
+  clientCacheControl: "no-cache",
+});
+
+const PAGE_PREVIEW_RULE: EdgeCacheRule = Object.freeze({
+  id: "page-preview",
+  freshMs: 10_000,
+  staleMs: 60_000,
+  staleIfErrorMs: 600_000,
   clientCacheControl: "no-cache",
 });
 
@@ -80,6 +128,14 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return url.search === "" ? MARKET_RULE : null;
     case "/v1/escrow/subnames":
       return url.search === "" ? SUBNAMES_RULE : null;
+    case "/v1/escrow/capabilities":
+      return url.search === "" ? ESCROW_CAPABILITIES_RULE : null;
+    case "/v1/treasury":
+      return url.search === "" ? TREASURY_RULE : null;
+    case "/v1/network-status":
+      return url.search === "" ? NETWORK_STATUS_RULE : null;
+    case "/v1/page-preview":
+      return url.search !== "" ? PAGE_PREVIEW_RULE : null;
     case "/v1/activity":
       return ACTIVITY_RULE;
     default:
@@ -139,9 +195,18 @@ export async function computeEdgeEtag(rule: EdgeCacheRule, body: ArrayBuffer): P
     if (seq && hash) return `W/"s-${seq}-${hash.slice(0, 16)}"`;
   }
   let hashBytes: Uint8Array = new Uint8Array(body);
-  if (rule.id === "market" || rule.id === "subnames" || rule.id === "activity") {
-    // Strip volatile server-clock timestamps so unchanged payloads keep the exact same ETag across refreshes.
-    const text = new TextDecoder().decode(hashBytes).replace(/"(?:serverTime|serverTimeMs|observedServerTime)":\d+/g, "");
+  if (
+    rule.id === "market" ||
+    rule.id === "subnames" ||
+    rule.id === "activity" ||
+    rule.id === "escrow-capabilities" ||
+    rule.id === "treasury" ||
+    rule.id === "network-status"
+  ) {
+    // Strip volatile server-clock/timing fields so unchanged payloads keep the exact same ETag across refreshes.
+    const text = new TextDecoder()
+      .decode(hashBytes)
+      .replace(/"(?:serverTime|serverTimeMs|observedServerTime|checkedAt|durationMs|statusMs|factsMs|totalMs|latencyMs)":\d+/g, "");
     hashBytes = new TextEncoder().encode(text);
   }
   const digest = await crypto.subtle.digest("SHA-256", hashBytes as BufferSource);
@@ -160,7 +225,7 @@ function buildClientResponse(
   sourceHeaders: Headers,
   rule: EdgeCacheRule,
   etag: string,
-  cacheState: "HIT" | "STALE" | "MISS" | "BYPASS",
+  cacheState: "HIT" | "STALE" | "STALE-IF-ERROR" | "MISS" | "BYPASS",
   ageSec: number,
   method: string,
   ifNoneMatch: string | null,
@@ -214,12 +279,12 @@ async function fetchOriginOnce(
     if (cache) {
       const storeHeaders = new Headers(headers);
       storeHeaders.delete("set-cookie");
-      const maxAgeSec = Math.max(1, Math.ceil((rule.freshMs + rule.staleMs) / 1000));
+      const maxAgeSec = Math.max(1, Math.ceil((rule.freshMs + rule.staleMs + (rule.staleIfErrorMs ?? 0)) / 1000));
       storeHeaders.set("cache-control", `public, max-age=${maxAgeSec}`);
       storeHeaders.set("etag", etag);
       storeHeaders.set(STORED_AT_HEADER, String(nowMs));
       const putPromise = cache
-        .put(new Request(keyUrl, { method: "GET" }), new Response(body.slice(0), { status: 200, headers: storeHeaders }))
+        .put(new Request(keyUrl, { method: "GET" }), new Response(body, { status: 200, headers: storeHeaders }))
         .catch(() => undefined);
       if (ctx?.waitUntil) ctx.waitUntil(putPromise);
       else await putPromise;
@@ -234,7 +299,7 @@ async function fetchOriginOnce(
 
 /**
  * Fetches an allowlisted public read route through Cloudflare's per-POP edge cache with
- * Stale-While-Revalidate and ETag/304 support. Falls back transparently when Cache API is unavailable.
+ * Stale-While-Revalidate, Stale-If-Error, and ETag/304 support. Falls back transparently when Cache API is unavailable.
  */
 export async function fetchWithEdgeCache(
   request: Request,
@@ -249,6 +314,7 @@ export async function fetchWithEdgeCache(
   const bypass = shouldBypassEdgeCache(request);
   const ifNoneMatch = request.headers.get("if-none-match");
   const cacheKey = canonicalEdgeCacheKey(url);
+  let staleFallback: { cached: Response; ageMs: number; etag: string } | null = null;
 
   if (cache && !bypass) {
     try {
@@ -278,6 +344,9 @@ export async function fetchWithEdgeCache(
             false,
           );
         }
+        if (etag && rule.staleIfErrorMs && ageMs <= rule.freshMs + rule.staleMs + rule.staleIfErrorMs) {
+          staleFallback = { cached, ageMs, etag };
+        }
       }
     } catch {
       /* Cache API read errors fail open to authoritative origin */
@@ -288,19 +357,44 @@ export async function fetchWithEdgeCache(
     return await fetchOrigin();
   }
 
-  const origin = await fetchOriginOnce(cacheKey.url, rule, fetchOrigin, cache, nowMs, options.ctx);
-  if (origin.status !== 200 || !origin.etag) {
-    return new Response(request.method === "HEAD" ? null : origin.body, {
-      status: origin.status,
-      headers: origin.headers,
+  let origin: OriginPayload | null = null;
+  let originError: unknown = null;
+  try {
+    origin = await fetchOriginOnce(cacheKey.url, rule, fetchOrigin, cache, nowMs, options.ctx);
+  } catch (err) {
+    originError = err;
+  }
+
+  if (staleFallback && (!origin || origin.status >= 500)) {
+    const body = etagMatches(ifNoneMatch, staleFallback.etag) ? null : await staleFallback.cached.arrayBuffer();
+    return buildClientResponse(
+      body,
+      200,
+      staleFallback.cached.headers,
+      rule,
+      staleFallback.etag,
+      "STALE-IF-ERROR",
+      staleFallback.ageMs / 1000,
+      request.method,
+      ifNoneMatch,
+      false,
+    );
+  }
+  if (originError !== null) {
+    throw originError;
+  }
+  if (origin!.status !== 200 || !origin!.etag) {
+    return new Response(request.method === "HEAD" ? null : origin!.body, {
+      status: origin!.status,
+      headers: origin!.headers,
     });
   }
   return buildClientResponse(
-    origin.body,
+    origin!.body,
     200,
-    origin.headers,
+    origin!.headers,
     rule,
-    origin.etag,
+    origin!.etag,
     bypass ? "BYPASS" : "MISS",
     0,
     request.method,

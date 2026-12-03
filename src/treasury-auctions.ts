@@ -158,7 +158,7 @@ export function provisionTreasuryAuctionDomains(
   try {
     for (const name of names) {
       if (reservedSet.has(name)) continue;
-      const snap = engine.snapshot();
+      const snap = engine.peekState();
       const requestId = treasuryInventoryRequestId(name);
       if (snap.requests[`${treasury}:${requestId}`]) continue;
       if (snap.names[name]?.activeId || snap.names[name]?.auctionId) continue;
@@ -254,7 +254,7 @@ export function buildTreasuryAutoHandover(input: {
 }): TreasuryHandoverCommand | null {
   const { engine, treasuryKey, auctions, settlements, nowMs, chainId = "poa-mainnet-1" } = input;
   const treasury = engine.config.treasury;
-  const snap = engine.snapshot();
+  const snap = engine.peekState();
   const nowSec = Math.max(Math.floor(nowMs / 1000), snap.time);
 
   let target: { id: string; name: string; high: { payer: string; amount: string } } | null = null;

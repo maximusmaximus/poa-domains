@@ -288,6 +288,11 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
     "/v1/state",
     "/v1/escrow/market",
     "/v1/escrow/subnames",
+    "/v1/escrow/capabilities",
+    "/v1/treasury",
+    "/v1/network-status",
+    "/v1/page-preview?kind=site",
+    "/v1/page-preview?kind=d&name=maxi",
     "/v1/activity",
     "/v1/activity?limit=25&category=market",
   ]) {
@@ -298,13 +303,14 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
     "/v1/state?bad=1",
     "/v1/escrow/market?x=1",
     "/v1/escrow/subnames?parent=ai",
-    "/v1/escrow/capabilities",
+    "/v1/escrow/capabilities?x=1",
+    "/v1/treasury?x=1",
+    "/v1/network-status?x=1",
+    "/v1/page-preview",
     "/v1/escrow/account",
     "/v1/escrow/domain",
     "/v1/quote?name=alpha",
     "/v1/nonce?signer=poa1abc",
-    "/v1/network-status",
-    "/v1/treasury",
     "/healthz",
     "/mcp",
   ]) {
@@ -754,4 +760,157 @@ test("poadomains-web injects per-domain OG/X tags, pre-warms PNG on visit, serve
     },
     ogDeps,
   );
+});
+
+test("edge cache stale-if-error rescues 5xx and thrown origin errors, stabilizes volatile timing ETags, and page-preview avoids /v1/state on SSR/OG", async () => {
+  const store = new Map();
+  const mockCache = {
+    async match(req) {
+      const hit = store.get(req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, res) {
+      store.set(req.url, res.clone());
+    },
+  };
+  let nowMs = 1_700_000_000_000;
+  const pendingBg = [];
+  const ctx = { waitUntil: (p) => pendingBg.push(p) };
+
+  // 1. Volatile timing fields on /v1/escrow/capabilities keep identical ETag across refreshes
+  const ecUrl = new URL("https://poadomains.link/v1/escrow/capabilities");
+  const ecRule = edgeCachePolicy(ecUrl, new Request(ecUrl));
+  let tick = 1;
+  const makeCaps = () =>
+    Response.json({
+      enabled: true,
+      held: false,
+      serverTime: nowMs + tick++,
+      freshness: { checkedAt: nowMs + tick++, durationMs: 12 + tick, timing: { statusMs: 5 + tick, factsMs: 6 + tick, totalMs: 12 + tick } },
+    });
+  const ec1 = await fetchWithEdgeCache(new Request(ecUrl), ecUrl, ecRule, async () => makeCaps(), { cache: mockCache, ctx, now: () => nowMs });
+  await Promise.all(pendingBg.splice(0));
+  const ecTag = ec1.headers.get("etag");
+  assert.equal(ec1.status, 200);
+
+  // Move past freshMs + staleMs (33s) into staleIfErrorMs window (e.g., +60s)
+  nowMs += 60_000;
+  // 503 from origin is rescued with STALE-IF-ERROR 200 (and 304 when ETag matches)
+  const rescued503 = await fetchWithEdgeCache(new Request(ecUrl), ecUrl, ecRule, async () => new Response("busy", { status: 503 }), { cache: mockCache, ctx, now: () => nowMs });
+  assert.equal(rescued503.status, 200);
+  assert.equal(rescued503.headers.get("x-edge-cache"), "STALE-IF-ERROR");
+  assert.equal((await rescued503.json()).enabled, true);
+
+  const rescued304 = await fetchWithEdgeCache(
+    new Request(ecUrl, { headers: { "if-none-match": ecTag } }),
+    ecUrl,
+    ecRule,
+    async () => { throw new Error("DO isolate reset"); },
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  assert.equal(rescued304.status, 304);
+  assert.equal(rescued304.headers.get("x-edge-cache"), "STALE-IF-ERROR");
+
+  // Fresh 200 refresh still returns 304 when volatile timings changed but payload is logically identical
+  const fresh304 = await fetchWithEdgeCache(
+    new Request(ecUrl, { headers: { "if-none-match": ecTag } }),
+    ecUrl,
+    ecRule,
+    async () => makeCaps(),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(fresh304.status, 304);
+  assert.equal(fresh304.headers.get("etag"), ecTag);
+
+  // Past freshMs + staleMs + staleIfErrorMs (333s+), throwing origin rethrows cleanly
+  nowMs += 400_000;
+  await assert.rejects(
+    fetchWithEdgeCache(new Request(ecUrl), ecUrl, ecRule, async () => { throw new Error("hard outage"); }, { cache: mockCache, ctx, now: () => nowMs }),
+    /hard outage/,
+  );
+
+  // 2. When /v1/page-preview is served by REGISTRY_API, /, /d/maxi, /d/secret, /p/<owner>, and /og/* make ZERO /v1/state or /v1/escrow/market calls
+  const owner = "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8";
+  const tinyPng = encodePngRgb(2, 2, new Uint8Array([255, 100, 50, 50, 200, 255, 80, 220, 120, 255, 220, 60]));
+  const seenPaths = [];
+  const previewEnv = makeEnv({
+    ASSETS: {
+      async fetch() {
+        return new Response(
+          '<!doctype html><html><head><title>PoA domains</title></head><body>ok</body></html>',
+          { status: 200, headers: { "content-type": "text/html; charset=utf-8" } },
+        );
+      },
+    },
+    REGISTRY_API: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        seenPaths.push(u.pathname + u.search);
+        if (u.pathname === "/v1/page-preview") {
+          const kind = u.searchParams.get("kind");
+          const name = u.searchParams.get("name") ?? "";
+          if (kind === "site") return Response.json({ preview: true, kind: "site", activeCount: 4242, sequence: 99 });
+          if (kind === "d" && name === "secret") {
+            return Response.json({ preview: true, kind: "d", withheld: true, nameLookup: { status: 409, body: { code: "PUBLIC_RECORD_WITHHELD" } }, state: null, escrow: null });
+          }
+          if (kind === "d") {
+            return Response.json({
+              preview: true,
+              kind: "d",
+              withheld: false,
+              state: {
+                names: { maxi: { activeId: "d-maxi" } },
+                deeds: { "d-maxi": { id: "d-maxi", name: "maxi", owner, retired: false, metadata: [{ cid: "bafymaxi", document: { description: "Fast preview bio", image: "ipfs://bafyavatar" } }] } },
+                primaryNames: { [owner]: "maxi" },
+              },
+              nameLookup: null,
+              escrow: { market: [], subnames: [{ parent: "maxi", status: "OPEN", price: "150.000000", seller: owner }] },
+            });
+          }
+          if (kind === "p") {
+            return Response.json({
+              preview: true,
+              kind: "p",
+              withheld: false,
+              owner,
+              heldCount: 7,
+              state: {
+                names: { maxi: { activeId: "d-maxi" } },
+                deeds: { "d-maxi": { id: "d-maxi", name: "maxi", owner, retired: false, metadata: [{ cid: "bafymaxi", document: { image: "ipfs://bafyavatar" } }] } },
+                primaryNames: { [owner]: "maxi" },
+              },
+              nameLookup: null,
+              escrow: { market: [{ seller: owner, status: "OPEN" }], subnames: [] },
+            });
+          }
+        }
+        if (u.pathname === "/v1/media/domain/maxi") return new Response(tinyPng, { status: 200, headers: { "content-type": "image/png" } });
+        throw new Error(`unexpected origin call during preview SSR: ${u.pathname}`);
+      },
+    },
+  }).env;
+
+  store.clear();
+  const homeHtml = await (await handleWebRequest(new Request("https://poadomains.link/"), previewEnv, ctx, mockCache)).text();
+  assert.match(homeHtml, /4,242 active names/);
+  const domainHtml = await (await handleWebRequest(new Request("https://poadomains.link/d/maxi"), previewEnv, ctx, mockCache)).text();
+  assert.match(domainHtml, /Fast preview bio Subdomains open to mint at 150 POA\./);
+  const withheldHtml = await (await handleWebRequest(new Request("https://poadomains.link/d/secret"), previewEnv, ctx, mockCache)).text();
+  assert.match(withheldHtml, /<title>Unavailable · PoA domains<\/title>/);
+  const ownerHtml = await (await handleWebRequest(new Request(`https://poadomains.link/p/${owner}`), previewEnv, ctx, mockCache)).text();
+  assert.match(ownerHtml, /7 permanent domains, 1 active listing/);
+  await Promise.all(pendingBg.splice(0));
+
+  const siteOg = await handleWebRequest(new Request("https://poadomains.link/og/site.png"), previewEnv, ctx, mockCache);
+  assert.equal(siteOg.status, 200);
+  const domainOg = await handleWebRequest(new Request("https://poadomains.link/og/d/maxi.png"), previewEnv, ctx, mockCache);
+  assert.equal(domainOg.status, 200);
+  const ownerOg = await handleWebRequest(new Request(`https://poadomains.link/og/p/${owner}.png`), previewEnv, ctx, mockCache);
+  assert.equal(ownerOg.status, 200);
+  await Promise.all(pendingBg.splice(0));
+
+  assert.equal(seenPaths.some((p) => p.startsWith("/v1/state")), false, "SSR and OG must never fetch /v1/state when /v1/page-preview is available");
+  assert.equal(seenPaths.some((p) => p.startsWith("/v1/escrow/market")), false, "SSR and OG must never fetch /v1/escrow/market when /v1/page-preview is available");
+  assert.equal(seenPaths.some((p) => p.startsWith("/v1/escrow/subnames")), false, "SSR and OG must never fetch /v1/escrow/subnames when /v1/page-preview is available");
 });
