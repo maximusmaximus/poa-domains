@@ -729,8 +729,34 @@ export class PoaRegistry extends DurableObject<Env> {
     const nowSec = Math.max(Math.floor(nowMs / 1000), this.engine.time);
     await escrow.command(verifyCommand(planned.packet, this.engine.registryId, nowSec));
   }
+  #scheduleStaleSubRetry(delayMs: number): void {
+    const task = (async () => {
+      const existing = await this.ctx.storage.getAlarm();
+      const target = Date.now() + delayMs;
+      if (existing === null || existing > target) {
+        await this.ctx.storage.setAlarm(target);
+      }
+    })().catch(() => {});
+    this.ctx.waitUntil(task);
+  }
   async alarm(): Promise<void> {
-    if (String(this.env.POA_ESCROW_ENABLED) !== "true" || String(this.env.POA_ESCROW_NETWORK_WRITES) !== "approved-v1") return;
+    if (String(this.env.POA_ESCROW_ENABLED) !== "true") return;
+    // Local zero-POA self-healing sweep: runs independently of minepoa.com freshness and while paused,
+    // while strictly honoring halt and admissionLimit headroom inside closeStaleSubListings().
+    try {
+      const escLocal = this.escrow();
+      const closed = escLocal.closeStaleSubListings();
+      if (closed.length > 0) {
+        console.log(JSON.stringify({ event: "escrow-stale-sub-cleanup", source: "alarm", closedCount: closed.length }));
+      } else if (escLocal.hasStaleSubListings()) {
+        const reason = escLocal.state().halt ? "ESCROW_HALTED" : "ESCROW_JOURNAL_CAPACITY";
+        console.error(JSON.stringify({ event: "escrow-stale-sub-cleanup-skipped", source: "alarm", code: reason }));
+      }
+    } catch (error) {
+      const code = error instanceof Error ? error.message.slice(0, 64) : "UNKNOWN";
+      console.error(JSON.stringify({ event: "escrow-stale-sub-cleanup-skipped", source: "alarm", code }));
+    }
+    if (String(this.env.POA_ESCROW_NETWORK_WRITES) !== "approved-v1") return;
     const runStep = async (step: string, fn: () => Promise<unknown>) => {
       try { await fn(); }
       catch (error) {
@@ -1249,10 +1275,23 @@ export class PoaRegistry extends DurableObject<Env> {
           const parsed = JSON.parse(reply.jsonText) as { status?: string; result?: { deedId?: string } };
           if (parsed.status === "succeeded" && typeof parsed.result?.deedId === "string") {
             const deedName = e.peekDeed(parsed.result.deedId)?.name;
-            if (deedName) this.escrow().closeStaleSubListings(deedName);
+            if (deedName) {
+              const esc = this.escrow();
+              const closed = esc.closeStaleSubListings(deedName);
+              if (closed.length > 0) {
+                console.log(JSON.stringify({ event: "escrow-stale-sub-cleanup", source: "intent", closedCount: closed.length }));
+              } else if (esc.hasStaleSubListings(deedName)) {
+                const reason = esc.state().halt ? "ESCROW_HALTED" : "ESCROW_JOURNAL_CAPACITY";
+                console.error(JSON.stringify({ event: "escrow-stale-sub-cleanup-skipped", source: "intent", code: reason }));
+                this.#scheduleStaleSubRetry(60000);
+              }
+            }
           }
-        } catch {
+        } catch (cleanupErr) {
           /* Never abort an already-committed registry intent if escrow auto-cleanup is unavailable */
+          const code = cleanupErr instanceof Error ? cleanupErr.message.slice(0, 64) : "UNKNOWN";
+          console.error(JSON.stringify({ event: "escrow-stale-sub-cleanup-skipped", source: "intent", code }));
+          this.#scheduleStaleSubRetry(15000);
         }
       }
       return reply;

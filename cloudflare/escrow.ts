@@ -693,15 +693,33 @@ export class Escrow {
     }
     return closed;
   }
-  /** Close any OPEN subname listings whose root domain changed hands or ownerVersion (moves zero POA). */
-  closeStaleSubListings(parent?: string): string[] {
+  /** True iff any OPEN subname listing is stale (root moved or ownerVersion changed). */
+  hasStaleSubListings(parent?: string): boolean {
     const s0 = this.state();
+    return Object.values(s0.subListings ?? {}).some(
+      (l) => l.status === "OPEN" && (parent === undefined || l.parent === parent) && !this.isSubListingLive(l),
+    );
+  }
+  /** Close any OPEN subname listings whose root domain changed hands or ownerVersion (moves zero POA).
+   * Allowed while paused (matching local cancel-sub), skipped while disabled, halted, or at/above admissionLimit. */
+  closeStaleSubListings(parent?: string): string[] {
+    if (!this.enabled()) return [];
+    const s0 = this.state();
+    if (s0.halt) return [];
+    const w0 = this.journalWindow(s0);
+    if (w0.retained >= w0.admissionLimit || BigInt(w0.retained + 1) + recoveryReserve(s0, this.policy) > BigInt(w0.hardLimit)) {
+      return [];
+    }
     const staleIds = Object.values(s0.subListings ?? {})
       .filter((l) => l.status === "OPEN" && (parent === undefined || l.parent === parent) && !this.isSubListingLive(l))
       .map((l) => l.id);
     if (!staleIds.length) return [];
     let closed: string[] = [];
     this.journal.append("cancel-sub-stale", { parent: parent ?? null, listings: staleIds }, (next) => {
+      need(this.enabled(), "ESCROW_DISABLED");
+      need(!next.halt, "ESCROW_HALTED");
+      const w = this.journalWindow(next);
+      need(w.retained < w.admissionLimit, "ESCROW_JOURNAL_CAPACITY");
       closed = this.closeStaleSubListingsInState(next, parent);
     });
     return closed;
@@ -1641,8 +1659,7 @@ export class Escrow {
           need(c.actor!==l.seller,"ESCROW_SELF_SALE");
           need(!Object.values(s.auctions).some(a=>(a.name===l.parent&&(a.status==="OPEN"||a.status==="SETTLING"))||(a.status==="SETTLING"&&a.seller===c.actor&&!s.settlements[a.id]?.auto)),"ESCROW_TITLE_RESERVED");
           // The seller must still hold the same root, unchanged since listing (same rule as child offers).
-          const t=this.titles.subTerms!(l.parent,l.seller);
-          need(t.parentDeedId===l.parentDeedId&&t.ownerVersion===l.ownerVersion,"ESCROW_SUB_STALE");
+          need(this.isSubListingLive(l),"ESCROW_SUB_STALE");
           need(BigInt(s.available[c.actor]??"0")>=n,"ESCROW_INSUFFICIENT_FUNDS");
           const packet=authenticate(p.registration);this.titles.validateSub!(packet,name,c.actor,String(n),l);
           const fee=n*BigInt(this.policy.feeBps)/10000n, net=n-fee, payments:string[]=[];

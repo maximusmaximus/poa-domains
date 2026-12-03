@@ -2,7 +2,9 @@
 // Uses ephemeral synthetic keys and mocked PoA chain reads only; zero external network I/O.
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
-import { resolve } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions, Log, LogLevel } from "miniflare";
 import { nativePrincipal, signBody } from "../../dist/src/auth.js";
@@ -25,7 +27,14 @@ const buyerPair = generateKeyPairSync("ed25519");
 const buyerAddr = nativePrincipal(buyerPair.privateKey);
 
 const bundle = await build({
-  entryPoints: [resolve(root, "cloudflare/worker.ts")],
+  stdin: {
+    contents:
+      'export { default } from "./cloudflare/worker.ts";\n' +
+      'import { PoaRegistry as BasePoaRegistry } from "./cloudflare/registry.ts";\n' +
+      'export class PoaRegistry extends BasePoaRegistry { testRunAlarm() { return this.alarm(); } }\n',
+    resolveDir: root,
+    loader: "ts",
+  },
   bundle: true,
   write: false,
   format: "esm",
@@ -67,7 +76,7 @@ function signEscrowCmd(key, actor, registryId, keyName, action, params, nowSec) 
   return { command, signature };
 }
 
-function createRuntime({ stale = false, escrowEnabled = "true" } = {}) {
+function createRuntime({ stale = false, escrowEnabled = "true", persistDir, inspectDo = false } = {}) {
   const deposits = new Map();
   let escrowBalanceMicros = 0n;
   let denied = 0;
@@ -144,11 +153,12 @@ function createRuntime({ stale = false, escrowEnabled = "true" } = {}) {
     throw Error("LOCAL_TEST_DENIED_OUTBOUND: " + req.url);
   }
 
-  const mf = new Miniflare(
-    convertV4MiniflareOptions({
+  const mf = new Miniflare({
+    ...convertV4MiniflareOptions({
       host: "127.0.0.1",
       port: 0,
       cf: false,
+      ...(persistDir ? { resourcePersistencePath: persistDir } : {}),
       log: new Log(LogLevel.ERROR),
       telemetry: { enabled: false },
       workers: [
@@ -178,7 +188,8 @@ function createRuntime({ stale = false, escrowEnabled = "true" } = {}) {
         },
       ],
     }),
-  );
+    ...(inspectDo ? { unsafeInspectDurableObjects: true } : {}),
+  });
 
   return {
     mf,
@@ -427,6 +438,47 @@ try {
   assert.equal(pausedMcp.isError, true);
   assert.deepEqual(stripVolatile(pausedMcp.structuredContent), stripVolatile(pausedRest.body));
 
+  // 6b. Direct transfer of ownerroot while escrow is paused immediately auto-closes its stale OPEN subname listing in the DO journal.
+  const recipientPair = generateKeyPairSync("ed25519");
+  const recipientAddr = nativePrincipal(recipientPair.privateKey);
+  const preState = await (await mf.dispatchFetch("https://poadomains.link/v1/state")).json();
+  const ownerDeedId = preState.state.names.ownerroot.activeId;
+  const ownerDeed = preState.state.deeds[ownerDeedId];
+  const xferPacket = signBody(
+    {
+      domain: cap.domain ?? cap.signingDomain ?? "poa-domains.local.intent.v1",
+      revision: cap.revision,
+      chainId: cap.chainId,
+      genesisHash: cap.genesisHash,
+      registryId: cap.registryId,
+      policyHash: cap.policyHash,
+      normalizationHash: cap.normalizationHash,
+      signer: buyerAddr,
+      coSigners: [],
+      requestId: "xfer-ownerroot-paused-1",
+      nonce: 3,
+      notBefore: 0,
+      deadline: Math.floor(Date.now() / 1000) + 1800,
+      maxTotal: "0",
+      maxNetworkFee: "0",
+      action: "transfer",
+      params: { name: "ownerroot", expectedDeedId: ownerDeed.id, expectedVersion: ownerDeed.version, recipient: recipientAddr },
+    },
+    [buyerPair.privateKey],
+  );
+  const xferRes = await mf.dispatchFetch("https://poadomains.link/v1/intents", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(xferPacket),
+  });
+  assert.equal(xferRes.status, 200);
+  const xferBody = await xferRes.json();
+  assert.equal(xferBody.status, "succeeded");
+  const escrowAfterXfer = await adminCall({ action: "status" });
+  const ownerSubsAfter = Object.values(escrowAfterXfer.subListings ?? {}).filter((l) => l.parent === "ownerroot");
+  assert.equal(ownerSubsAfter.length, 1);
+  assert.equal(ownerSubsAfter[0].status, "CANCELLED", "stale sub listing durably closed on direct transfer even while paused");
+
   assert.equal(rt.getDenied(), 0);
 } finally {
   await mf.dispose();
@@ -455,4 +507,142 @@ try {
   await holdRt.mf.dispose();
 }
 
-console.log("PASS real workerd/DO/SQLite live /v1/quote + MCP quote_domain parity across available root, taken, listing, auction, subname offer, invalid name, checkout paused, and network hold");
+// 8. Edge case: direct transfer while POA_ESCROW_ENABLED=false leaves stale OPEN row in SQLite;
+// DO alarm() self-heals it locally even while escrow is paused and minepoa.com is stale/held.
+const alarmPersistDir = mkdtempSync(join(tmpdir(), "poa-stale-sub-alarm-"));
+try {
+  // Phase A: mint alarmroot & open list-sub, then pause escrow.
+  const rtA = createRuntime({ persistDir: alarmPersistDir });
+  let alarmCaps;
+  try {
+    const adminA = async (body) => {
+      const r = await rtA.mf.dispatchFetch("https://poadomains.link/v1/admin/escrow", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + adminToken },
+        body: JSON.stringify(body),
+      });
+      assert.equal(r.status, 200);
+      return r.json();
+    };
+    await adminA({ action: "pause", paused: false });
+    alarmCaps = await (await rtA.mf.dispatchFetch("https://poadomains.link/v1/capabilities")).json();
+    const postA = async (endpoint, keyName, action, params) => {
+      const pkt = signEscrowCmd(buyerPair.privateKey, buyerAddr, alarmCaps.registryId, keyName, action, params, Math.floor(Date.now() / 1000));
+      const r = await rtA.mf.dispatchFetch("https://poadomains.link/v1/escrow/" + endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(pkt),
+      });
+      const b = await r.json();
+      assert.equal(r.status, 200, JSON.stringify(b));
+      return b;
+    };
+    const dep = await postA("intent", "al-dep-1", "intent", { amount: "100.000000" });
+    const tx = makeSignedTransfer(buyerPair.privateKey, buyerAddr, escrowWallet, "100.000000", dep.result.memo, 1, Math.floor(Date.now() / 1000) - 90);
+    rtA.addDeposit(tx);
+    await postA("command", "al-det-1", "detect", { intent: dep.result.intent, txid: tx.id });
+    const regPkt = signBody(
+      {
+        domain: alarmCaps.domain ?? alarmCaps.signingDomain ?? "poa-domains.local.intent.v1",
+        revision: alarmCaps.revision,
+        chainId: alarmCaps.chainId,
+        genesisHash: alarmCaps.genesisHash,
+        registryId: alarmCaps.registryId,
+        policyHash: alarmCaps.policyHash,
+        normalizationHash: alarmCaps.normalizationHash,
+        signer: buyerAddr,
+        coSigners: [],
+        requestId: "al-issue-1",
+        nonce: 0,
+        notBefore: 0,
+        deadline: Math.floor(Date.now() / 1000) + 1800,
+        maxTotal: "0",
+        maxNetworkFee: "0",
+        action: "issueFromTreasury",
+        params: { name: "alarmroot", asset: "POA", price: "100000000", expectedDeedId: null, expectedVersion: 0, metadata: buildMetadataWitness("alarmroot") },
+      },
+      [buyerPair.privateKey],
+    );
+    await postA("command", "al-iss-1", "issue", { name: "alarmroot", amount: "100.000000", registration: regPkt });
+    await postA("command", "al-sub-1", "list-sub", { parent: "alarmroot", price: "120.000000" });
+    await adminA({ action: "pause", paused: true });
+  } finally {
+    await rtA.mf.dispose();
+  }
+
+  // Phase B: direct transfer while POA_ESCROW_ENABLED=false leaves stale OPEN sub-listing in SQLite journal.
+  const rtB = createRuntime({ escrowEnabled: "false", persistDir: alarmPersistDir });
+  try {
+    const newOwner = nativePrincipal(generateKeyPairSync("ed25519").privateKey);
+    const stB = await (await rtB.mf.dispatchFetch("https://poadomains.link/v1/state")).json();
+    const deed = stB.state.deeds[stB.state.names.alarmroot.activeId];
+    const xfer = signBody(
+      {
+        domain: alarmCaps.domain ?? alarmCaps.signingDomain ?? "poa-domains.local.intent.v1",
+        revision: alarmCaps.revision,
+        chainId: alarmCaps.chainId,
+        genesisHash: alarmCaps.genesisHash,
+        registryId: alarmCaps.registryId,
+        policyHash: alarmCaps.policyHash,
+        normalizationHash: alarmCaps.normalizationHash,
+        signer: buyerAddr,
+        coSigners: [],
+        requestId: "al-xfer-off-1",
+        nonce: 1,
+        notBefore: 0,
+        deadline: Math.floor(Date.now() / 1000) + 1800,
+        maxTotal: "0",
+        maxNetworkFee: "0",
+        action: "transfer",
+        params: { name: "alarmroot", expectedDeedId: deed.id, expectedVersion: deed.version, recipient: newOwner },
+      },
+      [buyerPair.privateKey],
+    );
+    const xRes = await rtB.mf.dispatchFetch("https://poadomains.link/v1/intents", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(xfer),
+    });
+    assert.equal(xRes.status, 200);
+    assert.equal((await xRes.json()).status, "succeeded");
+  } finally {
+    await rtB.mf.dispose();
+  }
+
+  // Phase C: re-enable escrow while paused AND upstream minepoa.com is stale -> DO alarm() still sweeps it cleanly.
+  const rtC = createRuntime({ stale: true, escrowEnabled: "true", persistDir: alarmPersistDir, inspectDo: true });
+  try {
+    const adminStatusC = async () => {
+      const r = await rtC.mf.dispatchFetch("https://poadomains.link/v1/admin/escrow", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + adminToken },
+        body: JSON.stringify({ action: "status" }),
+      });
+      assert.equal(r.status, 200);
+      return r.json();
+    };
+    const beforeAlarm = await adminStatusC();
+    assert.equal(beforeAlarm.paused, true);
+    const lingering = Object.values(beforeAlarm.subListings ?? {}).filter((l) => l.parent === "alarmroot");
+    assert.equal(lingering.length, 1);
+    assert.equal(lingering[0].status, "OPEN", "stale row lingered in journal after escrow-disabled transfer");
+    // Public view already masks it as CANCELLED.
+    const pubSub = await (await rtC.mf.dispatchFetch("https://poadomains.link/v1/escrow/subnames?parent=alarmroot")).json();
+    assert.equal(pubSub.items[0].status, "CANCELLED");
+    // Invoke the real PoaRegistry.alarm() while paused and upstream stale -> zero-POA sweep closes the lingering row.
+    const ns = await rtC.mf.getDurableObjectNamespace("REGISTRY");
+    const stub = ns.get(ns.idFromName("poa-mainnet-registry-v1"));
+    await stub.testRunAlarm();
+    const afterAlarm = await adminStatusC();
+    const swept = Object.values(afterAlarm.subListings ?? {}).filter((l) => l.parent === "alarmroot");
+    assert.equal(swept.length, 1);
+    assert.equal(swept[0].status, "CANCELLED", "DO alarm() self-healed stale sub-listing while paused and network stale");
+    assert.equal(rtC.getDenied(), 0);
+  } finally {
+    await rtC.mf.dispose();
+  }
+} finally {
+  rmSync(alarmPersistDir, { recursive: true, force: true });
+}
+
+console.log("PASS real workerd/DO/SQLite live /v1/quote + MCP quote_domain parity + paused/alarm stale sub-listing self-healing");
