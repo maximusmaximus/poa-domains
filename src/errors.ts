@@ -490,7 +490,7 @@ const messages:Record<string,string> = {
  INVALID_BTC_ADDRESS:'Enter a valid Bitcoin mainnet address (bc1… SegWit/Taproot or legacy 1…/3… with valid checksum).',
  INVALID_ETH_ADDRESS:'Enter a valid Ethereum 0x… address (40 hex characters).',
  INVALID_ETH_CHECKSUM:'The Ethereum address failed EIP-55 checksum verification. Use the mixed-case checksummed 0x… address.',
- INVALID_PROFILE_DESCRIPTION:'Keep the plain-text description to 280 characters or fewer without control characters.',
+ INVALID_PROFILE_DESCRIPTION:'Keep the Markdown/MDX profile description to 2,000 characters and 40 lines or fewer without control or bidi-override characters.',
  INVALID_PROFILE_IMAGE:'Use an https:// URL or ipfs:// URI for the profile image.',
  INVALID_IMAGE_FORMAT:'Only PNG, JPG, WebP, or GIF images are supported.',
  IMAGE_TOO_LARGE:'Profile images must be 5 MB or smaller.',

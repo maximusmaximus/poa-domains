@@ -4645,6 +4645,144 @@ try {
     }
   }
 
+  // 22. Markdown + Safe MDX domain & subdomain profiles: rich rendering, anti-abuse/XSS/tracking/spoof guards,
+  //     Manage live preview + "i" popovers, and mobile 1-column Grid stacking.
+  {
+    const prevDeeds = structuredClone(h.payload.state.deeds);
+    const prevNames = structuredClone(h.payload.state.names);
+    const prevPrimary = structuredClone(h.payload.state.primaryNames ?? {});
+    try {
+      const mdOwner = "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U";
+      const rootId = "m1".repeat(32);
+      const subId = "m2".repeat(32);
+      const richRootBio = [
+        "# PoA Builder Studio",
+        "Shipping **on-chain** tools & *agents* with ~~v1~~ `v2` APIs.",
+        '<Badge tone="mint">Verified</Badge> <Badge tone="gold">Founder</Badge> <Link href="https://minepoa.com">MinePoA</Link>',
+        '<Callout type="tip" title="Subdomains Open">',
+        "Check [sub.mdroot](/d/sub.mdroot) or [poadomains.link](https://evil.phish/fake).",
+        "</Callout>",
+        '<Grid cols="2">',
+        '<Card title="API">Fast **JSON** endpoints</Card>',
+        '<Card title="Security">Zero scripts or pixels</Card>',
+        "</Grid>",
+        "<Divider />",
+        '<script>window.__xss=1</script><img src="https://evil.invalid/x.gif" onerror="window.__xss=2">',
+        "![tracker](https://evil.invalid/pixel.gif) [bad](javascript:alert(1))",
+      ].join("\n");
+      const richSubBio = [
+        "## Agent Subdomain",
+        '<Badge tone="muted">Worker</Badge> Back to [mdroot](/d/mdroot).',
+        "> Always verify receipts before retry.",
+        "- Fast settlement",
+        "- Safe MDX",
+      ].join("\n");
+      const mkProfileDeed = (id, name, parentId, description) => ({
+        id, name, generation: 1, owner: mdOwner, parentId,
+        rights: { kind: "permanent" }, rightsHash: "f".repeat(64),
+        version: 2, ownerVersion: 1, encumbranceVersion: 1, recordsVersion: 1,
+        retired: false, lock: null, records: [],
+        metadata: [{
+          cid: "b" + "a".repeat(58),
+          document: {
+            schema: "poa-domains.profile.v1", version: 1, name, rightsHash: "f".repeat(64),
+            poa: mdOwner, btc: null, eth: null, image: null, description,
+          },
+        }],
+      });
+      h.payload.state.deeds[rootId] = mkProfileDeed(rootId, "mdroot", null, richRootBio);
+      h.payload.state.deeds[subId] = mkProfileDeed(subId, "sub.mdroot", rootId, richSubBio);
+      h.payload.state.names.mdroot = { name: "mdroot", key: "k-m1", activeId: rootId, auctionId: null, generation: 1, version: 2 };
+      h.payload.state.names["sub.mdroot"] = { name: "sub.mdroot", key: "k-m2", activeId: subId, auctionId: null, generation: 1, version: 2 };
+      h.payload.state.sequence += 1;
+
+      const ctxMd = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const pageMd = await ctxMd.newPage();
+      const mdErrs = [];
+      const blockedExternal = [];
+      pageMd.on("pageerror", (e) => mdErrs.push(e.message));
+      await pageMd.route("https://**", (r) => { blockedExternal.push(r.request().url()); return r.abort(); });
+
+      // (a) Root domain /d/mdroot renders Markdown + safe MDX & blocks XSS / tracking pixels / phishing spoofing
+      await pageMd.goto(`${h.url}/d/mdroot`);
+      await pageMd.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await pageMd.locator("#termsAgreeBtn").click();
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio h4")).toHaveText("PoA Builder Studio");
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio .md-b")).toHaveCount(2);
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio .md-c")).toHaveCount(1);
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio .md-k")).toHaveCount(2);
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio .md-g")).toHaveCount(1);
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio hr")).toHaveCount(1);
+      assert.equal(await pageMd.locator("#domainProfile .domain-profile-bio script").count(), 0);
+      assert.equal(await pageMd.locator("#domainProfile .domain-profile-bio img").count(), 0);
+      assert.equal(await pageMd.locator('#domainProfile .domain-profile-bio a[href^="javascript:"]').count(), 0);
+      assert.equal(await pageMd.evaluate(() => Boolean(window.__xss)), false);
+      assert.equal(blockedExternal.filter((u) => u.includes("evil.invalid")).length, 0, "Zero tracking pixel network requests");
+      const spoofLink = pageMd.locator('#domainProfile .domain-profile-bio a[href="https://evil.phish/fake"]');
+      await expect(spoofLink).toContainText("poadomains.link (evil.phish)");
+      await expect(spoofLink).toHaveAttribute("rel", "noopener noreferrer nofollow ugc");
+      await expect(spoofLink).toHaveAttribute("target", "_blank");
+      // Domain /d/ "i" info button explains Markdown + safe MDX
+      await pageMd.locator('#domainSection > button.module-info').click();
+      await expect(pageMd.locator('#info-domainSection')).toContainText("Markdown and safe MDX");
+      await expect(pageMd.locator('#info-domainSection')).toContainText("<Callout>");
+      await pageMd.locator('#domainSection > button.module-info').click();
+      // Desktop 2-col Grid verified
+      const deskCols = await pageMd.evaluate(() => {
+        const g = document.querySelector("#domainProfile .domain-profile-bio .md-g");
+        const kids = [...g.querySelectorAll(".md-k")].map((el) => el.getBoundingClientRect());
+        return { sameRow: Math.abs(kids[0].top - kids[1].top) < 4, leftRight: kids[1].left > kids[0].right };
+      });
+      assert.ok(deskCols.sameRow && deskCols.leftRight, `Desktop Grid cols=2 side-by-side: ${JSON.stringify(deskCols)}`);
+      await auditUiGeometry(pageMd, "desktop-1280:profile-mdx-root");
+
+      // Mobile 390px: Grid stacks to 1 column with zero overflow
+      await pageMd.setViewportSize({ width: 390, height: 844 });
+      const mobCols = await pageMd.evaluate(() => {
+        const g = document.querySelector("#domainProfile .domain-profile-bio .md-g");
+        const kids = [...g.querySelectorAll(".md-k")].map((el) => el.getBoundingClientRect());
+        return { stacked: kids[1].top > kids[0].bottom, scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth };
+      });
+      assert.ok(mobCols.stacked && mobCols.scrollW <= mobCols.clientW + 1, `Mobile Grid stacks cleanly: ${JSON.stringify(mobCols)}`);
+      await auditUiGeometry(pageMd, "mobile-390:profile-mdx-root");
+
+      // (b) Subdomain /d/sub.mdroot renders Markdown + safe MDX too
+      await pageMd.setViewportSize({ width: 1280, height: 900 });
+      await pageMd.goto(`${h.url}/d/sub.mdroot`);
+      await pageMd.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio h5")).toHaveText("Agent Subdomain");
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio .md-b")).toHaveText("Worker");
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio blockquote")).toContainText("Always verify receipts");
+      await expect(pageMd.locator("#domainProfile .domain-profile-bio ul li")).toHaveCount(2);
+
+      // (c) Manage tab Public profile editor: updated "i" info, 2000-char/40-line counter, live rendered preview
+      await pageMd.goto(`${h.url}/?tab=manage`);
+      await pageMd.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+      await pageMd.locator("#manageOwner").fill(mdOwner);
+      await pageMd.locator("#manageLookup").click();
+      const subCard = pageMd.locator('#manageNames article[data-domain-name="sub.mdroot"]');
+      await expect(subCard).toBeVisible();
+      await subCard.locator(".profile-editor summary").click();
+      const descArea = subCard.locator('textarea[data-profile-field="description"]');
+      await expect(descArea).toBeVisible();
+      await subCard.locator('button.inline-info[aria-label*="Markdown and MDX"]').click();
+      await expect(subCard.locator(".info-popover").filter({ hasText: "Markdown + safe MDX" })).toBeVisible();
+      await expect(subCard.locator(".info-popover").filter({ hasText: "Anti-abuse:" })).toBeVisible();
+      await descArea.fill('# Live Sub\n<Callout type="warn" title="Check">**Bold** live preview</Callout>');
+      await expect(subCard.locator('[data-profile-preview="1"] h4')).toHaveText("Live Sub");
+      await expect(subCard.locator('[data-profile-preview="1"] .md-c.md-cw')).toBeVisible();
+      await expect(subCard.locator('[data-profile-preview="1"] strong')).toHaveText("Bold");
+      await expect(subCard.locator(".profile-hint")).toContainText("/ 2000 chars · 2 / 40 lines");
+
+      assert.deepEqual(mdErrs, []);
+      await ctxMd.close();
+    } finally {
+      h.payload.state.deeds = prevDeeds;
+      h.payload.state.names = prevNames;
+      h.payload.state.primaryNames = prevPrimary;
+    }
+  }
+
   console.log("PASS Cart copy regression + full-site UI spacing & alignment audit across desktop (1280) and mobile (390)");
 } finally {
   await h.close();

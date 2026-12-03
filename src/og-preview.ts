@@ -4,6 +4,7 @@ import { API_ORIGIN } from "./api-contract.js";
 import { EMOJI17_TEST_ROWS, normalizeName } from "./names.js";
 import { POA_NEW_NAME_PRICES } from "./new-name-prices.js";
 import { OG_HEIGHT, OG_WIDTH, type OgBadge, type OgHeroRun, type OgRenderCard } from "./og-png.js";
+import { stripProfileMarkdown } from "./profile.js";
 import { DEFAULT_RESERVED_NAMES } from "./reserved.js";
 
 export const OG_SCHEMA_VERSION = "og-v2";
@@ -436,7 +437,7 @@ export function buildDomainOgPreview(
       ? `${asciiSafeLabel(ownerPrimary)} (${shortenAddress(ownerAddr)})`
       : shortenAddress(ownerAddr);
 
-    const rawBio = typeof deedDoc?.description === "string" ? cleanText(deedDoc.description, 160) : "";
+    const rawBio = typeof deedDoc?.description === "string" ? cleanText(stripProfileMarkdown(deedDoc.description), 160) : "";
     const bio = /^PoA Domains metadata for\b/i.test(rawBio) ? "" : rawBio;
 
     badges.push({ text: typeBadge, tone: isCoupon ? "emerald" : "primary" });

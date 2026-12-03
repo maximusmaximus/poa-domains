@@ -760,7 +760,7 @@ HTTP 400; retryable: false. Enter a valid public poa1 address.
 
 ## INVALID_PROFILE_DESCRIPTION
 
-HTTP 400; retryable: false. Keep the plain-text description to 280 characters or fewer without control characters.
+HTTP 400; retryable: false. Keep the Markdown/MDX profile description to 2,000 characters and 40 lines or fewer without control or bidi-override characters.
 
 ## INVALID_PROFILE_IMAGE
 

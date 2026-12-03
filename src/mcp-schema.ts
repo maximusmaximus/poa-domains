@@ -54,7 +54,7 @@ export const PROFILE_DOC = objectSchema({
   poa: { type: "string", maxLength: 80, pattern: "^poa1[1-9A-HJ-NP-Za-km-z]{32,50}$" },
   btc: { anyOf: [{ type: "null" }, { type: "string", minLength: 14, maxLength: 90 }] },
   eth: { anyOf: [{ type: "null" }, { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" }] },
-  description: { type: "string", maxLength: 1120 },
+  description: { type: "string", maxLength: 8000 },
   image: { anyOf: [{ type: "null" }, { type: "string", minLength: 8, maxLength: 2048 }] },
 });
 const METADATA = objectSchema({

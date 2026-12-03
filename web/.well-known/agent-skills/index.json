@@ -20,7 +20,7 @@
       "type": "skill-md",
       "description": "Manage owned permanent PoA Domains deeds: update public profiles and avatars, set a default primary domain, list domains or subdomains for POA sale/auction, or transfer ownership.",
       "url": "https://poadomains.link/.well-known/agent-skills/poa-domain-manage/SKILL.md",
-      "digest": "sha256:3f45574a0f6fdb1fe81fced8b3cf2cce6b120fb274ecf8ee7c2cc600041fdbaf"
+      "digest": "sha256:8f441a6bb14f9c51e63f649ba40e53a1445b9f7344822bedfcb304b5164dc2de"
     }
   ]
 }

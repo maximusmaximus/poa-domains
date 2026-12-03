@@ -5,7 +5,8 @@ import { base32, cidFor, validCid } from "./metadata.js";
 
 export const PROFILE_SCHEMA_V1 = "poa-domains.profile.v1";
 export const PROFILE_VERSION = 1;
-export const MAX_PROFILE_DESCRIPTION_CHARS = 280;
+export const MAX_PROFILE_DESCRIPTION_CHARS = 2000;
+export const MAX_PROFILE_DESCRIPTION_LINES = 40;
 export const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = Object.freeze([
   "image/png",
@@ -227,12 +228,31 @@ export function validPoaAddress(value: unknown): string {
   }
 }
 
+const BIDI_AND_CONTROL_RE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\ud800-\udfff\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
+
 export function validProfileDescription(value: unknown): string {
   need(typeof value === "string", "INVALID_PROFILE_DESCRIPTION");
-  need(!/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value), "INVALID_PROFILE_DESCRIPTION");
+  need(!BIDI_AND_CONTROL_RE.test(value), "INVALID_PROFILE_DESCRIPTION");
   need([...value].length <= MAX_PROFILE_DESCRIPTION_CHARS, "INVALID_PROFILE_DESCRIPTION");
+  need(value.split("\n").length <= MAX_PROFILE_DESCRIPTION_LINES, "INVALID_PROFILE_DESCRIPTION");
   noSecrets(value);
   return value;
+}
+
+/** Strips Markdown & safe MDX markup into clean single-line plain text (for OG/X cards & summaries). */
+export function stripProfileMarkdown(value: unknown): string {
+  const s = String(value ?? "");
+  if (!s) return "";
+  return s
+    .replace(/```[^\n]*\n?([\s\S]*?)```/g, " $1 ")
+    .replace(/<Divider\s*\/>/g, " · ")
+    .replace(/<\/?(?:Callout|Badge|Card|Grid|Link)(?:\s+[^>]*)?>/g, " ")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^[ \t]*(?:#{1,3}[ \t]+|>[ \t]?|(?:[-*]|\d+\.)[ \t]+|[-*]{3,}[ \t]*$)/gm, "")
+    .replace(/(\*\*|~~|`|\*)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function validProfileImage(value: unknown): string {
@@ -359,7 +379,7 @@ export function buildProfileWitness(input: {
       poa: input.poa.trim(),
       btc: rawBtc ? rawBtc.toLowerCase().startsWith("bc1") ? rawBtc.toLowerCase() : rawBtc : null,
       eth: rawEth,
-      description: input.description ?? "",
+      description: typeof input.description === "string" ? input.description.replace(/\r\n?/g, "\n") : "",
       image: rawImage,
     },
     input.name,
