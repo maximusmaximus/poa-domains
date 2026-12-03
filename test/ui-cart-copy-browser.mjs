@@ -1325,9 +1325,10 @@ try {
   await pageAuc.waitForFunction(() => document.body.dataset.registryStatus === "ready");
   await pageAuc.locator("#termsAgreeBtn").click();
 
-  // Top auction icon shows 1 live auction (NOT the queued unbid item "vault")
+  // Top Auctions tab badge shows live/waiting counts from home ("1/1": 1 live "comet", 1 waiting "vault")
   await expect(pageAuc.locator("#liveAuctionsBadge")).toBeVisible();
-  await expect(pageAuc.locator("#liveAuctionsBadge")).toHaveText("🔥1");
+  await expect(pageAuc.locator("#liveAuctionsBadge")).toHaveText("1/1");
+  await expect(pageAuc.locator("#liveAuctionsBadge")).toHaveAttribute("title", "1 live auction / 1 waiting to be auctioned");
   for (const [vw, minFont, minH] of [[1280, 12, 20], [390, 10, 16]]) {
     await pageAuc.setViewportSize({ width: vw, height: 860 });
     const g = await pageAuc.evaluate(() => {
@@ -1452,8 +1453,9 @@ try {
   await pageAuc.reload();
   await pageAuc.waitForFunction(() => document.body.dataset.registryStatus === "ready");
 
-  // Top badge now shows 2 live auctions, and top scroll bar announces "vault" auction started!
-  await expect(pageAuc.locator("#liveAuctionsBadge")).toHaveText("🔥2");
+  // Top badge now shows 2 live / 0 waiting ("2/0"), and top scroll bar announces "vault" auction started!
+  await expect(pageAuc.locator("#liveAuctionsBadge")).toHaveText("2/0");
+  await expect(pageAuc.locator("#liveAuctionsBadge")).toHaveAttribute("title", "2 live auctions / 0 waiting to be auctioned");
   const tickerUpdated = await pageAuc.locator("#liveTickerTrack").innerText();
   assert.ok(tickerUpdated.includes("Auction started") && tickerUpdated.includes("VAULT"), tickerUpdated);
 

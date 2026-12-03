@@ -7,6 +7,7 @@ import {
   buildCartItem,
   buildPoaCheckoutHandoff,
   cartReview,
+  countAuctionCounts,
   countLiveAuctions,
   editCartAmount,
   formatCountdown,
@@ -94,8 +95,9 @@ test("first-bid-starts-timer classification, live auction count, and top scroll 
   assert.equal(isPoaAuctionLive(market[0], nowMs), false);
   assert.equal(isPoaAuctionLive(market[1], nowMs), true);
 
-  // Only started live auctions count toward the top badge; queued inventory items do not.
+  // Live count tracks started auctions; countAuctionCounts tracks both live and waiting (queued) items.
   assert.equal(countLiveAuctions({ cap, state, escrowMarket: market, nowMs }), 1);
+  assert.deepEqual(countAuctionCounts({ cap, state, escrowMarket: market, nowMs }), { live: 1, upcoming: 1 });
   const parts = partitionPoaAuctions(market, nowMs);
   assert.deepEqual(parts.current.map((x) => x.name), ["star"]);
   assert.deepEqual(parts.upcoming.map((x) => x.name), ["moon"]);
@@ -106,7 +108,7 @@ test("first-bid-starts-timer classification, live auction count, and top scroll 
   assert.ok(ticker.some((x) => x.name === "star" && /Auction started.*200 POA/.test(x.label)));
   assert.ok(!ticker.some((x) => x.name === "moon"));
 
-  // Once the first bid lands on moon, live count rises to 2 and ticker announces moon started.
+  // Once the first bid lands on moon, live count rises to 2 and waiting count drops to 0.
   market[0].awaitingFirstBid = false;
   market[0].startedAt = nowMs;
   market[0].closes = nowMs + 3600000;
@@ -114,6 +116,24 @@ test("first-bid-starts-timer classification, live auction count, and top scroll 
   market[0].bidders = [BIDDER_B];
   market[0].history.push({ event: "Auction started (first bid)", at: nowMs, amount: "100.000000", payer: BIDDER_B });
   assert.equal(countLiveAuctions({ cap, state, escrowMarket: market, nowMs }), 2);
+  assert.deepEqual(countAuctionCounts({ cap, state, escrowMarket: market, nowMs }), { live: 2, upcoming: 0 });
+  // Non-POA / demo mode counts both live and upcoming registry auctions alongside escrow auctions.
+  assert.deepEqual(
+    countAuctionCounts({
+      cap: { poaOnly: { status: "off" } },
+      state: {
+        time: 500,
+        auctions: {
+          a1: { status: "live", openAt: 100, window: 800 },
+          a2: { status: "live", openAt: 600, window: 800 },
+          a3: { status: "finalized", openAt: 100, window: 200 },
+        },
+      },
+      escrowMarket: [],
+      nowMs,
+    }),
+    { live: 1, upcoming: 1 },
+  );
   const ticker2 = recentActions(state, market);
   assert.ok(ticker2.some((x) => x.name === "moon" && /Auction started.*100 POA/.test(x.label)));
 });
