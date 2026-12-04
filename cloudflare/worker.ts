@@ -157,10 +157,32 @@ const gateway = {
       const discovery=discoveryDocument(u.pathname);
       if(discovery){if(request.method!=="GET"&&request.method!=="HEAD")return fail(405,{code:"METHOD_NOT_ALLOWED"});return new Response(request.method==="HEAD"?null:discovery.text,{headers:{...SECURITY,"content-type":discovery.type,"access-control-allow-origin":"*"}});}
       const readPublicState = async () => {
-        const reply = await env.REGISTRY.getByName(SINGLETON).handle({ method: "GET", path: "/v1/state", query: {}, requestId });
+        const stub = env.REGISTRY.getByName(SINGLETON);
+        if (typeof (stub as { fetch?: unknown }).fetch === "function") {
+          const res = await stub.fetch(new Request("https://registry.internal/v1/state", { method: "GET", headers: { "x-request-id": requestId } }));
+          return res.status === 200 ? await res.json() : null;
+        }
+        const reply = await stub.handle({ method: "GET", path: "/v1/state", query: {}, requestId });
         return reply.status === 200 ? JSON.parse(reply.jsonText) : null;
       };
-      const agentStatic = await handleAgentReadinessStatic(request, u, { security: SECURITY, fail, readState: readPublicState });
+      const readSitemapNames = async () => {
+        const stub = env.REGISTRY.getByName(SINGLETON);
+        if (typeof (stub as { fetch?: unknown }).fetch !== "function") return null;
+        try {
+          const res = await stub.fetch(new Request("https://registry.internal/v1/sitemap-names", { method: "GET", headers: { "x-request-id": requestId } }));
+          if (res.status !== 200) return null;
+          const data = await res.json() as { names?: unknown };
+          return Array.isArray(data?.names) ? data.names.filter((n): n is string => typeof n === "string") : null;
+        } catch {
+          return null;
+        }
+      };
+      const agentStatic = await handleAgentReadinessStatic(request, u, {
+        security: SECURITY,
+        fail,
+        readState: readPublicState,
+        readSitemapNames,
+      });
       if (agentStatic) return agentStatic;
       if(u.pathname === "/v1/search-log") return searchLog(request,env);
       if(u.pathname === "/v1/media/upload") return handleMediaUpload(request,env);
@@ -366,6 +388,37 @@ const gateway = {
         return res;
       }
       if (u.pathname.startsWith("/v1/admin/")) return envelopeResponse(await admin(request, env, u),requestId);
+      const isStreamReadPath =
+        u.pathname === "/v1/state" ||
+        u.pathname === "/v1/ui-state" ||
+        u.pathname === "/v1/sitemap-names" ||
+        /^\/v1\/names\/[^/]+\/subdomains$/.test(u.pathname);
+      if (isStreamReadPath) {
+        if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
+        const stub = env.REGISTRY.getByName(SINGLETON);
+        if (typeof (stub as { fetch?: unknown }).fetch === "function") {
+          dispatched = true;
+          const doRes = await stub.fetch(
+            new Request("https://registry.internal" + u.pathname + u.search, {
+              method: request.method,
+              headers: { "x-request-id": requestId },
+            }),
+          );
+          const outHeaders = new Headers({
+            ...SECURITY,
+            "content-type": doRes.headers.get("content-type") || "application/json; charset=utf-8",
+            "access-control-allow-origin": "*",
+          });
+          const len = doRes.headers.get("content-length");
+          if (len) outHeaders.set("content-length", len);
+          const streamed = new Response(request.method === "HEAD" ? null : doRes.body, {
+            status: doRes.status,
+            headers: outHeaders,
+          });
+          return doRes.status >= 400 ? envelopeResponse(streamed, requestId) : streamed;
+        }
+        if (u.pathname !== "/v1/state") return fail(404, { code: "NOT_FOUND" });
+      }
       if (request.method !== "GET" && !(request.method === "POST" && (u.pathname === "/v1/intents" || u.pathname === "/v1/intents/preview"))) return fail(405, { code: "METHOD_NOT_ALLOWED" });
 
       // Hold state-changing writes while the public PoA network is Down (2 consecutive failures).
@@ -418,6 +471,17 @@ const gateway = {
     } catch (error) {
       if (error instanceof Fault) return fail(error.code === "BODY_TOO_LARGE" ? 413 : 400, { code: error.code, accepted: false });
       if (!dispatched && error instanceof TypeError) return fail(400, { code: "INVALID_REQUEST", accepted: false });
+      let path = "/";
+      try { path = new URL(request.url).pathname; } catch {}
+      console.error(JSON.stringify({
+        event: "registry-rpc-error",
+        path,
+        method: request.method,
+        requestId,
+        submitting,
+        code: error instanceof Error ? error.name : "Error",
+        message: error instanceof Error ? error.message.slice(0, 160) : String(error).slice(0, 160),
+      }));
       if (submitting) return fail(503, { code: "DURABILITY_UNKNOWN_RESTART_AND_QUERY", accepted: "unknown" });
       return fail(503, { code: "REGISTRY_UNAVAILABLE", accepted: false });
     }

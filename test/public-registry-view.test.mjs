@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {Engine} from '../dist/src/engine.js';
 import {mainnetConfig} from '../dist/src/config.js';
 import {ManualClock} from '../dist/src/clock.js';
-import {publicRegistryRoute,publicActivityState,publicPagePreview,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
+import {publicRegistryRoute,publicActivityState,publicPagePreview,publicUiState,publicSitemapNames,publicSubdomainsPage,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
 import {publicNameUnavailable,registryUnit} from '../reference-web/shared.js';
 import {original,auditedEngine,get} from './fixtures/audited-engine.mjs';
 const collections=['names','deeds','auctions','offers','balances','credits','nonces','receipts','requests','bids'];
@@ -132,4 +132,42 @@ test('Engine derives accurate per-domain commit history without altering stateHa
  assert.equal(publicPagePreview(audited,'p','nexus').withheld,true);
  assert.deepEqual(publicActivityState(audited).state.deeds,{});
  assert.deepEqual(publicActivityState(audited).state.receipts,{});
+
+ // publicUiState omits requests, entry.key, default boilerplate metadata on active deeds, trims history, and preserves profiles + rightsHash + audited withholding
+ const uiCompact=publicUiState(eng);
+ assert.equal(uiCompact.uiCompact,true);
+ assert.equal(uiCompact.stateHash,eng.stateHash());
+ assert.equal(uiCompact.publicView.filtered,true);
+ assert.equal(uiCompact.publicView.stateHashScope,'complete-stored-state');
+ assert.equal(uiCompact.publicView.sequenceScope,'complete-stored-state');
+ assert.equal(uiCompact.publicView.policy,'compact-ui-view-v1');
+ assert.deepEqual(uiCompact.state.requests,{});
+ assert.equal(uiCompact.state.names.maxi.key,undefined,'ui-state omits unused name key');
+ assert.equal(uiCompact.state.deeds[d1.id].rightsHash,d1.rightsHash,'ui-state keeps rightsHash for profile signing');
+ assert.ok(uiCompact.state.deeds[d1.id].metadata.some(m=>m?.document?.schema==='poa-domains.profile.v1'),'ui-state preserves custom profile metadata');
+ assert.deepEqual(uiCompact.state.deeds[rSub.result.deedId].metadata,[],'ui-state strips default boilerplate metadata on active deeds');
+ for(const r of Object.values(uiCompact.state.receipts)){assert.equal(r.status,'succeeded');assert.equal(r.requestId,undefined);}
+ const uiAudited=publicUiState(audited);
+ assert.deepEqual(uiAudited.state.names,{});
+ assert.deepEqual(uiAudited.state.deeds,{});
+ assert.deepEqual(uiAudited.state.receipts,{});
+
+ // publicSitemapNames returns sorted active public names without hidden records
+ const sNames=publicSitemapNames(eng);
+ assert.deepEqual(sNames.names,['maxi','sub.maxi']);
+ assert.deepEqual(publicSitemapNames(audited).names,[]);
+
+ // publicSubdomainsPage paginates subdomains with ownerPrimary and enforces bounds + audited withholding
+ const subPage1=publicSubdomainsPage(eng,'maxi',{page:'1',limit:'50'});
+ assert.equal(subPage1.status,200);
+ const subBody1=JSON.parse(subPage1.jsonText);
+ assert.equal(subBody1.parent,'maxi');
+ assert.equal(subBody1.total,1);
+ assert.equal(subBody1.totalPages,1);
+ assert.equal(subBody1.items[0].name,'sub.maxi');
+ assert.equal(subBody1.items[0].owner,bob.id);
+ assert.equal(publicSubdomainsPage(eng,'sub.maxi',{}).status,400);
+ assert.equal(publicSubdomainsPage(eng,'maxi',{limit:'101'}).status,400);
+ assert.equal(publicSubdomainsPage(eng,'missing',{}).status,404);
+ assert.equal(publicSubdomainsPage(audited,'nexus',{}).status,409);
 });

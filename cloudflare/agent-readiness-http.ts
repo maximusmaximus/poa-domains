@@ -24,6 +24,7 @@ export interface AgentStaticDeps {
   security: Record<string, string>;
   fail: (status: number, body: unknown) => Response;
   readState: () => Promise<any>;
+  readSitemapNames?: () => Promise<string[] | null>;
 }
 
 export interface NegotiablePageDeps {
@@ -62,7 +63,8 @@ export async function handleAgentReadinessStatic(
     }
     let names: string[] = [];
     try {
-      names = extractPublicDomainNames(await deps.readState());
+      const fastNames = deps.readSitemapNames ? await deps.readSitemapNames() : null;
+      names = Array.isArray(fastNames) ? fastNames : extractPublicDomainNames(await deps.readState());
     } catch {
       /* Fail closed to canonical core URLs only. */
     }
