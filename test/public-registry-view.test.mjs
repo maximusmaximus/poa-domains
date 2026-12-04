@@ -137,6 +137,10 @@ test('Engine derives accurate per-domain commit history without altering stateHa
  const uiCompact=publicUiState(eng);
  assert.equal(uiCompact.uiCompact,true);
  assert.equal(uiCompact.stateHash,eng.stateHash());
+ assert.equal(uiCompact.publicView.filtered,true);
+ assert.equal(uiCompact.publicView.stateHashScope,'complete-stored-state');
+ assert.equal(uiCompact.publicView.sequenceScope,'complete-stored-state');
+ assert.equal(uiCompact.publicView.policy,'compact-ui-view-v1');
  assert.deepEqual(uiCompact.state.requests,{});
  assert.equal(uiCompact.state.names.maxi.key,undefined,'ui-state omits unused name key');
  assert.equal(uiCompact.state.deeds[d1.id].rightsHash,d1.rightsHash,'ui-state keeps rightsHash for profile signing');

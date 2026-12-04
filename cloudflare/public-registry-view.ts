@@ -760,9 +760,12 @@ export function publicUiState(e: Engine): Record<string, unknown> {
     durability: e.durability(),
     finality: "registry-committed",
     uiCompact: true,
-    ...(audited
-      ? { publicView: { filtered: true, policy: PUBLIC_VIEW_POLICY, stateHashScope: "complete-stored-state", sequenceScope: "complete-stored-state" } }
-      : {}),
+    publicView: {
+      filtered: true,
+      policy: audited ? PUBLIC_VIEW_POLICY : "compact-ui-view-v1",
+      stateHashScope: "complete-stored-state",
+      sequenceScope: "complete-stored-state",
+    },
     pricing: POA_PRICING,
   };
 }
