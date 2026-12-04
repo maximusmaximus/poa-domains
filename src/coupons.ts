@@ -14,7 +14,9 @@ export const COUPON_MIN_MINED_POA = "1000000.000000";
 export const COUPON_MAX_BATCH_SIZE = 250;
 
 export const COUPON_ROOT_REQUEST_ID = "treasury-coupon-root-v1";
-export const COUPON_ROOT_PROFILE_REQUEST_ID = "treasury-coupon-root-profile-v2";
+export const COUPON_ROOT_PROFILE_REQUEST_ID = "treasury-coupon-root-profile-v3";
+export const COUPON_ROOT_IMAGE =
+  "ipfs://bafkreigg3jdnjph2txuumsosqy3yog3dk4ncx4bhkhhf34drbwtvnmr2ey";
 
 export interface CouponRootProfileStats {
   totalIssued: number;
@@ -188,6 +190,7 @@ export function provisionCouponRoot(
       rightsHash: rootRightsHash,
       poa: treasury,
       description: COUPON_ROOT_DESCRIPTION,
+      image: COUPON_ROOT_IMAGE,
     });
     const body: Body = {
       domain: DOMAIN,
@@ -244,7 +247,13 @@ export function ensureCouponRootProfile(
   const stats = computeCouponRootStats(engine, opts?.closedThroughEpoch);
   const description = buildCouponRootDescription(stats);
   const latest = extractLatestProfile(root);
-  if (latest && !latest.isDefault && latest.profile.description === description && latest.profile.poa === treasury) {
+  if (
+    latest &&
+    !latest.isDefault &&
+    latest.profile.description === description &&
+    latest.profile.poa === treasury &&
+    latest.profile.image === COUPON_ROOT_IMAGE
+  ) {
     return null;
   }
   const prevOverride = clock.overrideTime;
@@ -256,6 +265,7 @@ export function ensureCouponRootProfile(
       rightsHash: root.rightsHash,
       poa: treasury,
       description,
+      image: COUPON_ROOT_IMAGE,
     });
     const body: Body = {
       domain: DOMAIN,
