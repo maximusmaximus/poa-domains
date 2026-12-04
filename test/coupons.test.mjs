@@ -26,6 +26,7 @@ import {
   buildCouponRootDescription,
   computeCouponRootStats,
   COUPON_MIN_MINED_MICROS,
+  COUPON_ROOT_IMAGE,
   COUPON_ROOT_PROFILE_REQUEST_ID,
   couponDeedMetadata,
   ensureCouponRootProfile,
@@ -631,15 +632,16 @@ test("buildCouponRootDescription and ensureCouponRootProfile produce valid MDX s
   assert.equal(upd1.packet.body.requestId, COUPON_ROOT_PROFILE_REQUEST_ID);
   const rootAfter1 = engine.snapshot().deeds[engine.snapshot().names[COUPON_ROOT_NAME].activeId];
   const prof1 = extractLatestProfile(rootAfter1);
+  assert.equal(prof1.profile.image, COUPON_ROOT_IMAGE);
   assert.match(prof1.profile.description, /\*\*Issued:\*\* 2 \(\*\*2\*\* active · \*\*0\*\* redeemed\) · \*\*2\*\* holders/);
   assert.match(prof1.profile.description, /Epoch 157/);
 
   // Idempotent second call -> null (same requestId)
   assert.equal(ensureCouponRootProfile(engine, clock, treasury.key, { closedThroughEpoch: 157 }), null);
-  // Force refresh with unchanged stats -> still null (avoids redundant metadata churn)
+  // Force refresh with unchanged stats and image -> still null (avoids redundant metadata churn)
   assert.equal(ensureCouponRootProfile(engine, clock, treasury.key, { closedThroughEpoch: 157, force: true }), null);
 
-  // After a coupon redemption, force refresh publishes updated live stats
+  // After a coupon redemption, force refresh publishes updated live stats and preserves avatar image
   const amberDeed = engine.snapshot().deeds[engine.snapshot().names["amber.coupon"].activeId];
   const redeemPkt = signAction(
     engine,
@@ -663,6 +665,7 @@ test("buildCouponRootDescription and ensureCouponRootProfile produce valid MDX s
   assert.equal(upd2.receipt.status, "succeeded");
   const rootAfter2 = engine.snapshot().deeds[engine.snapshot().names[COUPON_ROOT_NAME].activeId];
   const prof2 = extractLatestProfile(rootAfter2);
+  assert.equal(prof2.profile.image, COUPON_ROOT_IMAGE);
   assert.match(prof2.profile.description, /\*\*Issued:\*\* 2 \(\*\*1\*\* active · \*\*1\*\* redeemed\) · \*\*1\*\* holders/);
   assert.match(prof2.profile.description, /Epoch 158/);
 });
