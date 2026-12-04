@@ -3,12 +3,89 @@ body[data-maintenance="on"] #recentActions,
 body[data-maintenance="on"] #homeMain > section[data-section]:not(#escrowSection):not(#handoffSection),
 body[data-maintenance="on"] #domainMain,
 body[data-maintenance="on"] #ownerMain,
+body[data-maintenance="partial"] #recentActions,
+body[data-maintenance="partial"] #homeMain,
+body[data-maintenance="partial"] #ownerMain,
+body[data-maintenance="partial"] #sectionTabs,
+body[data-maintenance="partial"] #registryError,
+body[data-maintenance="partial"]:not([data-maintenance-status="open"]) #maintenanceBanner,
+body[data-maintenance="partial"]:not([data-maintenance-status="open"]) #maintenanceCard,
+body[data-maintenance="on"] #maintenancePartialBar,
 body[data-maintenance="on"]:has(#floatingCartBadge[hidden]) .floating-cart-scrim,
 body[data-maintenance="on"]:has(#floatingCartBadge[hidden]) #floatingCartBtn{
   display:none!important;
 }
-body[data-maintenance="on"] #footerCreditOwner{
+body[data-maintenance="on"] #footerCreditOwner,
+body[data-maintenance="partial"] #footerCreditOwner{
   overflow-wrap:anywhere;
+}
+.maint-partial-bar{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.65rem;
+  flex-wrap:wrap;
+  margin:.65rem 0 .9rem;
+  padding:.62rem .9rem;
+  border-radius:.65rem;
+  background:linear-gradient(180deg,#162533,#0e1a24);
+  border:1px solid #f5c51880;
+  box-shadow:0 8px 22px #00000044, inset 0 1px 0 #ffd84d22;
+  overflow:hidden;
+}
+.maint-partial-bar::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:3px;
+  background:repeating-linear-gradient(-45deg,#f5c518 0 12px,#11161d 12px 24px);
+}
+.maint-partial-copy{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  font-size:.86rem;
+  color:#ffe680;
+  font-weight:600;
+  line-height:1.35;
+}
+.maint-partial-actions{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  flex-wrap:wrap;
+}
+.maint-partial-actions button{
+  margin:0;
+  min-height:34px;
+  padding:.26rem .65rem;
+  font-size:.8rem;
+  font-weight:700;
+}
+.maint-domain-jump{
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+  margin-top:.3rem;
+}
+.maint-domain-jump input{
+  flex:1 1 auto;
+  min-width:0;
+  padding:.32rem .55rem;
+  font-size:.8rem;
+  border-radius:.4rem;
+  background:#08121a;
+  color:#e7f3fa;
+  border:1px solid #2f5364;
+}
+.maint-domain-jump button{
+  flex:0 0 auto;
+  margin:0;
+  min-height:32px;
+  padding:.24rem .6rem;
+  font-size:.78rem;
+  font-weight:700;
 }
 .maint-hazard-banner{
   position:sticky;

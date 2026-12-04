@@ -604,3 +604,286 @@ export function publicPagePreview(
     escrow: { market: marketItems, subnames: subnameItems },
   };
 }
+
+const UI_STATE_MAX_HISTORY = 500;
+const SLIM_RECEIPT_RESULT_KEYS = [
+  "name",
+  "deedId",
+  "offerId",
+  "auctionId",
+  "owner",
+  "recipient",
+  "primaryName",
+  "recordsVersion",
+  "metadataVersion",
+  "amount",
+  "price",
+  "asset",
+] as const;
+
+function hasCustomProfileMetadata(deed: any): boolean {
+  if (!Array.isArray(deed?.metadata) || !deed.metadata.length) return false;
+  if (deed.retired) return true;
+  for (let i = 0; i < deed.metadata.length; i++) {
+    if (deed.metadata[i]?.document?.schema === "poa-domains.profile.v1") return true;
+  }
+  return false;
+}
+
+function slimUiDeed(deed: any): Record<string, unknown> {
+  const out: Record<string, unknown> = {
+    id: deed.id,
+    name: deed.name,
+    generation: deed.generation,
+    owner: deed.owner,
+    ownerVersion: deed.ownerVersion,
+    version: deed.version,
+    parentId: deed.parentId,
+    rights: deed.rights,
+    rightsHash: deed.rightsHash,
+    expiry: deed.expiry,
+    renewals: deed.renewals,
+    retired: Boolean(deed.retired),
+    metadata: hasCustomProfileMetadata(deed) ? deed.metadata : [],
+    records: Array.isArray(deed.records) ? deed.records : [],
+    recordsVersion: deed.recordsVersion,
+    lock: deed.lock,
+    encumbranceVersion: deed.encumbranceVersion,
+  };
+  if (deed.profileResetAt !== undefined) out.profileResetAt = deed.profileResetAt;
+  if (deed.previousFields !== undefined) out.previousFields = deed.previousFields;
+  return out;
+}
+
+function slimUiReceipt(r: any): Record<string, unknown> {
+  let slimResult: Record<string, unknown> | null = null;
+  if (r.result && typeof r.result === "object") {
+    slimResult = {};
+    for (const k of SLIM_RECEIPT_RESULT_KEYS) {
+      if (r.result[k] !== undefined) slimResult[k] = r.result[k];
+    }
+  }
+  return {
+    intentId: r.intentId,
+    signer: r.signer,
+    sequence: r.sequence,
+    time: r.time,
+    status: r.status,
+    result: slimResult,
+  };
+}
+
+/**
+ * Compact browser explorer bootstrap projection (/v1/ui-state).
+ * Omits unused requests map, rejected receipts, heavy default boilerplate deed metadata,
+ * unused name keys, and trims global history to the latest 500 entries while preserving
+ * 100% of UI search, explore, leaderboard, profile, subdomain, and manage functionality.
+ */
+export function publicUiState(e: Engine): Record<string, unknown> {
+  const raw = e.peekState();
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const treasuryPublic = audited ? hasPublicProtocolDomains(e) : false;
+
+  const names: Record<string, { name: string; generation: number; activeId: string | null; auctionId: string | null }> = {};
+  for (const [k, v] of Object.entries(raw.names ?? {})) {
+    if (audited && (hiddenReference(k) || hiddenReference(v))) continue;
+    names[k] = {
+      name: v.name,
+      generation: v.generation,
+      activeId: v.activeId,
+      auctionId: v.auctionId,
+    };
+  }
+
+  const deeds: Record<string, Record<string, unknown>> = {};
+  for (const [id, d] of Object.entries(raw.deeds ?? {})) {
+    if (!isPublicDeedForView(e, d, audited)) continue;
+    deeds[id] = slimUiDeed(d);
+  }
+
+  const filterMap = <T>(src: Record<string, T> | undefined, predicate: (k: string, v: T) => boolean): Record<string, T> => {
+    const entries = Object.entries(src ?? {});
+    if (!audited) return Object.fromEntries(entries);
+    return Object.fromEntries(entries.filter(([k, v]) => predicate(k, v)));
+  };
+
+  const auctions = filterMap(raw.auctions, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+  const offers = filterMap(raw.offers, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+  const balances = filterMap(raw.balances, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+  const credits = filterMap(raw.credits, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+  const nonces = filterMap(raw.nonces, (k, v) => (treasuryPublic && k === e.config.treasury) || (!hiddenReference(k) && !hiddenReference(v)));
+  const bids = filterMap(raw.bids, (k, v) => !hiddenReference(k) && !hiddenReference(v));
+
+  const receipts: Record<string, Record<string, unknown>> = {};
+  for (const [id, r] of Object.entries(raw.receipts ?? {})) {
+    if (!r || r.status !== "succeeded") continue;
+    if (audited && !isPublicProtocolReceipt(e, r, raw.deeds, treasuryPublic) && (hiddenReference(id) || hiddenReference(r))) continue;
+    receipts[id] = slimUiReceipt(r);
+  }
+
+  const state: Record<string, unknown> = {
+    revision: raw.revision,
+    configHash: raw.configHash,
+    sequence: raw.sequence,
+    time: raw.time,
+    names,
+    deeds,
+    auctions,
+    offers,
+    balances,
+    credits,
+    nonces,
+    receipts,
+    requests: {},
+    bids,
+  };
+
+  if (raw.primaryNames && typeof raw.primaryNames === "object") {
+    const filteredPrimary: Record<string, string> = {};
+    for (const owner of Object.keys(raw.primaryNames)) {
+      const pName = resolvePublicPrimaryName(e, raw, owner, audited);
+      if (pName && names[pName]?.activeId) filteredPrimary[owner] = pName;
+    }
+    if (Object.keys(filteredPrimary).length) state.primaryNames = filteredPrimary;
+  }
+
+  const allHistory = audited
+    ? e.peekHistory().filter((entry: unknown) => isPublicHistoryEntry(e, entry, treasuryPublic))
+    : e.peekHistory();
+  const history = allHistory.length > UI_STATE_MAX_HISTORY ? allHistory.slice(-UI_STATE_MAX_HISTORY) : allHistory;
+
+  return {
+    state,
+    history,
+    stateHash: e.stateHash(),
+    observedServerTime: e.observedTime(),
+    durability: e.durability(),
+    finality: "registry-committed",
+    uiCompact: true,
+    ...(audited
+      ? { publicView: { filtered: true, policy: PUBLIC_VIEW_POLICY, stateHashScope: "complete-stored-state", sequenceScope: "complete-stored-state" } }
+      : {}),
+    pricing: POA_PRICING,
+  };
+}
+
+/** Compact list of active public domain names for /sitemap.xml without shipping /v1/state. */
+export function publicSitemapNames(e: Engine): { names: string[]; sequence: number; stateHash: string } {
+  const raw = e.peekState();
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const out: string[] = [];
+  for (const [name, entry] of Object.entries(raw.names ?? {})) {
+    if (!entry?.activeId) continue;
+    if (audited && hiddenReference(name) && !protocolDomainSet.has(name)) continue;
+    const deed = raw.deeds[entry.activeId];
+    if (!deed || deed.retired) continue;
+    if (!isPublicDeedForView(e, deed, audited)) continue;
+    out.push(name);
+  }
+  out.sort((a, b) => a.localeCompare(b));
+  return { names: out, sequence: raw.sequence, stateHash: e.stateHash() };
+}
+
+/** Paginated public subdomains lookup for /v1/names/:name/subdomains so root domain pages resolve cleanly without /v1/state. */
+export function publicSubdomainsPage(
+  e: Engine,
+  rawParent: string,
+  query: Record<string, string>,
+  requestId = "registry",
+): RegistryReply {
+  const fail = (status: number, code: string): RegistryReply => {
+    const r = errorReply(status, { code, accepted: false }, requestId);
+    return { status: r.status, jsonText: JSON.stringify(r.body) };
+  };
+  if (!Object.keys(query).every((k) => k === "page" || k === "limit")) {
+    return fail(400, "QUERY_NOT_ALLOWED");
+  }
+  const pageRaw = query.page ?? "1";
+  const limitRaw = query.limit ?? "50";
+  if (!/^[1-9][0-9]{0,5}$/.test(pageRaw)) return fail(400, "QUERY_NOT_ALLOWED");
+  if (!/^[1-9][0-9]{0,2}$/.test(limitRaw) || Number(limitRaw) > 100) return fail(400, "PAGE_LIMIT");
+  const page = Number(pageRaw);
+  const limit = Number(limitRaw);
+
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rawParent);
+  } catch {
+    return fail(400, "NAME");
+  }
+  let normalized: ReturnType<typeof normalizeName>;
+  try {
+    normalized = normalizeName(decoded, e.normalizationMode);
+  } catch {
+    return fail(400, "NAME");
+  }
+  if (normalized.labels.length !== 1) return fail(400, "ROOT_ONLY");
+  const parent = normalized.canonical;
+  const audited = e.registryId === AUDITED_REGISTRY;
+  if (audited && hiddenName(e, parent)) {
+    return fail(409, "PUBLIC_RECORD_WITHHELD");
+  }
+  const raw = e.peekState();
+  const entry = raw.names[parent];
+  if (!entry) return fail(404, "NOT_FOUND");
+  const parentDeed = entry.activeId ? raw.deeds[entry.activeId] ?? null : null;
+  if (parentDeed && !isPublicDeedForView(e, parentDeed, audited)) {
+    return fail(409, "PUBLIC_RECORD_WITHHELD");
+  }
+
+  const suffix = "." + parent;
+  const all: Array<{ name: string; deed: any }> = [];
+  if (parentDeed && !parentDeed.retired) {
+    for (const [name, nEntry] of Object.entries(raw.names ?? {})) {
+      if (!nEntry?.activeId) continue;
+      const deed = raw.deeds[nEntry.activeId];
+      if (!deed || deed.retired) continue;
+      if (!name.endsWith(suffix) && deed.parentId !== parentDeed.id) continue;
+      if (audited && hiddenReference(name)) continue;
+      if (!isPublicDeedForView(e, deed, audited)) continue;
+      all.push({ name, deed });
+    }
+    all.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  const total = all.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const clampedPage = Math.min(page, totalPages);
+  const start = (clampedPage - 1) * limit;
+  const slice = all.slice(start, start + limit);
+  const primaryCache = new Map<string, string | null>();
+  const items = slice.map(({ name, deed }) => {
+    let ownerPrimary = primaryCache.get(deed.owner);
+    if (ownerPrimary === undefined) {
+      ownerPrimary = resolvePublicPrimaryName(e, raw, deed.owner, audited);
+      primaryCache.set(deed.owner, ownerPrimary);
+    }
+    return {
+      name,
+      deedId: deed.id,
+      owner: deed.owner,
+      ownerPrimary,
+      parentId: deed.parentId,
+      version: deed.version,
+      ownerVersion: deed.ownerVersion,
+      retired: false,
+      rights: deed.rights,
+    };
+  });
+
+  return {
+    status: 200,
+    jsonText: JSON.stringify({
+      parent,
+      total,
+      page: clampedPage,
+      limit,
+      totalPages,
+      items,
+      sequence: raw.sequence,
+      stateHash: e.stateHash(),
+      observedServerTime: e.observedTime(),
+      finality: "registry-committed",
+    }),
+  };
+}

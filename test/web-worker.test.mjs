@@ -913,4 +913,37 @@ test("edge cache stale-if-error rescues 5xx and thrown origin errors, stabilizes
   assert.equal(seenPaths.some((p) => p.startsWith("/v1/state")), false, "SSR and OG must never fetch /v1/state when /v1/page-preview is available");
   assert.equal(seenPaths.some((p) => p.startsWith("/v1/escrow/market")), false, "SSR and OG must never fetch /v1/escrow/market when /v1/page-preview is available");
   assert.equal(seenPaths.some((p) => p.startsWith("/v1/escrow/subnames")), false, "SSR and OG must never fetch /v1/escrow/subnames when /v1/page-preview is available");
+
+  // New compact /v1/ui-state, /v1/sitemap-names, and /v1/names/:name/subdomains routes are edge-cached with fast ETags, and /sitemap.xml prefers /v1/sitemap-names without touching /v1/state
+  const uiStateRule = edgeCachePolicy(new URL("https://poadomains.link/v1/ui-state"), new Request("https://poadomains.link/v1/ui-state"));
+  assert.equal(uiStateRule?.id, "ui-state");
+  const sitemapRule = edgeCachePolicy(new URL("https://poadomains.link/v1/sitemap-names"), new Request("https://poadomains.link/v1/sitemap-names"));
+  assert.equal(sitemapRule?.id, "sitemap-names");
+  const subRule = edgeCachePolicy(new URL("https://poadomains.link/v1/names/coupon/subdomains?page=1&limit=50"), new Request("https://poadomains.link/v1/names/coupon/subdomains?page=1&limit=50"));
+  assert.equal(subRule?.id, "subdomains");
+  const uiTag = await computeEdgeEtag(uiStateRule, new TextEncoder().encode(JSON.stringify({ state: { sequence: 6580 }, stateHash: "abcdef0123456789abcdef0123456789" })).buffer);
+  assert.equal(uiTag, 'W/"u-6580-abcdef0123456789"');
+  const smTag = await computeEdgeEtag(sitemapRule, new TextEncoder().encode(JSON.stringify({ names: ["coupon"], sequence: 6580, stateHash: "abcdef0123456789abcdef0123456789" })).buffer);
+  assert.equal(smTag, 'W/"m-6580-abcdef0123456789"');
+
+  const smPaths = [];
+  const fastSitemapEnv = makeEnv({
+    REGISTRY_API: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        smPaths.push(u.pathname);
+        if (u.pathname === "/v1/sitemap-names") {
+          return Response.json({ names: ["coupon", "maxi"], sequence: 6580, stateHash: "abcdef0123456789abcdef0123456789" });
+        }
+        throw new Error(`unexpected sitemap origin call: ${u.pathname}`);
+      },
+    },
+  }).env;
+  store.clear();
+  const smRes = await handleWebRequest(new Request("https://poadomains.link/sitemap.xml"), fastSitemapEnv, ctx, mockCache);
+  assert.equal(smRes.status, 200);
+  const smXml = await smRes.text();
+  assert.match(smXml, /\/d\/coupon/);
+  assert.match(smXml, /\/d\/maxi/);
+  assert.deepEqual(smPaths, ["/v1/sitemap-names"]);
 });

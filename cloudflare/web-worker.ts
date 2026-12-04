@@ -112,6 +112,10 @@ export async function handleWebRequest(
       return res.status === 200 ? await res.json() : null;
     };
     const readPublicState = () => readCachedRegistryJson("/v1/state");
+    const readSitemapNames = async () => {
+      const data = (await readCachedRegistryJson("/v1/sitemap-names").catch(() => null)) as { names?: unknown } | null;
+      return Array.isArray(data?.names) ? data.names.filter((n): n is string => typeof n === "string") : null;
+    };
     const readPagePreview = (kind: "site" | "d" | "p", segment?: string) => {
       const qs = new URLSearchParams({ kind });
       if (kind !== "site" && segment !== undefined) qs.set("name", segment);
@@ -164,6 +168,7 @@ export async function handleWebRequest(
       security: SECURITY,
       fail,
       readState: readPublicState,
+      readSitemapNames,
     });
     if (agentStatic) return agentStatic;
 

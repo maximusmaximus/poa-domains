@@ -1218,12 +1218,14 @@ test('maintenance under-construction UI builds full & scoped agent prompts, prob
    if (path === '/') return { ok: true, status: 200, text: async () => `<script src="/app.js?v=${deployedRev}"></script>` };
    if (path === '/v1/state') return { ok: deployedRev !== revision, status: deployedRev !== revision ? 200 : 500, text: async () => '{}' };
    if (probeMode === 'online') {
+    if (path === '/v1/names/coupon') return okJson({ name: 'coupon', entry: { name: 'coupon', activeId: 'd1' }, deed: { id: 'd1', name: 'coupon' } });
     if (path === '/v1/capabilities') return okJson({ livePoA: false });
     if (path === '/.well-known/agent.json') return okJson({ schema: 'poa-domains.api.v1' });
     if (path === '/v1/escrow/capabilities') return okJson({ enabled: true, paused: false, held: false });
     if (path === '/v1/network-status') return okJson({ level: 'online', message: 'Healthy' });
     if (path === '/v1/terms') return okJson({ termsVersion: '2026-11-24.v1' });
    } else if (probeMode === 'held') {
+    if (path === '/v1/names/coupon') return { ok: false, status: 404, json: async () => ({ code: 'NOT_FOUND' }) };
     if (path === '/v1/capabilities') return { ok: false, status: 503 };
     if (path === '/.well-known/agent.json') return okJson({ schema: 'poa-domains.api.v1' });
     if (path === '/v1/escrow/capabilities') return okJson({ enabled: true, paused: false, held: true, holdReason: 'Maintenance window' });
@@ -1246,18 +1248,23 @@ test('maintenance under-construction UI builds full & scoped agent prompts, prob
   assert.ok(byId.get('maintenanceCssLink')?.href.includes('maintenance.css'));
 
   await maintMod.probeMaintenanceServices();
+  assert.equal(byId.get('maintPill-domains').textContent, '🟢 Online');
+  assert.equal(byId.get('maintDomainJumpForm').hidden, false);
   assert.equal(byId.get('maintPill-agent').textContent, '🟢 Online');
   assert.equal(byId.get('maintPill-escrow').textContent, '🟢 Online');
   assert.equal(byId.get('maintPill-terms').textContent, '🟢 Online');
 
   probeMode = 'held';
   await maintMod.probeMaintenanceServices();
+  assert.equal(byId.get('maintPill-domains').textContent, '🟢 Online');
   assert.equal(byId.get('maintPill-agent').textContent, '🟡 Discovery Online');
   assert.equal(byId.get('maintPill-escrow').textContent, '🟡 Withdrawals Open');
   assert.equal(byId.get('maintPill-network').textContent, '🟡 Slow');
 
   probeMode = 'down';
   await maintMod.probeMaintenanceServices();
+  assert.equal(byId.get('maintPill-domains').textContent, '🔴 Offline');
+  assert.equal(byId.get('maintDomainJumpForm').hidden, true);
   assert.equal(byId.get('maintPill-agent').textContent, '🔴 Recovering');
   assert.equal(byId.get('maintPill-escrow').textContent, '🟡 Offline');
   assert.equal(byId.get('maintPill-network').textContent, '🔴 Down · Held');
@@ -1265,6 +1272,7 @@ test('maintenance under-construction UI builds full & scoped agent prompts, prob
   // Master & scoped copy buttons copy prompts cleanly
   await byId.get('maintCopyAllBtn').click();
   assert.ok(copied.at(-1).includes('EVERYTHING YOU CAN DO ON THIS SITE'));
+  assert.ok(copied.at(-1).includes('Domain & Subdomain Pages'));
   assert.ok(byId.get('maintCopyStatus').textContent.includes('Copied full agent prompt'));
   const escrowCapBtn = byId.get('maintenanceCard').querySelector('[data-copy-scope="escrow"]');
   assert.ok(escrowCapBtn);
@@ -3972,5 +3980,301 @@ test('MDX hardening: pipe-flattened block fallback, YAML frontmatter stripping, 
   assert.equal(coreHost.children.length, 0);
  } finally {
   globalThis.document = prevDoc;
+ }
+});
+
+test('resilient partial outage: /d/<domain> and /d/<sub.domain> resolve directly with slim notice bar, paginated subdomains, status toggle, and fallback when domain lookups fail', async () => {
+ const revision = /app\.js\?v=([a-f0-9]{12})/.exec(readFileSync('reference-web/index.html', 'utf8'))[1];
+ const maintMod = await import(`../reference-web/ui-maintenance.js?v=${revision}`);
+ const { ui } = await import(`../reference-web/ui-state.js?v=${revision}`);
+ const prevUi = { ...ui };
+ const prevDoc = globalThis.document;
+ const prevFetch = globalThis.fetch;
+ const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+
+ const byId = new Map();
+ const mk = (tag, id = '') => {
+  const attrs = new Map();
+  const listeners = new Map();
+  const classes = new Set();
+  const node = {
+   tagName: tag.toUpperCase(),
+   children: [],
+   childNodes: [],
+   parentNode: null,
+   dataset: {},
+   hidden: false,
+   disabled: false,
+   style: {},
+   value: '',
+   _id: '',
+   _text: '',
+   get id() { return this._id; },
+   set id(v) { if (this._id) byId.delete(this._id); this._id = v; if (v) byId.set(v, this); },
+   get className() { return [...classes].join(' '); },
+   set className(v) { classes.clear(); for (const c of String(v ?? '').split(/\s+/).filter(Boolean)) classes.add(c); },
+   classList: {
+    add: (...cs) => cs.forEach(c => classes.add(c)),
+    remove: (...cs) => cs.forEach(c => classes.delete(c)),
+    toggle: (c, f) => { const on = f === undefined ? !classes.has(c) : !!f; if (on) classes.add(c); else classes.delete(c); return on; },
+    contains: (c) => classes.has(c),
+   },
+   get textContent() {
+    if (this.children.length || this.childNodes.length) {
+     return this.childNodes.map(c => typeof c === 'string' ? c : c.textContent).join('');
+    }
+    return this._text;
+   },
+   set textContent(v) { this.children = []; this.childNodes = []; this._text = String(v ?? ''); },
+   setAttribute: (k, v) => attrs.set(k, String(v)),
+   getAttribute: (k) => attrs.get(k) ?? null,
+   removeAttribute: (k) => attrs.delete(k),
+   append(...items) {
+    for (const item of items) {
+     if (item === null || item === undefined) continue;
+     if (typeof item === 'string') { this.childNodes.push(item); continue; }
+     item.parentNode = this;
+     this.children.push(item);
+     this.childNodes.push(item);
+    }
+   },
+   prepend(...items) {
+    for (const item of [...items].reverse()) {
+     if (item === null || item === undefined) continue;
+     if (typeof item === 'string') { this.childNodes.unshift(item); continue; }
+     item.parentNode = this;
+     this.children.unshift(item);
+     this.childNodes.unshift(item);
+    }
+   },
+   before(...items) {
+    if (!this.parentNode) return;
+    const idx = this.parentNode.children.indexOf(this);
+    if (idx < 0) return;
+    for (const item of items) {
+     if (typeof item === 'object' && item) item.parentNode = this.parentNode;
+    }
+    this.parentNode.children.splice(idx, 0, ...items.filter(x => typeof x === 'object' && x));
+    this.parentNode.childNodes.splice(idx, 0, ...items);
+   },
+   replaceChildren(...items) { this.children = []; this.childNodes = []; this._text = ''; this.append(...items); },
+   remove() {
+    if (this._id) byId.delete(this._id);
+    if (this.parentNode) {
+     this.parentNode.children = this.parentNode.children.filter(c => c !== this);
+     this.parentNode.childNodes = this.parentNode.childNodes.filter(c => c !== this);
+    }
+   },
+   addEventListener: (ev, fn) => { listeners.set(ev, [...(listeners.get(ev) ?? []), fn]); },
+   async click() { for (const fn of listeners.get('click') ?? []) await fn({ preventDefault() {}, stopPropagation() {} }); },
+   querySelectorAll(sel) {
+    const out = [];
+    const walk = (el) => {
+     for (const c of el.children ?? []) {
+      if (sel.startsWith('.') && c.classList?.contains(sel.slice(1))) out.push(c);
+      else if (sel.startsWith('#') && c.id === sel.slice(1)) out.push(c);
+      walk(c);
+     }
+    };
+    walk(this);
+    return out;
+   },
+   querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; },
+  };
+  if (id) node.id = id;
+  return node;
+ };
+
+ try {
+  const head = mk('head');
+  const body = mk('body');
+  const homeMain = mk('main', 'homeMain');
+  const domainMain = mk('main', 'domainMain');
+  const ids = [
+   'domainSection', 'domainTitle', 'domainStatus', 'domainOwner', 'domainCopyLink',
+   'domainProfile', 'domainListing', 'domainSubdomains', 'domainPreviousFields',
+   'domainActions', 'domainHistory', 'domainOwnerTools', 'domainOwnerLockNotice',
+   'poaSellTools', 'poaSellBtn', 'poaAuctionBtn', 'poaSellActions', 'poaSubnamePriceRow',
+   'poaSubnameBtn', 'poaSubnameTools', 'unitSellTools', 'listingPromptStatus',
+   'couponRedeemTools', 'couponTargetInput', 'couponRedeemBtn', 'couponTargetLive',
+   'couponRedeemPromptBox', 'couponRedeemStatus', 'listPriceInput', 'listValidHours',
+   'subnamePriceInput', 'manageOwner',
+  ];
+  for (const id of ids) domainMain.append(mk('div', id));
+  body.append(homeMain, domainMain);
+
+  Object.defineProperty(globalThis, 'location', {
+   value: { origin: 'https://poadomains.link', pathname: '/d/coupon', search: '', reload() {} },
+   configurable: true,
+  });
+  globalThis.document = {
+   head,
+   body,
+   hidden: false,
+   getElementById: (id) => byId.get(id) ?? null,
+   querySelector: (sel) => (sel === 'main' ? homeMain : null),
+   querySelectorAll: () => [],
+   createElement: (tag) => mk(tag),
+   createElementNS: (_ns, tag) => mk(tag),
+   addEventListener: () => {},
+   removeEventListener: () => {},
+  };
+
+  const ownerAddr = 'poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N';
+  const holderAddr = 'poa1EzN7n5pHVCTN1uhKKU3Avotw9sv3tgwxWEmwWxYL2YKq';
+  const couponDeed = {
+   id: 'be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6',
+   name: 'coupon',
+   generation: 1,
+   owner: ownerAddr,
+   ownerVersion: 1,
+   version: 2,
+   parentId: null,
+   rights: { kind: 'permanent' },
+   rightsHash: 'a'.repeat(64),
+   expiry: null,
+   renewals: 0,
+   retired: false,
+   metadata: [{ cid: 'bafycoupon', document: { schema: 'poa-domains.profile.v1', version: 1, name: 'coupon', rightsHash: 'a'.repeat(64), poa: ownerAddr, description: 'Official coupon root' } }],
+   records: [],
+   recordsVersion: 0,
+   lock: null,
+   encumbranceVersion: 0,
+  };
+  const subDeed = {
+   id: '5414db1e16e054e7044bb46fd216767386489e8893a477af0a966d56781162cc',
+   name: 'abacus.coupon',
+   generation: 1,
+   owner: holderAddr,
+   ownerVersion: 1,
+   version: 1,
+   parentId: couponDeed.id,
+   rights: { kind: 'permanent' },
+   rightsHash: 'b'.repeat(64),
+   expiry: null,
+   renewals: 0,
+   retired: false,
+   metadata: [],
+   records: [],
+   recordsVersion: 0,
+   lock: null,
+   encumbranceVersion: 0,
+  };
+  const makeSubs = (page) => {
+   const total = 105;
+   const start = (page - 1) * 50;
+   const count = Math.min(50, Math.max(0, total - start));
+   return {
+    parent: 'coupon',
+    total,
+    page,
+    limit: 50,
+    totalPages: 3,
+    items: Array.from({ length: count }, (_, idx) => ({
+     name: `word${String(start + idx + 1).padStart(3, '0')}.coupon`,
+     deedId: `deed-${start + idx + 1}`,
+     owner: holderAddr,
+     ownerPrimary: null,
+     retired: false,
+    })),
+   };
+  };
+
+  let failNames = false;
+  const subPagesFetched = [];
+  globalThis.fetch = async (url) => {
+   const u = new URL(url);
+   const ok = (data) => ({ ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) });
+   if (u.pathname === '/v1/ui-state' || u.pathname === '/v1/state') return { ok: false, status: 503, json: async () => ({ code: 'REGISTRY_UNAVAILABLE' }) };
+   if (failNames && u.pathname.startsWith('/v1/names/')) return { ok: false, status: 503, json: async () => ({ code: 'REGISTRY_UNAVAILABLE' }) };
+   if (u.pathname === '/v1/names/coupon') return ok({ name: 'coupon', entry: { name: 'coupon', generation: 1, activeId: couponDeed.id, auctionId: null }, deed: couponDeed, auction: null, history: [], sequence: 6580, registryTime: 1796368377 });
+   if (u.pathname === '/v1/names/coupon/subdomains') {
+    const p = Number(u.searchParams.get('page') || 1);
+    subPagesFetched.push(p);
+    return ok(makeSubs(p));
+   }
+   if (u.pathname === '/v1/names/abacus.coupon') return ok({ name: 'abacus.coupon', entry: { name: 'abacus.coupon', generation: 1, activeId: subDeed.id, auctionId: null }, deed: subDeed, auction: null, history: [], sequence: 6580, registryTime: 1796368377 });
+   if (u.pathname === '/v1/names/nexus') return { ok: false, status: 409, json: async () => ({ code: 'PUBLIC_RECORD_WITHHELD' }) };
+   if (u.pathname === '/v1/escrow/domain' || u.pathname === '/v1/escrow/subnames') return ok({ items: [], serverTime: 1796368800000 });
+   if (u.pathname === '/v1/capabilities') return ok({ livePoA: false });
+   if (u.pathname === '/.well-known/agent.json') return ok({ schema: 'poa-domains.api.v1' });
+   if (u.pathname === '/v1/escrow/capabilities') return ok({ enabled: true, paused: false, held: false });
+   if (u.pathname === '/v1/network-status') return ok({ level: 'online', message: 'Healthy' });
+   if (u.pathname === '/v1/terms') return ok({ termsVersion: '2026-11-24.v1' });
+   return { ok: false, status: 404 };
+  };
+
+  ui.base = 'https://poadomains.link';
+  ui.latestState = null;
+  ui.cap = { livePoA: false, poaOnly: { status: 'on' }, actions: {} };
+  ui.route = { kind: 'domain', name: 'coupon' };
+  ui.currentDomainName = 'coupon';
+
+  // 1) Partial outage on root /d/coupon resolves directly with slim notice bar + paginated subdomains
+  maintMod.syncMaintenanceView({ active: true });
+  const resolvedRoot = await maintMod.resolveDirectDomainPage('coupon');
+  assert.equal(resolvedRoot, true);
+  assert.equal(body.dataset.maintenance, 'partial');
+  assert.ok(byId.get('maintenancePartialBar'), 'slim partial notice bar is mounted');
+  assert.equal(byId.get('maintPill-domains').textContent, '🟢 Online');
+  assert.match(byId.get('domainTitle').textContent, /coupon/);
+  assert.match(byId.get('domainProfile').textContent, /Official coupon root/);
+  assert.equal(byId.get('domainSubdomains').querySelector('.sub-count').textContent, 'Showing 50 of 105 subdomains');
+  assert.equal(byId.get('domainSubdomains').querySelector('.sub-pg-prev'), null, 'no left arrow on page 1');
+  const nextBtn = byId.get('domainSubdomains').querySelector('.sub-pg-next');
+  assert.ok(nextBtn, 'right arrow present on page 1');
+
+  // Clicking ➡️ loads Page 2 via /v1/names/coupon/subdomains?page=2&limit=50
+  await nextBtn.click();
+  await new Promise(r => setTimeout(r, 15));
+  assert.ok(subPagesFetched.includes(2));
+  assert.equal(byId.get('domainSubdomains').querySelector('.sub-count').textContent, 'Showing 51–100 of 105 subdomains');
+  assert.ok(byId.get('domainSubdomains').querySelector('.sub-pg-prev'), 'left arrow appears on page 2');
+  assert.ok(byId.get('domainSubdomains').querySelector('.sub-pg-next'), 'right arrow stays on page 2');
+
+  // Clicking 📡 View status toggles inline status panel cleanly
+  await byId.get('maintPartialStatusBtn').click();
+  assert.equal(body.dataset.maintenanceStatus, 'open');
+  assert.equal(byId.get('maintPartialStatusBtn').textContent, '✖️ Hide status');
+
+  // 2) Navigating to subdomain /d/abacus.coupon resolves directly & collapses status panel
+  ui.route = { kind: 'domain', name: 'abacus.coupon' };
+  ui.currentDomainName = 'abacus.coupon';
+  const resolvedSub = await maintMod.resolveDirectDomainPage('abacus.coupon');
+  assert.equal(resolvedSub, true);
+  assert.equal(body.dataset.maintenance, 'partial');
+  assert.equal(body.dataset.maintenanceStatus, undefined);
+  assert.match(byId.get('domainTitle').textContent, /abacus\.coupon/);
+  assert.match(byId.get('domainStatus').textContent, /Coupon/);
+
+  // 3) Hidden domain /d/nexus returning 409 PUBLIC_RECORD_WITHHELD renders Unavailable (never leaks)
+  ui.route = { kind: 'domain', name: 'nexus' };
+  ui.currentDomainName = 'nexus';
+  assert.equal(await maintMod.resolveDirectDomainPage('nexus'), true);
+  assert.equal(body.dataset.maintenance, 'partial');
+  assert.equal(byId.get('domainTitle').textContent, 'Unavailable');
+
+  // 4) Total outage (domain resolver 503) falls back to full Under Construction with Domain & Subdomain Pages 🔴 Offline
+  failNames = true;
+  ui.route = { kind: 'domain', name: 'coupon' };
+  ui.currentDomainName = 'coupon';
+  assert.equal(await maintMod.resolveDirectDomainPage('coupon'), false);
+  assert.equal(body.dataset.maintenance, 'on');
+  assert.equal(byId.get('maintenancePartialBar'), undefined);
+  assert.equal(byId.get('maintPill-domains').textContent, '🔴 Offline');
+  assert.equal(byId.get('maintDomainJumpForm').hidden, true);
+
+  // 5) Full recovery cleans up all partial/full maintenance artifacts
+  assert.equal(maintMod.syncMaintenanceView({ active: false }), false);
+  assert.equal(body.dataset.maintenance, undefined);
+  assert.equal(ui.directDomainState, null);
+  assert.equal(byId.get('maintenancePartialBar'), undefined);
+  assert.equal(byId.get('maintenanceCard'), undefined);
+ } finally {
+  maintMod.syncMaintenanceView({ active: false });
+  Object.assign(ui, prevUi);
+  globalThis.document = prevDoc;
+  globalThis.fetch = prevFetch;
+  if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc); else delete globalThis.location;
  }
 });

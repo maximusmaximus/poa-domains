@@ -1,8 +1,10 @@
-import { copyText, createCopyIconSvg } from "./ui-copy.js?v=052472074949";
-import { endpointBase } from "./ui-core.js?v=052472074949";
-import { ui } from "./ui-state.js?v=052472074949";
+import { copyText, createCopyIconSvg } from "./ui-copy.js?v=69ef3947dfec";
+import { endpointBase } from "./ui-core.js?v=69ef3947dfec";
+import { renderDomainPage } from "./ui-domain.js?v=69ef3947dfec";
+import { navigateDomain } from "./ui-router.js?v=69ef3947dfec";
+import { ui } from "./ui-state.js?v=69ef3947dfec";
 
-const CSS_HREF = "./maintenance.css?v=0ed9c2b4eb87";
+const CSS_HREF = "./maintenance.css?v=b707039eaad6";
 const RECOVERY_MS = 8000;
 const PROBE_TIMEOUT_MS = 8000;
 
@@ -60,7 +62,8 @@ function formatServiceStatusLine(services) {
   const s = services || {};
   const label = (entry, fallback) => entry?.label || fallback;
   return [
-    `- Registry Display (GET /v1/state): ${label(s.registry, "Recovering")}`,
+    `- Registry Display (GET /v1/ui-state, GET /v1/state): ${label(s.registry, "Recovering")}`,
+    `- Domain & Subdomain Pages (/d/<domain>, /d/<sub.domain>, GET /v1/names/{name}): ${label(s.domains, "Check live")}`,
     `- Agent API & MCP (POST /mcp, /.well-known/agent.json): ${label(s.agent, "Check live")}`,
     `- POA Escrow & Withdrawals (GET /v1/escrow/capabilities): ${label(s.escrow, "Check live")}`,
     `- PoA Mainnet Network (GET /v1/network-status): ${label(s.network, "Check live")}`,
@@ -174,14 +177,53 @@ let recoveryTimer = null;
 let checkingRecovery = false;
 let lastCheckedAt = 0;
 let listenersBound = false;
+let directResolveSeq = 0;
+let lastResolvedDirectName = "";
 let serviceState = {
   registry: { tone: "down", label: "🔴 Recovering", desc: "Live browser explorer & feed are temporarily unavailable." },
+  domains: { tone: "warn", label: "⚪ Checking…", desc: "Checking direct /d/<domain> and /d/<sub.domain> page resolution…" },
   agent: { tone: "warn", label: "⚪ Checking…", desc: "Checking Remote MCP, OpenAPI, and Agent Card endpoints…" },
   escrow: { tone: "warn", label: "⚪ Checking…", desc: "Checking POA escrow checkout & withdrawal availability…" },
   network: { tone: "warn", label: "⚪ Checking…", desc: "Checking PoA mainnet finality and hold status…" },
   terms: { tone: "warn", label: "⚪ Checking…", desc: "Checking Terms & signed agent agreement endpoints…" },
   docs: { tone: "up", label: "🟢 Always Online", desc: "Static FAQ, pricing guide, and open-source repo remain available." },
 };
+
+function isMaintenanceActive() {
+  if (typeof document === "undefined") return false;
+  const m = document.body?.dataset?.maintenance;
+  return m === "on" || m === "partial";
+}
+
+async function probeDomainResolver(path) {
+  try {
+    const signal = globalThis.AbortSignal?.timeout ? AbortSignal.timeout(PROBE_TIMEOUT_MS) : undefined;
+    const res = await fetch(endpointBase() + path, {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-store",
+      signal,
+    });
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    const online =
+      (res.ok && data !== null && typeof data === "object") ||
+      ((res.status === 404 || res.status === 409) && data !== null && typeof data.code === "string");
+    return { online, status: res.status, data };
+  } catch {
+    return { online: false, status: 0, data: null };
+  }
+}
+
+function setDomainJumpVisibility(online) {
+  if (typeof document === "undefined") return;
+  const form = document.getElementById("maintDomainJumpForm");
+  if (form) form.hidden = !online;
+}
 
 const copyTimers = new WeakMap();
 const activeCopyTimers = new Set();
@@ -244,7 +286,9 @@ function updateRecoveryLabel(text) {
 }
 
 export async function probeMaintenanceServices() {
-  const [capRes, cardRes, escrowRes, netRes, termsRes] = await Promise.all([
+  const domainProbeName = ui.route?.kind === "domain" && ui.currentDomainName ? ui.currentDomainName : "coupon";
+  const [domainRes, capRes, cardRes, escrowRes, netRes, termsRes] = await Promise.all([
+    probeDomainResolver("/v1/names/" + encodeURIComponent(domainProbeName)),
     fetchSameOriginJson("/v1/capabilities").catch(() => ({ ok: false, data: null })),
     fetchSameOriginJson("/.well-known/agent.json").catch(() => ({ ok: false, data: null })),
     fetchSameOriginJson("/v1/escrow/capabilities").catch(() => ({ ok: false, data: null })),
@@ -256,6 +300,21 @@ export async function probeMaintenanceServices() {
   serviceState.registry = inMaintMode
     ? { tone: "warn", label: "🟡 Maintenance", desc: "Browser explorer display is paused for scheduled maintenance." }
     : { tone: "down", label: "🔴 Recovering", desc: "Live browser explorer & search feed are temporarily unavailable." };
+
+  if (domainRes.online) {
+    serviceState.domains = {
+      tone: "up",
+      label: "🟢 Online",
+      desc: "Direct /d/<domain> and /d/<sub.domain> pages are online and resolving normally.",
+    };
+  } else {
+    serviceState.domains = {
+      tone: "down",
+      label: "🔴 Offline",
+      desc: "Direct /d/<domain> and /d/<sub.domain> page lookups are currently unavailable.",
+    };
+  }
+  setDomainJumpVisibility(domainRes.online);
 
   if (capRes.ok || cardRes.ok) {
     serviceState.agent = {
@@ -511,10 +570,36 @@ function buildCard() {
   svcTitle.textContent = "📡 What's Still Available";
   svcHead.append(svcTitle);
 
+  const domainsCard = buildServiceCard("domains", "🏷️ Domain & Subdomain Pages");
+  const jumpForm = document.createElement("form");
+  jumpForm.id = "maintDomainJumpForm";
+  jumpForm.className = "maint-domain-jump";
+  jumpForm.hidden = serviceState.domains.tone !== "up";
+  const jumpInput = document.createElement("input");
+  jumpInput.id = "maintDomainJumpInput";
+  jumpInput.type = "text";
+  jumpInput.autocomplete = "off";
+  jumpInput.placeholder = "Open domain or sub.domain…";
+  jumpInput.setAttribute("aria-label", "Open a domain or subdomain page directly");
+  const jumpBtn = document.createElement("button");
+  jumpBtn.id = "maintDomainJumpBtn";
+  jumpBtn.type = "submit";
+  jumpBtn.className = "secondary small";
+  jumpBtn.textContent = "Open →";
+  jumpForm.append(jumpInput, jumpBtn);
+  jumpForm.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const raw = jumpInput.value.trim().replace(/^\/?d\//i, "").replace(/^poa:/i, "").replace(/\/+$/, "");
+    if (!raw) return;
+    navigateDomain(raw);
+  });
+  domainsCard.append(jumpForm);
+
   const svcGrid = document.createElement("div");
   svcGrid.className = "maint-services";
   svcGrid.append(
     buildServiceCard("registry", "🔍 Registry Display"),
+    domainsCard,
     buildServiceCard("agent", "🤖 Agent API & MCP", [
       { label: "agent.json", href: "/.well-known/agent.json" },
       { label: "llms.txt", href: "/llms.txt" },
@@ -657,6 +742,254 @@ function buildCard() {
   return card;
 }
 
+function mergeEscrowItems(existing, incoming) {
+  const byId = new Map();
+  if (Array.isArray(existing)) {
+    for (const item of existing) if (item?.id) byId.set(item.id, item);
+  }
+  if (Array.isArray(incoming)) {
+    for (const item of incoming) if (item?.id) byId.set(item.id, item);
+  }
+  return [...byId.values()];
+}
+
+function updatePartialStatusButton() {
+  if (typeof document === "undefined") return;
+  const btn = document.getElementById("maintPartialStatusBtn");
+  if (!btn) return;
+  const open = document.body?.dataset?.maintenanceStatus === "open";
+  btn.textContent = open ? "✖️ Hide status" : "📡 View status";
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function buildPartialBar() {
+  const bar = document.createElement("aside");
+  bar.id = "maintenancePartialBar";
+  bar.className = "maint-partial-bar";
+  bar.setAttribute("role", "status");
+  bar.setAttribute("aria-label", "Partial site outage notice");
+
+  const copy = document.createElement("span");
+  copy.className = "maint-partial-copy";
+  copy.textContent = "🚧 Main explorer is under construction — this domain page resolved directly.";
+
+  const actions = document.createElement("div");
+  actions.className = "maint-partial-actions";
+
+  const statusBtn = document.createElement("button");
+  statusBtn.id = "maintPartialStatusBtn";
+  statusBtn.type = "button";
+  statusBtn.className = "secondary small";
+  statusBtn.textContent = "📡 View status";
+  statusBtn.setAttribute("aria-expanded", "false");
+  statusBtn.addEventListener("click", () => {
+    if (typeof document === "undefined" || !document.body) return;
+    if (document.body.dataset.maintenanceStatus === "open") {
+      delete document.body.dataset.maintenanceStatus;
+    } else {
+      document.body.dataset.maintenanceStatus = "open";
+      void probeMaintenanceServices();
+    }
+    updatePartialStatusButton();
+  });
+
+  const checkBtn = document.createElement("button");
+  checkBtn.id = "maintPartialCheckBtn";
+  checkBtn.type = "button";
+  checkBtn.className = "secondary small";
+  checkBtn.textContent = "🔄 Check now";
+  checkBtn.addEventListener("click", () => {
+    void checkMaintenanceRecovery();
+  });
+
+  actions.append(statusBtn, checkBtn);
+  bar.append(copy, actions);
+  return bar;
+}
+
+function ensurePartialBar() {
+  if (typeof document === "undefined" || !document.body) return null;
+  let bar = document.getElementById("maintenancePartialBar");
+  if (!bar) {
+    bar = buildPartialBar();
+    const anchor = document.getElementById("domainMain") || document.getElementById("homeMain") || document.querySelector?.("main");
+    if (anchor && typeof anchor.before === "function") anchor.before(bar);
+    else document.body.append(bar);
+  }
+  updatePartialStatusButton();
+  return bar;
+}
+
+export async function resolveDirectDomainPage(rawName) {
+  if (typeof document === "undefined" || !document.body || !rawName) return false;
+  const seq = ++directResolveSeq;
+  const name = String(rawName).trim();
+  const dot = name.indexOf(".");
+  const isSub = dot > 0;
+  const parent = isSub ? name.slice(dot + 1) : name;
+
+  const [nameProbe, subRes, parentProbe, escrowDomRes, escrowSubRes] = await Promise.all([
+    probeDomainResolver("/v1/names/" + encodeURIComponent(name)),
+    isSub
+      ? Promise.resolve({ ok: false, data: null })
+      : fetchSameOriginJson("/v1/names/" + encodeURIComponent(name) + "/subdomains?page=1&limit=50").catch(() => ({ ok: false, data: null })),
+    isSub ? probeDomainResolver("/v1/names/" + encodeURIComponent(parent)) : Promise.resolve(null),
+    fetchSameOriginJson("/v1/escrow/domain?name=" + encodeURIComponent(name)).catch(() => ({ ok: false, data: null })),
+    fetchSameOriginJson("/v1/escrow/subnames?parent=" + encodeURIComponent(parent)).catch(() => ({ ok: false, data: null })),
+  ]);
+
+  if (seq !== directResolveSeq || ui.latestState) return false;
+
+  if (!nameProbe.online) {
+    serviceState.domains = {
+      tone: "down",
+      label: "🔴 Offline",
+      desc: "Direct /d/<domain> and /d/<sub.domain> page lookups are currently unavailable.",
+    };
+    setServiceCardDom("domains", serviceState.domains);
+    setDomainJumpVisibility(false);
+    refreshPromptPreview();
+    lastResolvedDirectName = "";
+    ui.directDomainState = null;
+    ui.directDomainHistory = [];
+    ui.directDomainSubdomains = null;
+    if (isMaintenanceActive()) {
+      document.body.dataset.maintenance = "on";
+      delete document.body.dataset.maintenanceStatus;
+      document.getElementById("maintenancePartialBar")?.remove();
+    }
+    return false;
+  }
+
+  serviceState.domains = {
+    tone: "up",
+    label: "🟢 Online",
+    desc: "Direct /d/<domain> and /d/<sub.domain> pages are online and resolving normally.",
+  };
+  setServiceCardDom("domains", serviceState.domains);
+  setDomainJumpVisibility(true);
+  refreshPromptPreview();
+
+  const d = nameProbe.data;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const directState = {
+    revision: "poa-mainnet-v1",
+    sequence: Number(d?.sequence) || 0,
+    time: Number(d?.registryTime || d?.observedServerTime) || nowSec,
+    names: {},
+    deeds: {},
+    auctions: {},
+    offers: {},
+    balances: {},
+    credits: {},
+    nonces: {},
+    receipts: {},
+    requests: {},
+    bids: {},
+    primaryNames: {},
+    withheldNames: {},
+  };
+
+  let canonical = name;
+  if (nameProbe.status === 409 && d?.code === "PUBLIC_RECORD_WITHHELD") {
+    directState.withheldNames[name] = true;
+    ui.directDomainHistory = [];
+  } else if (nameProbe.status === 200 && d) {
+    canonical = typeof d.name === "string" && d.name ? d.name : name;
+    if (d.entry) {
+      directState.names[canonical] = d.entry;
+      if (canonical !== name) directState.names[name] = d.entry;
+    }
+    if (d.deed?.id) directState.deeds[d.deed.id] = d.deed;
+    if (d.auction?.id) directState.auctions[d.auction.id] = d.auction;
+    ui.directDomainHistory = Array.isArray(d.history) ? d.history : [];
+  } else {
+    ui.directDomainHistory = [];
+    if (nameProbe.status === 404) {
+      const quoteProbe = await probeDomainResolver("/v1/quote?name=" + encodeURIComponent(name));
+      if (seq !== directResolveSeq || ui.latestState) return false;
+      if (quoteProbe.online && (quoteProbe.data?.code === "RESERVED_NAME" || quoteProbe.data?.blockedBy === "RESERVED_NAME")) {
+        ui.reservedSet?.add?.(name.toLowerCase());
+      }
+    }
+  }
+
+  if (parentProbe?.online && parentProbe.status === 200 && parentProbe.data) {
+    const pd = parentProbe.data;
+    const pName = typeof pd.name === "string" && pd.name ? pd.name : parent;
+    if (pd.entry) directState.names[pName] = pd.entry;
+    if (pd.deed?.id) directState.deeds[pd.deed.id] = pd.deed;
+  }
+
+  if (escrowDomRes?.ok && Array.isArray(escrowDomRes.data?.items)) {
+    ui.escrowMarket = mergeEscrowItems(ui.escrowMarket, escrowDomRes.data.items);
+    if (Number.isSafeInteger(escrowDomRes.data.serverTime)) {
+      ui.escrowMarketServerTime = escrowDomRes.data.serverTime;
+    }
+  }
+  if (escrowSubRes?.ok && Array.isArray(escrowSubRes.data?.items)) {
+    ui.escrowSubnames = mergeEscrowItems(ui.escrowSubnames, escrowSubRes.data.items);
+  }
+
+  if (!isSub && subRes?.ok && subRes.data && Array.isArray(subRes.data.items)) {
+    const sd = subRes.data;
+    const ingestSubItems = (items) => {
+      for (const item of items) {
+        if (item?.owner && typeof item.ownerPrimary === "string" && item.ownerPrimary) {
+          directState.primaryNames[item.owner] = item.ownerPrimary;
+        }
+      }
+    };
+    ingestSubItems(sd.items);
+    const loadPage = async (targetPage) => {
+      const reqSeq = directResolveSeq;
+      const pNum = Math.max(1, Number(targetPage) || 1);
+      const lim = Number(sd.limit) || 50;
+      const next = await fetchSameOriginJson(
+        `/v1/names/${encodeURIComponent(canonical)}/subdomains?page=${pNum}&limit=${lim}`,
+      ).catch(() => ({ ok: false, data: null }));
+      if (reqSeq !== directResolveSeq || ui.latestState || !next.ok || !Array.isArray(next.data?.items)) return;
+      ingestSubItems(next.data.items);
+      ui.directDomainSubdomains = {
+        parent: canonical,
+        total: Number(next.data.total) || next.data.items.length,
+        page: Number(next.data.page) || pNum,
+        limit: Number(next.data.limit) || lim,
+        totalPages: Number(next.data.totalPages) || 1,
+        items: next.data.items,
+        loadPage,
+      };
+      renderDomainPage(canonical);
+    };
+    ui.directDomainSubdomains = {
+      parent: canonical,
+      total: Number(sd.total) || sd.items.length,
+      page: Number(sd.page) || 1,
+      limit: Number(sd.limit) || 50,
+      totalPages: Number(sd.totalPages) || 1,
+      items: sd.items,
+      loadPage,
+    };
+  } else {
+    ui.directDomainSubdomains = null;
+  }
+
+  const switchedDomain = lastResolvedDirectName !== name;
+  ui.directDomainState = directState;
+  lastResolvedDirectName = name;
+
+  if (isMaintenanceActive() && ui.route?.kind === "domain" && ui.currentDomainName === name) {
+    document.body.dataset.maintenance = "partial";
+    if (switchedDomain) delete document.body.dataset.maintenanceStatus;
+    ensurePartialBar();
+    const domMain = document.getElementById("domainMain");
+    if (domMain) domMain.hidden = false;
+    renderDomainPage(canonical);
+    ui.escrowUI?.domain?.(canonical);
+  }
+  return true;
+}
+
 async function checkForNewerDeploymentAndHealthyState() {
   try {
     const runningRev = currentAppRevision();
@@ -666,7 +999,10 @@ async function checkForNewerDeploymentAndHealthyState() {
     if (!htmlRes.ok) return false;
     const nextRev = extractAppRevision(await htmlRes.text());
     if (!nextRev || nextRev === runningRev) return false;
-    const stateRes = await fetch(endpointBase() + "/v1/state", { method: "GET", credentials: "omit", cache: "no-store", signal });
+    let stateRes = await fetch(endpointBase() + "/v1/ui-state", { method: "GET", credentials: "omit", cache: "no-store", signal });
+    if (!stateRes.ok) {
+      stateRes = await fetch(endpointBase() + "/v1/state", { method: "GET", credentials: "omit", cache: "no-store", signal });
+    }
     return stateRes.ok;
   } catch {
     return false;
@@ -675,7 +1011,7 @@ async function checkForNewerDeploymentAndHealthyState() {
 
 export async function checkMaintenanceRecovery() {
   if (checkingRecovery) return false;
-  if (typeof document === "undefined" || document.body?.dataset?.maintenance !== "on") return false;
+  if (!isMaintenanceActive()) return false;
   checkingRecovery = true;
   lastCheckedAt = Date.now();
   updateRecoveryLabel("🔄 Checking if PoA Domains is back online…");
@@ -692,10 +1028,13 @@ export async function checkMaintenanceRecovery() {
     if (typeof activeOnRetry === "function") {
       await activeOnRetry();
     }
-    if (document.body?.dataset?.maintenance === "on") {
+    if (isMaintenanceActive() && ui.route?.kind === "domain" && ui.currentDomainName && !ui.latestState) {
+      await resolveDirectDomainPage(ui.currentDomainName);
+    }
+    if (isMaintenanceActive()) {
       updateRecoveryLabel("🔄 Still under construction — auto-checking every 8s and refreshing automatically when back.");
     }
-    return document.body?.dataset?.maintenance !== "on";
+    return !isMaintenanceActive();
   } finally {
     checkingRecovery = false;
   }
@@ -703,7 +1042,7 @@ export async function checkMaintenanceRecovery() {
 
 const handleOnlineOrVisible = () => {
   if (typeof document === "undefined" || document.hidden) return;
-  if (document.body?.dataset?.maintenance !== "on") return;
+  if (!isMaintenanceActive()) return;
   if (Date.now() - lastCheckedAt < 2500) return;
   void checkMaintenanceRecovery();
 };
@@ -742,23 +1081,52 @@ export function syncMaintenanceView({ active = false, onRetry = null } = {}) {
   if (typeof document === "undefined" || !document.body) return false;
   activeOnRetry = onRetry || activeOnRetry;
   if (!active) {
+    directResolveSeq++;
+    lastResolvedDirectName = "";
     stopRecoveryLoop();
     delete document.body.dataset.maintenance;
+    delete document.body.dataset.maintenanceStatus;
     document.getElementById("maintenanceBanner")?.remove();
     document.getElementById("maintenanceCard")?.remove();
+    document.getElementById("maintenancePartialBar")?.remove();
+    ui.onDirectRoute = null;
+    ui.directDomainState = null;
+    ui.directDomainHistory = [];
+    ui.directDomainSubdomains = null;
     return false;
   }
   ensureStylesheet();
-  document.body.dataset.maintenance = "on";
+  ui.onDirectRoute = () => {
+    if (!ui.latestState && isMaintenanceActive()) {
+      syncMaintenanceView({ active: true });
+    }
+  };
+  const alreadyPartial = document.body.dataset.maintenance === "partial";
+  const isDomainRoute = ui.route?.kind === "domain" && Boolean(ui.currentDomainName);
+  if (!isDomainRoute) {
+    document.body.dataset.maintenance = "on";
+    delete document.body.dataset.maintenanceStatus;
+    document.getElementById("maintenancePartialBar")?.remove();
+  } else if (!alreadyPartial) {
+    document.body.dataset.maintenance = "on";
+  }
   if (!document.getElementById("maintenanceBanner")) {
     document.body.prepend(buildBanner());
   }
-  if (!document.getElementById("maintenanceCard")) {
+  const justMountedCard = !document.getElementById("maintenanceCard");
+  if (justMountedCard) {
     const anchor = document.getElementById("homeMain") || document.querySelector?.("main");
     const card = buildCard();
     if (anchor && typeof anchor.before === "function") anchor.before(card);
     else document.body.append(card);
     void probeMaintenanceServices();
+  }
+  if (isDomainRoute) {
+    if (alreadyPartial && ui.directDomainState && lastResolvedDirectName === ui.currentDomainName) {
+      ensurePartialBar();
+    } else {
+      void resolveDirectDomainPage(ui.currentDomainName);
+    }
   }
   startRecoveryLoop();
   return true;

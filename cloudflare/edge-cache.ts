@@ -8,6 +8,9 @@ export interface EdgeCacheRule {
   readonly id:
     | "capabilities"
     | "state"
+    | "ui-state"
+    | "sitemap-names"
+    | "subdomains"
     | "market"
     | "subnames"
     | "activity"
@@ -52,6 +55,30 @@ const STATE_RULE: EdgeCacheRule = Object.freeze({
   id: "state",
   freshMs: 8_000, // 8s fresh
   staleMs: 25_000, // 25s SWR window
+  staleIfErrorMs: 300_000,
+  clientCacheControl: "no-cache",
+});
+
+const UI_STATE_RULE: EdgeCacheRule = Object.freeze({
+  id: "ui-state",
+  freshMs: 8_000,
+  staleMs: 25_000,
+  staleIfErrorMs: 300_000,
+  clientCacheControl: "no-cache",
+});
+
+const SITEMAP_NAMES_RULE: EdgeCacheRule = Object.freeze({
+  id: "sitemap-names",
+  freshMs: 60_000,
+  staleMs: 300_000,
+  staleIfErrorMs: 3_600_000,
+  clientCacheControl: "public, max-age=60",
+});
+
+const SUBDOMAINS_RULE: EdgeCacheRule = Object.freeze({
+  id: "subdomains",
+  freshMs: 8_000,
+  staleMs: 25_000,
   staleIfErrorMs: 300_000,
   clientCacheControl: "no-cache",
 });
@@ -124,6 +151,10 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return CAPABILITIES_RULE;
     case "/v1/state":
       return url.search === "" ? STATE_RULE : null;
+    case "/v1/ui-state":
+      return url.search === "" ? UI_STATE_RULE : null;
+    case "/v1/sitemap-names":
+      return url.search === "" ? SITEMAP_NAMES_RULE : null;
     case "/v1/escrow/market":
       return url.search === "" ? MARKET_RULE : null;
     case "/v1/escrow/subnames":
@@ -139,6 +170,7 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
     case "/v1/activity":
       return ACTIVITY_RULE;
     default:
+      if (/^\/v1\/names\/[^/]+\/subdomains$/.test(url.pathname)) return SUBDOMAINS_RULE;
       return null;
   }
 }
@@ -184,20 +216,22 @@ function toHex(buf: ArrayBuffer, maxBytes = 12): string {
   return out;
 }
 
-/** Computes a stable weak ETag without hashing 3.65 MB on every /v1/state request. */
+/** Computes a stable weak ETag without hashing multi-MB bodies on every /v1/state or /v1/ui-state request. */
 export async function computeEdgeEtag(rule: EdgeCacheRule, body: ArrayBuffer): Promise<string> {
-  if (rule.id === "state") {
+  if (rule.id === "state" || rule.id === "ui-state" || rule.id === "sitemap-names") {
     const head = new TextDecoder().decode(new Uint8Array(body, 0, Math.min(body.byteLength, 2048)));
     const tailOffset = Math.max(0, body.byteLength - 2048);
     const tail = new TextDecoder().decode(new Uint8Array(body, tailOffset));
     const seq = /"sequence":(\d+)/.exec(head)?.[1] ?? /"sequence":(\d+)/.exec(tail)?.[1];
     const hash = /"stateHash":"([0-9a-f]{16,64})"/i.exec(tail)?.[1] ?? /"stateHash":"([0-9a-f]{16,64})"/i.exec(head)?.[1];
-    if (seq && hash) return `W/"s-${seq}-${hash.slice(0, 16)}"`;
+    const prefix = rule.id === "ui-state" ? "u" : rule.id === "sitemap-names" ? "m" : "s";
+    if (seq && hash) return `W/"${prefix}-${seq}-${hash.slice(0, 16)}"`;
   }
   let hashBytes: Uint8Array = new Uint8Array(body);
   if (
     rule.id === "market" ||
     rule.id === "subnames" ||
+    rule.id === "subdomains" ||
     rule.id === "activity" ||
     rule.id === "escrow-capabilities" ||
     rule.id === "treasury" ||
