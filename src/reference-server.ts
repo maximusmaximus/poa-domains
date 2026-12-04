@@ -203,6 +203,7 @@ export async function startReferenceServer(
             ? buildDomainOgPreview(segment, statePayload, nameLookup, null, publicOrigin)
             : buildOwnerOgPreview(segment, statePayload, nameLookup, null, publicOrigin);
         }
+        if (spec.notFound) return send(404, { code: "NOT_FOUND" });
         const png = renderOgCardPng(spec.card);
         res.statusCode = 200;
         res.setHeader("content-type", "image/png");
@@ -283,6 +284,7 @@ export async function startReferenceServer(
                 ? buildDomainOgPreview(segment, statePayload, nameLookup, null, publicOrigin)
                 : buildOwnerOgPreview(segment, statePayload, nameLookup, null, publicOrigin);
             }
+            if (spec.notFound) res.statusCode = 404;
             return void res.end(injectOgMetaIntoHtml(rawBuf.toString("utf8"), spec));
           }
           return void res.end(rawBuf);

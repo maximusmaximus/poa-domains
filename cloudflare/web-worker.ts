@@ -138,18 +138,31 @@ export async function handleWebRequest(
       );
       return { status: res.status, body: await res.json() };
     };
-    const readDomainAvatar = async (encoded: string) => {
-      const res = await fetchRegistry(
-        new Request(new URL("/v1/media/domain/" + encoded, origin), {
-          method: "GET",
-          headers: { accept: "image/png,image/jpeg", "x-request-id": requestId },
-        }),
-      );
+    const readCachedMedia = async (path: string) => {
+      const targetUrl = new URL(path, u.origin);
+      const edgeReq = new Request(targetUrl.toString(), {
+        method: "GET",
+        headers: { accept: "image/png,image/jpeg,image/gif,image/webp", "x-request-id": requestId },
+      });
+      const rule = edgeCachePolicy(targetUrl, edgeReq);
+      const originReq = () =>
+        fetchRegistry(
+          new Request(new URL(path, origin), {
+            method: "GET",
+            headers: { accept: "image/png,image/jpeg,image/gif,image/webp", "x-request-id": requestId },
+          }),
+        );
+      const res = rule
+        ? await fetchWithEdgeCache(edgeReq, targetUrl, rule, originReq, { ctx, cache })
+        : await originReq();
+      if (res.status >= 500) throw new Error(`MEDIA_HTTP_${res.status}`);
       if (res.status !== 200) return null;
       const contentType = res.headers.get("content-type") ?? "";
-      if (!/^image\/(?:png|jpe?g)\b/i.test(contentType)) return null;
+      if (!/^image\/(?:png|jpe?g|gif|webp)\b/i.test(contentType)) return null;
       return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
     };
+    const readMediaByCid = (cid: string) => readCachedMedia("/v1/media/" + encodeURIComponent(cid));
+    const readDomainAvatar = (encoded: string) => readCachedMedia("/v1/media/domain/" + encoded);
     const ogDeps = {
       security: SECURITY,
       fail,
@@ -158,6 +171,7 @@ export async function handleWebRequest(
       readName,
       readEscrow: readEscrowAll,
       readPagePreview,
+      readMediaByCid,
       readDomainAvatar,
       fetchEmoji: host === "localhost" || host === "127.0.0.1" ? null : fetch,
       ctx,

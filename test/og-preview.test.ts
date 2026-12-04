@@ -13,6 +13,7 @@ import {
   truncateTextToWidth,
   type RgbaImage,
 } from "../src/og-png.js";
+import { decodeGif } from "../src/og-gif.js";
 import { decodeJpeg } from "../src/og-jpeg.js";
 import {
   OG_SCHEMA_VERSION,
@@ -145,17 +146,222 @@ test("PNG encoder and decoder round-trip RGB, RGBA, Palette+tRNS, Grayscale, Gra
   assert.ok(decGa16);
   assert.deepEqual([...decGa16.rgba], [200, 200, 200, 128]);
 
+  // Adam7 interlaced PNG (interlace=1) decodes cleanly; invalid interlace=2 is rejected
+  const decInterlaced1x1 = decodePng(
+    buildCustomPng({ width: 1, height: 1, bitDepth: 8, colorType: 6, interlace: 1, rawScanlines: new Uint8Array([0, 12, 34, 56, 255]) }),
+  );
+  assert.ok(decInterlaced1x1);
+  assert.deepEqual([...decInterlaced1x1.rgba], [12, 34, 56, 255]);
+
+  // Large >2048px PNG downsamples cleanly to <=624px without blowing RAM
+  const bigW = 2200;
+  const bigH = 1100;
+  const bigRaw = new Uint8Array((bigW * 3 + 1) * bigH);
+  for (let y = 0; y < bigH; y++) {
+    const off = y * (bigW * 3 + 1);
+    bigRaw[off] = 0;
+    for (let x = 0; x < bigW; x++) {
+      bigRaw[off + 1 + x * 3] = 20;
+      bigRaw[off + 2 + x * 3] = 180;
+      bigRaw[off + 3 + x * 3] = 240;
+    }
+  }
+  const bigDec = decodePng(buildCustomPng({ width: bigW, height: bigH, bitDepth: 8, colorType: 2, rawScanlines: bigRaw }));
+  assert.ok(bigDec);
+  assert.equal(bigDec.width, 624);
+  assert.equal(bigDec.height, 312);
+  assert.deepEqual([...bigDec.rgba.subarray(0, 4)], [20, 180, 240, 255]);
+
   // Malformed rejections
   assert.equal(decodePng(new Uint8Array([1, 2, 3])), null);
   assert.equal(decodePng(new Uint8Array(40)), null);
   assert.equal(
-    decodePng(buildCustomPng({ width: 1, height: 1, bitDepth: 8, colorType: 6, interlace: 1, rawScanlines: new Uint8Array([0, 0, 0, 0, 0]) })),
+    decodePng(buildCustomPng({ width: 1, height: 1, bitDepth: 8, colorType: 6, interlace: 2, rawScanlines: new Uint8Array([0, 0, 0, 0, 0]) })),
     null,
   );
   assert.equal(
     decodePng(buildCustomPng({ width: 1, height: 1, bitDepth: 8, colorType: 6, rawScanlines: new Uint8Array([9, 0, 0, 0, 0]) })),
     null,
   );
+});
+
+test("GIF89a decoder (transparent, interlaced) and JPEG EXIF orientation transform", () => {
+  // Valid 2x2 GIF89a with transparency (index 0 = transparent, index 1 = red, index 2 = green, index 3 = blue)
+  const gifHeader = new Uint8Array([
+    0x47, 0x49, 0x46, 0x38, 0x39, 0x61, // GIF89a
+    0x02, 0x00, 0x02, 0x00, // 2x2
+    0x91, 0x00, 0x00, // GCT flag=1, size=2^(1+1)=4 colors
+    0x00, 0x00, 0x00, // color 0
+    0xff, 0x00, 0x00, // color 1: red
+    0x00, 0xff, 0x00, // color 2: green
+    0x00, 0x00, 0xff, // color 3: blue
+    0x21, 0xf9, 0x04, 0x01, 0x00, 0x00, 0x00, 0x00, // GCE: transparent index 0
+    0x2c, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x00, // Image descriptor 2x2
+    0x02, // LZW min code size = 2 (clear=4, EOI=5, codes 0..3)
+  ]);
+  // LZW code widths: clear(4,3b), 0(3b), 1(3b->code 6), 2(3b->code 7->bumps to 4b!), 3(4b), EOI(5,4b)
+  const codePairs: [number, number][] = [
+    [4, 3],
+    [0, 3],
+    [1, 3],
+    [2, 3],
+    [3, 4],
+    [5, 4],
+  ];
+  let bits = 0;
+  let bitCount = 0;
+  const packed: number[] = [];
+  for (const [c, width] of codePairs) {
+    bits |= c << bitCount;
+    bitCount += width;
+    while (bitCount >= 8) {
+      packed.push(bits & 0xff);
+      bits >>>= 8;
+      bitCount -= 8;
+    }
+  }
+  if (bitCount > 0) packed.push(bits & 0xff);
+  const fullGif = new Uint8Array([
+    ...gifHeader,
+    packed.length,
+    ...packed,
+    0x00,
+    0x3b,
+  ]);
+  const decGif = decodeImage(fullGif, "image/gif");
+  assert.ok(decGif);
+  assert.equal(decGif.width, 2);
+  assert.equal(decGif.height, 2);
+  assert.equal(decGif.rgba[3], 0, "pixel (0,0) is transparent");
+  assert.deepEqual([...decGif.rgba.subarray(4, 8)], [255, 0, 0, 255], "pixel (1,0) is red");
+  assert.deepEqual([...decGif.rgba.subarray(8, 12)], [0, 255, 0, 255], "pixel (0,1) is green");
+  assert.deepEqual([...decGif.rgba.subarray(12, 16)], [0, 0, 255, 255], "pixel (1,1) is blue");
+  assert.equal(decodeGif(new Uint8Array([1, 2, 3])), null);
+
+  // Interlaced GIF87a with Local Color Table, Comment Extension (0x21 0xFE), LZW string-table replay (code 6), and multi-row layout
+  const packLzw = (pairs: [number, number][]) => {
+    let b = 0;
+    let cnt = 0;
+    const out: number[] = [];
+    for (const [c, w] of pairs) {
+      b |= c << cnt;
+      cnt += w;
+      while (cnt >= 8) {
+        out.push(b & 0xff);
+        b >>>= 8;
+        cnt -= 8;
+      }
+    }
+    if (cnt > 0) out.push(b & 0xff);
+    return out;
+  };
+  // 2x9 interlaced GIF using local color table (2 colors) + LZW code 6 (string [0,1]) + code 7 (KwKwK edge case)
+  const gif87Lzw = packLzw([
+    [4, 3], // clear
+    [0, 3], // emits [0]
+    [1, 3], // emits [1], adds 6=[0,1]
+    [6, 3], // emits [0,1], adds 7=[1,0]
+    [8, 4], // KwKwK: emits [0,1,0], adds 8=[0,1,0]
+    [0, 4], [1, 4], [0, 4], [1, 4], [0, 4], [1, 4], [0, 4], [1, 4], [0, 4], [1, 4], [0, 4],
+    [5, 4], // EOI
+  ]);
+  const interlacedGif = new Uint8Array([
+    0x47, 0x49, 0x46, 0x38, 0x37, 0x61, // GIF87a
+    0x02, 0x00, 0x09, 0x00, // 2x9
+    0x00, 0x00, 0x00, // no GCT
+    0x21, 0xfe, 0x02, 0x68, 0x69, 0x00, // Comment extension "hi"
+    0x2c, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x09, 0x00, 0xc0, // LCT=1, Interlaced=1, size=2^(0+1)=2
+    0x10, 0x20, 0x30, // color 0
+    0xaa, 0xbb, 0xcc, // color 1
+    0x02, // minCodeSize=2
+    gif87Lzw.length,
+    ...gif87Lzw,
+    0x00,
+    0x3b,
+  ]);
+  const decInterlacedGif = decodeGif(interlacedGif);
+  assert.ok(decInterlacedGif);
+  assert.equal(decInterlacedGif.width, 2);
+  assert.equal(decInterlacedGif.height, 9);
+  assert.deepEqual([...decInterlacedGif.rgba.subarray(0, 4)], [0x10, 0x20, 0x30, 255]);
+  // >1024px GIF exercises downsampleRgba cleanly (1025x1 -> 624x1)
+  const wideGifLzw: [number, number][] = [[4, 3]];
+  // Emit a 1025-pixel run using simple repeated 0s with clear resets every 3 pixels so bit width stays 3
+  for (let i = 0; i < 342; i++) {
+    wideGifLzw.push([0, 3], [0, 3], [0, 3], [4, 3]);
+  }
+  wideGifLzw.push([5, 3]);
+  const wideBytes = packLzw(wideGifLzw);
+  const wideSubBlocks: number[] = [];
+  for (let off = 0; off < wideBytes.length; off += 255) {
+    const chunk = wideBytes.slice(off, off + 255);
+    wideSubBlocks.push(chunk.length, ...chunk);
+  }
+  const wideGif = new Uint8Array([
+    0x47, 0x49, 0x46, 0x38, 0x39, 0x61,
+    0x01, 0x04, 0x01, 0x00, // 1025x1
+    0x90, 0x00, 0x00, // GCT=2 colors
+    0x11, 0x22, 0x33, 0x44, 0x55, 0x66,
+    0x2c, 0x00, 0x00, 0x00, 0x00, 0x01, 0x04, 0x01, 0x00, 0x00,
+    0x02,
+    ...wideSubBlocks,
+    0x00,
+    0x3b,
+  ]);
+  const decWideGif = decodeGif(wideGif);
+  assert.ok(decWideGif);
+  assert.equal(decWideGif.width, 624);
+  assert.equal(decWideGif.height, 1);
+  // Malformed GIF rejections (truncated GCT, invalid dims, bad block tag)
+  assert.equal(decodeGif(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x3b])), null);
+  assert.equal(decodeGif(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00, 0x00])), null);
+  assert.equal(decodeGif(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x99])), null);
+
+  // JPEG EXIF Orientation 2..8 (both little-endian II and big-endian MM TIFF headers)
+  const baselineRgb = new Uint8Array(
+    Buffer.from(
+      "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxnQvCn3f3f6V3uheFPu/u/wBK7vQvCn3f3f6V3uheFPu/uv0rbNOJ99RcC8Y/D7x//9k=",
+      "base64",
+    ),
+  );
+  for (const [orient, bigEndian] of [
+    [2, false],
+    [3, false],
+    [4, false],
+    [5, false],
+    [6, false],
+    [7, true],
+    [8, true],
+  ] as const) {
+    const app1 = bigEndian
+      ? new Uint8Array([
+          0xff, 0xe1, 0x00, 0x1e,
+          0x45, 0x78, 0x69, 0x66, 0x00, 0x00,
+          0x4d, 0x4d, 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08,
+          0x00, 0x01,
+          0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, orient, 0x00, 0x00,
+        ])
+      : new Uint8Array([
+          0xff, 0xe1, 0x00, 0x1e,
+          0x45, 0x78, 0x69, 0x66, 0x00, 0x00,
+          0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00,
+          0x01, 0x00,
+          0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, orient, 0x00, 0x00, 0x00,
+        ]);
+    const rotatedBytes = new Uint8Array(2 + app1.length + baselineRgb.length - 2);
+    rotatedBytes.set(baselineRgb.subarray(0, 2), 0);
+    rotatedBytes.set(app1, 2);
+    rotatedBytes.set(baselineRgb.subarray(2), 2 + app1.length);
+    const decRot = decodeJpeg(rotatedBytes);
+    assert.ok(decRot, `EXIF orientation ${orient} decodes`);
+    assert.equal(decRot.width, 16);
+    assert.equal(decRot.height, 16);
+    if (orient === 6) {
+      // Original top-left dark-blue pixel (0,0) rotated 90° CW lands at top-right (15,0)
+      const trIdx = 15 * 4;
+      assert.ok(decRot.rgba[trIdx]! < 40 && decRot.rgba[trIdx + 2]! > 90, "EXIF orientation 6 rotates TL dark blue to TR");
+    }
+  }
 });
 
 test("JPEG decoder (baseline RGB, progressive SOF2 RGB, grayscale) and decodeImage auto-detection", () => {
@@ -315,16 +521,42 @@ test("buildDomainOgPreview, buildOwnerOgPreview, emoji helpers, and injectOgMeta
   assert.equal(withheld.avatarDomain, null);
 
   // Registered root with custom bio, avatar, main domain, and open subname offer
-  assert.equal(OG_SCHEMA_VERSION, "og-v2");
+  assert.equal(OG_SCHEMA_VERSION, "og-v3");
   const agent = buildDomainOgPreview("agent", state, null, escrow);
   assert.equal(agent.card.statusText, "REGISTERED");
   assert.equal(agent.card.eyebrow, undefined);
   assert.equal(agent.card.headerLink, "poadomains.link/d/agent");
   assert.equal(agent.avatarDomain, "agent");
+  assert.equal(agent.avatarImageUri, "ipfs://bafyimg");
   assert.match(agent.description, /Autonomous AI agent hub/);
   assert.match(agent.description, /200 POA/);
   assert.ok(agent.card.badges.some((b) => b.text === "SUBDOMAINS 200 POA"));
   assert.ok(agent.card.badges.some((b) => b.text === "MAIN DOMAIN"));
+
+  // Transferred domain with profileResetAt >= metadata.length never leaks old owner bio or avatar
+  const resetState = {
+    state: {
+      names: { gem: { activeId: "d-gem" } },
+      deeds: {
+        "d-gem": {
+          id: "d-gem",
+          name: "gem",
+          owner: ownerA,
+          retired: false,
+          profileResetAt: 2,
+          metadata: [
+            { cid: "bafydef", document: { schema: "poa-domains.metadata.v1", description: "PoA Domains metadata for gem" } },
+            { cid: "bafyold", document: { schema: "poa-domains.profile.v1", version: 1, description: "Previous owner secret bio", image: "https://example.com/old.png" } },
+          ],
+        },
+      },
+    },
+  };
+  const resetSpec = buildDomainOgPreview("gem", resetState, null, escrow);
+  assert.equal(resetSpec.avatarDomain, null);
+  assert.equal(resetSpec.avatarImageUri, null);
+  assert.doesNotMatch(resetSpec.description, /Previous owner/);
+  assert.doesNotMatch(resetSpec.card.subtitle, /Previous owner/);
 
   // Domain with uploaded avatar that is listed for sale still retains avatarDomain
   const agentListed = buildDomainOgPreview("agent", state, null, {
@@ -383,29 +615,57 @@ test("buildDomainOgPreview, buildOwnerOgPreview, emoji helpers, and injectOgMeta
   assert.match(availPrem.title, /1,000 POA/);
   const availSub = buildDomainOgPreview("new.agent", state, null, escrow);
   assert.equal(availSub.card.statusText, "AVAILABLE SUBDOMAIN");
+  assert.equal(availSub.notFound, undefined);
   assert.match(availSub.title, /200 POA/);
-  assert.equal(buildDomainOgPreview("new.other", state, null, escrow).card.statusText, "UNREGISTERED");
-  assert.equal(buildDomainOgPreview("bad name!!", state, null, escrow).card.statusText, "POA DOMAINS");
 
-  // Owner previews (normal + withheld)
+  // Nonexistent/unmintable subdomains (e.g. typo fuck.aii or closed parent new.other) & invalid syntax return notFound + no OG/X card tags
+  const missingSub = buildDomainOgPreview("fuck.aii", { parentExists: false, state: { names: {}, deeds: {} } }, null, escrow);
+  assert.equal(missingSub.notFound, true);
+  assert.equal(missingSub.card.statusText, "NOT FOUND");
+  assert.equal(missingSub.title, "Domain not found · PoA domains");
+  assert.ok(!missingSub.title.includes("fuck.aii"));
+  const closedSub = buildDomainOgPreview("new.other", state, null, escrow);
+  assert.equal(closedSub.notFound, true);
+  assert.equal(closedSub.card.statusText, "NOT FOUND");
+  const badSyntax = buildDomainOgPreview("bad name!!", state, null, escrow);
+  assert.equal(badSyntax.notFound, true);
+  assert.equal(badSyntax.card.statusText, "NOT FOUND");
+
+  // Transient backend failure fallback never synthesizes false UNREGISTERED/AVAILABLE tags
+  const failedLookup = buildDomainOgPreview("fuck.ai", null, { status: 503, body: { code: "REGISTRY_UNAVAILABLE" } }, null, undefined, { lookupFailed: true });
+  assert.equal(failedLookup.lookupFailed, true);
+  assert.equal(failedLookup.notFound, undefined);
+  assert.notEqual(failedLookup.card.statusText, "UNREGISTERED");
+  assert.notEqual(failedLookup.card.statusText, "AVAILABLE");
+
+  // Owner previews (normal, nonexistent bogus owner, + withheld)
   const ownerSpec = buildOwnerOgPreview(ownerA, state, null, escrow);
   assert.match(ownerSpec.title, /^agent · Owner · PoA domains$/);
   assert.equal(ownerSpec.avatarDomain, "agent");
+  assert.equal(ownerSpec.avatarImageUri, "ipfs://bafyimg");
   assert.equal(ownerSpec.card.eyebrow, undefined);
   assert.equal(ownerSpec.card.headerLink, "poadomains.link/p/agent");
   assert.ok(ownerSpec.card.badges.some((b) => b.text === "6 DOMAINS"));
   assert.ok(ownerSpec.card.badges.some((b) => b.text === "3 LISTED"));
   assert.ok(ownerSpec.card.badges.some((b) => b.text === "1 SUBDOMAIN OFFER"));
+  const missingOwner = buildOwnerOgPreview("not-an-owner", state, null, escrow);
+  assert.equal(missingOwner.notFound, true);
+  const failedOwner = buildOwnerOgPreview(ownerA, null, { status: 503, body: { code: "REGISTRY_UNAVAILABLE" } }, null, undefined, { lookupFailed: true });
+  assert.equal(failedOwner.lookupFailed, true);
   const ownerWithheld = buildOwnerOgPreview(ownerA, state, { status: 404, body: { code: "PUBLIC_RECORD_WITHHELD" } }, escrow);
   assert.equal(ownerWithheld.card.statusText, "UNAVAILABLE");
 
-  // HTML injection + XSS escaping + fragment preservation
+  // HTML injection + notFound suppression (noindex, zero og:/twitter: tags) + XSS escaping + fragment preservation
   const shell = '<!doctype html><html><head><title>PoA domains</title></head><body>ok</body></html>';
   const injected = injectOgMetaIntoHtml(shell, agent);
   assert.match(injected, /<title>agent · PoA domains<\/title>/);
   assert.match(injected, /<meta property="og:image" content="https:\/\/poadomains\.link\/og\/d\/agent\.png\?v=[0-9a-f]{10}" \/>/);
   assert.match(injected, /<meta name="twitter:card" content="summary_large_image" \/>/);
   assert.match(injected, /<meta name="twitter:image" content="https:\/\/poadomains\.link\/og\/d\/agent\.png\?v=[0-9a-f]{10}" \/>/);
+  const notFoundHtml = injectOgMetaIntoHtml(shell, missingSub);
+  assert.match(notFoundHtml, /<title>Domain not found · PoA domains<\/title>/);
+  assert.match(notFoundHtml, /<meta name="robots" content="noindex, nofollow" \/>/);
+  assert.doesNotMatch(notFoundHtml, /property="og:|name="twitter:/);
   assert.equal(injectOgMetaIntoHtml("<html>no head</html>", agent), "<html>no head</html>");
 
   const xssSpec = { ...agent, title: 'bad"<script>PoA</script>' };
@@ -454,6 +714,16 @@ test("Node reference server injects OG/X tags on /d/<name> and /p/<owner> and se
     const ownerOg = await fetch(`${srv.url}/og/p/${encodeURIComponent(issuer)}.png`);
     assert.equal(ownerOg.status, 200);
     assert.equal(ownerOg.headers.get("content-type"), "image/png");
+
+    // Nonexistent subdomains and bogus owners return HTTP 404 with no OG/X card tags
+    const missingPage = await fetch(`${srv.url}/d/fuck.aii`);
+    assert.equal(missingPage.status, 404);
+    const missingHtml = await missingPage.text();
+    assert.match(missingHtml, /<meta name="robots" content="noindex, nofollow" \/>/);
+    assert.doesNotMatch(missingHtml, /property="og:|name="twitter:/);
+    assert.equal((await fetch(`${srv.url}/og/d/fuck.aii.png`)).status, 404);
+    assert.equal((await fetch(`${srv.url}/p/not-a-real-owner`)).status, 404);
+    assert.equal((await fetch(`${srv.url}/og/p/not-a-real-owner.png`)).status, 404);
 
     assert.equal((await fetch(`${srv.url}/og/site.png`, { method: "POST" })).status, 405);
     assert.equal((await fetch(`${srv.url}/og/unknown/extra.png`)).status, 404);

@@ -947,3 +947,160 @@ test("edge cache stale-if-error rescues 5xx and thrown origin errors, stabilizes
   assert.match(smXml, /\/d\/maxi/);
   assert.deepEqual(smPaths, ["/v1/sitemap-names"]);
 });
+
+test("nonexistent domains return 404 with no OG/X tags, IPFS avatars take zero-DO R2 fast path, and transient failures never poison edge cache", async () => {
+  const owner = "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8";
+  const sampleCid = "bafkrei" + "a".repeat(52);
+  const tinyPng = encodePngRgb(2, 2, new Uint8Array([255, 40, 80, 40, 220, 255, 80, 255, 120, 255, 220, 60]));
+  const store = new Map();
+  const mockCache = {
+    async match(req) {
+      const hit = store.get(req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, res) {
+      store.set(req.url, res.clone());
+    },
+  };
+  const pending = [];
+  const ctx = { waitUntil: (p) => pending.push(p) };
+  const calls = [];
+  let mediaFailuresRemaining = 0;
+
+  const { env } = makeEnv({
+    ASSETS: {
+      async fetch() {
+        return new Response(
+          '<!doctype html><html><head><title>PoA domains</title></head><body>ok</body></html>',
+          { status: 200, headers: { "content-type": "text/html; charset=utf-8" } },
+        );
+      },
+    },
+    REGISTRY_API: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        calls.push(u.pathname + u.search);
+        if (u.pathname === "/v1/page-preview") {
+          const kind = u.searchParams.get("kind");
+          const name = u.searchParams.get("name") ?? "";
+          if (kind === "d" && name === "fuck.ai") {
+            return Response.json({
+              preview: true,
+              kind: "d",
+              withheld: false,
+              parentExists: true,
+              state: {
+                names: { "fuck.ai": { activeId: "d-fuck" } },
+                deeds: {
+                  "d-fuck": {
+                    id: "d-fuck",
+                    name: "fuck.ai",
+                    owner,
+                    retired: false,
+                    metadata: [{ cid: "bafymeta", document: { schema: "poa-domains.profile.v1", version: 1, description: "Two sides, one answer.", image: `ipfs://${sampleCid}` } }],
+                  },
+                },
+              },
+              nameLookup: null,
+              escrow: { market: [], subnames: [] },
+            });
+          }
+          if (kind === "d") {
+            return Response.json({
+              preview: true,
+              kind: "d",
+              withheld: false,
+              parentExists: false,
+              state: { names: {}, deeds: {} },
+              nameLookup: null,
+              escrow: { market: [], subnames: [] },
+            });
+          }
+          if (kind === "p") {
+            return Response.json({
+              preview: true,
+              kind: "p",
+              withheld: false,
+              owner: name,
+              heldCount: 0,
+              state: { names: {}, deeds: {} },
+              nameLookup: null,
+              escrow: { market: [], subnames: [] },
+            });
+          }
+        }
+        if (u.pathname === `/v1/media/${sampleCid}`) {
+          if (mediaFailuresRemaining > 0) {
+            mediaFailuresRemaining--;
+            return Response.json({ code: "REGISTRY_UNAVAILABLE" }, { status: 503 });
+          }
+          return new Response(tinyPng, { status: 200, headers: { "content-type": "image/png" } });
+        }
+        if (u.pathname.startsWith("/v1/media/domain/")) {
+          throw new Error("should use zero-DO /v1/media/:cid fast path for ipfs://bafkrei...");
+        }
+        return Response.json({ code: "NOT_FOUND" }, { status: 404 });
+      },
+    },
+  });
+
+  // 1. Nonexistent typo subdomain /d/fuck.aii returns 404 + noindex + ZERO og:/twitter: tags (and HEAD returns 404)
+  const missingRes = await handleWebRequest(new Request("https://poadomains.link/d/fuck.aii"), env, ctx, mockCache);
+  assert.equal(missingRes.status, 404);
+  const missingHtml = await missingRes.text();
+  assert.match(missingHtml, /<meta name="robots" content="noindex, nofollow" \/>/);
+  assert.doesNotMatch(missingHtml, /property="og:|name="twitter:/);
+  assert.equal((await handleWebRequest(new Request("https://poadomains.link/d/fuck.aii", { method: "HEAD" }), env, ctx, mockCache)).status, 404);
+  assert.equal((await handleWebRequest(new Request("https://poadomains.link/d/a.b.c"), env, ctx, mockCache)).status, 404);
+  assert.equal((await handleWebRequest(new Request("https://poadomains.link/p/not-a-real-owner"), env, ctx, mockCache)).status, 404);
+  assert.equal((await handleWebRequest(new Request("https://poadomains.link/og/d/fuck.aii.png"), env, ctx, mockCache)).status, 404);
+  await Promise.all(pending.splice(0));
+  assert.equal([...store.keys()].some((k) => k.includes("/og/d/fuck.aii")), false, "never caches 404 OG PNGs");
+
+  // 2. Real domain /d/fuck.ai uses zero-DO /v1/media/<cid> fast path and recovers automatically from a single transient 503
+  mediaFailuresRemaining = 1;
+  const okPage = await handleWebRequest(new Request("https://poadomains.link/d/fuck.ai"), env, ctx, mockCache);
+  assert.equal(okPage.status, 200);
+  const okHtml = await okPage.text();
+  const imgMatch = /<meta property="og:image" content="https:\/\/poadomains\.link(\/og\/d\/fuck\.ai\.png\?v=[0-9a-f]{10})" \/>/.exec(okHtml);
+  assert.ok(imgMatch, "real domain emits versioned og:image");
+  await Promise.all(pending.splice(0));
+  assert.equal(calls.some((p) => p === `/v1/media/${sampleCid}`), true, "IPFS avatar fetched via direct /v1/media/:cid");
+  assert.equal(calls.some((p) => p.startsWith("/v1/media/domain/")), false, "zero /v1/media/domain/ DO hops for IPFS CID");
+  const hitOg = await handleWebRequest(new Request(`https://poadomains.link${imgMatch[1]}`), env, ctx, mockCache);
+  assert.equal(hitOg.status, 200);
+  assert.equal(hitOg.headers.get("x-edge-cache"), "HIT");
+
+  // 3. Persistent transient 503 on avatar fetch returns 503 MEDIA_UNAVAILABLE (never caches avatar-less fallback!)
+  store.clear();
+  mediaFailuresRemaining = 5;
+  const failOg = await handleWebRequest(new Request(`https://poadomains.link${imgMatch[1]}`), env, ctx, mockCache);
+  assert.equal(failOg.status, 503);
+  assert.equal(failOg.headers.get("retry-after"), "5");
+  await Promise.all(pending.splice(0));
+  assert.equal([...store.keys()].some((k) => k.includes("/og/d/fuck.ai")), false, "transient media 503 must not poison edge cache");
+
+  // 4. Edge cache policy covers /v1/media/<cid> and /v1/media/domain/:name
+  assert.equal(edgeCachePolicy(new URL(`https://poadomains.link/v1/media/${sampleCid}`), new Request(`https://poadomains.link/v1/media/${sampleCid}`))?.id, "media");
+  assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/media/domain/maxi"), new Request("https://poadomains.link/v1/media/domain/maxi"))?.id, "media-domain");
+  assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/media/upload"), new Request("https://poadomains.link/v1/media/upload", { method: "POST" })), null);
+
+  // 5. Total registry read outage never synthesizes UNREGISTERED/AVAILABLE cards and returns 503 on /og/d/*
+  const downDeps = {
+    security: { "x-content-type-options": "nosniff" },
+    fail: (status, body) => Response.json(body, { status }),
+    publicOrigin: "https://poadomains.link",
+    readState: async () => null,
+    readName: async () => ({ status: 503, body: { code: "REGISTRY_UNAVAILABLE" } }),
+    readPagePreview: async () => null,
+    fetchEmoji: null,
+    cache: mockCache,
+  };
+  const downOg = await handleOgImageRequest(
+    new Request("https://poadomains.link/og/d/fuck.ai.png"),
+    new URL("https://poadomains.link/og/d/fuck.ai.png"),
+    downDeps,
+  );
+  assert.equal(downOg.status, 503);
+  assert.equal(downOg.headers.get("retry-after"), "5");
+});

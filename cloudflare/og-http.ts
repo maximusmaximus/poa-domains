@@ -16,9 +16,25 @@ const MAX_EMOJI_CACHE = 256;
 const MAX_EMOJIS_PER_CARD = 8;
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const EMOJI_FETCH_TIMEOUT_MS = 1500;
+const AVATAR_RETRY_DELAY_MS = 120;
 const VERSION_PARAM_RE = /^[0-9a-f]{8,16}$/;
+const IPFS_MEDIA_CID_RE = /^ipfs:\/\/(bafkrei[a-z2-7]{52})$/i;
+const DECODABLE_IMAGE_RE = /^image\/(?:png|jpe?g|gif|webp)\b/i;
 
 const emojiMemoryCache = new Map<string, RgbaImage>();
+
+export interface OgAssetLoadResult extends OgRenderAssets {
+  avatarMissing: boolean;
+  avatarTransientError: boolean;
+}
+
+interface RenderedOgOutcome {
+  png: Uint8Array;
+  avatarMissing: boolean;
+  avatarTransientError: boolean;
+}
+
+const inFlightOg = new Map<string, Promise<RenderedOgOutcome>>();
 
 export interface OgDeps {
   security: Record<string, string>;
@@ -28,6 +44,7 @@ export interface OgDeps {
   readName: (encodedSegment: string) => Promise<{ status: number; body: any } | null>;
   readEscrow?: () => Promise<OgEscrowSnapshot | null>;
   readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>;
+  readMediaByCid?: (cid: string) => Promise<{ contentType: string; bytes: Uint8Array } | null>;
   readDomainAvatar?: (encodedName: string) => Promise<{ contentType: string; bytes: Uint8Array } | null>;
   fetchEmoji?: typeof fetch | null;
   ctx?: EdgeCacheContext;
@@ -117,10 +134,25 @@ async function loadSingleEmoji(
   }
 }
 
+async function fetchAvatarWithRetry(
+  loader: () => Promise<{ contentType: string; bytes: Uint8Array } | null>,
+): Promise<{ media: { contentType: string; bytes: Uint8Array } | null; transientError: boolean }> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return { media: await loader(), transientError: false };
+    } catch {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, AVATAR_RETRY_DELAY_MS));
+      }
+    }
+  }
+  return { media: null, transientError: true };
+}
+
 export async function loadOgAssets(
   spec: OgPreviewSpec,
-  deps: Pick<OgDeps, "readDomainAvatar" | "fetchEmoji" | "cache" | "publicOrigin">,
-): Promise<OgRenderAssets> {
+  deps: Pick<OgDeps, "readMediaByCid" | "readDomainAvatar" | "fetchEmoji" | "cache" | "publicOrigin">,
+): Promise<OgAssetLoadResult> {
   const emojis = new Map<string, RgbaImage>();
   const origin = deps.publicOrigin || API_ORIGIN;
   const cache = defaultEdgeCache(deps.cache);
@@ -140,21 +172,46 @@ export async function loadOgAssets(
   }
 
   let avatar: RgbaImage | null = null;
-  if (spec.avatarDomain && deps.readDomainAvatar) {
+  let avatarTransientError = false;
+  const expectsAvatar = Boolean(spec.avatarDomain && (deps.readMediaByCid || deps.readDomainAvatar));
+  if (expectsAvatar) {
+    const cidMatch = spec.avatarImageUri ? IPFS_MEDIA_CID_RE.exec(spec.avatarImageUri.trim()) : null;
+    const cid = cidMatch ? cidMatch[1]!.toLowerCase() : null;
     tasks.push(
-      deps
-        .readDomainAvatar(encodeURIComponent(spec.avatarDomain))
-        .then((res) => {
-          if (!res || res.bytes.byteLength === 0 || res.bytes.byteLength > MAX_AVATAR_BYTES) return;
-          if (!/^image\/(?:png|jpe?g)\b/i.test(res.contentType)) return;
-          avatar = decodeImage(res.bytes, res.contentType);
-        })
-        .catch(() => {}),
+      (async () => {
+        let res: { contentType: string; bytes: Uint8Array } | null = null;
+        if (cid && deps.readMediaByCid) {
+          const cidAttempt = await fetchAvatarWithRetry(() => deps.readMediaByCid!(cid));
+          if (cidAttempt.transientError) {
+            avatarTransientError = true;
+            return;
+          }
+          res = cidAttempt.media;
+        }
+        if (!res && spec.avatarDomain && deps.readDomainAvatar) {
+          const domainAttempt = await fetchAvatarWithRetry(() =>
+            deps.readDomainAvatar!(encodeURIComponent(spec.avatarDomain!)),
+          );
+          if (domainAttempt.transientError) {
+            avatarTransientError = true;
+            return;
+          }
+          res = domainAttempt.media;
+        }
+        if (!res || res.bytes.byteLength === 0 || res.bytes.byteLength > MAX_AVATAR_BYTES) return;
+        if (!DECODABLE_IMAGE_RE.test(res.contentType)) return;
+        avatar = decodeImage(res.bytes, res.contentType);
+      })(),
     );
   }
 
   if (tasks.length) await Promise.all(tasks);
-  return { emojis, avatar };
+  return {
+    emojis,
+    avatar,
+    avatarMissing: expectsAvatar && !avatar && !avatarTransientError,
+    avatarTransientError,
+  };
 }
 
 function unwrapState(statePayload: any): any {
@@ -184,7 +241,7 @@ export async function resolveDomainOgSpec(
     if (preview && preview.preview === true) {
       return buildDomainOgPreview(
         segment,
-        preview.state ?? null,
+        preview,
         preview.nameLookup ?? null,
         preview.escrow ?? null,
         deps.publicOrigin || API_ORIGIN,
@@ -201,7 +258,17 @@ export async function resolveDomainOgSpec(
       nameLookup = await deps.readName(encodeURIComponent(segment));
     } catch {}
   }
-  return buildDomainOgPreview(segment, statePayload, nameLookup, escrow, deps.publicOrigin || API_ORIGIN);
+  const stateOk = Boolean(statePayload && typeof statePayload === "object");
+  const nameOk = Boolean(nameLookup && typeof nameLookup.status === "number" && nameLookup.status < 500);
+  const lookupFailed = !stateOk && !nameOk;
+  return buildDomainOgPreview(
+    segment,
+    statePayload,
+    nameLookup,
+    escrow,
+    deps.publicOrigin || API_ORIGIN,
+    lookupFailed ? { lookupFailed: true } : undefined,
+  );
 }
 
 export async function resolveOwnerOgSpec(
@@ -228,7 +295,17 @@ export async function resolveOwnerOgSpec(
   try {
     nameLookup = await deps.readName(encodeURIComponent(segment));
   } catch {}
-  return buildOwnerOgPreview(segment, statePayload, nameLookup, escrow, deps.publicOrigin || API_ORIGIN);
+  const stateOk = Boolean(statePayload && typeof statePayload === "object");
+  const nameOk = Boolean(nameLookup && typeof nameLookup.status === "number" && nameLookup.status < 500);
+  const lookupFailed = !stateOk && !nameOk;
+  return buildOwnerOgPreview(
+    segment,
+    statePayload,
+    nameLookup,
+    escrow,
+    deps.publicOrigin || API_ORIGIN,
+    lookupFailed ? { lookupFailed: true } : undefined,
+  );
 }
 
 function buildPngResponse(
@@ -237,10 +314,13 @@ function buildPngResponse(
   security: Record<string, string>,
   hasVersion: boolean,
   method: string,
+  shortCache = false,
 ): Response {
-  const cacheControl = hasVersion
-    ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
-    : "public, max-age=120, s-maxage=300, stale-while-revalidate=3600";
+  const cacheControl = shortCache
+    ? "public, max-age=60, s-maxage=60"
+    : hasVersion
+      ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      : "public, max-age=120, s-maxage=300, stale-while-revalidate=3600";
   const headers = new Headers(security);
   headers.set("content-type", "image/png");
   headers.set("content-length", String(png.byteLength));
@@ -251,11 +331,34 @@ function buildPngResponse(
   return new Response(method === "HEAD" ? null : new Uint8Array(png), { status: 200, headers });
 }
 
+function renderOrJoinOg(
+  coalesceKey: string,
+  spec: OgPreviewSpec,
+  deps: Pick<OgDeps, "readMediaByCid" | "readDomainAvatar" | "fetchEmoji" | "cache" | "publicOrigin">,
+): Promise<RenderedOgOutcome> {
+  const existing = inFlightOg.get(coalesceKey);
+  if (existing) return existing;
+  const task = (async (): Promise<RenderedOgOutcome> => {
+    const assets = await loadOgAssets(spec, deps);
+    const png = assets.avatarTransientError ? new Uint8Array(0) : renderOgCardPng(spec.card, assets);
+    return {
+      png,
+      avatarMissing: assets.avatarMissing,
+      avatarTransientError: assets.avatarTransientError,
+    };
+  })().finally(() => {
+    inFlightOg.delete(coalesceKey);
+  });
+  inFlightOg.set(coalesceKey, task);
+  return task;
+}
+
 /** Pre-warms the exact versioned OG PNG in Cloudflare Edge Cache on page visit (intended for ctx.waitUntil). */
 export async function warmOgImage(
   spec: OgPreviewSpec,
-  deps: Pick<OgDeps, "security" | "readDomainAvatar" | "fetchEmoji" | "cache" | "publicOrigin">,
+  deps: Pick<OgDeps, "security" | "readMediaByCid" | "readDomainAvatar" | "fetchEmoji" | "cache" | "publicOrigin">,
 ): Promise<void> {
+  if (spec.notFound || spec.lookupFailed) return;
   const cache = defaultEdgeCache(deps.cache);
   if (!cache) return;
   const origin = deps.publicOrigin || API_ORIGIN;
@@ -264,9 +367,9 @@ export async function warmOgImage(
   try {
     const existing = await cache.match(cacheKey);
     if (existing && existing.status === 200) return;
-    const assets = await loadOgAssets(spec, deps);
-    const png = renderOgCardPng(spec.card, assets);
-    const res = buildPngResponse(png, spec, deps.security, true, "GET");
+    const outcome = await renderOrJoinOg(cacheKey.url, spec, deps);
+    if (outcome.avatarTransientError || outcome.avatarMissing || outcome.png.byteLength === 0) return;
+    const res = buildPngResponse(outcome.png, spec, deps.security, true, "GET");
     await cache.put(cacheKey, res);
   } catch {}
 }
@@ -332,6 +435,16 @@ export async function handleOgImageRequest(
         : await resolveOwnerOgSpec(segment, deps);
   }
 
+  if (spec.notFound) {
+    return deps.fail(404, { code: "NOT_FOUND" });
+  }
+  if (spec.lookupFailed) {
+    const r = deps.fail(503, { code: "REGISTRY_UNAVAILABLE" });
+    const h = new Headers(r.headers);
+    h.set("retry-after", "5");
+    return new Response(request.method === "HEAD" ? null : r.body, { status: 503, headers: h });
+  }
+
   const etag = `W/"og-${spec.version}"`;
   if (etagMatches(request.headers.get("if-none-match"), etag)) {
     const h304 = new Headers(deps.security);
@@ -341,12 +454,19 @@ export async function handleOgImageRequest(
     return new Response(null, { status: 304, headers: h304 });
   }
 
-  const assets = await loadOgAssets(spec, deps);
-  const png = renderOgCardPng(spec.card, assets);
-  const res = buildPngResponse(png, spec, deps.security, Boolean(versionParam), request.method);
+  const outcome = await renderOrJoinOg(cacheKey.url, spec, deps);
+  if (outcome.avatarTransientError) {
+    const r = deps.fail(503, { code: "MEDIA_UNAVAILABLE" });
+    const h = new Headers(r.headers);
+    h.set("retry-after", "5");
+    return new Response(request.method === "HEAD" ? null : r.body, { status: 503, headers: h });
+  }
 
-  if (cache && request.method === "GET") {
-    const toStore = buildPngResponse(png, spec, deps.security, Boolean(versionParam), "GET");
+  const res = buildPngResponse(outcome.png, spec, deps.security, Boolean(versionParam), request.method, outcome.avatarMissing);
+
+  // Never poison long-term edge cache when an expected avatar failed to load or decode.
+  if (cache && request.method === "GET" && !outcome.avatarMissing) {
+    const toStore = buildPngResponse(outcome.png, spec, deps.security, Boolean(versionParam), "GET");
     const putPromise = cache.put(cacheKey, toStore).catch(() => {});
     if (deps.ctx?.waitUntil) deps.ctx.waitUntil(putPromise);
     else await putPromise;

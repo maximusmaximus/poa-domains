@@ -1,13 +1,14 @@
 /** Deterministic Open Graph / X Card metadata builder and HTML injector for PoA Domains. */
 import { createHash } from "node:crypto";
 import { API_ORIGIN } from "./api-contract.js";
+import { principal } from "./auth.js";
 import { EMOJI17_TEST_ROWS, normalizeName } from "./names.js";
 import { POA_NEW_NAME_PRICES } from "./new-name-prices.js";
 import { OG_HEIGHT, OG_WIDTH, type OgBadge, type OgHeroRun, type OgRenderCard } from "./og-png.js";
-import { stripProfileMarkdown } from "./profile.js";
+import { PROFILE_SCHEMA_V1, stripProfileMarkdown } from "./profile.js";
 import { DEFAULT_RESERVED_NAMES } from "./reserved.js";
 
-export const OG_SCHEMA_VERSION = "og-v2";
+export const OG_SCHEMA_VERSION = "og-v3";
 const MAX_OG_SEGMENT_CHARS = 256;
 const RESERVED_ROOT_SET = new Set<string>(DEFAULT_RESERVED_NAMES);
 
@@ -16,8 +17,17 @@ export interface OgEscrowSnapshot {
   subnames?: readonly any[];
 }
 
+export interface OgPreviewBuildOptions {
+  /** Set when upstream registry reads failed transiently; prevents synthesizing false UNREGISTERED/AVAILABLE cards. */
+  lookupFailed?: boolean;
+}
+
 export interface OgPreviewSpec {
   kind: "site" | "domain" | "owner";
+  /** True for nonexistent/unmintable/invalid routes (serve HTTP 404 + noindex + omit OG/X cards). */
+  notFound?: boolean;
+  /** True when registry state could not be loaded (never cache degraded fallback in edge/social caches). */
+  lookupFailed?: boolean;
   title: string;
   description: string;
   canonicalUrl: string;
@@ -28,6 +38,8 @@ export interface OgPreviewSpec {
   card: OgRenderCard;
   emojiGraphemes: string[];
   avatarDomain: string | null;
+  /** Committed profile image URI (e.g. ipfs://<cid> or https://...) for zero-DO media loading. */
+  avatarImageUri?: string | null;
 }
 
 const EMOJI_SHORT_NAMES: Map<string, string> = (() => {
@@ -268,12 +280,52 @@ export function buildSiteOgPreview(
   };
 }
 
+function extractActiveDeedDoc(deed: any): { description: string | null; image: string | null; cid: string | null } {
+  if (!deed || !Array.isArray(deed.metadata) || deed.metadata.length === 0) {
+    return { description: null, image: null, cid: null };
+  }
+  const list = deed.metadata;
+  const rawReset = Number(deed.profileResetAt);
+  const resetAt = Number.isSafeInteger(rawReset) && rawReset > 0 ? Math.min(rawReset, list.length) : 0;
+  for (let i = list.length - 1; i >= resetAt; i--) {
+    const entry = list[i];
+    if (entry?.document?.schema === PROFILE_SCHEMA_V1) {
+      const doc = entry.document;
+      return {
+        description: typeof doc.description === "string" ? doc.description : null,
+        image: typeof doc.image === "string" && doc.image.trim().length > 0 ? doc.image.trim() : null,
+        cid: typeof entry.cid === "string" ? entry.cid : null,
+      };
+    }
+  }
+  // If profileResetAt > 0 and no new profile was published after transfer, never leak the previous owner's profile.
+  if (resetAt > 0) return { description: null, image: null, cid: null };
+  const last = list[list.length - 1];
+  const doc = last?.document && typeof last.document === "object" ? last.document : null;
+  return {
+    description: typeof doc?.description === "string" ? doc.description : null,
+    image: typeof doc?.image === "string" && doc.image.trim().length > 0 ? doc.image.trim() : null,
+    cid: typeof last?.cid === "string" ? last.cid : null,
+  };
+}
+
+function isValidPoaPrincipal(value: string): boolean {
+  if (!value) return false;
+  try {
+    principal(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function buildDomainOgPreview(
   rawName: string,
   statePayload?: any,
   nameLookup?: { status?: number; body?: any } | null,
   escrow?: OgEscrowSnapshot | null,
   origin?: string,
+  options?: OgPreviewBuildOptions,
 ): OgPreviewSpec {
   const baseOrigin = normalizeOrigin(origin);
   const safeInput = cleanText(rawName, MAX_OG_SEGMENT_CHARS);
@@ -317,6 +369,7 @@ export function buildDomainOgPreview(
       card,
       emojiGraphemes: [],
       avatarDomain: null,
+      avatarImageUri: null,
     };
   }
 
@@ -345,6 +398,18 @@ export function buildDomainOgPreview(
       ? subnameList.find((s) => s && s.parent === parentName && s.status === "OPEN") ?? null
       : null;
 
+  // Never synthesize a fake UNREGISTERED/AVAILABLE card when all upstream registry lookups transiently failed.
+  if (options?.lookupFailed && !activeMarket && !rawDeed && !stateDeed) {
+    const siteFallback = buildSiteOgPreview("home", null, baseOrigin);
+    return {
+      ...siteFallback,
+      kind: "domain",
+      lookupFailed: true,
+      canonicalUrl,
+      avatarImageUri: null,
+    };
+  }
+
   const heroBuilt = normalized
     ? buildHeroFromNormalized(displayName, normalized.labels)
     : {
@@ -363,19 +428,18 @@ export function buildDomainOgPreview(
   const badges: OgBadge[] = [];
   let subtitle = "Permanent PoA domain registry · Native POA escrow";
   let avatarDomain: string | null = null;
+  let avatarImageUri: string | null = null;
   let avatarMarker = "";
   let footerLeft = "PERMANENT POA REGISTRY";
   let footerRight = "NO RENEWALS · ON-CHAIN DEED";
+  let notFound = false;
 
-  // Extract domain avatar whenever the deed has a published image (including domains listed for sale or auction)
-  const deedLatestMeta =
-    rawDeed && Array.isArray(rawDeed.metadata) && rawDeed.metadata.length
-      ? rawDeed.metadata[rawDeed.metadata.length - 1]
-      : null;
-  const deedDoc = deedLatestMeta?.document && typeof deedLatestMeta.document === "object" ? deedLatestMeta.document : null;
-  if (typeof deedDoc?.image === "string" && deedDoc.image.trim().length > 0) {
+  // Extract active domain avatar respecting profileResetAt (so transferred domains never leak old avatars or bios).
+  const activeDoc = extractActiveDeedDoc(rawDeed);
+  if (activeDoc.image) {
     avatarDomain = displayName;
-    avatarMarker = String(deedLatestMeta?.cid || deedDoc.image).slice(0, 32);
+    avatarImageUri = activeDoc.image;
+    avatarMarker = String(activeDoc.cid || activeDoc.image).slice(0, 32);
   }
 
   if (activeMarket) {
@@ -439,7 +503,7 @@ export function buildDomainOgPreview(
       ? `${asciiSafeLabel(ownerPrimary)} (${shortenAddress(ownerAddr)})`
       : shortenAddress(ownerAddr);
 
-    const rawBio = typeof deedDoc?.description === "string" ? cleanText(stripProfileMarkdown(deedDoc.description), 160) : "";
+    const rawBio = activeDoc.description ? cleanText(stripProfileMarkdown(activeDoc.description), 160) : "";
     const bio = /^PoA Domains metadata for\b/i.test(rawBio) ? "" : rawBio;
 
     badges.push({ text: typeBadge, tone: isCoupon ? "emerald" : "primary" });
@@ -504,27 +568,39 @@ export function buildDomainOgPreview(
       footerLeft = "POA CHECKOUT";
       footerRight = "PERMANENT SUBDOMAIN DEED";
     } else {
+      // Nonexistent/unmintable subdomain (parent missing or minting closed): return 404 + no OG/X card.
+      notFound = true;
       accent = "slate";
-      statusText = "UNREGISTERED";
-      title = `${emojiTitleLabel} · PoA domains`;
-      description = `${displayName} is not currently registered on PoA domains.`;
-      badges.push({ text: typeBadge, tone: "muted" });
-      subtitle = "Subdomain minting is not currently open on this parent domain.";
+      statusText = "NOT FOUND";
+      title = "Domain not found · PoA domains";
+      description = "This domain is not registered on PoA domains.";
+      badges.push({ text: "DOMAIN NOT FOUND", tone: "muted" });
+      subtitle =
+        statePayload?.parentExists === false
+          ? "Parent domain is not registered on PoA domains."
+          : "This subdomain is not registered on PoA domains.";
       footerLeft = "PERMANENT POA REGISTRY";
-      footerRight = "SUBDOMAIN MINTING CLOSED";
+      footerRight = "DOMAIN NOT FOUND";
     }
   } else {
+    // Invalid domain syntax (e.g. a.b.c or bad characters): return 404 + no OG/X card.
+    notFound = true;
     accent = "slate";
-    statusText = "POA DOMAINS";
-    badges.push({ text: "PERMANENT REGISTRY", tone: "muted" });
+    statusText = "NOT FOUND";
+    title = "Domain not found · PoA domains";
+    description = "This domain is not registered on PoA domains.";
+    badges.push({ text: "DOMAIN NOT FOUND", tone: "muted" });
+    subtitle = "Check the domain name and try searching on poadomains.link.";
+    footerLeft = "PERMANENT POA REGISTRY";
+    footerRight = "DOMAIN NOT FOUND";
   }
 
   const card: OgRenderCard = {
     accent,
     statusText,
-    headerLink: asciiUrlTail,
-    heroRuns: heroBuilt.runs,
-    heroCaption: heroBuilt.singleEmojiCaption ?? undefined,
+    headerLink: notFound ? "poadomains.link" : asciiUrlTail,
+    heroRuns: notFound ? [{ kind: "text", value: "Not found" }] : heroBuilt.runs,
+    heroCaption: notFound ? undefined : heroBuilt.singleEmojiCaption ?? undefined,
     badges,
     subtitle,
     footerLeft,
@@ -532,7 +608,7 @@ export function buildDomainOgPreview(
   };
 
   const version = computeVersionHash({
-    displayName,
+    displayName: notFound ? "not-found" : displayName,
     statusText,
     title,
     description,
@@ -543,16 +619,18 @@ export function buildDomainOgPreview(
   const imagePath = `/og/d/${encoded}.png?v=${version}`;
   return {
     kind: "domain",
+    ...(notFound ? { notFound: true } : {}),
     title,
     description,
     canonicalUrl,
     imagePath,
     imageUrl: `${baseOrigin}${imagePath}`,
-    imageAlt: `${displayName} — ${statusText} on PoA domains`,
+    imageAlt: notFound ? title : `${displayName} — ${statusText} on PoA domains`,
     version,
     card,
-    emojiGraphemes: heroBuilt.emojis,
-    avatarDomain,
+    emojiGraphemes: notFound ? [] : heroBuilt.emojis,
+    avatarDomain: notFound ? null : avatarDomain,
+    avatarImageUri: notFound ? null : avatarImageUri,
   };
 }
 
@@ -562,6 +640,7 @@ export function buildOwnerOgPreview(
   nameLookup?: { status?: number; body?: any } | null,
   escrow?: OgEscrowSnapshot | null,
   origin?: string,
+  options?: OgPreviewBuildOptions,
 ): OgPreviewSpec {
   const baseOrigin = normalizeOrigin(origin);
   const safeQuery = cleanText(rawQuery, MAX_OG_SEGMENT_CHARS);
@@ -596,16 +675,22 @@ export function buildOwnerOgPreview(
       card,
       emojiGraphemes: [],
       avatarDomain: null,
+      avatarImageUri: null,
     };
   }
 
   const state = unwrapState(statePayload);
   let owner = typeof statePayload?.owner === "string" && statePayload.owner ? statePayload.owner : safeQuery;
+  let resolvedFromDeed = false;
   if (state?.names?.[safeQuery]?.activeId) {
     const deed = state.deeds?.[state.names[safeQuery].activeId];
-    if (deed && !deed.retired && typeof deed.owner === "string") owner = deed.owner;
+    if (deed && !deed.retired && typeof deed.owner === "string") {
+      owner = deed.owner;
+      resolvedFromDeed = true;
+    }
   } else if (nameLookup?.status === 200 && nameLookup?.body?.deed?.owner) {
     owner = String(nameLookup.body.deed.owner);
+    resolvedFromDeed = true;
   }
   const primary = owner ? primaryNameFor(state, owner) : null;
   let heldCount = 0;
@@ -623,14 +708,60 @@ export function buildOwnerOgPreview(
     (s) => s && s.seller === owner && s.status === "OPEN",
   ).length;
 
+  if (options?.lookupFailed && !resolvedFromDeed && !primary && heldCount === 0 && activeListings === 0 && subOffers === 0) {
+    const siteFallback = buildSiteOgPreview("home", null, baseOrigin);
+    return {
+      ...siteFallback,
+      kind: "owner",
+      lookupFailed: true,
+      canonicalUrl,
+      avatarImageUri: null,
+    };
+  }
+
+  const validOwnerAddress = isValidPoaPrincipal(owner);
+  if (!validOwnerAddress && !resolvedFromDeed && !primary && heldCount === 0 && activeListings === 0 && subOffers === 0) {
+    const title = "Owner not found · PoA domains";
+    const description = "This owner profile was not found on PoA domains.";
+    const card: OgRenderCard = {
+      accent: "slate",
+      statusText: "NOT FOUND",
+      headerLink: "poadomains.link",
+      heroRuns: [{ kind: "text", value: "Not found" }],
+      badges: [{ text: "OWNER NOT FOUND", tone: "muted" }],
+      subtitle: "No public PoA Domains owner profile matches this link.",
+      footerLeft: "PERMANENT POA REGISTRY",
+      footerRight: "OWNER NOT FOUND",
+    };
+    const version = computeVersionHash({ kind: "owner", notFound: true });
+    const imagePath = `/og/p/${encodedQuery}.png?v=${version}`;
+    return {
+      kind: "owner",
+      notFound: true,
+      title,
+      description,
+      canonicalUrl,
+      imagePath,
+      imageUrl: `${baseOrigin}${imagePath}`,
+      imageAlt: title,
+      version,
+      card,
+      emojiGraphemes: [],
+      avatarDomain: null,
+      avatarImageUri: null,
+    };
+  }
+
   let avatarDomain: string | null = null;
+  let avatarImageUri: string | null = null;
   let avatarMarker = "";
   if (primary && state?.names?.[primary]?.activeId) {
     const pDeed = state.deeds?.[state.names[primary].activeId];
-    const latestMeta = Array.isArray(pDeed?.metadata) && pDeed.metadata.length ? pDeed.metadata[pDeed.metadata.length - 1] : null;
-    if (latestMeta?.document?.image) {
+    const pDoc = extractActiveDeedDoc(pDeed);
+    if (pDoc.image) {
       avatarDomain = primary;
-      avatarMarker = String(latestMeta.cid || latestMeta.document.image).slice(0, 32);
+      avatarImageUri = pDoc.image;
+      avatarMarker = String(pDoc.cid || pDoc.image).slice(0, 32);
     }
   }
 
@@ -686,6 +817,7 @@ export function buildOwnerOgPreview(
     card,
     emojiGraphemes,
     avatarDomain,
+    avatarImageUri,
   };
 }
 
@@ -698,8 +830,15 @@ export function escapeHtmlAttr(value: string): string {
 }
 
 export function renderOgMetaTags(spec: OgPreviewSpec): string {
-  const t = escapeHtmlAttr(spec.title);
   const d = escapeHtmlAttr(spec.description);
+  if (spec.notFound) {
+    // Nonexistent / unmintable routes emit no OG or X Card tags so crawlers never render fake cards.
+    return [
+      `<meta name="robots" content="noindex, nofollow" />`,
+      `<meta name="description" content="${d}" />`,
+    ].join("\n    ");
+  }
+  const t = escapeHtmlAttr(spec.title);
   const u = escapeHtmlAttr(spec.canonicalUrl);
   const img = escapeHtmlAttr(spec.imageUrl);
   const alt = escapeHtmlAttr(spec.imageAlt);

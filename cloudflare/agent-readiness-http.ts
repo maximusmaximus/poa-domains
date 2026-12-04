@@ -207,13 +207,6 @@ export async function handleNegotiablePage(
   headers.set("cache-control", "no-cache, no-store, must-revalidate");
   headers.set("link", AGENT_LINK_HEADER);
   headers.set("vary", "Accept");
-  if (request.method === "HEAD") {
-    return new Response(null, { status: 200, headers });
-  }
-  const html = await shell.text();
-  if (!/<\/head>/i.test(html)) {
-    return new Response(html, { status: 200, headers });
-  }
   const ogDeps = {
     readState: deps.readState,
     readName: deps.readName,
@@ -223,11 +216,25 @@ export async function handleNegotiablePage(
     readPagePreview: deps.readPagePreview,
     publicOrigin: deps.publicOrigin || API_ORIGIN,
   };
+  if (request.method === "HEAD") {
+    const spec =
+      kind === "d"
+        ? await resolveDomainOgSpec(segment, ogDeps)
+        : await resolveOwnerOgSpec(segment, ogDeps);
+    return new Response(null, { status: spec.notFound ? 404 : 200, headers });
+  }
+  const html = await shell.text();
+  if (!/<\/head>/i.test(html)) {
+    return new Response(html, { status: 200, headers });
+  }
   const spec =
     kind === "d"
       ? await resolveDomainOgSpec(segment, ogDeps)
       : await resolveOwnerOgSpec(segment, ogDeps);
-  deps.onOgSpec?.(spec);
+  const status = spec.notFound ? 404 : 200;
+  if (!spec.notFound && !spec.lookupFailed) {
+    deps.onOgSpec?.(spec);
+  }
   headers.delete("content-length");
-  return new Response(injectOgMetaIntoHtml(html, spec), { status: 200, headers });
+  return new Response(injectOgMetaIntoHtml(html, spec), { status, headers });
 }
