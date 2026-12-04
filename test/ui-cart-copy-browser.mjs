@@ -2802,7 +2802,7 @@ try {
     await expect(pageGeom.locator("#domainListing a.owner-addr-link").first()).toHaveAttribute("href", "/p/peer");
     await expect(pageGeom.locator("#domainListing .self-bid-notice")).toBeVisible();
     await expect(pageGeom.locator("#escrowDomain .self-bid-notice")).toBeVisible();
-    // Footer credit puts line break after "made with ❤️ in SF by" and pulls main domain (army) + avatar icon + Owner Profile link + POA copy icon
+    // Footer credit puts line break after "Made with ❤️ in SANFRANCISCO" and pulls main domain (army) + avatar icon + Owner Profile link + POA copy icon
     await expect(pageGeom.locator(".footer-credit br")).toHaveCount(1);
     const creditBreakOk = await pageGeom.evaluate(() => {
       const p = document.querySelector(".footer-credit");
@@ -2813,7 +2813,9 @@ try {
       range.setEnd(p.firstChild, p.firstChild.textContent.length);
       return owner.getBoundingClientRect().top >= range.getBoundingClientRect().bottom - 2;
     });
-    assert.equal(creditBreakOk, true, "Footer credit owner must appear on a new line below 'made with ❤️ in SF by'");
+    assert.equal(creditBreakOk, true, "Footer credit owner must appear on a new line below 'Made with ❤️ in SANFRANCISCO'");
+    await expect(pageGeom.locator("#footerCreditCity a")).toHaveAttribute("href", "/d/sanfrancisco");
+    assert.equal(await pageGeom.locator("#footerCreditCity a").innerText(), "SANFRANCISCO");
     await expect(pageGeom.locator("#footerCreditOwner a.owner-primary-link")).toHaveAttribute("href", "/d/army");
     await expect(pageGeom.locator("#footerCreditOwner a.owner-primary-link .domain-name")).toHaveText("army");
     await expect(pageGeom.locator("#footerCreditOwner a.owner-primary-link .domain-header-avatar-xs img")).toHaveAttribute("src", `/v1/media/${mockAvatarCid}`);
@@ -2826,12 +2828,12 @@ try {
     await expect(pageGeom.locator("#footerCreditDomain .domain-header-avatar-xs")).toHaveText("M");
     await expect(pageGeom.locator('.footer-credit a[href*="maxi.grok.me"]')).toHaveCount(0);
     // Never underline domains in footer credit — at rest OR on hover (while address links keep underline)
-    for (const sel of ["#footerCreditOwner a.owner-primary-link", "#footerCreditDomain a.owner-primary-link"]) {
+    for (const sel of ["#footerCreditCity a", "#footerCreditOwner a.owner-primary-link", "#footerCreditDomain a.owner-primary-link"]) {
       const link = pageGeom.locator(sel);
       await link.hover();
       const dec = await link.evaluate((a) => ({
         a: getComputedStyle(a).textDecorationLine,
-        span: getComputedStyle(a.querySelector(".domain-name")).textDecorationLine,
+        span: getComputedStyle(a.querySelector(".domain-name") || a).textDecorationLine,
       }));
       assert.equal(dec.a, "none", `Hovered domain link ${sel} must never be underlined`);
       assert.equal(dec.span, "none", `Hovered domain tile ${sel} must never be underlined`);
