@@ -63,7 +63,7 @@
     "POA_ESCROW_PER_TX": "250000.000000",
     "POA_ESCROW_DAILY": "1000000.000000",
     "POA_ESCROW_ENGINE_SHA256": "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96",
-    "POA_ESCROW_PARAMS_SHA256": "a087b5a8913def21dedc61a82f768f1d49e235ce487282a4e4b4898d6a0a5616",
+    "POA_ESCROW_PARAMS_SHA256": "e9b57077d47a31d8aac22c5248ae3fbf7d388871ae51781198995ccbfea862d6",
     "PUBLIC_EXPLORER_URL": "https://poadomains.link",
     "BACKEND_HOST": "poadomains-registry.maxinfeld-artshow.workers.dev",
     // Pinata group that holds profile media and profile JSON pins (public identifier, not a secret).
