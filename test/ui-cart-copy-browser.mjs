@@ -3331,7 +3331,12 @@ try {
     await expect(backdrop).toBeVisible();
     await expect(backdrop).toHaveClass(/is-open/);
     await expect(pageMobZoom.locator("#avatarZoomImg")).toHaveAttribute("src", new RegExp(`/v1/media/${zoomCid}$`));
-    await pageMobZoom.waitForTimeout(260);
+    await pageMobZoom.waitForFunction(() => {
+      const f = document.getElementById("avatarZoomFrame");
+      if (!f) return false;
+      const s = getComputedStyle(f);
+      return s.transform === "none" && s.opacity === "1";
+    });
     const frameBox = await frame.boundingBox();
     assert.ok(frameBox && frameBox.width >= 260 && frameBox.width <= 360, `Expected square zoom frame width 260..360, got ${JSON.stringify(frameBox)}`);
     assert.ok(Math.abs(frameBox.width - frameBox.height) <= 1.5, `Expected clean 1:1 square frame, got ${JSON.stringify(frameBox)}`);
@@ -3379,7 +3384,12 @@ try {
     await expect(deskBackdrop).toBeVisible();
     await expect(deskBackdrop).toHaveClass(/is-open/);
     await expect(pageDeskZoom.locator("#avatarZoomImg")).toHaveAttribute("src", new RegExp(`/v1/media/${zoomCid}$`));
-    await pageDeskZoom.waitForTimeout(260);
+    await pageDeskZoom.waitForFunction(() => {
+      const f = document.getElementById("avatarZoomFrame");
+      if (!f) return false;
+      const s = getComputedStyle(f);
+      return s.transform === "none" && s.opacity === "1";
+    });
     const deskBox = await deskFrame.boundingBox();
     // On 1440x900 desktop, 50% width = 720px and 50% height = 450px -> 1:1 image fills 450x450
     assert.ok(deskBox && deskBox.width <= 720.5 && deskBox.height <= 450.5, `Desktop preview must fit <= 50vw x 50vh, got ${JSON.stringify(deskBox)}`);
