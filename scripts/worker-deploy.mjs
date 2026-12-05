@@ -179,6 +179,11 @@ export function checkoutPlan(expected, liveBindings) {
 // Structural diff against the 205dd175 surface snapshot: 0 breaking, 0 review, 1 informational (new export `_covFlagStatsGet`).
 // Function table records bodyHash changes on _cloneWalkState and _covIdxFor and a new internal helper _covFlagsOf.
 // Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// /api/params pretty-printed (indent 2 + trailing newline) hashed on the box on Dec 5 2026 to e9b57077… while
+// network-facts advertised engine 6531b985… (unchanged) / params e9b57077…. K 5 and decimals 6 unchanged.
+// The only params field changes are two new keys release_on_att_from_ts=1796500800 and att_loose_off_from_epoch=167.
+// Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged. Release current is v0.155-w1205.
+// Engine remains in this allowlist.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,

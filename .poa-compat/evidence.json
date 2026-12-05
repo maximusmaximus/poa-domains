@@ -974,6 +974,54 @@
         "scripts/worker-deploy.mjs",
         "test/worker-deploy.test.mjs"
       ]
+    },
+    {
+      "at": "2026-12-05T20:26:00.000Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned params no longer match the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96",
+        "params": "a087b5a8913def21dedc61a82f768f1d49e235ce487282a4e4b4898d6a0a5616",
+        "client": "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96",
+        "release": "v0.154-e161"
+      },
+      "to": {
+        "engine": "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96",
+        "params": "e9b57077d47a31d8aac22c5248ae3fbf7d388871ae51781198995ccbfea862d6",
+        "client": "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96",
+        "clientSize": 521967,
+        "clientLastModified": "Fri, 04 Dec 2026 17:55:57 GMT",
+        "release": "v0.155-w1205",
+        "releaseTxid": "ddd26dd3aa6ec621e85bddc106cbd4adea507e567b48c84b523eb6d3cbf3e1a2"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/client/poa.mjs"
+      },
+      "surface": {
+        "counts": {
+          "breaking": 0,
+          "review": 0,
+          "info": 0
+        },
+        "breaking": []
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        "cloudflare/test/quote-live-runtime.mjs",
+        ".poa-compat/surface.json",
+        "scripts/worker-deploy.mjs",
+        "test/worker-deploy.test.mjs"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"
