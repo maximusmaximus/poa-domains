@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { setup, witness, lease } from "./helpers.js";
-import { hash, MAX_AMOUNT } from "../src/core.js";
+import { canonical, hash, MAX_AMOUNT } from "../src/core.js";
 import { minimumNext } from "../src/config.js";
-import { signBody } from "../src/auth.js";
+import { DOMAIN, signBody } from "../src/auth.js";
 const ok = (r: any) => assert.equal(r.status, "succeeded", r.code);
 
 test("auction announcement requires canonical name, reserve policy and 24-hour notice; no mint on bid", () => {
@@ -514,4 +515,52 @@ test("stateHash sequence cache, O(1) ownershipConflict index, and zero-clone rea
   restored.restoreVerifiedSnapshot(c.e.snapshot(), c.e.history(), c.e.stateHash());
   assert.equal(restored.stateHash(), c.e.stateHash());
   assert.equal(restored.ownershipConflict("👍🏽"), "👍");
+
+  // Streaming hash() is bit-identical to canonical() + sha256
+  const snapForHash = c.e.snapshot();
+  const expectedSha = createHash("sha256").update(canonical(["local-state/v1", snapForHash])).digest("hex");
+  assert.equal(hash("local-state/v1", snapForHash), expectedSha);
+
+  // Copy-on-write preview() and rejected submit() never mutate committed state or deed/name objects
+  const deedBefore = c.e.peekActiveDeed("👍")!;
+  const stateHashBefore = c.e.stateHash();
+  const seqBefore = c.e.sequence;
+  const transferBody = {
+    domain: DOMAIN,
+    revision: c.e.config.revision,
+    chainId: c.e.config.chainId,
+    genesisHash: c.e.config.genesisHash,
+    registryId: c.e.registryId,
+    policyHash: c.e.policyHash,
+    normalizationHash: c.e.config.normalizationHash,
+    action: "transfer",
+    signer: c.alice.id,
+    nonce: c.e.nextNonce(c.alice.id),
+    requestId: "cow-preview-transfer",
+    notBefore: c.clock.now(),
+    deadline: c.clock.now() + 300,
+    maxTotal: "0",
+    maxNetworkFee: "0",
+    coSigners: [],
+    params: {
+      name: "👍",
+      expectedDeedId: deedBefore.id,
+      expectedVersion: deedBefore.version,
+      recipient: c.bob.id,
+    },
+  };
+  const previewReceipt = c.e.preview(signBody(transferBody, [c.alice.key]));
+  assert.equal(previewReceipt.status, "succeeded");
+  assert.equal(c.e.sequence, seqBefore);
+  assert.equal(c.e.stateHash(), stateHashBefore);
+  assert.equal(c.e.peekActiveDeed("👍")!.owner, c.alice.id);
+  assert.equal(c.e.peekActiveDeed("👍")!.version, deedBefore.version);
+
+  // Incremental replayBatch on top of restoreVerifiedSnapshot matches exact live stateHash
+  const transferReceipt = c.e.submit(signBody(transferBody, [c.alice.key]));
+  ok(transferReceipt);
+  assert.equal(c.e.peekActiveDeed("👍")!.owner, c.bob.id);
+  const tailCommit = commits[commits.length - 1]!;
+  restored.replayBatch([tailCommit]);
+  assert.equal(restored.stateHash(), c.e.stateHash());
 });

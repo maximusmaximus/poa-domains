@@ -72,21 +72,21 @@ test("monitor: stalled response body is aborted by the request timer", async () 
   assert.equal(snap.livePoA, false);
 });
 
-test("monitor: a never-settling shared probe cannot hang callers, and is replaced after the deadline", async () => {
+test("monitor: a never-settling probe cannot hang callers, and each request stays isolated without cross-request Promise sharing", async () => {
   let calls = 0, clock = 0;
   const monitor = createNetworkStatusMonitor({
     requestMs: 30,
     now: () => clock,
-    fetch: async () => { calls += 1; return new Promise(() => {}); }, // ignores abort, like a cancelled cross-request fetch
+    fetch: async () => { calls += 1; return new Promise(() => {}); },
   });
   const t0 = Date.now(), [a, b] = await Promise.all([monitor.getStatus(), monitor.getStatus()]);
   assert.ok(Date.now() - t0 < 2500, "bounded by requestMs + 1s deadline");
-  assert.equal(calls, 1, "concurrent callers share one probe");
+  assert.equal(calls, 2, "concurrent requests each own their own fetch without sharing cross-request Promises");
   assert.equal(a.level, "checking");
   assert.equal(b.level, "checking");
   clock += 2000;
   await monitor.getStatus();
-  assert.equal(calls, 2, "stale in-flight probe is replaced");
+  assert.equal(calls, 3, "later caller starts a fresh isolated probe");
 });
 
 // Last known status (Nov 11): instant display from the shared store, background refresh, fresh-only hold.

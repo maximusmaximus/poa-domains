@@ -52,6 +52,7 @@ const CAPABILITIES_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 300_000, // 5 min fresh (static per deploy)
   staleMs: 600_000, // 10 min SWR window
   staleIfErrorMs: 3_600_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "public, max-age=60, stale-while-revalidate=300",
 });
 
@@ -60,6 +61,7 @@ const STATE_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 8_000, // 8s fresh
   staleMs: 25_000, // 25s SWR window
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 4_000,
   clientCacheControl: "no-cache",
 });
 
@@ -68,6 +70,7 @@ const UI_STATE_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 8_000,
   staleMs: 25_000,
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 4_000,
   clientCacheControl: "no-cache",
 });
 
@@ -76,6 +79,7 @@ const SITEMAP_NAMES_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 60_000,
   staleMs: 300_000,
   staleIfErrorMs: 3_600_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "public, max-age=60",
 });
 
@@ -84,6 +88,7 @@ const SUBDOMAINS_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 8_000,
   staleMs: 25_000,
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "no-cache",
 });
 
@@ -92,6 +97,7 @@ const MARKET_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 8_000,
   staleMs: 25_000,
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "no-cache",
 });
 
@@ -100,6 +106,7 @@ const SUBNAMES_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 8_000,
   staleMs: 25_000,
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "no-cache",
 });
 
@@ -108,6 +115,7 @@ const ACTIVITY_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 6_000,
   staleMs: 20_000,
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "no-cache",
 });
 
@@ -116,6 +124,7 @@ const ESCROW_CAPABILITIES_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 8_000,
   staleMs: 25_000,
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "no-cache",
 });
 
@@ -124,6 +133,7 @@ const TREASURY_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 30_000,
   staleMs: 120_000,
   staleIfErrorMs: 600_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "no-cache",
 });
 
@@ -132,6 +142,7 @@ const NETWORK_STATUS_RULE: EdgeCacheRule = Object.freeze({
   freshMs: 8_000,
   staleMs: 25_000,
   staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
   clientCacheControl: "no-cache",
 });
 
@@ -313,8 +324,12 @@ interface OriginPayload {
   etag: string | null;
 }
 
-const inFlight = new Map<string, Promise<OriginPayload>>();
-
+/**
+ * Executes a single request-scoped origin fetch and updates Cloudflare's POP Cache API.
+ * Never shares I/O Promises across separate Worker requests in a module-global map: in Cloudflare
+ * Workers, awaiting a Promise created by an already-ended/canceled request throws
+ * `handle_cross_request_promise_resolution` and can permanently poison a global map entry.
+ */
 async function fetchOriginOnce(
   keyUrl: string,
   rule: EdgeCacheRule,
@@ -323,35 +338,27 @@ async function fetchOriginOnce(
   nowMs: number,
   ctx?: EdgeCacheContext,
 ): Promise<OriginPayload> {
-  const existing = inFlight.get(keyUrl);
-  if (existing) return existing;
-  const task = (async (): Promise<OriginPayload> => {
-    const res = await fetchOrigin();
-    const body = await res.arrayBuffer();
-    const headers = new Headers(res.headers);
-    if (res.status !== 200) {
-      return { status: res.status, headers, body, etag: null };
-    }
-    const etag = await computeEdgeEtag(rule, body);
-    if (cache) {
-      const storeHeaders = new Headers(headers);
-      storeHeaders.delete("set-cookie");
-      const maxAgeSec = Math.max(1, Math.ceil((rule.freshMs + rule.staleMs + (rule.staleIfErrorMs ?? 0)) / 1000));
-      storeHeaders.set("cache-control", `public, max-age=${maxAgeSec}`);
-      storeHeaders.set("etag", etag);
-      storeHeaders.set(STORED_AT_HEADER, String(nowMs));
-      const putPromise = cache
-        .put(new Request(keyUrl, { method: "GET" }), new Response(body, { status: 200, headers: storeHeaders }))
-        .catch(() => undefined);
-      if (ctx?.waitUntil) ctx.waitUntil(putPromise);
-      else await putPromise;
-    }
-    return { status: 200, headers, body, etag };
-  })().finally(() => {
-    inFlight.delete(keyUrl);
-  });
-  inFlight.set(keyUrl, task);
-  return task;
+  const res = await fetchOrigin();
+  const body = await res.arrayBuffer();
+  const headers = new Headers(res.headers);
+  if (res.status !== 200) {
+    return { status: res.status, headers, body, etag: null };
+  }
+  const etag = await computeEdgeEtag(rule, body);
+  if (cache) {
+    const storeHeaders = new Headers(headers);
+    storeHeaders.delete("set-cookie");
+    const maxAgeSec = Math.max(1, Math.ceil((rule.freshMs + rule.staleMs + (rule.staleIfErrorMs ?? 0)) / 1000));
+    storeHeaders.set("cache-control", `public, max-age=${maxAgeSec}`);
+    storeHeaders.set("etag", etag);
+    storeHeaders.set(STORED_AT_HEADER, String(nowMs));
+    const putPromise = cache
+      .put(new Request(keyUrl, { method: "GET" }), new Response(body, { status: 200, headers: storeHeaders }))
+      .catch(() => undefined);
+    if (ctx?.waitUntil) ctx.waitUntil(putPromise);
+    else await putPromise;
+  }
+  return { status: 200, headers, body, etag };
 }
 
 /**

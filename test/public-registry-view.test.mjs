@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {Engine} from '../dist/src/engine.js';
 import {mainnetConfig} from '../dist/src/config.js';
 import {ManualClock} from '../dist/src/clock.js';
-import {publicRegistryRoute,publicActivityState,publicDomainAvatarDeed,publicPagePreview,publicUiState,publicSitemapNames,publicSubdomainsPage,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
+import {publicRegistryRoute,publicActivityState,publicDomainAvatarDeed,publicOwnerProfile,publicPagePreview,publicUiState,publicSitemapNames,publicSubdomainsPage,streamPublicStateResponse,streamPublicUiStateResponse,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
 import {publicNameUnavailable,registryUnit} from '../reference-web/shared.js';
 import {original,auditedEngine,get} from './fixtures/audited-engine.mjs';
 const collections=['names','deeds','auctions','offers','balances','credits','nonces','receipts','requests','bids'];
@@ -185,4 +185,27 @@ test('Engine derives accurate per-domain commit history without altering stateHa
  assert.equal(publicSubdomainsPage(eng,'maxi',{limit:'101'}).status,400);
  assert.equal(publicSubdomainsPage(eng,'missing',{}).status,404);
  assert.equal(publicSubdomainsPage(audited,'nexus',{}).status,409);
+
+ // streamPublicStateResponse & streamPublicUiStateResponse match non-streaming projections byte-for-byte in JSON semantics (both normal and audited) + HEAD/cancel safe
+ assert.deepEqual(await streamPublicStateResponse(eng,'GET').json(),stateResp);
+ assert.deepEqual(await streamPublicStateResponse(audited,'GET').json(),get(audited,'/v1/state').data);
+ assert.deepEqual(await streamPublicUiStateResponse(eng,'GET').json(),uiCompact);
+ assert.deepEqual(await streamPublicUiStateResponse(audited,'GET').json(),uiAudited);
+ assert.equal((await streamPublicStateResponse(eng,'HEAD').arrayBuffer()).byteLength,0);
+ assert.equal((await streamPublicUiStateResponse(eng,'HEAD').arrayBuffer()).byteLength,0);
+ const canceledStream=streamPublicStateResponse(eng,'GET');
+ await canceledStream.body?.cancel();
+
+ // publicOwnerProfile resolves by principal and by domain name without shipping /v1/state, and enforces audited withholding
+ const byPrincipal=publicOwnerProfile(eng,bob.id);
+ assert.equal(byPrincipal.owner,bob.id);
+ assert.equal(byPrincipal.resolvedFromDomain,null);
+ assert.deepEqual(byPrincipal.names,['maxi','sub.maxi']);
+ assert.equal(byPrincipal.sequence,eng.sequence);
+ const byDomain=publicOwnerProfile(eng,'maxi');
+ assert.equal(byDomain.owner,bob.id);
+ assert.equal(byDomain.resolvedFromDomain,'maxi');
+ assert.deepEqual(byDomain.names,['maxi','sub.maxi']);
+ assert.equal(publicOwnerProfile(eng,'unregisterednope').owner,null);
+ assert.throws(()=>publicOwnerProfile(audited,'nexus'),/PUBLIC_RECORD_WITHHELD/);
 });

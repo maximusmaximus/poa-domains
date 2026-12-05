@@ -183,9 +183,8 @@ export class Engine {
   }
   /** Side-effect-free admission/economic check used before reserving a signed escrow transfer. */
   preview(packet: unknown): Receipt {
-    const candidate = new Engine(this.config, { now: () => this.clock.now() }, this.admission);
-    candidate.state = structuredClone(this.state);
-    return candidate.submit(packet);
+    this.admit(packet);
+    return this.execute(packet, integer(this.clock.now()), false, true);
   }
   private cachedStateHash?: { sequence: number; value: string };
   stateHash(): string {
@@ -374,6 +373,7 @@ export class Engine {
   replayBatch(commits: readonly Commit[]): void {
     need(!this.storage, "STORAGE");
     if (!commits.length) return;
+    const baseState = this.state.sequence > 0 ? this.state : undefined;
     for (const commit of commits) {
       need(
         commit.sequence === this.state.sequence + 1 &&
@@ -383,7 +383,7 @@ export class Engine {
       const r = this.execute(commit.packet, integer(commit.time), true);
       need(r.sequence === commit.sequence, "REPLAY_MISMATCH");
     }
-    this.assertInvariants(this.state);
+    this.assertInvariants(this.state, baseState);
     need(
       this.stateHash() === commits[commits.length - 1]!.stateHash,
       "REPLAY_MISMATCH",
@@ -403,8 +403,8 @@ export class Engine {
         Array.isArray(history),
       "REPLAY_MISMATCH",
     );
-    this.assertInvariants(state);
     need(hash("local-state/v1", state) === expectedStateHash, "REPLAY_MISMATCH");
+    this.assertInvariants(state);
     this.state = state;
     this.historyLog = history;
     this.cachedStateHash = { sequence: state.sequence, value: expectedStateHash };
@@ -426,9 +426,7 @@ export class Engine {
   }
   submitEscrowIssue(packet: unknown): Receipt { return this.asEscrowIssue(packet, () => this.submit(packet)); }
   previewEscrowIssue(packet: unknown): Receipt {
-    const candidate = new Engine(this.config, { now: () => this.clock.now() }, this.admission);
-    candidate.state = structuredClone(this.state);
-    return candidate.submitEscrowIssue(packet);
+    return this.asEscrowIssue(packet, () => this.preview(packet));
   }
   // Admission policy for NEW submissions only. Replay of recorded commits never runs it,
   // so history recorded under earlier rules replays byte-for-byte.
@@ -503,14 +501,15 @@ export class Engine {
     }
     return null;
   }
+  /** Copy-on-write state clone: shallow-clones large immutable-by-default maps (names/deeds/receipts/requests) and clones touched entries on write via mutName/mutDeed. */
   private cloneState(s: State): State {
     return {
       revision: s.revision,
       configHash: s.configHash,
       sequence: s.sequence,
       time: s.time,
-      names: structuredClone(s.names),
-      deeds: structuredClone(s.deeds),
+      names: { ...s.names },
+      deeds: { ...s.deeds },
       auctions: structuredClone(s.auctions),
       offers: structuredClone(s.offers),
       balances: structuredClone(s.balances),
@@ -522,8 +521,33 @@ export class Engine {
       ...(s.primaryNames ? { primaryNames: { ...s.primaryNames } } : {}),
     };
   }
-  private execute(value: unknown, time: number, batch = false): Receipt {
-    need(!this.stopped, "ENGINE_STOPPED");
+  private mutName(s: State, name: string): State["names"][string] {
+    const existing = s.names[name];
+    if (existing) {
+      if (existing !== this.state.names[name]) return existing;
+      const copy = { ...existing };
+      s.names[name] = copy;
+      return copy;
+    }
+    const created: State["names"][string] = {
+      name,
+      key: nameKey(this.registryId, name, this.normalizationMode),
+      generation: 0,
+      activeId: null,
+      auctionId: null,
+    };
+    s.names[name] = created;
+    return created;
+  }
+  private mutDeed(s: State, id: string): Deed {
+    const existing = s.deeds[id]!;
+    if (!existing || existing !== this.state.deeds[id]) return existing;
+    const copy = structuredClone(existing);
+    s.deeds[id] = copy;
+    return copy;
+  }
+  private execute(value: unknown, time: number, batch = false, dryRun = false): Receipt {
+    if (!dryRun) need(!this.stopped, "ENGINE_STOPPED");
     const packet = structuredClone(authenticate(value));
     const b = packet.body;
     need(
@@ -573,7 +597,7 @@ export class Engine {
         ],
       );
       result = this.apply(next, b, id, time);
-      if (!batch) this.assertInvariants(next);
+      if (!batch) this.assertInvariants(next, this.state);
     } catch (e) {
       if (!(e instanceof Fault)) throw e;
       // Business rejections consume only replay bookkeeping. Economic state rolls back.
@@ -597,7 +621,9 @@ export class Engine {
     };
     next.receipts[id] = receipt;
     next.requests[requestKey] = id;
-    if (!batch) this.assertInvariants(next);
+    if (dryRun) {
+      return structuredClone(receipt);
+    }
     let committed: Commit | null = null;
     if (this.storage) {
       committed = {
@@ -662,7 +688,7 @@ export class Engine {
     const e = s.names[n.canonical];
     if (!e?.activeId) need(!this.reservedSet.has(n.canonical), "RESERVED_NAME");
     need(e?.activeId, "NOT_FOUND");
-    const d = s.deeds[e.activeId]!;
+    const d = this.mutDeed(s, e.activeId);
     need(p.expectedDeedId === d.id, "DEED_GENERATION");
     need(integer(p.expectedVersion) === d.version, "STALE_VERSION");
     return d;
@@ -740,13 +766,7 @@ export class Engine {
     expectedGeneration?: number,
   ): Deed {
     const n = canonicalName(name, this.normalizationMode);
-    const e = (s.names[name] ??= {
-      name,
-      key: nameKey(this.registryId, name, this.normalizationMode),
-      generation: 0,
-      activeId: null,
-      auctionId: null,
-    });
+    const e = this.mutName(s, name);
     need(!e.activeId, "NAME_TAKEN");
     need(!e.auctionId, "NAME_RESERVED");
     const generation = integer(e.generation + 1);
@@ -866,15 +886,7 @@ export class Engine {
           high: null,
           status: "live",
         };
-        const row =
-          e ??
-          (s.names[n.canonical] = {
-            name: n.canonical,
-            key: nameKey(this.registryId, n.canonical, this.normalizationMode),
-            generation: 0,
-            activeId: null,
-            auctionId: null,
-          });
+        const row = this.mutName(s, n.canonical);
         row.auctionId = auctionId;
         if (d) d.lock = auctionId;
         return { auctionId };
@@ -951,11 +963,11 @@ export class Engine {
         need(a.high, "NO_BID");
         need(time >= this.closeEligible(a), "QUIET_PERIOD");
         const high = a.high;
-        const e = s.names[a.name]!;
+        const e = this.mutName(s, a.name);
         need(e.auctionId === a.id, "TITLE_LOCKED");
         let d: Deed;
         if (a.deedId) {
-          d = s.deeds[a.deedId]!;
+          d = this.mutDeed(s, a.deedId);
           need(
             d.lock === a.id &&
               d.owner === a.seller &&
@@ -999,8 +1011,8 @@ export class Engine {
         }
         a.status = b.action === "closeNoBid" ? "no-bid" : "cancelled";
         a.version++;
-        s.names[a.name]!.auctionId = null;
-        if (a.deedId) s.deeds[a.deedId]!.lock = null;
+        this.mutName(s, a.name).auctionId = null;
+        if (a.deedId) this.mutDeed(s, a.deedId).lock = null;
         return { status: a.status };
       }
       case "createChildOffer": {
@@ -1066,7 +1078,7 @@ export class Engine {
         const o = this.offer(s, p);
         need(o.kind === "child", "OFFER_TYPE");
         need(time < o.validUntil, "OFFER_EXPIRED");
-        const root = s.deeds[o.parentId]!;
+        const root = this.mutDeed(s, o.parentId);
         need(
           root.owner === o.owner && root.ownerVersion === o.ownerVersion,
           "STALE_OFFER",
@@ -1132,7 +1144,7 @@ export class Engine {
         const o = this.offer(s, p);
         need(o.kind === "resale", "OFFER_TYPE");
         need(time < o.validUntil, "OFFER_EXPIRED");
-        const d = s.deeds[o.parentId]!;
+        const d = this.mutDeed(s, o.parentId);
         need(
           s.names[d.name]?.activeId === d.id &&
             d.owner === o.owner &&
@@ -1189,7 +1201,7 @@ export class Engine {
         need(n.labels.length === 2 && n.canonical === p.name, "NON_CANONICAL_NAME");
         const parent = this.entry(s, n.canonical.slice(n.canonical.indexOf(".") + 1));
         need(parent.e?.activeId, "NOT_FOUND");
-        const root = s.deeds[parent.e.activeId]!;
+        const root = this.mutDeed(s, parent.e.activeId);
         need(root.id === p.parentDeedId && integer(p.parentOwnerVersion) === root.ownerVersion, "STALE_VERSION");
         need(!root.parentId && !root.retired && root.rights.kind === "permanent", "ROOT_ONLY");
         need(!root.lock, "TITLE_LOCKED");
@@ -1256,7 +1268,7 @@ export class Engine {
         need(b.signer === this.config.treasury, "NOT_OWNER");
         need(b.maxTotal === "0", "AMOUNT_CAP");
         const rootId = s.names[COUPON_ROOT_NAME]?.activeId;
-        const root = rootId ? s.deeds[rootId] : null;
+        const root = rootId ? this.mutDeed(s, rootId) : null;
         need(
           root &&
             root.id === p.parentDeedId &&
@@ -1302,7 +1314,7 @@ export class Engine {
         need(b.maxTotal === "0", "AMOUNT_CAP");
         const cn = canonicalName(p.couponName, this.normalizationMode);
         const cEntry = s.names[cn.canonical];
-        const couponDeed = cEntry?.activeId ? s.deeds[cEntry.activeId] : null;
+        const couponDeed = cEntry?.activeId ? this.mutDeed(s, cEntry.activeId) : null;
         need(couponDeed, "DEED_NOT_FOUND");
         need(
           couponDeed.id === p.expectedCouponDeedId && integer(p.expectedCouponVersion) === couponDeed.version,
@@ -1315,7 +1327,7 @@ export class Engine {
           !Object.values(s.offers).some((o) => o.parentId === couponDeed.id && !o.cancelled && o.uses < o.maxUses),
           "TITLE_LOCKED",
         );
-        const parent = s.deeds[couponDeed.parentId];
+        const parent = s.deeds[couponDeed.parentId] ? this.mutDeed(s, couponDeed.parentId) : undefined;
         need(
           parent &&
             !parent.retired &&
@@ -1402,7 +1414,7 @@ export class Engine {
           "NOT_LEASE_HOLDER",
         );
         const r = d.rights;
-        const root = s.deeds[d.parentId!]!;
+        const root = this.mutDeed(s, d.parentId!);
         const asset = this.asset(p.asset);
         const n = amount(p.amount, true);
         const term = integer(p.termSeconds, 1, 315360000);
@@ -1438,7 +1450,7 @@ export class Engine {
         const d = this.deed(s, p);
         need(d.rights.kind === "lease", "PERMANENT_DEED");
         need(time >= leaseEnd(d), "LEASE_OBLIGATION");
-        s.names[d.name]!.activeId = null;
+        this.mutName(s, d.name).activeId = null;
         this.clearPrimaryIfMatches(s, d.owner, d.name);
         d.retired = true;
         d.version++;
@@ -1450,7 +1462,7 @@ export class Engine {
           d.parentId && d.owner === b.signer && !d.retired,
           "NOT_CHILD_HOLDER",
         );
-        const root = s.deeds[d.parentId]!;
+        const root = this.mutDeed(s, d.parentId);
         need(
           integer(p.parentOwnerVersion) === root.ownerVersion,
           "STALE_VERSION",
@@ -1489,7 +1501,7 @@ export class Engine {
       reserved: !name.includes(".") && this.reservedSet.has(name),
     };
   }
-  assertInvariants(s: State = this.state): void {
+  assertInvariants(s: State = this.state, prev?: State): void {
     const totals: Record<string, bigint> = {};
     const add = (asset: string, n: bigint) => {
       need(Object.hasOwn(this.config.assets, asset), "INVARIANT_ASSET");
@@ -1536,6 +1548,11 @@ export class Engine {
         active.add(d.id);
       }
     for (const d of Object.values(s.deeds)) {
+      if (prev && prev.deeds[d.id] === d) {
+        if (d.parentId)
+          need(s.deeds[d.parentId]?.parentId === null, "INVARIANT_DEPTH");
+        continue;
+      }
       principal(d.owner);
       need(
         d.rightsHash === rightsHash(d.rights, d.parentId),
