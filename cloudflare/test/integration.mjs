@@ -145,13 +145,23 @@ try {
     for (const asset of ["/app.js","/shared.js","/style.css","/config.json","/icon.svg"]) { const status=(await fetch(base+asset)).status; check(`asset ${asset}`,()=>assert.equal(status,200)); }
   // --local-upstream makes request.url use the production Host inside LOCAL workerd.
   // Merely sending a Host header is insufficient: the dev proxy rewrites it.
-  for (const path of ["/d/nexus", "/p/test-principal"]) {
+  for (const path of ["/d/nexus", `/p/${encodeURIComponent(first.principals.treasury)}`]) {
     const response = await fetch(base + path, { redirect: "manual" });
     const shell = await response.text();
     check(`production host deep link ${path}`, () => {
       assert.equal(response.status, 200); assert.equal(response.headers.get("location"), null);
       assert.ok(shell.includes('id="domainMain"')); assert.ok(shell.includes('id="siteTitle"'));
       assert.match(response.headers.get("cache-control"), /no-store/);
+    });
+  }
+  for (const path of ["/d/fuck.aii", "/p/test-principal"]) {
+    const response = await fetch(base + path, { redirect: "manual" });
+    const shell = await response.text();
+    check(`nonexistent deep link ${path} returns 404 SPA shell with no OG/X tags`, () => {
+      assert.equal(response.status, 404); assert.equal(response.headers.get("location"), null);
+      assert.ok(shell.includes('id="domainMain"')); assert.ok(shell.includes('id="siteTitle"'));
+      assert.match(shell, /<meta name="robots" content="noindex, nofollow" \/>/);
+      assert.doesNotMatch(shell, /property="og:|name="twitter:/);
     });
   }
   const productionHost = await api("/v1/capabilities");

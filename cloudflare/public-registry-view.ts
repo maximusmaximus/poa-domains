@@ -10,6 +10,7 @@ import { registryRoute, RegistryCall, RegistryReply, RegistryRouteOptions } from
 import { parseLiveQuoteTarget } from "../src/registry-reads.js";
 import { PUBLIC_PROTOCOL_DOMAIN_NAMES } from "../src/protocol-domains.js";
 import { TREASURY_CRYPTO_AI_AUCTION_NAMES } from "../src/treasury-auctions.js";
+import { PROFILE_SCHEMA_V1 } from "../src/profile.js";
 export const AUDITED_REGISTRY = "4c27c2d05c20f03e3ca1dfe90bb2cea4eb24c57b72a6a5d4074dbf15b6bbbed3";
 const protocolDomainSet = new Set<string>([
   ...PUBLIC_PROTOCOL_DOMAIN_NAMES,
@@ -395,13 +396,81 @@ export function publicActivityState(e: Engine): Record<string, unknown> {
 }
 
 function slimPreviewDeed(deed: any) {
-  const lastMeta = Array.isArray(deed.metadata) && deed.metadata.length ? [deed.metadata[deed.metadata.length - 1]] : [];
+  const list = Array.isArray(deed.metadata) ? deed.metadata : [];
+  const rawReset = Number(deed.profileResetAt);
+  const resetAt = Number.isSafeInteger(rawReset) && rawReset > 0 ? Math.min(rawReset, list.length) : 0;
+  let activeMeta: any = null;
+  for (let i = list.length - 1; i >= resetAt; i--) {
+    const entry = list[i];
+    if (entry?.document?.schema === PROFILE_SCHEMA_V1) {
+      activeMeta = entry;
+      break;
+    }
+  }
+  if (!activeMeta && resetAt === 0 && list.length > 0) {
+    activeMeta = list[list.length - 1];
+  }
   return {
     id: deed.id,
     name: deed.name,
     owner: deed.owner,
+    rightsHash: deed.rightsHash,
     retired: Boolean(deed.retired),
-    metadata: lastMeta,
+    metadata: activeMeta ? [activeMeta] : [],
+  };
+}
+
+/** Fast O(1) public active-deed lookup for /v1/media/domain/:name (no history scan, stateHash, or structuredClone). */
+export function publicDomainAvatarDeed(e: Engine, rawName: string, requestId = "registry"): RegistryReply {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rawName);
+  } catch {
+    const err = errorReply(400, { code: "NAME" }, requestId);
+    return { status: err.status, jsonText: JSON.stringify(err.body) };
+  }
+  let canonical: string;
+  try {
+    canonical = normalizeName(decoded, e.normalizationMode).canonical;
+  } catch {
+    const err = errorReply(400, { code: "NAME" }, requestId);
+    return { status: err.status, jsonText: JSON.stringify(err.body) };
+  }
+  const audited = e.registryId === AUDITED_REGISTRY;
+  if (audited) {
+    let isHidden = HIDDEN.names.some((n) => canonical === n || canonical.endsWith("." + n));
+    if (!isHidden) {
+      try { isHidden = hiddenName(e, decoded); } catch {}
+    }
+    if (isHidden) {
+      const err = errorReply(409, { code: "PUBLIC_RECORD_WITHHELD", accepted: false }, requestId);
+      return { status: err.status, jsonText: JSON.stringify(err.body) };
+    }
+  }
+  const raw = e.peekState();
+  const entry = raw.names[canonical];
+  const deed = entry?.activeId ? raw.deeds[entry.activeId] ?? null : null;
+  if (!deed || deed.retired) {
+    const err = errorReply(404, { code: "RESOURCE_NOT_FOUND", accepted: false }, requestId);
+    return { status: err.status, jsonText: JSON.stringify(err.body) };
+  }
+  if (!isPublicDeedForView(e, deed, audited)) {
+    const err = errorReply(409, { code: "PUBLIC_RECORD_WITHHELD", accepted: false }, requestId);
+    return { status: err.status, jsonText: JSON.stringify(err.body) };
+  }
+  return {
+    status: 200,
+    jsonText: JSON.stringify({
+      deed: {
+        id: deed.id,
+        name: deed.name,
+        owner: deed.owner,
+        rightsHash: deed.rightsHash,
+        retired: false,
+        profileResetAt: deed.profileResetAt,
+        metadata: deed.metadata,
+      },
+    }),
   };
 }
 
@@ -480,6 +549,9 @@ export function publicPagePreview(
     const parentName = normalized && normalized.labels.length === 2
       ? normalized.labels[1]!.canonical
       : isSub ? displayName.split(".")[1] ?? null : null;
+    const parentEntry = isSub && parentName ? raw.names[parentName] : null;
+    const parentDeed = parentEntry?.activeId ? raw.deeds[parentEntry.activeId] ?? null : null;
+    const parentExists = Boolean(parentDeed && !parentDeed.retired && isPublicDeedForView(e, parentDeed, audited));
 
     const marketItems = Array.isArray(escrow?.market)
       ? escrow!.market.filter((m) => m && m.name === displayName && (m.status === "OPEN" || m.status === "SETTLING"))
@@ -512,6 +584,7 @@ export function publicPagePreview(
       preview: true,
       kind: "d",
       withheld: false,
+      ...(isSub ? { parentExists } : {}),
       state: {
         names,
         deeds,

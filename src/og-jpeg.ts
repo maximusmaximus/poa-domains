@@ -2,8 +2,9 @@
  * Zero external dependencies; works identically in Node 22+ and Cloudflare Workers. */
 import type { RgbaImage } from "./og-png.js";
 
-const MAX_JPEG_DIM = 2048;
-const MAX_JPEG_PIXELS = 4 * 1024 * 1024;
+const MAX_JPEG_DIM = 4096;
+const MAX_JPEG_PIXELS = 8 * 1024 * 1024;
+const MAX_JPEG_OUTPUT_DIM = 624;
 
 // Zig-zag index -> natural 8x8 raster index
 const ZIGZAG = new Uint8Array([
@@ -45,7 +46,7 @@ interface JpegComp {
   blocksPerCol: number;
   actualX: number;
   actualY: number;
-  blocks: Int32Array;
+  blocks: Int16Array;
   pred: number;
   plane?: Uint8Array;
   planeW?: number;
@@ -175,7 +176,7 @@ class BitReader {
   }
 }
 
-function idct8x8(coeffs: Int32Array, blockOff: number, qt: Int32Array, out: Uint8Array, outStride: number, ox: number, oy: number): void {
+function idct8x8(coeffs: Int16Array, blockOff: number, qt: Int32Array, out: Uint8Array, outStride: number, ox: number, oy: number): void {
   const tmp = new Float64Array(64);
   // 1D IDCT along rows
   for (let y = 0; y < 8; y++) {
@@ -206,6 +207,74 @@ function clampByte(v: number): number {
   return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
 }
 
+function parseExifOrientation(bytes: Uint8Array, start: number, end: number): number {
+  if (start + 14 > end) return 1;
+  // Exif\0\0 header
+  if (
+    bytes[start] !== 0x45 ||
+    bytes[start + 1] !== 0x78 ||
+    bytes[start + 2] !== 0x69 ||
+    bytes[start + 3] !== 0x66 ||
+    bytes[start + 4] !== 0x00 ||
+    bytes[start + 5] !== 0x00
+  ) {
+    return 1;
+  }
+  const tiff = start + 6;
+  const little = bytes[tiff] === 0x49 && bytes[tiff + 1] === 0x49;
+  const big = bytes[tiff] === 0x4d && bytes[tiff + 1] === 0x4d;
+  if (!little && !big) return 1;
+  const u16 = (o: number) => (little ? bytes[o]! | (bytes[o + 1]! << 8) : (bytes[o]! << 8) | bytes[o + 1]!);
+  const u32 = (o: number) =>
+    little
+      ? (bytes[o]! | (bytes[o + 1]! << 8) | (bytes[o + 2]! << 16) | (bytes[o + 3]! << 24)) >>> 0
+      : ((bytes[o]! << 24) | (bytes[o + 1]! << 16) | (bytes[o + 2]! << 8) | bytes[o + 3]!) >>> 0;
+  if (u16(tiff + 2) !== 42) return 1;
+  const ifdOff = u32(tiff + 4);
+  const ifd = tiff + ifdOff;
+  if (ifd + 2 > end) return 1;
+  const count = u16(ifd);
+  let p = ifd + 2;
+  for (let i = 0; i < count && p + 12 <= end; i++, p += 12) {
+    if (u16(p) === 0x0112) {
+      const val = u16(p + 8);
+      return val >= 1 && val <= 8 ? val : 1;
+    }
+  }
+  return 1;
+}
+
+function applyExifOrientation(img: RgbaImage, orientation: number): RgbaImage {
+  if (orientation <= 1 || orientation > 8) return img;
+  const { width: w, height: h, rgba: src } = img;
+  const swap = orientation >= 5;
+  const dstW = swap ? h : w;
+  const dstH = swap ? w : h;
+  const dst = new Uint8Array(dstW * dstH * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let dx = x;
+      let dy = y;
+      switch (orientation) {
+        case 2: dx = w - 1 - x; dy = y; break;
+        case 3: dx = w - 1 - x; dy = h - 1 - y; break;
+        case 4: dx = x; dy = h - 1 - y; break;
+        case 5: dx = y; dy = x; break;
+        case 6: dx = h - 1 - y; dy = x; break;
+        case 7: dx = h - 1 - y; dy = w - 1 - x; break;
+        case 8: dx = y; dy = w - 1 - x; break;
+      }
+      const si = (y * w + x) * 4;
+      const di = (dy * dstW + dx) * 4;
+      dst[di] = src[si]!;
+      dst[di + 1] = src[si + 1]!;
+      dst[di + 2] = src[si + 2]!;
+      dst[di + 3] = src[si + 3]!;
+    }
+  }
+  return { width: dstW, height: dstH, rgba: dst };
+}
+
 export function decodeJpeg(bytes: Uint8Array): RgbaImage | null {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
 
@@ -223,6 +292,7 @@ export function decodeJpeg(bytes: Uint8Array): RgbaImage | null {
   let mcusX = 0;
   let mcusY = 0;
   let resetInterval = 0;
+  let exifOrientation = 1;
   let seenSof = false;
   let seenSos = false;
 
@@ -243,7 +313,9 @@ export function decodeJpeg(bytes: Uint8Array): RgbaImage | null {
     const segEnd = pos + segLen;
     let p = pos + 2;
 
-    if (marker === 0xdb) {
+    if (marker === 0xe1 && exifOrientation === 1) {
+      exifOrientation = parseExifOrientation(bytes, p, segEnd);
+    } else if (marker === 0xdb) {
       // DQT
       while (p < segEnd) {
         const info = bytes[p++]!;
@@ -334,7 +406,7 @@ export function decodeJpeg(bytes: Uint8Array): RgbaImage | null {
           blocksPerCol,
           actualX,
           actualY,
-          blocks: new Int32Array(blocksPerRow * blocksPerCol * 64),
+          blocks: new Int16Array(blocksPerRow * blocksPerCol * 64),
           pred: 0,
         };
         comps.push(c);
@@ -540,16 +612,22 @@ export function decodeJpeg(bytes: Uint8Array): RgbaImage | null {
     c.planeH = planeH;
   }
 
-  // Color-convert Y (grayscale) or YCbCr -> RGBA
-  const rgba = new Uint8Array(width * height * 4);
+  // Color-convert Y (grayscale) or YCbCr -> RGBA (downsample directly if >1280px to bound Worker RAM).
+  const downsample = width > 1280 || height > 1280;
+  const scale = downsample ? MAX_JPEG_OUTPUT_DIM / Math.max(width, height) : 1;
+  const outW = downsample ? Math.max(1, Math.round(width * scale)) : width;
+  const outH = downsample ? Math.max(1, Math.round(height * scale)) : height;
+  const rgba = new Uint8Array(outW * outH * 4);
   if (comps.length === 1) {
     const c0 = comps[0]!;
     const p0 = c0.plane!;
     const s0 = c0.planeW!;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
+    for (let oy = 0; oy < outH; oy++) {
+      const y = downsample ? Math.min(height - 1, Math.floor(((oy + 0.5) * height) / outH)) : oy;
+      for (let ox = 0; ox < outW; ox++) {
+        const x = downsample ? Math.min(width - 1, Math.floor(((ox + 0.5) * width) / outW)) : ox;
         const v = p0[y * s0 + x]!;
-        const di = (y * width + x) * 4;
+        const di = (oy * outW + ox) * 4;
         rgba[di] = v;
         rgba[di + 1] = v;
         rgba[di + 2] = v;
@@ -566,15 +644,17 @@ export function decodeJpeg(bytes: Uint8Array): RgbaImage | null {
     const sY = cY.planeW!;
     const sCb = cCb.planeW!;
     const sCr = cCr.planeW!;
-    for (let y = 0; y < height; y++) {
+    for (let oy = 0; oy < outH; oy++) {
+      const y = downsample ? Math.min(height - 1, Math.floor(((oy + 0.5) * height) / outH)) : oy;
       const yy = Math.floor((y * cY.v) / maxV) * sY;
       const yCb = Math.floor((y * cCb.v) / maxV) * sCb;
       const yCr = Math.floor((y * cCr.v) / maxV) * sCr;
-      for (let x = 0; x < width; x++) {
+      for (let ox = 0; ox < outW; ox++) {
+        const x = downsample ? Math.min(width - 1, Math.floor(((ox + 0.5) * width) / outW)) : ox;
         const Y = pY[yy + Math.floor((x * cY.h) / maxH)]!;
         const Cb = pCb[yCb + Math.floor((x * cCb.h) / maxH)]! - 128;
         const Cr = pCr[yCr + Math.floor((x * cCr.h) / maxH)]! - 128;
-        const di = (y * width + x) * 4;
+        const di = (oy * outW + ox) * 4;
         rgba[di] = clampByte(Y + 1.402 * Cr);
         rgba[di + 1] = clampByte(Y - 0.344136 * Cb - 0.714136 * Cr);
         rgba[di + 2] = clampByte(Y + 1.772 * Cb);
@@ -583,5 +663,5 @@ export function decodeJpeg(bytes: Uint8Array): RgbaImage | null {
     }
   }
 
-  return { width, height, rgba };
+  return applyExifOrientation({ width: outW, height: outH, rgba }, exifOrientation);
 }

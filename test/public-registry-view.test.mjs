@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {Engine} from '../dist/src/engine.js';
 import {mainnetConfig} from '../dist/src/config.js';
 import {ManualClock} from '../dist/src/clock.js';
-import {publicRegistryRoute,publicActivityState,publicPagePreview,publicUiState,publicSitemapNames,publicSubdomainsPage,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
+import {publicRegistryRoute,publicActivityState,publicDomainAvatarDeed,publicPagePreview,publicUiState,publicSitemapNames,publicSubdomainsPage,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
 import {publicNameUnavailable,registryUnit} from '../reference-web/shared.js';
 import {original,auditedEngine,get} from './fixtures/audited-engine.mjs';
 const collections=['names','deeds','auctions','offers','balances','credits','nonces','receipts','requests','bids'];
@@ -113,18 +113,33 @@ test('Engine derives accurate per-domain commit history without altering stateHa
  const feedFromSlim=buildActivityFeed(slimAct,[],{origin:'https://poadomains.link',serverTimeMs:1795763000000});
  assert.deepEqual(feedFromSlim.items,feedFromFull.items);
 
- // publicPagePreview returns compact site/domain/owner previews and enforces audited withholding
+ // publicPagePreview returns compact site/domain/owner previews, respects profileResetAt, and enforces audited withholding
  const sitePrev=publicPagePreview(eng,'site');
  assert.equal(sitePrev.activeCount,2);
  const domPrev=publicPagePreview(eng,'d','maxi',{market:[],subnames:[{parent:'maxi',status:'OPEN',price:'100.000000',seller:bob.id}]});
  assert.equal(domPrev.withheld,false);
- assert.equal(domPrev.state.deeds[d1.id].metadata.length,1);
+ // maxi was transferred from Alice to Bob (profileResetAt=2), so Alice's old profile must NOT leak into preview metadata
+ assert.equal(domPrev.state.deeds[d1.id].metadata.length,0);
  assert.equal(domPrev.escrow.subnames.length,1);
+ const subPrev=publicPagePreview(eng,'d','sub.maxi',{market:[],subnames:[]});
+ assert.equal(subPrev.parentExists,true);
+ assert.equal(Object.values(subPrev.state.deeds)[0].metadata.length,1);
+ const missingSubPrev=publicPagePreview(eng,'d','fuck.aii',{market:[],subnames:[]});
+ assert.equal(missingSubPrev.parentExists,false);
+ assert.deepEqual(missingSubPrev.state.names,{});
  const ownerPrev=publicPagePreview(eng,'p',bob.id,{market:[{seller:bob.id,status:'OPEN'},{seller:alice.id,status:'OPEN'}],subnames:[]});
  assert.equal(ownerPrev.heldCount,2);
  assert.equal(ownerPrev.escrow.market.length,1);
 
+ // Fast O(1) publicDomainAvatarDeed serves active deeds without scanning history and enforces audited withholding
+ const fastAvatar=publicDomainAvatarDeed(eng,'maxi');
+ assert.equal(fastAvatar.status,200);
+ assert.equal(JSON.parse(fastAvatar.jsonText).deed.profileResetAt,2);
+ assert.equal(publicDomainAvatarDeed(eng,'missingname').status,404);
+ assert.equal(publicDomainAvatarDeed(eng,'bad!!name').status,400);
+
  const audited=auditedEngine();
+ assert.equal(publicDomainAvatarDeed(audited,'nexus').status,409);
  assert.equal(publicPagePreview(audited,'site').activeCount,0);
  assert.equal(publicPagePreview(audited,'d','nexus').withheld,true);
  assert.equal(publicPagePreview(audited,'d','👩🏿‍🦰').withheld,true);

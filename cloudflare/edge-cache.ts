@@ -17,7 +17,9 @@ export interface EdgeCacheRule {
     | "escrow-capabilities"
     | "treasury"
     | "network-status"
-    | "page-preview";
+    | "page-preview"
+    | "media"
+    | "media-domain";
   /** Served immediately without background refresh while age <= freshMs. */
   readonly freshMs: number;
   /** Served immediately with async ctx.waitUntil() refresh while freshMs < age <= freshMs + staleMs. */
@@ -139,6 +141,22 @@ const PAGE_PREVIEW_RULE: EdgeCacheRule = Object.freeze({
   clientCacheControl: "no-cache",
 });
 
+const MEDIA_CID_RULE: EdgeCacheRule = Object.freeze({
+  id: "media",
+  freshMs: 86_400_000,
+  staleMs: 604_800_000,
+  staleIfErrorMs: 2_592_000_000,
+  clientCacheControl: "public, max-age=31536000, immutable",
+});
+
+const MEDIA_DOMAIN_RULE: EdgeCacheRule = Object.freeze({
+  id: "media-domain",
+  freshMs: 60_000,
+  staleMs: 300_000,
+  staleIfErrorMs: 3_600_000,
+  clientCacheControl: "public, max-age=300, stale-while-revalidate=3600",
+});
+
 const STORED_AT_HEADER = "x-poa-edge-at";
 const EXPOSE_HEADERS = "ETag, X-Edge-Cache, X-Edge-Age";
 
@@ -171,6 +189,8 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return ACTIVITY_RULE;
     default:
       if (/^\/v1\/names\/[^/]+\/subdomains$/.test(url.pathname)) return SUBDOMAINS_RULE;
+      if (url.search === "" && /^\/v1\/media\/bafkrei[a-z2-7]{52}$/.test(url.pathname)) return MEDIA_CID_RULE;
+      if (url.search === "" && /^\/v1\/media\/domain\/[^/]+$/.test(url.pathname)) return MEDIA_DOMAIN_RULE;
       return null;
   }
 }

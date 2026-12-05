@@ -1,6 +1,7 @@
 /** Pure-TypeScript 1200x630 PNG generator and decoder for Open Graph / X Card previews.
  * Uses only node:zlib (available in Node 22+ and Cloudflare Workers nodejs_compat); zero WASM or external fonts. */
 import { deflateSync, inflateSync } from "node:zlib";
+import { decodeGif } from "./og-gif.js";
 import { decodeJpeg } from "./og-jpeg.js";
 
 export const OG_WIDTH = 1200;
@@ -830,8 +831,11 @@ export function encodePngRgb(width: number, height: number, rgb: Uint8Array): Ui
 }
 
 /* ---------- Pure-TypeScript PNG Decoder (for Noto 128px Emojis & Uploaded PNG Avatars) ---------- */
-const MAX_DECODE_DIM = 2048;
-const MAX_DECODE_INFLATED = 16 * 1024 * 1024;
+const MAX_DECODE_DIM = 4096;
+const MAX_DECODE_PIXELS = 16 * 1024 * 1024;
+const MAX_INTERLACED_PIXELS = 4 * 1024 * 1024;
+const MAX_DECODE_INFLATED = 68 * 1024 * 1024;
+const MAX_AVATAR_OUTPUT_DIM = 624;
 
 function paeth(a: number, b: number, c: number): number {
   const p = a + b - c;
@@ -839,6 +843,32 @@ function paeth(a: number, b: number, c: number): number {
   const pb = Math.abs(p - b);
   const pc = Math.abs(p - c);
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+}
+
+function unfilterPngRow(
+  filter: number,
+  inflated: Uint8Array,
+  inOff: number,
+  currRow: Uint8Array,
+  prevRow: Uint8Array | null,
+  rowBytes: number,
+  bpp: number,
+): boolean {
+  for (let i = 0; i < rowBytes; i++) {
+    const raw = inflated[inOff + i]!;
+    const left = i >= bpp ? currRow[i - bpp]! : 0;
+    const up = prevRow ? prevRow[i]! : 0;
+    const upLeft = prevRow && i >= bpp ? prevRow[i - bpp]! : 0;
+    let val: number;
+    if (filter === 0) val = raw;
+    else if (filter === 1) val = (raw + left) & 0xff;
+    else if (filter === 2) val = (raw + up) & 0xff;
+    else if (filter === 3) val = (raw + ((left + up) >>> 1)) & 0xff;
+    else if (filter === 4) val = (raw + paeth(left, up, upLeft)) & 0xff;
+    else return false;
+    currRow[i] = val;
+  }
+  return true;
 }
 
 export function decodePng(bytes: Uint8Array): RgbaImage | null {
@@ -886,7 +916,17 @@ export function decodePng(bytes: Uint8Array): RgbaImage | null {
     pos = dataEnd + 4;
   }
 
-  if (width <= 0 || height <= 0 || width > MAX_DECODE_DIM || height > MAX_DECODE_DIM || interlace !== 0) return null;
+  if (
+    width <= 0 ||
+    height <= 0 ||
+    width > MAX_DECODE_DIM ||
+    height > MAX_DECODE_DIM ||
+    width * height > MAX_DECODE_PIXELS ||
+    (interlace !== 0 && interlace !== 1)
+  ) {
+    return null;
+  }
+  if (interlace === 1 && width * height > MAX_INTERLACED_PIXELS) return null;
   if (![1, 2, 4, 8, 16].includes(bitDepth)) return null;
   const channels = colorType === 0 ? 1 : colorType === 2 ? 3 : colorType === 3 ? 1 : colorType === 4 ? 2 : colorType === 6 ? 4 : 0;
   if (channels === 0) return null;
@@ -908,92 +948,155 @@ export function decodePng(bytes: Uint8Array): RgbaImage | null {
   }
 
   const bitsPerPixel = channels * bitDepth;
-  const rowBytes = Math.ceil((width * bitsPerPixel) / 8);
   const bpp = Math.max(1, Math.ceil(bitsPerPixel / 8));
-  if (inflated.length < (rowBytes + 1) * height) return null;
 
-  const recon = new Uint8Array(rowBytes * height);
-  for (let y = 0; y < height; y++) {
-    const filter = inflated[y * (rowBytes + 1)]!;
-    const inOff = y * (rowBytes + 1) + 1;
-    const outOff = y * rowBytes;
-    const prevOff = (y - 1) * rowBytes;
-    for (let i = 0; i < rowBytes; i++) {
-      const raw = inflated[inOff + i]!;
-      const left = i >= bpp ? recon[outOff + i - bpp]! : 0;
-      const up = y > 0 ? recon[prevOff + i]! : 0;
-      const upLeft = y > 0 && i >= bpp ? recon[prevOff + i - bpp]! : 0;
-      let val: number;
-      if (filter === 0) val = raw;
-      else if (filter === 1) val = (raw + left) & 0xff;
-      else if (filter === 2) val = (raw + up) & 0xff;
-      else if (filter === 3) val = (raw + ((left + up) >>> 1)) & 0xff;
-      else if (filter === 4) val = (raw + paeth(left, up, upLeft)) & 0xff;
-      else return null;
-      recon[outOff + i] = val;
-    }
-  }
-
-  const rgba = new Uint8Array(width * height * 4);
-  const readSample = (rowOff: number, idx: number): number => {
-    if (bitDepth === 8) return recon[rowOff + idx]!;
-    if (bitDepth === 16) return recon[rowOff + idx * 2]!;
+  const readSampleFromRow = (row: Uint8Array, idx: number): number => {
+    if (bitDepth === 8) return row[idx]!;
+    if (bitDepth === 16) return row[idx * 2]!;
     const perByte = 8 / bitDepth;
-    const byte = recon[rowOff + Math.floor(idx / perByte)]!;
+    const byte = row[Math.floor(idx / perByte)]!;
     const shift = 8 - bitDepth - (idx % perByte) * bitDepth;
     const mask = (1 << bitDepth) - 1;
     return (byte >>> shift) & mask;
   };
   const scaleSub = (v: number): number => (bitDepth < 8 ? Math.round((v * 255) / ((1 << bitDepth) - 1)) : v);
 
-  for (let y = 0; y < height; y++) {
-    const rowOff = y * rowBytes;
-    for (let x = 0; x < width; x++) {
-      const di = (y * width + x) * 4;
-      if (colorType === 6) {
-        const base = x * 4;
-        rgba[di] = readSample(rowOff, base);
-        rgba[di + 1] = readSample(rowOff, base + 1);
-        rgba[di + 2] = readSample(rowOff, base + 2);
-        rgba[di + 3] = readSample(rowOff, base + 3);
-      } else if (colorType === 2) {
-        const base = x * 3;
-        const r = readSample(rowOff, base);
-        const g = readSample(rowOff, base + 1);
-        const b = readSample(rowOff, base + 2);
-        rgba[di] = r;
-        rgba[di + 1] = g;
-        rgba[di + 2] = b;
-        rgba[di + 3] =
-          trns && trns.length >= 6 && r === trns[1] && g === trns[3] && b === trns[5] ? 0 : 255;
-      } else if (colorType === 3) {
-        const idx = readSample(rowOff, x);
-        const pi = idx * 3;
-        rgba[di] = pi + 2 < plte!.length ? plte![pi]! : 0;
-        rgba[di + 1] = pi + 2 < plte!.length ? plte![pi + 1]! : 0;
-        rgba[di + 2] = pi + 2 < plte!.length ? plte![pi + 2]! : 0;
-        rgba[di + 3] = trns && idx < trns.length ? trns[idx]! : 255;
-      } else if (colorType === 4) {
-        const base = x * 2;
-        const v = readSample(rowOff, base);
-        rgba[di] = v;
-        rgba[di + 1] = v;
-        rgba[di + 2] = v;
-        rgba[di + 3] = readSample(rowOff, base + 1);
-      } else {
-        const raw = readSample(rowOff, x);
-        const v = scaleSub(raw);
-        rgba[di] = v;
-        rgba[di + 1] = v;
-        rgba[di + 2] = v;
-        rgba[di + 3] = trns && trns.length >= 2 && raw === trns[1] ? 0 : 255;
+  const writePixel = (row: Uint8Array, srcX: number, dst: Uint8Array, di: number): void => {
+    if (colorType === 6) {
+      const base = srcX * 4;
+      dst[di] = readSampleFromRow(row, base);
+      dst[di + 1] = readSampleFromRow(row, base + 1);
+      dst[di + 2] = readSampleFromRow(row, base + 2);
+      dst[di + 3] = readSampleFromRow(row, base + 3);
+    } else if (colorType === 2) {
+      const base = srcX * 3;
+      const r = readSampleFromRow(row, base);
+      const g = readSampleFromRow(row, base + 1);
+      const b = readSampleFromRow(row, base + 2);
+      dst[di] = r;
+      dst[di + 1] = g;
+      dst[di + 2] = b;
+      dst[di + 3] = trns && trns.length >= 6 && r === trns[1] && g === trns[3] && b === trns[5] ? 0 : 255;
+    } else if (colorType === 3) {
+      const idx = readSampleFromRow(row, srcX);
+      const pi = idx * 3;
+      dst[di] = pi + 2 < plte!.length ? plte![pi]! : 0;
+      dst[di + 1] = pi + 2 < plte!.length ? plte![pi + 1]! : 0;
+      dst[di + 2] = pi + 2 < plte!.length ? plte![pi + 2]! : 0;
+      dst[di + 3] = trns && idx < trns.length ? trns[idx]! : 255;
+    } else if (colorType === 4) {
+      const base = srcX * 2;
+      const v = readSampleFromRow(row, base);
+      dst[di] = v;
+      dst[di + 1] = v;
+      dst[di + 2] = v;
+      dst[di + 3] = readSampleFromRow(row, base + 1);
+    } else {
+      const raw = readSampleFromRow(row, srcX);
+      const v = scaleSub(raw);
+      dst[di] = v;
+      dst[di + 1] = v;
+      dst[di + 2] = v;
+      dst[di + 3] = trns && trns.length >= 2 && raw === trns[1] ? 0 : 255;
+    }
+  };
+
+  if (interlace === 1) {
+    // Adam7 7-pass interlaced PNG reconstruction
+    const xStarts = [0, 4, 0, 2, 0, 1, 0];
+    const yStarts = [0, 0, 4, 0, 2, 0, 1];
+    const xSteps = [8, 8, 4, 4, 2, 2, 1];
+    const ySteps = [8, 8, 8, 4, 4, 2, 2];
+    const rgba = new Uint8Array(width * height * 4);
+    let inPos = 0;
+    for (let pass = 0; pass < 7; pass++) {
+      const xs = xStarts[pass]!;
+      const ys = yStarts[pass]!;
+      const xStep = xSteps[pass]!;
+      const yStep = ySteps[pass]!;
+      const pw = xs < width ? Math.ceil((width - xs) / xStep) : 0;
+      const ph = ys < height ? Math.ceil((height - ys) / yStep) : 0;
+      if (pw === 0 || ph === 0) continue;
+      const passRowBytes = Math.ceil((pw * bitsPerPixel) / 8);
+      if (inPos + (passRowBytes + 1) * ph > inflated.length) return null;
+      let prevRow = new Uint8Array(passRowBytes);
+      let currRow = new Uint8Array(passRowBytes);
+      for (let py = 0; py < ph; py++) {
+        const filter = inflated[inPos++]!;
+        if (!unfilterPngRow(filter, inflated, inPos, currRow, py > 0 ? prevRow : null, passRowBytes, bpp)) {
+          return null;
+        }
+        inPos += passRowBytes;
+        const dstY = ys + py * yStep;
+        for (let px = 0; px < pw; px++) {
+          const dstX = xs + px * xStep;
+          writePixel(currRow, px, rgba, (dstY * width + dstX) * 4);
+        }
+        const tmp = prevRow;
+        prevRow = currRow;
+        currRow = tmp;
       }
     }
+    return { width, height, rgba };
   }
-  return { width, height, rgba };
+
+  const rowBytes = Math.ceil((width * bitsPerPixel) / 8);
+  if (inflated.length < (rowBytes + 1) * height) return null;
+
+  // Rolling 2-row scanline reconstruction; downsample directly when >1024px to keep Worker RAM minimal.
+  const downsample = width > 1024 || height > 1024;
+  const scale = downsample ? MAX_AVATAR_OUTPUT_DIM / Math.max(width, height) : 1;
+  const outW = downsample ? Math.max(1, Math.round(width * scale)) : width;
+  const outH = downsample ? Math.max(1, Math.round(height * scale)) : height;
+  const rgba = new Uint8Array(outW * outH * 4);
+  let prevRow = new Uint8Array(rowBytes);
+  let currRow = new Uint8Array(rowBytes);
+
+  if (!downsample) {
+    for (let y = 0; y < height; y++) {
+      const inOff = y * (rowBytes + 1);
+      if (!unfilterPngRow(inflated[inOff]!, inflated, inOff + 1, currRow, y > 0 ? prevRow : null, rowBytes, bpp)) {
+        return null;
+      }
+      for (let x = 0; x < width; x++) {
+        writePixel(currRow, x, rgba, (y * width + x) * 4);
+      }
+      const tmp = prevRow;
+      prevRow = currRow;
+      currRow = tmp;
+    }
+    return { width, height, rgba };
+  }
+
+  const srcXs = new Int32Array(outW);
+  for (let ox = 0; ox < outW; ox++) {
+    srcXs[ox] = Math.min(width - 1, Math.floor(((ox + 0.5) * width) / outW));
+  }
+  let nextOutY = 0;
+  let targetSrcY = Math.min(height - 1, Math.floor((0.5 * height) / outH));
+  for (let y = 0; y < height; y++) {
+    const inOff = y * (rowBytes + 1);
+    if (!unfilterPngRow(inflated[inOff]!, inflated, inOff + 1, currRow, y > 0 ? prevRow : null, rowBytes, bpp)) {
+      return null;
+    }
+    while (nextOutY < outH && y === targetSrcY) {
+      const rowBase = nextOutY * outW;
+      for (let ox = 0; ox < outW; ox++) {
+        writePixel(currRow, srcXs[ox]!, rgba, (rowBase + ox) * 4);
+      }
+      nextOutY++;
+      if (nextOutY < outH) {
+        targetSrcY = Math.min(height - 1, Math.floor(((nextOutY + 0.5) * height) / outH));
+      }
+    }
+    const tmp = prevRow;
+    prevRow = currRow;
+    currRow = tmp;
+  }
+  return { width: outW, height: outH, rgba };
 }
 
-/** Decodes PNG or JPEG image bytes (auto-detected by magic bytes or content-type). */
+/** Decodes PNG, JPEG, or GIF image bytes (auto-detected by magic bytes or content-type). */
 export function decodeImage(bytes: Uint8Array, contentType?: string): RgbaImage | null {
   if (bytes.length < 4) return null;
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
@@ -1002,8 +1105,20 @@ export function decodeImage(bytes: Uint8Array, contentType?: string): RgbaImage 
   if (bytes[0] === 0xff && bytes[1] === 0xd8) {
     return decodeJpeg(bytes);
   }
+  if (
+    bytes.length >= 6 &&
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38 &&
+    (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+    bytes[5] === 0x61
+  ) {
+    return decodeGif(bytes);
+  }
   if (contentType && /^image\/png\b/i.test(contentType)) return decodePng(bytes);
   if (contentType && /^image\/jpe?g\b/i.test(contentType)) return decodeJpeg(bytes);
+  if (contentType && /^image\/gif\b/i.test(contentType)) return decodeGif(bytes);
   return null;
 }
 

@@ -191,7 +191,10 @@ const gateway = {
         const rawName = u.pathname.slice("/v1/media/domain/".length);
         const stub = env.REGISTRY.getByName(SINGLETON);
         return handleDomainAvatarGet(request, env, rawName, async (nameSeg, reqId) => {
-          const reply = await stub.handle({ method: "GET", path: "/v1/names/" + nameSeg, query: {}, requestId: reqId });
+          const reply =
+            typeof (stub as { domainAvatarDeed?: unknown }).domainAvatarDeed === "function"
+              ? await stub.domainAvatarDeed(nameSeg, reqId)
+              : await stub.handle({ method: "GET", path: "/v1/names/" + nameSeg, query: {}, requestId: reqId });
           const parsed = JSON.parse(reply.jsonText);
           return reply.status >= 400 ? { status: reply.status, code: parsed?.code } : { status: 200, deed: parsed?.deed };
         });
@@ -314,6 +317,18 @@ const gateway = {
           ]);
           return { market: await toItems(mRes), subnames: await toItems(sRes) };
         };
+        const readMediaByCid = async (cid: string) => {
+          const res = await handleMediaGet(
+            new Request(new URL("/v1/media/" + encodeURIComponent(cid), u.origin), { method: "GET" }),
+            env,
+            cid,
+          );
+          if (res.status >= 500) throw new Error(`MEDIA_HTTP_${res.status}`);
+          if (res.status !== 200) return null;
+          const contentType = res.headers.get("content-type") ?? "";
+          if (!/^image\/(?:png|jpe?g|gif|webp)\b/i.test(contentType)) return null;
+          return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
+        };
         const readDomainAvatar = async (encoded: string) => {
           const stub = env.REGISTRY.getByName(SINGLETON);
           const res = await handleDomainAvatarGet(
@@ -321,14 +336,18 @@ const gateway = {
             env,
             encoded,
             async (nameSeg, reqId) => {
-              const reply = await stub.handle({ method: "GET", path: "/v1/names/" + nameSeg, query: {}, requestId: reqId });
+              const reply =
+                typeof (stub as { domainAvatarDeed?: unknown }).domainAvatarDeed === "function"
+                  ? await stub.domainAvatarDeed(nameSeg, reqId)
+                  : await stub.handle({ method: "GET", path: "/v1/names/" + nameSeg, query: {}, requestId: reqId });
               const parsed = JSON.parse(reply.jsonText);
               return reply.status >= 400 ? { status: reply.status, code: parsed?.code } : { status: 200, deed: parsed?.deed };
             },
           );
+          if (res.status >= 500) throw new Error(`MEDIA_HTTP_${res.status}`);
           if (res.status !== 200) return null;
           const contentType = res.headers.get("content-type") ?? "";
-          if (!/^image\/(?:png|jpe?g)\b/i.test(contentType)) return null;
+          if (!/^image\/(?:png|jpe?g|gif|webp)\b/i.test(contentType)) return null;
           return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
         };
         const readPagePreview = async (kind: "site" | "d" | "p", segment?: string) => {
@@ -343,6 +362,7 @@ const gateway = {
           readName,
           readEscrow: readEscrowAll,
           readPagePreview,
+          readMediaByCid,
           readDomainAvatar,
           fetchEmoji: host === "localhost" || host === "127.0.0.1" ? null : fetch,
           ctx,

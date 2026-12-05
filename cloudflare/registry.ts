@@ -2,6 +2,7 @@ import {
   AUDITED_REGISTRY,
   hiddenName,
   publicActivityState,
+  publicDomainAvatarDeed,
   publicPagePreview,
   publicRegistryRoute,
   publicSitemapNames,
@@ -1301,6 +1302,10 @@ export class PoaRegistry extends DurableObject<Env> {
       this.cachedSiteActiveCount = { sequence: this.engine.sequence, count: payload.activeCount };
     }
     return { status: 200, jsonText: JSON.stringify(payload) };
+  }
+  /** Fast O(1) active-deed lookup for /v1/media/domain/:name (avoids scanning full history or computing stateHash). */
+  domainAvatarDeed(rawName: string, requestId = "registry"): RegistryReply {
+    return publicDomainAvatarDeed(this.engine, rawName, requestId);
   }
   #splitStateBytes(jsonText: string, sequence: number): { sequence: number; prefix: Uint8Array; suffix: Uint8Array } | null {
     const match = /"observedServerTime":\d+/.exec(jsonText);
