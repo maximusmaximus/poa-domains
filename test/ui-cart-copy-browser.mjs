@@ -5110,6 +5110,67 @@ try {
     await ctxShare.close();
   }
 
+  // Thin COUPON airdrop bar beneath scrolling status bar: prompt copy, /d/coupon link, and persistent × dismiss
+  {
+    const ctxPromo = await browser.newContext({ viewport: { width: 1280, height: 860 }, permissions: ["clipboard-read", "clipboard-write"] });
+    const pagePromo = await ctxPromo.newPage();
+    const errsPromo = [];
+    pagePromo.on("pageerror", (e) => errsPromo.push(e.message));
+    await pagePromo.route("https://**", (r) => r.abort());
+
+    await pagePromo.goto(h.url);
+    await pagePromo.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await pagePromo.locator("#termsAgreeBtn").click();
+
+    const bar = pagePromo.locator("#couponPromoBar");
+    await expect(bar).toBeVisible();
+    await expect(bar).toContainText("coupon has been airdropped to everyone that has mined over +1M POA!");
+    const copyBtn = pagePromo.locator("#couponPromoCopyBtn");
+    await expect(copyBtn).toBeVisible();
+    await expect(copyBtn).toContainText("📋");
+    await expect(copyBtn).toContainText("claim via agent prompt");
+    const link = pagePromo.locator("#couponPromoLink");
+    await expect(link).toHaveAttribute("href", "/d/coupon");
+
+    // Positioned directly below #recentActions and above .section-navigation with 12px gaps
+    const barGeom = await pagePromo.evaluate(() => {
+      const tk = document.getElementById("recentActions").getBoundingClientRect();
+      const pr = document.getElementById("couponPromoBar").getBoundingClientRect();
+      const nv = document.querySelector(".section-navigation").getBoundingClientRect();
+      return { topGap: pr.top - tk.bottom, botGap: nv.top - pr.bottom, height: pr.height };
+    });
+    assert.ok(Math.abs(barGeom.topGap - 12) <= 1.5 && Math.abs(barGeom.botGap - 12) <= 1.5, `Expected 12px gaps around COUPON bar, got ${JSON.stringify(barGeom)}`);
+    assert.ok(barGeom.height <= 46, `Expected thin single-row bar on desktop, got height ${barGeom.height}`);
+
+    // Clicking "claim via agent prompt" copies the full validate/claim/redeem prompt and flashes Copied!
+    await copyBtn.click();
+    await expect(copyBtn).toContainText("Copied!");
+    const copiedPrompt = await pagePromo.evaluate(() => navigator.clipboard.readText());
+    assert.match(copiedPrompt, /\/v1\/coupons\/eligibility\?address=/);
+    assert.match(copiedPrompt, /redeemCoupon/);
+    assert.match(copiedPrompt, /build_metadata_witness/);
+    assert.match(copiedPrompt, /simulate_intent/);
+    assert.match(copiedPrompt, /Never paste or reveal my private key/);
+
+    await auditUiGeometry(pagePromo, "desktop-1280:coupon-promo-bar");
+
+    // Clicking × closes the bar, snaps #recentActions -> .section-navigation back to 12px, and persists across reload
+    await pagePromo.locator("#couponPromoDismiss").click();
+    await expect(bar).toBeHidden();
+    const afterCloseGap = await pagePromo.evaluate(() => {
+      const tk = document.getElementById("recentActions").getBoundingClientRect();
+      const nv = document.querySelector(".section-navigation").getBoundingClientRect();
+      return nv.top - tk.bottom;
+    });
+    assert.ok(Math.abs(afterCloseGap - 12) <= 1.5, `Expected 12px gap after closing COUPON bar, got ${afterCloseGap}`);
+    await pagePromo.reload();
+    await pagePromo.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await expect(pagePromo.locator("#couponPromoBar")).toBeHidden();
+
+    assert.deepEqual(errsPromo, []);
+    await ctxPromo.close();
+  }
+
   console.log("PASS Cart copy regression + full-site UI spacing & alignment audit across desktop (1280) and mobile (390)");
 } finally {
   await h.close();

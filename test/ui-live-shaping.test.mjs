@@ -1538,4 +1538,27 @@ test("readViewQuery and viewPath round-trip every shareable core tab and subtab 
   assert.equal(viewPath("/", "", "auctions", "past"), "/?tab=auctions&auctions=past");
 });
 
+test("buildCouponAirdropPrompt generates unsigned validate, claim, and redeem instructions", async () => {
+  const { buildCouponAirdropPrompt } = await import("../reference-web/shared.js");
+  const defPrompt = buildCouponAirdropPrompt();
+  assert.match(defPrompt, /> 1M POA mined/);
+  assert.match(defPrompt, /https:\/\/poadomains\.link\/v1\/coupons\/eligibility\?address=<MY_POA_ADDRESS>/);
+  assert.match(defPrompt, /quote_domain/);
+  assert.match(defPrompt, /resolve_domain/);
+  assert.match(defPrompt, /read_capabilities/);
+  assert.match(defPrompt, /get_nonce/);
+  assert.match(defPrompt, /build_metadata_witness/);
+  assert.match(defPrompt, /"action"|"redeemCoupon"/);
+  assert.match(defPrompt, /simulate_intent/);
+  assert.match(defPrompt, /submit_intent/);
+  assert.match(defPrompt, /get_receipt/);
+  assert.match(defPrompt, /Never paste or reveal my private key/);
+
+  const customAddr = "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N";
+  const customPrompt = buildCouponAirdropPrompt({ address: customAddr, endpointUrl: "https://example.test" });
+  assert.match(customPrompt, new RegExp(`https://example\\.test/v1/coupons/eligibility\\?address=${customAddr}`));
+  assert.match(customPrompt, new RegExp(`signer "${customAddr}"`));
+  assert.doesNotMatch(customPrompt, /<MY_POA_ADDRESS>/);
+});
+
 
