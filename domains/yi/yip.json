@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic6kd5lcjm35uybspgfkxxatnq4yt6nuifrc2lurjfm4h3xh3cbpa",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic6kd5lcjm35uybspgfkxxatnq4yt6nuifrc2lurjfm4h3xh3cbpa",
+    "description": "PoA Domains metadata for yip",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "457ab625580b0d3c62a2c60aa377c11bcde0ba235392ef8b9444c3210667fd8e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/yi/yip.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic6kd5lcjm35uybspgfkxxatnq4yt6nuifrc2lurjfm4h3xh3cbpa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic6kd5lcjm35uybspgfkxxatnq4yt6nuifrc2lurjfm4h3xh3cbpa",
+      "document": {
+        "description": "PoA Domains metadata for yip",
+        "name": "yip",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "yip",
+  "owner": "poa1AcLncXUpmJoJ9cFjY74i5b25iwm1RKKAgWbnetbM9EVG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

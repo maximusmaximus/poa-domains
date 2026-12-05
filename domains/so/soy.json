@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiager5bsj74qabwk2fdnj7kqved5l5nmylb67xlmabqivxybhte5q",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiager5bsj74qabwk2fdnj7kqved5l5nmylb67xlmabqivxybhte5q",
+    "description": "PoA Domains metadata for soy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dbcd8482967d0a9254e3e02c2d9b4ec55a4a583044b9a580991135b40490cf60",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/soy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiager5bsj74qabwk2fdnj7kqved5l5nmylb67xlmabqivxybhte5q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiager5bsj74qabwk2fdnj7kqved5l5nmylb67xlmabqivxybhte5q",
+      "document": {
+        "description": "PoA Domains metadata for soy",
+        "name": "soy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "soy",
+  "owner": "poa17SnUkNu44vbwNsEKBQfxGXPQJJLxb9MQUkN6vtDpfqzn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

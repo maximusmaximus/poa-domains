@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicl6fwawez4w6t2l7fyx3bsjvgdwy5pkfp3metmuayo2tyzzimk3e",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicl6fwawez4w6t2l7fyx3bsjvgdwy5pkfp3metmuayo2tyzzimk3e",
+    "description": "PoA Domains metadata for see",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c10013a7a88d7268f704eff9041dbeefacf222207dd4dbb79570bb13200ba3ef",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/se/see.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicl6fwawez4w6t2l7fyx3bsjvgdwy5pkfp3metmuayo2tyzzimk3e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicl6fwawez4w6t2l7fyx3bsjvgdwy5pkfp3metmuayo2tyzzimk3e",
+      "document": {
+        "description": "PoA Domains metadata for see",
+        "name": "see",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "see",
+  "owner": "poa1HVTzsk974BRVdSEi2QwFzGZFmTNJ5H8yAismApcDbcEh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

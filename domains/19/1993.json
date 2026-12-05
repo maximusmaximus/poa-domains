@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia2vsn5ihlgnwq2irg73r6es7bfdips7mpqcx6l3f3ocgto6l6twi",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia2vsn5ihlgnwq2irg73r6es7bfdips7mpqcx6l3f3ocgto6l6twi",
+    "description": "PoA Domains metadata for 1993",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6b7d43566d275f4b6a3fdbcbd83c55e6baea3368b18fe8bcf610959705674f7c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/19/1993.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia2vsn5ihlgnwq2irg73r6es7bfdips7mpqcx6l3f3ocgto6l6twi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia2vsn5ihlgnwq2irg73r6es7bfdips7mpqcx6l3f3ocgto6l6twi",
+      "document": {
+        "description": "PoA Domains metadata for 1993",
+        "name": "1993",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "1993",
+  "owner": "poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

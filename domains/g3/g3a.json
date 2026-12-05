@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih6cnd3i7dvxpjh3h4e6jpxapdbifhtxkezoz7waexd6b3p7576da",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih6cnd3i7dvxpjh3h4e6jpxapdbifhtxkezoz7waexd6b3p7576da",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "43b250006637274bbef91992a26d282f0c10e63a90b4b1c70425aca7a383ed9b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/g3/g3a.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih6cnd3i7dvxpjh3h4e6jpxapdbifhtxkezoz7waexd6b3p7576da",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih6cnd3i7dvxpjh3h4e6jpxapdbifhtxkezoz7waexd6b3p7576da",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "g3a",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "g3a",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibhuubtx3s27jvbedb446kntqx5guoirsyfnw3q3vmabeffjgwbi4",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibhuubtx3s27jvbedb446kntqx5guoirsyfnw3q3vmabeffjgwbi4",
+    "description": "PoA Domains metadata for rob",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b8a94501134a74dc95bbb8f8e5a2aef529787bb0af1f0fcd34bda929b9dad013",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/rob.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibhuubtx3s27jvbedb446kntqx5guoirsyfnw3q3vmabeffjgwbi4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibhuubtx3s27jvbedb446kntqx5guoirsyfnw3q3vmabeffjgwbi4",
+      "document": {
+        "description": "PoA Domains metadata for rob",
+        "name": "rob",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rob",
+  "owner": "poa1DnCpAFAJACCxLu2ZENzmYX82aKweZEfWdahukEXcHNTJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

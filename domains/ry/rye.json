@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaop45vfmcuetwz5rxych4544i6vbtbxrxroslto632mno6yihjqe",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaop45vfmcuetwz5rxych4544i6vbtbxrxroslto632mno6yihjqe",
+    "description": "PoA Domains metadata for rye",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "24b497151ec1c54b77cfc1f36c58013d512f74a90a0e3a9482c77bebf2eff033",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ry/rye.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaop45vfmcuetwz5rxych4544i6vbtbxrxroslto632mno6yihjqe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaop45vfmcuetwz5rxych4544i6vbtbxrxroslto632mno6yihjqe",
+      "document": {
+        "description": "PoA Domains metadata for rye",
+        "name": "rye",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rye",
+  "owner": "poa1HjVWLvE2jVuDZcSUakLHeEV6rQ47hNJcqXp1DMWpD1Zn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

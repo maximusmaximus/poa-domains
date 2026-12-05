@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihbdt2nxplasyke6qgxnnbxdqpwv2n667pw4h4llm3ys7klts4y2y",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihbdt2nxplasyke6qgxnnbxdqpwv2n667pw4h4llm3ys7klts4y2y",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5c0164c51f19ce5470672e5a71e39b839d680598d4396db963cf462ea6e26f96",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/7j/7ja.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihbdt2nxplasyke6qgxnnbxdqpwv2n667pw4h4llm3ys7klts4y2y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihbdt2nxplasyke6qgxnnbxdqpwv2n667pw4h4llm3ys7klts4y2y",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "7ja",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "7ja",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicm4blt22evvkkcpml3a6ghtglu5feihi2iejluboiptmneols73a",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicm4blt22evvkkcpml3a6ghtglu5feihi2iejluboiptmneols73a",
+    "description": "PoA Domains metadata for tub",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "baa8275809b20059a20ef4ca3ca56eca4fbe610745cd35d6e58825a5e0b6a61b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tu/tub.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicm4blt22evvkkcpml3a6ghtglu5feihi2iejluboiptmneols73a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicm4blt22evvkkcpml3a6ghtglu5feihi2iejluboiptmneols73a",
+      "document": {
+        "description": "PoA Domains metadata for tub",
+        "name": "tub",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tub",
+  "owner": "poa17AjfELASFNimbAGNPBBDCx64bcEcJfLmKc8eCGZboKRe",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

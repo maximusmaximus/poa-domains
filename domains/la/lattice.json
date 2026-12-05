@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia3jwnungoxmfnwsofmoioxoz2gt3g2qintubciwrbelvp2vhc2qa",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia3jwnungoxmfnwsofmoioxoz2gt3g2qintubciwrbelvp2vhc2qa",
+    "description": "PoA Domains metadata for lattice",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b6a249ae329c61cdf350564c94a46a27440a993def9b8fe9aff95197d6a89013",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lattice.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia3jwnungoxmfnwsofmoioxoz2gt3g2qintubciwrbelvp2vhc2qa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia3jwnungoxmfnwsofmoioxoz2gt3g2qintubciwrbelvp2vhc2qa",
+      "document": {
+        "description": "PoA Domains metadata for lattice",
+        "name": "lattice",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lattice",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

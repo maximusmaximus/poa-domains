@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicg5yvfgukmvbgmq6ostbmyfp4vneoitzrpvervmnzdobmbnj5i54",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicg5yvfgukmvbgmq6ostbmyfp4vneoitzrpvervmnzdobmbnj5i54",
+    "description": "PoA Domains metadata for fra",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d497bef75d0ce8de34c9fc1070871fff4afe41a4f2e2fb4adfcbde08310a9dee",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fr/fra.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicg5yvfgukmvbgmq6ostbmyfp4vneoitzrpvervmnzdobmbnj5i54",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicg5yvfgukmvbgmq6ostbmyfp4vneoitzrpvervmnzdobmbnj5i54",
+      "document": {
+        "description": "PoA Domains metadata for fra",
+        "name": "fra",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fra",
+  "owner": "poa14YBfeZm1EY8G67vWnNGhrZMBM3eJtWn5JXciQdvHS4Af",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

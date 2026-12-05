@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif2h56tp7r4at7fe5jhtxp5hjtiqbzz5kb3ctswch2nikrgsbxth4",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif2h56tp7r4at7fe5jhtxp5hjtiqbzz5kb3ctswch2nikrgsbxth4",
+    "description": "PoA Domains metadata for london",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ff321b58244b737521c7c96cdd2ae66607022d32f51eaa5732289fef5334efac",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lo/london.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif2h56tp7r4at7fe5jhtxp5hjtiqbzz5kb3ctswch2nikrgsbxth4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif2h56tp7r4at7fe5jhtxp5hjtiqbzz5kb3ctswch2nikrgsbxth4",
+      "document": {
+        "description": "PoA Domains metadata for london",
+        "name": "london",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "london",
+  "owner": "poa14hY6Jazf8WqRkSyBuLhj3nTT2raq722qetLyJkuoekzN",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

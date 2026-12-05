@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibbjm3fqjvejbrordf7kpnvlqnovookp24cro3otwiazchoc766fy",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibbjm3fqjvejbrordf7kpnvlqnovookp24cro3otwiazchoc766fy",
+    "description": "PoA Domains metadata for thy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "62d0bb1ef25378c7472601c005a5733d20ef0ffea7819dc57070215046ea1936",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/th/thy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibbjm3fqjvejbrordf7kpnvlqnovookp24cro3otwiazchoc766fy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibbjm3fqjvejbrordf7kpnvlqnovookp24cro3otwiazchoc766fy",
+      "document": {
+        "description": "PoA Domains metadata for thy",
+        "name": "thy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "thy",
+  "owner": "poa14iimKdrdECjER3mwKn42MzNAXVHmozbA3yHctEsfTCUD",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

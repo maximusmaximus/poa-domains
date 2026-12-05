@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreidehhq2ox45cpmyg5awokpbatzgrpz2fbdlsppykavdvkkbzpn35u",
-  "capturedAt": "2026-12-05T00:53:34.208Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreidehhq2ox45cpmyg5awokpbatzgrpz2fbdlsppykavdvkkbzpn35u",
-    "description": "PoA Domains metadata for vip.bot",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": null,
   "deedId": "2fee933b218b5ca1f43c1633add2f584f7491d9a707b87187206c4f5e6abb53a",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreidehhq2ox45cpmyg5awokpbatzgrpz2fbdlsppykavdvkkbzpn35u",
       "document": {
         "description": "PoA Domains metadata for vip.bot",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "vip.bot",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 2,
   "parent": "bot",
   "parentId": "d374f730b93c350d8a718e75a7be1a7a0a2f9cc232daa589876c49086abc8f88",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "d8c373a7b3fc7a7f768ba0578b67dbcc2a0d5f14d357b8aca5c970f938180d26",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 7172,
-  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
-  "version": 1
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 2
 }

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibbtntsmqe4uf3x5ffucupp7emv74vyrdpjonkcpombuswxrxpj2m",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibbtntsmqe4uf3x5ffucupp7emv74vyrdpjonkcpombuswxrxpj2m",
+    "description": "PoA Domains metadata for vow",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "905a74bc10f964d75ffbef39d7ed17070cfd58dc1b522639841d26cc8ac856e8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/vo/vow.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibbtntsmqe4uf3x5ffucupp7emv74vyrdpjonkcpombuswxrxpj2m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibbtntsmqe4uf3x5ffucupp7emv74vyrdpjonkcpombuswxrxpj2m",
+      "document": {
+        "description": "PoA Domains metadata for vow",
+        "name": "vow",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "vow",
+  "owner": "poa19qXKMLCFth9JeDqQZKDqw3wXnioSyFfZvG2L7qDwcV49",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

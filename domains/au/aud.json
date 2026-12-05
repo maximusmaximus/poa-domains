@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib4por2n2oo2gaommxuczgdwga4ul44inkaq3g5feyzcc54qze7lq",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib4por2n2oo2gaommxuczgdwga4ul44inkaq3g5feyzcc54qze7lq",
+    "description": "PoA Domains metadata for aud",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e9a060915e0d548986919b83f7f745b856e6d40f4c3ca678eb9787d5b78eeb2a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/au/aud.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib4por2n2oo2gaommxuczgdwga4ul44inkaq3g5feyzcc54qze7lq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib4por2n2oo2gaommxuczgdwga4ul44inkaq3g5feyzcc54qze7lq",
+      "document": {
+        "description": "PoA Domains metadata for aud",
+        "name": "aud",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "aud",
+  "owner": "poa1BE4w5EnwVDYyFy9z9Le4dbUDBwpUfvyHuimKMwWQkp3L",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

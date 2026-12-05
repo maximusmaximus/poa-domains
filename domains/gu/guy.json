@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihrdivrs2qlznmvcgor435lw4wljrq3b5r46iqv7x656gtcxooa2u",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihrdivrs2qlznmvcgor435lw4wljrq3b5r46iqv7x656gtcxooa2u",
+    "description": "PoA Domains metadata for guy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6ed2e7bc0aac9de47472c0af13a54ede321576c506f151fe968df3401d4a9d1b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gu/guy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihrdivrs2qlznmvcgor435lw4wljrq3b5r46iqv7x656gtcxooa2u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihrdivrs2qlznmvcgor435lw4wljrq3b5r46iqv7x656gtcxooa2u",
+      "document": {
+        "description": "PoA Domains metadata for guy",
+        "name": "guy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "guy",
+  "owner": "poa1BK9TCgNQaHJ2aaEwoRqyKQJWWhP1K2fncsbTg3jB7t68",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

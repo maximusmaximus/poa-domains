@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaw6lnu7tatfa36mzdcfugzrdcuaqczm5ylf3ew7t64wxqlwekjdq",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaw6lnu7tatfa36mzdcfugzrdcuaqczm5ylf3ew7t64wxqlwekjdq",
+    "description": "PoA Domains metadata for ken",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8dd3cfeb9a7b9ebb4f72ea6c15a1360901e0b1a2b22f9d71c4de81e93d0a8b49",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ke/ken.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaw6lnu7tatfa36mzdcfugzrdcuaqczm5ylf3ew7t64wxqlwekjdq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaw6lnu7tatfa36mzdcfugzrdcuaqczm5ylf3ew7t64wxqlwekjdq",
+      "document": {
+        "description": "PoA Domains metadata for ken",
+        "name": "ken",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ken",
+  "owner": "poa16A1JQVeS4D4nuM4cT24bd3wRdW7UZVPpdGVBvtXqurJv",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

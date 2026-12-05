@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifdle52lxmm2vyj6cg7e5c6emejbdjxfsv3ns3de37tsdq5fuzrt4",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifdle52lxmm2vyj6cg7e5c6emejbdjxfsv3ns3de37tsdq5fuzrt4",
+    "description": "PoA Domains metadata for saopaulo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b324be09f36f5c985ea0cfb06bf7a8fcc0a6bb3939f25eb72def751d9723427e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/saopaulo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifdle52lxmm2vyj6cg7e5c6emejbdjxfsv3ns3de37tsdq5fuzrt4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifdle52lxmm2vyj6cg7e5c6emejbdjxfsv3ns3de37tsdq5fuzrt4",
+      "document": {
+        "description": "PoA Domains metadata for saopaulo",
+        "name": "saopaulo",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "saopaulo",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

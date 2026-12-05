@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicwyplo54tke6yqldxeaki7xvjtkwu5lw4l5dgsbdjlgdrn4huefy",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicwyplo54tke6yqldxeaki7xvjtkwu5lw4l5dgsbdjlgdrn4huefy",
+    "description": "PoA Domains metadata for saw",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "88577eff8200b79b1af91b034089d9d85ece03cb434229fb0d4c938223412bdd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/saw.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicwyplo54tke6yqldxeaki7xvjtkwu5lw4l5dgsbdjlgdrn4huefy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicwyplo54tke6yqldxeaki7xvjtkwu5lw4l5dgsbdjlgdrn4huefy",
+      "document": {
+        "description": "PoA Domains metadata for saw",
+        "name": "saw",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "saw",
+  "owner": "poa1FKERLr3thPbt3TqF6YFvcBk4JR3PPtr7uoKfeJe1WWJ6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

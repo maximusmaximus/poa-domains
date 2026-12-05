@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidq3wh3wcyae7hf6ogefcinaeu5rwfddhzydrj42igurulzwj54bu",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidq3wh3wcyae7hf6ogefcinaeu5rwfddhzydrj42igurulzwj54bu",
+    "description": "PoA Domains metadata for bro",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f46958398a4468af30b2c658b84bd46550eabd858d1e2c3a690a9b069b0b4903",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/br/bro.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidq3wh3wcyae7hf6ogefcinaeu5rwfddhzydrj42igurulzwj54bu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidq3wh3wcyae7hf6ogefcinaeu5rwfddhzydrj42igurulzwj54bu",
+      "document": {
+        "description": "PoA Domains metadata for bro",
+        "name": "bro",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bro",
+  "owner": "poa1AcLncXUpmJoJ9cFjY74i5b25iwm1RKKAgWbnetbM9EVG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

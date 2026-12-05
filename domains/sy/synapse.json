@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreide26niv465mt36i375xw7i3t7iqyjm5wvsruj5j3x6ilmkoybuda",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreide26niv465mt36i375xw7i3t7iqyjm5wvsruj5j3x6ilmkoybuda",
+    "description": "PoA Domains metadata for synapse",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "380ff3be5ef3d20a44e89c76c7105fb73f0bf1724811d51973692f8126d28559",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sy/synapse.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreide26niv465mt36i375xw7i3t7iqyjm5wvsruj5j3x6ilmkoybuda",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreide26niv465mt36i375xw7i3t7iqyjm5wvsruj5j3x6ilmkoybuda",
+      "document": {
+        "description": "PoA Domains metadata for synapse",
+        "name": "synapse",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "synapse",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

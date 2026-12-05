@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihad7llidbbksijm4xjwlz3x6wy2isxzlkkuavhuzm6xn552r3ori",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihad7llidbbksijm4xjwlz3x6wy2isxzlkkuavhuzm6xn552r3ori",
+    "description": "PoA Domains metadata for ivy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8a1fd50d2b7f59d60062faeb1c119871fc524ac4658315629e3fc135f53b9965",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/iv/ivy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihad7llidbbksijm4xjwlz3x6wy2isxzlkkuavhuzm6xn552r3ori",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihad7llidbbksijm4xjwlz3x6wy2isxzlkkuavhuzm6xn552r3ori",
+      "document": {
+        "description": "PoA Domains metadata for ivy",
+        "name": "ivy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ivy",
+  "owner": "poa14uMjXQvnHaRadgMFn3JxsPvktVUvi92zHyVosJa6B4ZH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

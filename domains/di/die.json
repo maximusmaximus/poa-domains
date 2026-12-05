@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibqhnn6adnd3lfqn75zj3547aec3uawdxsf46tuhasikfq6nxu2fq",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibqhnn6adnd3lfqn75zj3547aec3uawdxsf46tuhasikfq6nxu2fq",
+    "description": "PoA Domains metadata for die",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "772484c0b6ff36f9d5d159dc9c274929c9566bd5af4cafcd46f7a9bca2ddace5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/di/die.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibqhnn6adnd3lfqn75zj3547aec3uawdxsf46tuhasikfq6nxu2fq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibqhnn6adnd3lfqn75zj3547aec3uawdxsf46tuhasikfq6nxu2fq",
+      "document": {
+        "description": "PoA Domains metadata for die",
+        "name": "die",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "die",
+  "owner": "poa12S4uXtR4KfP4hCWfqEZr2SoHF7QpCfvCfTRzm3eZKdsg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}

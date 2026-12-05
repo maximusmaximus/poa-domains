@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiergflhetuiw5nghjjq6ogg4st67tpxocdlbbelg4t446pkd44j6i",
+  "capturedAt": "2026-12-05T15:30:35.244Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiergflhetuiw5nghjjq6ogg4st67tpxocdlbbelg4t446pkd44j6i",
+    "description": "PoA Domains metadata for tokyo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2d93ac157b5aca40b1813e5d545300154d80358c95ac83f79a0258e02fc0c015",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/to/tokyo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiergflhetuiw5nghjjq6ogg4st67tpxocdlbbelg4t446pkd44j6i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiergflhetuiw5nghjjq6ogg4st67tpxocdlbbelg4t446pkd44j6i",
+      "document": {
+        "description": "PoA Domains metadata for tokyo",
+        "name": "tokyo",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tokyo",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7834,
+  "stateHash": "5cc763a1e4d841c2f809e7ec41a179ef76fac5a96472c36f7b99e14d0eb4ed3b",
+  "version": 1
+}
