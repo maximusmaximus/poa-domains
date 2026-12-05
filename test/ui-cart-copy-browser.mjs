@@ -3360,17 +3360,71 @@ try {
     assert.deepEqual(mobZoomErrors, []);
     await ctxMobZoom.close();
 
-    // Desktop mouse viewport stays hover-only and does NOT open mobile zoom modal on click
+    // Desktop viewport: clicking any image on a domain/owner profile opens centered shadow-framed preview fitting up to 50vw x 50vh, and clicking off or pressing Escape closes it
     const ctxDeskZoom = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const pageDeskZoom = await ctxDeskZoom.newPage();
     const deskZoomErrors = [];
     pageDeskZoom.on("pageerror", (e) => deskZoomErrors.push(e.message));
     await pageDeskZoom.route("https://**", (r) => r.abort());
     await pageDeskZoom.route(`**/v1/media/${zoomCid}`, (r) => r.fulfill({ status: 200, contentType: "image/png", body: tinyPng }));
+    await pageDeskZoom.route(`**/v1/media/${mockAvatarCid}`, (r) => r.fulfill({ status: 200, contentType: "image/png", body: tinyPng }));
     await pageDeskZoom.goto(`${h.url}/d/zoompic`);
     await pageDeskZoom.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await pageDeskZoom.locator("#termsAgreeBtn").click();
-    await pageDeskZoom.locator("#domainTitle .domain-header-avatar.has-image").click();
+    const deskAvatar = pageDeskZoom.locator("#domainTitle .domain-header-avatar.has-image");
+    await expect(deskAvatar).toBeVisible();
+    await deskAvatar.click();
+    const deskBackdrop = pageDeskZoom.locator("#avatarZoomBackdrop");
+    const deskFrame = pageDeskZoom.locator("#avatarZoomFrame");
+    await expect(deskBackdrop).toBeVisible();
+    await expect(deskBackdrop).toHaveClass(/is-open/);
+    await expect(pageDeskZoom.locator("#avatarZoomImg")).toHaveAttribute("src", new RegExp(`/v1/media/${zoomCid}$`));
+    await pageDeskZoom.waitForTimeout(260);
+    const deskBox = await deskFrame.boundingBox();
+    // On 1440x900 desktop, 50% width = 720px and 50% height = 450px -> 1:1 image fills 450x450
+    assert.ok(deskBox && deskBox.width <= 720.5 && deskBox.height <= 450.5, `Desktop preview must fit <= 50vw x 50vh, got ${JSON.stringify(deskBox)}`);
+    assert.ok(deskBox.width >= 445 && deskBox.height >= 445, `Desktop square preview should fill up to 50% viewport cap (~450px), got ${JSON.stringify(deskBox)}`);
+    assert.ok(Math.abs((deskBox.x + deskBox.width / 2) - 720) <= 2 && Math.abs((deskBox.y + deskBox.height / 2) - 450) <= 2, `Expected desktop viewport-centered frame, got ${JSON.stringify(deskBox)}`);
+    const deskStyle = await deskFrame.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { shadow: s.boxShadow, border: s.borderTopWidth, pad: parseFloat(s.paddingTop), radius: parseFloat(s.borderTopLeftRadius) };
+    });
+    assert.ok(deskStyle.shadow && deskStyle.shadow !== "none", `Expected shadow frame on expanded preview, got ${JSON.stringify(deskStyle)}`);
+    assert.ok(deskStyle.pad >= 4 && deskStyle.radius >= 8, `Expected framed padding & rounded corners, got ${JSON.stringify(deskStyle)}`);
+    // Clicking inside the expanded image frame keeps it open
+    await pageDeskZoom.mouse.click(deskBox.x + deskBox.width / 2, deskBox.y + deskBox.height / 2);
+    await expect(deskBackdrop).toBeVisible();
+    // Clicking off the expanded frame closes it cleanly
+    await pageDeskZoom.mouse.click(30, 30);
+    await expect(deskBackdrop).toBeHidden();
+    assert.equal(await pageDeskZoom.evaluate(() => document.body.classList.contains("avatar-zoom-open")), false);
+    // Any standalone <img> inside a profile also opens preview on click and closes on Escape
+    await pageDeskZoom.evaluate((cid) => {
+      const im = document.createElement("img");
+      im.id = "testProfileInlineImg";
+      im.src = `/v1/media/${cid}`;
+      im.alt = "Inline profile photo";
+      im.style.width = "48px";
+      im.style.height = "48px";
+      document.getElementById("domainProfile").append(im);
+    }, zoomCid);
+    await pageDeskZoom.locator("#testProfileInlineImg").click();
+    await expect(deskBackdrop).toBeVisible();
+    await pageDeskZoom.keyboard.press("Escape");
+    await expect(deskBackdrop).toBeHidden();
+    // Owner profile (/p/army) header avatar also opens preview on desktop click
+    await pageDeskZoom.goto(`${h.url}/p/army`);
+    await pageDeskZoom.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    const ownerCardAvatar = pageDeskZoom.locator("#ownerTitle .domain-header-avatar.has-image").first();
+    await expect(ownerCardAvatar).toBeVisible();
+    await ownerCardAvatar.click();
+    await expect(deskBackdrop).toBeVisible();
+    await pageDeskZoom.mouse.click(30, 30);
+    await expect(deskBackdrop).toBeHidden();
+    // Domain without a profile image does NOT open preview on desktop
+    await pageDeskZoom.goto(`${h.url}/d/noimage`);
+    await pageDeskZoom.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await pageDeskZoom.locator("#domainTitle .domain-header-avatar").click();
     assert.equal(await pageDeskZoom.locator("#avatarZoomBackdrop:visible").count(), 0);
     assert.deepEqual(deskZoomErrors, []);
     await ctxDeskZoom.close();

@@ -1,8 +1,8 @@
-import { copyText, createCopyIconSvg } from "./ui-copy.js?v=69ef3947dfec";
-import { endpointBase } from "./ui-core.js?v=69ef3947dfec";
-import { renderDomainPage } from "./ui-domain.js?v=69ef3947dfec";
-import { navigateDomain } from "./ui-router.js?v=69ef3947dfec";
-import { ui } from "./ui-state.js?v=69ef3947dfec";
+import { copyText, createCopyIconSvg } from "./ui-copy.js?v=adac31fc3269";
+import { endpointBase } from "./ui-core.js?v=adac31fc3269";
+import { renderDomainPage } from "./ui-domain.js?v=adac31fc3269";
+import { navigateDomain } from "./ui-router.js?v=adac31fc3269";
+import { ui } from "./ui-state.js?v=adac31fc3269";
 
 const CSS_HREF = "./maintenance.css?v=b707039eaad6";
 const RECOVERY_MS = 8000;
