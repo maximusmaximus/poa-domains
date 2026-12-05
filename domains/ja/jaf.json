@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreifc3bwq2i5i6rbjvjxqyiwqvadtrfvdvhbkq7oovfr6qdbh2i75hi",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreifc3bwq2i5i6rbjvjxqyiwqvadtrfvdvhbkq7oovfr6qdbh2i75hi",
-    "description": "PoA Domains metadata for jaf",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "1d5dc673794e07b3a48fc19546861a98da2d8edc76a42c1a9f485bbf73f74f01",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreifc3bwq2i5i6rbjvjxqyiwqvadtrfvdvhbkq7oovfr6qdbh2i75hi",
       "document": {
         "description": "PoA Domains metadata for jaf",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "jaf",
-  "owner": "poa14x6BLvvaqgJjHAPTJXSkt1fygofBMQy6rEEVvn4N15iG",
-  "ownerVersion": 1,
+  "owner": "poa1FikjSTKmgWcoT22qJ8XyCJE1fqamAE4F6y4fFNZdaJ9X",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

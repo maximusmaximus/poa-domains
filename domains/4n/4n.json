@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicovnigzx7fb3kxq2fxshlasybc6xpslxytbhm3bo6upb34ad7k5y",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicovnigzx7fb3kxq2fxshlasybc6xpslxytbhm3bo6upb34ad7k5y",
+    "description": "PoA Domains metadata for 4n",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7cf5a1bdde0c91771910572b0f7d6bde0e46dea2e0b666a318f13ca4fdf3745a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/4n/4n.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicovnigzx7fb3kxq2fxshlasybc6xpslxytbhm3bo6upb34ad7k5y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicovnigzx7fb3kxq2fxshlasybc6xpslxytbhm3bo6upb34ad7k5y",
+      "document": {
+        "description": "PoA Domains metadata for 4n",
+        "name": "4n",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "4n",
+  "owner": "poa1BHjzzED3yTMfEi65g6CXmLuisGGwHkTvx8ERdjQTKc2S",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

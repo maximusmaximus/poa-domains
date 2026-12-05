@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "e0caa29c4167c501d9e268c25d4292b521c3793cd25e585a5d76a04a58705b09",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/te/tex.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibuibmlbrahvgnpjqfnj25w6dqkpa656bqfdj6lo2ctjgsxplvkze",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibuibmlbrahvgnpjqfnj25w6dqkpa656bqfdj6lo2ctjgsxplvkze",
+      "document": {
+        "description": "PoA Domains metadata for tex",
+        "name": "tex",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tex",
+  "owner": "poa1Cijw6weAMdMK214qjXda4giF6DjrSy3S15NKkK7sSU2z",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

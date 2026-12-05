@@ -1,27 +1,27 @@
 {
-  "activeCid": "bafkreihimwvhcurgstphiyf6342e6ghocev36jvjmh7dgavev4lylepdu4",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "activeCid": "bafkreihfq75sxgkmi6c5gmeedcdkzgd3qdjxsqegitcdws5wf4clxac4h4",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
   "currentProfile": {
     "btc": null,
-    "cid": "bafkreihimwvhcurgstphiyf6342e6ghocev36jvjmh7dgavev4lylepdu4",
-    "description": "Official PoA Domains Coupon root owned by Treasury. Each <word>.coupon subdomain is redeemable by its current holder for 1 free Standard root domain (100 POA value) or tradeable on the marketplace (minimum 50 POA).",
+    "cid": "bafkreihfq75sxgkmi6c5gmeedcdkzgd3qdjxsqegitcdws5wf4clxac4h4",
+    "description": "# 🎟️ PoA Domains Coupons\n<Badge tone=\"mint\">1 Free Root</Badge> <Badge tone=\"gold\">100 POA Value</Badge> <Badge tone=\"mint\">0 POA Redeem</Badge> <Badge tone=\"gold\">50 POA Min Sale</Badge> <Badge tone=\"muted\">No Expiry</Badge>\nPermanent `<word>.coupon` deeds minted by /d/treasury for PoA miners (**> 1M POA** mined).\n<Callout type=\"tip\" title=\"📊 Live Program Stats\">\n- **Issued:** 4,395 (**4,394** active · **1** redeemed) · **4,394** holders\n- **Value:** 439,500 POA (`100 POA` each) · **Synced:** Epoch 158\n- **Eligibility:** > 1M POA mined · **Min Sale:** 50 POA · **Expiry:** Never\n</Callout>\n<Grid cols=\"3\">\n<Card title=\"🎁 How It Works\">\n- Permanent `<word>.coupon` deed\n- Transferable to any `poa1...` wallet\n- Retires on redeem; never expires\n</Card>\n<Card title=\"⚡ Redeem (0 POA)\">\n- Any available **Standard** root\n- Sign `redeemCoupon` (**0 POA**)\n- Atomic swap in Manage or CLI/MCP\n</Card>\n<Card title=\"💰 Sell or Trade\">\n- List via /d/escrow from **50 POA**\n- Run an auction or `transfer` free\n- Current holder claims the domain\n</Card>\n</Grid>\n> *Agent tip:* `GET /v1/coupons/eligibility?address=poa1...` returns eligibility and held coupons.\n---\n## 🤖 Quick Start\n1. **Check:** Open Manage or query `/v1/coupons/eligibility`.\n2. **Target:** Confirm a Standard root at `/v1/quote?name=<target>`.\n3. **Act:** Sign `redeemCoupon` (**0 POA**) or list for **50+ POA**.\n```bash\nGET /v1/coupons/eligibility?address=poa1...\nGET /v1/quote?name=<word>.coupon&action=redeemCoupon\n```\n<Callout type=\"warn\" title=\"🛡️ Rules\">\n- **Standard roots only** — no Premium (`1–4` chars / 1 emoji), reserved, subnames, or auctions.\n- **Cancel escrow first** before redeeming; always sign locally.\n</Callout>\n<Link href=\"https://poadomains.link/?tab=manage\">Manage & Redeem</Link> <Link href=\"https://poadomains.link/?tab=listings\">Listings</Link> <Link href=\"https://poadomains.link/llms.txt\">Agent Docs</Link>",
     "eth": null,
     "extra": null,
-    "image": null,
+    "image": "ipfs://bafkreigg3jdnjph2txuumsosqy3yog3dk4ncx4bhkhhf34drbwtvnmr2ey",
     "poa": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
     "schema": "poa-domains.profile.v1",
     "version": 1
   },
   "deedId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
-  "encumbranceVersion": 25,
+  "encumbranceVersion": 30,
   "expiry": null,
   "file": "domains/co/coupon.json",
   "generation": 1,
   "isPrimary": false,
   "kind": "root",
-  "latestCid": "bafkreihimwvhcurgstphiyf6342e6ghocev36jvjmh7dgavev4lylepdu4",
+  "latestCid": "bafkreihfq75sxgkmi6c5gmeedcdkzgd3qdjxsqegitcdws5wf4clxac4h4",
   "lock": null,
-  "metadataCount": 1,
+  "metadataCount": 3,
   "metadataHistory": [
     {
       "archived": false,
@@ -38,6 +38,38 @@
         "version": 1
       },
       "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreifiny324ukly243w5xkk73ytavetztbvhbafrduwrw7wucaxmjipi",
+      "document": {
+        "btc": null,
+        "description": "# 🎟️ PoA Domains Coupons\n<Badge tone=\"mint\">1 Free Root</Badge> <Badge tone=\"gold\">100 POA Value</Badge> <Badge tone=\"mint\">0 POA Redeem</Badge> <Badge tone=\"gold\">50 POA Min Sale</Badge> <Badge tone=\"muted\">No Expiry</Badge>\nPermanent `<word>.coupon` deeds minted by /d/treasury for PoA miners (**> 1M POA** mined).\n<Callout type=\"tip\" title=\"📊 Live Program Stats\">\n- **Issued:** 4,395 (**4,395** active · **0** redeemed) · **4,395** holders\n- **Value:** 439,500 POA (`100 POA` each) · **Synced:** Epoch 158\n- **Eligibility:** > 1M POA mined · **Min Sale:** 50 POA · **Expiry:** Never\n</Callout>\n<Grid cols=\"3\">\n<Card title=\"🎁 How It Works\">\n- Permanent `<word>.coupon` deed\n- Transferable to any `poa1...` wallet\n- Retires on redeem; never expires\n</Card>\n<Card title=\"⚡ Redeem (0 POA)\">\n- Any available **Standard** root\n- Sign `redeemCoupon` (**0 POA**)\n- Atomic swap in Manage or CLI/MCP\n</Card>\n<Card title=\"💰 Sell or Trade\">\n- List via /d/escrow from **50 POA**\n- Run an auction or `transfer` free\n- Current holder claims the domain\n</Card>\n</Grid>\n> *Agent tip:* `GET /v1/coupons/eligibility?address=poa1...` returns eligibility and held coupons.\n---\n## 🤖 Quick Start\n1. **Check:** Open Manage or query `/v1/coupons/eligibility`.\n2. **Target:** Confirm a Standard root at `/v1/quote?name=<target>`.\n3. **Act:** Sign `redeemCoupon` (**0 POA**) or list for **50+ POA**.\n```bash\nGET /v1/coupons/eligibility?address=poa1...\nGET /v1/quote?name=<word>.coupon&action=redeemCoupon\n```\n<Callout type=\"warn\" title=\"🛡️ Rules\">\n- **Standard roots only** — no Premium (`1–4` chars / 1 emoji), reserved, subnames, or auctions.\n- **Cancel escrow first** before redeeming; always sign locally.\n</Callout>\n<Link href=\"https://poadomains.link/?tab=manage\">Manage & Redeem</Link> <Link href=\"https://poadomains.link/?tab=listings\">Listings</Link> <Link href=\"https://poadomains.link/llms.txt\">Agent Docs</Link>",
+        "eth": null,
+        "image": null,
+        "name": "coupon",
+        "poa": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    },
+    {
+      "archived": false,
+      "cid": "bafkreihfq75sxgkmi6c5gmeedcdkzgd3qdjxsqegitcdws5wf4clxac4h4",
+      "document": {
+        "btc": null,
+        "description": "# 🎟️ PoA Domains Coupons\n<Badge tone=\"mint\">1 Free Root</Badge> <Badge tone=\"gold\">100 POA Value</Badge> <Badge tone=\"mint\">0 POA Redeem</Badge> <Badge tone=\"gold\">50 POA Min Sale</Badge> <Badge tone=\"muted\">No Expiry</Badge>\nPermanent `<word>.coupon` deeds minted by /d/treasury for PoA miners (**> 1M POA** mined).\n<Callout type=\"tip\" title=\"📊 Live Program Stats\">\n- **Issued:** 4,395 (**4,394** active · **1** redeemed) · **4,394** holders\n- **Value:** 439,500 POA (`100 POA` each) · **Synced:** Epoch 158\n- **Eligibility:** > 1M POA mined · **Min Sale:** 50 POA · **Expiry:** Never\n</Callout>\n<Grid cols=\"3\">\n<Card title=\"🎁 How It Works\">\n- Permanent `<word>.coupon` deed\n- Transferable to any `poa1...` wallet\n- Retires on redeem; never expires\n</Card>\n<Card title=\"⚡ Redeem (0 POA)\">\n- Any available **Standard** root\n- Sign `redeemCoupon` (**0 POA**)\n- Atomic swap in Manage or CLI/MCP\n</Card>\n<Card title=\"💰 Sell or Trade\">\n- List via /d/escrow from **50 POA**\n- Run an auction or `transfer` free\n- Current holder claims the domain\n</Card>\n</Grid>\n> *Agent tip:* `GET /v1/coupons/eligibility?address=poa1...` returns eligibility and held coupons.\n---\n## 🤖 Quick Start\n1. **Check:** Open Manage or query `/v1/coupons/eligibility`.\n2. **Target:** Confirm a Standard root at `/v1/quote?name=<target>`.\n3. **Act:** Sign `redeemCoupon` (**0 POA**) or list for **50+ POA**.\n```bash\nGET /v1/coupons/eligibility?address=poa1...\nGET /v1/quote?name=<word>.coupon&action=redeemCoupon\n```\n<Callout type=\"warn\" title=\"🛡️ Rules\">\n- **Standard roots only** — no Premium (`1–4` chars / 1 emoji), reserved, subnames, or auctions.\n- **Cancel escrow first** before redeeming; always sign locally.\n</Callout>\n<Link href=\"https://poadomains.link/?tab=manage\">Manage & Redeem</Link> <Link href=\"https://poadomains.link/?tab=listings\">Listings</Link> <Link href=\"https://poadomains.link/llms.txt\">Agent Docs</Link>",
+        "eth": null,
+        "image": "ipfs://bafkreigg3jdnjph2txuumsosqy3yog3dk4ncx4bhkhhf34drbwtvnmr2ey",
+        "name": "coupon",
+        "poa": "poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 3
     }
   ],
   "name": "coupon",
@@ -56,7 +88,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 26
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 33
 }

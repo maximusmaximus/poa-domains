@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "18ee811cced9ec20c0cf9f00fbacd4d4286da15106b5df22ffdcf1e3becb93d5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ho/hoq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiheb3mdmm7zskrzd2beiigk5sxzm5ji6cpojcayrbjmcn5limbmbm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiheb3mdmm7zskrzd2beiigk5sxzm5ji6cpojcayrbjmcn5limbmbm",
+      "document": {
+        "description": "PoA Domains metadata for hoq",
+        "name": "hoq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hoq",
+  "owner": "poa1FNt2AWRSPMUz26ZeqsKfa6AwYoVNugfzZYRK5EwSSR8Q",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

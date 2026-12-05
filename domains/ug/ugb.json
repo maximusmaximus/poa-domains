@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidxxs36lgkk4f6xln6e5w5eusqmvt7usskz3lupzbbqqyl6i72r3y",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidxxs36lgkk4f6xln6e5w5eusqmvt7usskz3lupzbbqqyl6i72r3y",
+    "description": "PoA Domains: ugb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fb0b212e18d4fa577456f589b82fe66b343d1dc4b899e94167bad7ca4f114fa8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ug/ugb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidxxs36lgkk4f6xln6e5w5eusqmvt7usskz3lupzbbqqyl6i72r3y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidxxs36lgkk4f6xln6e5w5eusqmvt7usskz3lupzbbqqyl6i72r3y",
+      "document": {
+        "description": "PoA Domains: ugb",
+        "name": "ugb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ugb",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

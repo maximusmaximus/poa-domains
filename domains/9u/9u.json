@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig67nvrshwrr2gms7z3lacj3dzapp66dcvrzuq3ak53fthkls3icm",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig67nvrshwrr2gms7z3lacj3dzapp66dcvrzuq3ak53fthkls3icm",
+    "description": "PoA Domains metadata for 9u",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b0d78edd2d4ea95c7a4facec86386c3cf1f534ca94c15bb7dd7ba0658be1441f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/9u/9u.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig67nvrshwrr2gms7z3lacj3dzapp66dcvrzuq3ak53fthkls3icm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig67nvrshwrr2gms7z3lacj3dzapp66dcvrzuq3ak53fthkls3icm",
+      "document": {
+        "description": "PoA Domains metadata for 9u",
+        "name": "9u",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "9u",
+  "owner": "poa12j37gfe2Wohqv8ykBLLyuUaccnwUNG8QFcT5RfweqA39",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

@@ -1,6 +1,6 @@
 {
   "activeCid": null,
-  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
   "currentProfile": null,
   "deedId": "57b74babb2362a62d8546602ef40379e4a12be9543e24667f6535649c78797ed",
   "encumbranceVersion": 0,
@@ -26,8 +26,8 @@
     }
   ],
   "name": "yield",
-  "owner": "poa18A9XYsyAhnmQHZnrq6xcc1XgdikAz9jMeBBUnXsFEcfG",
-  "ownerVersion": 2,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 3,
   "parent": null,
   "parentId": null,
   "previousFields": [],
@@ -41,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 2
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 3
 }

@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "fa86b25c8785155f352e6d06df2aa21b9e1937d9e71f62cdc87a67d8da92384e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ke/kes.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaqcm43ohv4ogcxnw2izhll5xztuhihylky7fb5q3hqvsijo62oh4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiaqcm43ohv4ogcxnw2izhll5xztuhihylky7fb5q3hqvsijo62oh4",
+      "document": {
+        "description": "PoA Domains metadata for kes",
+        "name": "kes",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kes",
+  "owner": "poa16sHjLT6ETyMNpesp7qCa5RHJjt5aDJC8gp3hACS6s71v",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

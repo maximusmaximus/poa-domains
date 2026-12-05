@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "3be05a83a63e19fabed41abfba0f8b41e2946709704db64f0f4e07a622a52381",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/raq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihpvig2agrwumo6exxcdx7ux3f4qxpczunbpwd7ferxafip6tlosy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihpvig2agrwumo6exxcdx7ux3f4qxpczunbpwd7ferxafip6tlosy",
+      "document": {
+        "description": "PoA Domains metadata for raq",
+        "name": "raq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "raq",
+  "owner": "poa13oTMix3nEE1etHgHR1kAD47ifH8NPtvquXV2FkX8i9aj",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

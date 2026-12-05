@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "ae41ec0ebfca08fa5f77f4c1600f97abc5aa88a1004648e02506506ab79b6541",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mi/mil.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig4lwqcsle5opv64b3dmjwjttw4ur523uq3qmg2oxvuvnpa33ouea",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreig4lwqcsle5opv64b3dmjwjttw4ur523uq3qmg2oxvuvnpa33ouea",
+      "document": {
+        "description": "PoA Domains metadata for mil",
+        "name": "mil",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mil",
+  "owner": "poa12LkbvEm59ZVK25cpG2jwMYRCsRXrHgyCLEJQu6p6PP9Z",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia5qrapzyvvfntr6px22f7qcukyau2ew7z42cvxrgagzu3f4zd5ry",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia5qrapzyvvfntr6px22f7qcukyau2ew7z42cvxrgagzu3f4zd5ry",
+    "description": "PoA Domains metadata for q9",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4a274d581cbe9d060a56b3334adb045da00f48dade0553bf3170eb5a0bf0026f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/q9/q9.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia5qrapzyvvfntr6px22f7qcukyau2ew7z42cvxrgagzu3f4zd5ry",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia5qrapzyvvfntr6px22f7qcukyau2ew7z42cvxrgagzu3f4zd5ry",
+      "document": {
+        "description": "PoA Domains metadata for q9",
+        "name": "q9",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "q9",
+  "owner": "poa1AcLncXUpmJoJ9cFjY74i5b25iwm1RKKAgWbnetbM9EVG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

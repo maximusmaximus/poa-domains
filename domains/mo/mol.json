@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "84481804445971ab15066dbf01ac4ef1bac4b16722d3bf58ec1fba24dc1c5c75",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/mol.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidh5urg76aztjhbdhjwvpjofhig262ya3hwcc65fpsoqeg5o3v3jy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreidh5urg76aztjhbdhjwvpjofhig262ya3hwcc65fpsoqeg5o3v3jy",
+      "document": {
+        "description": "PoA Domains metadata for mol",
+        "name": "mol",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mol",
+  "owner": "poa18PzKJdt58zWNns89sXBspKQdP5XZvHshc2BaPRcXj7RV",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

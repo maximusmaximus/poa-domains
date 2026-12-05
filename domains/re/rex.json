@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "f06c7d3d22371b1036e2a5f90f36d783bbea8c7a70d737eab7c82a8951f12b33",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/rex.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicwonqjdskgonadd5pk5ueovb4pbgxn6r4ek52jqvsxakjozstcam",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreicwonqjdskgonadd5pk5ueovb4pbgxn6r4ek52jqvsxakjozstcam",
+      "document": {
+        "description": "PoA Domains metadata for rex",
+        "name": "rex",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rex",
+  "owner": "poa1GoGt51zKQzMN8o9PfVpFTRs3DpN2nu4HipXkRiDLftVY",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "dee5b3bc335fef6c6754ef1453a2bbef8e88e963c76becc5f11f544be2fc53ae",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/jo/jov.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigc3s6gyt3gpgqkyapio7uq5xk2i7fmblcjir2erfzziwkrnufcmm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreigc3s6gyt3gpgqkyapio7uq5xk2i7fmblcjir2erfzziwkrnufcmm",
+      "document": {
+        "description": "PoA Domains metadata for jov",
+        "name": "jov",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jov",
+  "owner": "poa1BsnBVP4Tm9vtHt2zH8MBx1kfj5Niynm4ndDqGsmsqJcQ",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

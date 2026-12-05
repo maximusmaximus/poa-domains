@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiginkd7hbuehraemn2s7rnsgaeff2qy56bnedg7oidpung6dtbl6u",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiginkd7hbuehraemn2s7rnsgaeff2qy56bnedg7oidpung6dtbl6u",
+    "description": "PoA Domains: uku",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "245634530c9bcbf46e8ce003cfcfd0e9f975c03936ccd6a20b25bb1d92a1d7ce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/uk/uku.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiginkd7hbuehraemn2s7rnsgaeff2qy56bnedg7oidpung6dtbl6u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiginkd7hbuehraemn2s7rnsgaeff2qy56bnedg7oidpung6dtbl6u",
+      "document": {
+        "description": "PoA Domains: uku",
+        "name": "uku",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "uku",
+  "owner": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

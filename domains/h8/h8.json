@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia2ksd57gxf7t5q4aing3353wfncnvgh46lma4s4czpd7tdxcz6d4",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia2ksd57gxf7t5q4aing3353wfncnvgh46lma4s4czpd7tdxcz6d4",
+    "description": "PoA Domains metadata for h8",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d8c2f0a88a1eedea925772e241d4c87523719767b4f4b6a75d27e71e53fe96cd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/h8/h8.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia2ksd57gxf7t5q4aing3353wfncnvgh46lma4s4czpd7tdxcz6d4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia2ksd57gxf7t5q4aing3353wfncnvgh46lma4s4czpd7tdxcz6d4",
+      "document": {
+        "description": "PoA Domains metadata for h8",
+        "name": "h8",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "h8",
+  "owner": "poa1DnCpAFAJACCxLu2ZENzmYX82aKweZEfWdahukEXcHNTJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

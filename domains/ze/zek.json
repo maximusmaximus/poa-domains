@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "352437a92d43dd75adbc2c80209a596a0969057dcb0ec58a2fc27e6577661431",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ze/zek.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie65nyfs6f5rgybzogzf6fbomevxq6lsqjxqy4iyplkk4fy7h4vqq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreie65nyfs6f5rgybzogzf6fbomevxq6lsqjxqy4iyplkk4fy7h4vqq",
+      "document": {
+        "description": "PoA Domains metadata for zek",
+        "name": "zek",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zek",
+  "owner": "poa1GMkCL2cvyt15994zpwzHqvDbpZm78NND41g5eDtcLkoj",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

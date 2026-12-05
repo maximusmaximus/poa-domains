@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "2e19636d685725519f32cab4c8a741f9b19791b281b652049ee98f220d2777b5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ji/jik.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigyjd6nfzrbegerdtr2hv5xxsxorgf7po6ib7a72liicngjvwfogy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreigyjd6nfzrbegerdtr2hv5xxsxorgf7po6ib7a72liicngjvwfogy",
+      "document": {
+        "description": "PoA Domains metadata for jik",
+        "name": "jik",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jik",
+  "owner": "poa1CdXQNekJsPZvueHY1MpNc6KBtteWnq1XKyUiQJAjmQq4",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

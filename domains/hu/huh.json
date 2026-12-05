@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "87ff3ce3b66763b507b908956b5f766af3bbcdb30caa0174ca57f87b85454bea",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hu/huh.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih3ux4esunlpnzbbfx2udi76jmxr2xx4hxf23ydy3tsm6emir35we",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreih3ux4esunlpnzbbfx2udi76jmxr2xx4hxf23ydy3tsm6emir35we",
+      "document": {
+        "description": "PoA Domains metadata for huh",
+        "name": "huh",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "huh",
+  "owner": "poa1GzmMoBuqdN93nDsn7Y5zX5toQLkZtjxNojsos5iUTBGs",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

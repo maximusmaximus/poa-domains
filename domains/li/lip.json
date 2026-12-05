@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "74e37c97ac8726c33592e210e0973da43c1eb31a2658edf6d359e3cbbb36ef04",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/li/lip.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiatrn6p2g4owmqwnzjbbeyf3rixultkovkxombuoh4slfkejtruge",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiatrn6p2g4owmqwnzjbbeyf3rixultkovkxombuoh4slfkejtruge",
+      "document": {
+        "description": "PoA Domains metadata for lip",
+        "name": "lip",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lip",
+  "owner": "poa1GZqdQ4FUVQKJVKWuKYouw4DMSYozv4pAt6E2wWRc6upQ",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

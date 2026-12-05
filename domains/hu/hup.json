@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "0051a0f23169c643c8429bcc6db8f0a7709155251436767895d675b8eeb26e26",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hu/hup.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidnynuo4w3dnlryaxud5oooaoemc4xa7ddph3svbxa6dupnok2csu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreidnynuo4w3dnlryaxud5oooaoemc4xa7ddph3svbxa6dupnok2csu",
+      "document": {
+        "description": "PoA Domains metadata for hup",
+        "name": "hup",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hup",
+  "owner": "poa1FfH7T9kd1z2b3zzgQRTBQsya8dgUDr1V2qdZWLvt1xUZ",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

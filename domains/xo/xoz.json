@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "0ab735553dada49f0d16b712bb17a497123702cc22e44e7b6ae4b0219a477663",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/xo/xoz.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieyv62puxgs3i64ziiuxpfxayxrnyxi2pfejuvjmgk54fcrtd3mny",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreieyv62puxgs3i64ziiuxpfxayxrnyxi2pfejuvjmgk54fcrtd3mny",
+      "document": {
+        "description": "PoA Domains metadata for xoz",
+        "name": "xoz",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "xoz",
+  "owner": "poa1Dw6Rd9LQnqVwHVbpWezNRNg4mbzRQ2op2eXs25vKxmpz",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

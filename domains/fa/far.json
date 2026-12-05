@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "e788be9bbddd53caab8463a9357ec9d0947a790e8954c5f3111d681255f057bb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fa/far.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic25eodt4vlu6blj5wdy76qob643b6avlfmdpp5nv4xvfnfaurdne",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreic25eodt4vlu6blj5wdy76qob643b6avlfmdpp5nv4xvfnfaurdne",
+      "document": {
+        "description": "PoA Domains metadata for far",
+        "name": "far",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "far",
+  "owner": "poa1HHPv86zQkQAPdiAyGNFpdo4H7cN4eyGEnzbZhKQ73ryo",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

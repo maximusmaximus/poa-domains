@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "5d01706308eba1f72ee99a6be6a42b74f33fe904329807086682bd6dc559ea1c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ja/jad.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia4dkbgchtr7h6aq6pvrul7m34lwe7ul2p3cdwnm5nuvcaz363k44",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreia4dkbgchtr7h6aq6pvrul7m34lwe7ul2p3cdwnm5nuvcaz363k44",
+      "document": {
+        "description": "PoA Domains metadata for jad",
+        "name": "jad",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jad",
+  "owner": "poa18XMiUPsabexQH2J2ZDBZjNpjUqxYiS27aC4UfCYXHQS6",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

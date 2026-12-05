@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibq5itysrrxd2fuddc7vaot47ur763o3fixb336spznzuxcjhvllu",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibq5itysrrxd2fuddc7vaot47ur763o3fixb336spznzuxcjhvllu",
+    "description": "PoA Domains: hsa",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6dd984ed42e43779fe2d6adbdd4d5f1c534d74072937ec39fd26ef3883289a27",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hs/hsa.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibq5itysrrxd2fuddc7vaot47ur763o3fixb336spznzuxcjhvllu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibq5itysrrxd2fuddc7vaot47ur763o3fixb336spznzuxcjhvllu",
+      "document": {
+        "description": "PoA Domains: hsa",
+        "name": "hsa",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hsa",
+  "owner": "poa1AAW24qNLkVyhmkFHvE4DJAmjAQ8wyrVMwv2BtmoDj7iH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

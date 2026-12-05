@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "78097257dcab5d17390ddc16a4d7fcb28e480750886f0283b15ba4c59b844b88",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zo/zoh.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihxrimbmrmwjuvh6eu3kdrbqoe7uzej6khafvd44o7slinfuikcky",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihxrimbmrmwjuvh6eu3kdrbqoe7uzej6khafvd44o7slinfuikcky",
+      "document": {
+        "description": "PoA Domains metadata for zoh",
+        "name": "zoh",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zoh",
+  "owner": "poa14bV8S6mXgmmyNQq2BXtz7xMar1wPo28G9D7FGRfEDJyn",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

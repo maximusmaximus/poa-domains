@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihxkvvmdaej255pf3hirffnqrv3paetxv2tbt5qjnqbnoxctmbbci",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihxkvvmdaej255pf3hirffnqrv3paetxv2tbt5qjnqbnoxctmbbci",
+    "description": "PoA Domains metadata for 7w",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "015e038937cd5b4ac119368cb4a6360dbad1d125f9904c9672b0fa9cb9b312f4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/7w/7w.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihxkvvmdaej255pf3hirffnqrv3paetxv2tbt5qjnqbnoxctmbbci",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihxkvvmdaej255pf3hirffnqrv3paetxv2tbt5qjnqbnoxctmbbci",
+      "document": {
+        "description": "PoA Domains metadata for 7w",
+        "name": "7w",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "7w",
+  "owner": "poa15nP2MPmyAy9HZfJ5RbNyVEh43PebsRhEoPitE4xShahu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

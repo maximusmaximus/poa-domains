@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "4ff2cff22495a0ab8b76fef1ea3a9c5dc906148943596c3529f68a2b43cd84dc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ho/hoh.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihlmjdsgkrelndw5cfzy2xn3ehcft5vlwrzb3ircpm7rjj5vjbnau",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihlmjdsgkrelndw5cfzy2xn3ehcft5vlwrzb3ircpm7rjj5vjbnau",
+      "document": {
+        "description": "PoA Domains metadata for hoh",
+        "name": "hoh",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hoh",
+  "owner": "poa16MvX52xA65eNFYY1PVtQyn2MgHq1z5bexideGKV4Jedh",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

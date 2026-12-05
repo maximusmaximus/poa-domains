@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "eee241cf62c1e64d8425ea3240c5bb7585803beae3be5e0351c5998a42a11c23",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ju/juk.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig27b2pi5kpqwdm5dddksaix5hrivhgqyoo2qc463k4a4sal2alwy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreig27b2pi5kpqwdm5dddksaix5hrivhgqyoo2qc463k4a4sal2alwy",
+      "document": {
+        "description": "PoA Domains metadata for juk",
+        "name": "juk",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "juk",
+  "owner": "poa12oqzahDNd1Qh5sSCxFbE8zP7ZjMpH4MX84QybLyoUizo",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

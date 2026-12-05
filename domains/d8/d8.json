@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihz7m4e7dna4x6sgolxreq6fedlxq4mcp2fos2xqdbzyjbnbe62zm",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihz7m4e7dna4x6sgolxreq6fedlxq4mcp2fos2xqdbzyjbnbe62zm",
+    "description": "PoA Domains metadata for d8",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f858daf6ed8e96f5bb524c00f954d5a0f965078ea50eb7e11a6b5e554de1ae8e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/d8/d8.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihz7m4e7dna4x6sgolxreq6fedlxq4mcp2fos2xqdbzyjbnbe62zm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihz7m4e7dna4x6sgolxreq6fedlxq4mcp2fos2xqdbzyjbnbe62zm",
+      "document": {
+        "description": "PoA Domains metadata for d8",
+        "name": "d8",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "d8",
+  "owner": "poa142j8po1eXURxF5TsDy961adW22zxmaBaQ4pHzdSeYTQS",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

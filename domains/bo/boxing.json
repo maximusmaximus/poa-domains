@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreicsx6zmzcm5iw5d3ffv2gbfovy2v6pcpyivdtiii4q425mrgyl6xa",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreicsx6zmzcm5iw5d3ffv2gbfovy2v6pcpyivdtiii4q425mrgyl6xa",
-    "description": "PoA Domains metadata for boxing",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "23fa23d22a811204e8a3fd180158c5e43be3cc3e26d008ee8c400e0a88f41700",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreicsx6zmzcm5iw5d3ffv2gbfovy2v6pcpyivdtiii4q425mrgyl6xa",
       "document": {
         "description": "PoA Domains metadata for boxing",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "boxing",
-  "owner": "poa1DrFeBdUs9HGojNihccLUYBvpLmSGx3ySjLyiCfRbzQqA",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

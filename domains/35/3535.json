@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidudpvdx4ezdlmpc6jbweiipdp34ku2kqguv7dmc3y6pb7u6i6gk4",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidudpvdx4ezdlmpc6jbweiipdp34ku2kqguv7dmc3y6pb7u6i6gk4",
+    "description": "PoA Domains metadata for 3535",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a2c26fafedf8dd71a27474a30391e3663e920905660315a4b3780646bc65d09a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/35/3535.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidudpvdx4ezdlmpc6jbweiipdp34ku2kqguv7dmc3y6pb7u6i6gk4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidudpvdx4ezdlmpc6jbweiipdp34ku2kqguv7dmc3y6pb7u6i6gk4",
+      "document": {
+        "description": "PoA Domains metadata for 3535",
+        "name": "3535",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "3535",
+  "owner": "poa14uMjXQvnHaRadgMFn3JxsPvktVUvi92zHyVosJa6B4ZH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "5d23f20b2372be495ea785716a7829e409438b81162ba10948061f833d748f3d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ni/nip.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihvyzcqez4wclmafbmw3xsciea3nhhhvn3nveuxq6nr4svkvdwpve",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihvyzcqez4wclmafbmw3xsciea3nhhhvn3nveuxq6nr4svkvdwpve",
+      "document": {
+        "description": "PoA Domains metadata for nip",
+        "name": "nip",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nip",
+  "owner": "poa1DxMcqDBzZ2s8N1S5uHVBrqiL7qCvgB3wVCyydBDiibgL",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

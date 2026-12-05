@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "85ef20025366b3eccbe30bd5efbc38690b6e75c006cc2ea6c08304a1544e6893",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ti/tiq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiawl7u3bcrvlsyvkzwhdq4jfnhi5qdgd2jj2x5w2hfofsmt23u3wu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiawl7u3bcrvlsyvkzwhdq4jfnhi5qdgd2jj2x5w2hfofsmt23u3wu",
+      "document": {
+        "description": "PoA Domains metadata for tiq",
+        "name": "tiq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tiq",
+  "owner": "poa1JDubypRdEDJTJ8X254T7Y5YLqfb554Adj8ymgbkJ4hTN",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

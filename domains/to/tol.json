@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "b93f9270400d32790531fdf5c280101e57a3a9b66acfaf6a909b5f59ddf835c7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/to/tol.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibcxn64pv6braatyzk5zoetq2lu46di37bevlygtcu4u3ookxd5ru",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibcxn64pv6braatyzk5zoetq2lu46di37bevlygtcu4u3ookxd5ru",
+      "document": {
+        "description": "PoA Domains metadata for tol",
+        "name": "tol",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tol",
+  "owner": "poa12myjFFUwXEw2g2PVVZFHNSdDyrUeuqwREYYZMJkYz5HW",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

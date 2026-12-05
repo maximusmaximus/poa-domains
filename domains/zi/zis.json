@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "cc0f92aa5a4a19f9653a2def5b6e45d4a267d0156853895a00e286e0e94aa143",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zi/zis.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiagu7qe3xf7kq4cn3rfvslrikjtzwyhaeofo7rk55272fg2smcagq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiagu7qe3xf7kq4cn3rfvslrikjtzwyhaeofo7rk55272fg2smcagq",
+      "document": {
+        "description": "PoA Domains metadata for zis",
+        "name": "zis",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zis",
+  "owner": "poa1BsoPP4DCwWc5hG8t7PJ1wf1Nwrvo7bv7QPx1aQRRxj5T",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

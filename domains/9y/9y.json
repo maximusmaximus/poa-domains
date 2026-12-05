@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifkxzcfgd7ycvl7ump2vb4mqlmmkpi5ffxo7afy2kk2keyeur7fqa",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifkxzcfgd7ycvl7ump2vb4mqlmmkpi5ffxo7afy2kk2keyeur7fqa",
+    "description": "PoA Domains metadata for 9y",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6ce4ac61c0320a1ffa3b9f099fd9e138d7b9ab2e7fded6be488bdb83dea98f1b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/9y/9y.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifkxzcfgd7ycvl7ump2vb4mqlmmkpi5ffxo7afy2kk2keyeur7fqa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifkxzcfgd7ycvl7ump2vb4mqlmmkpi5ffxo7afy2kk2keyeur7fqa",
+      "document": {
+        "description": "PoA Domains metadata for 9y",
+        "name": "9y",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "9y",
+  "owner": "poa1GcwbN4HFVgJC3AMtkTg1xRzXqaDNcqsLfX3JD8Xvue1H",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

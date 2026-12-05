@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "448aca7dce13cb2725f64542f4ae8bd3154262d18a7fb399654bab7b61235ff0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ko/kov.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigjx2b7tsykjbwwesje47vyffkdfly3fymgtcsgr6kavh4p6grlvq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreigjx2b7tsykjbwwesje47vyffkdfly3fymgtcsgr6kavh4p6grlvq",
+      "document": {
+        "description": "PoA Domains metadata for kov",
+        "name": "kov",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kov",
+  "owner": "poa191pZWEuHvCKeN2m44o9w4hbpTG6zgXdewo69JUdZcR4m",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

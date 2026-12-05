@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "c4be9eff3d844a860ca8ff1af17cb89607e86949f57a6675b552e6cde9de1f43",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/rus.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiblyohgbzmuet6u7b4ifdirrcs7jbi6jpf3b5ynky7f6cmv5itl5i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiblyohgbzmuet6u7b4ifdirrcs7jbi6jpf3b5ynky7f6cmv5itl5i",
+      "document": {
+        "description": "PoA Domains metadata for rus",
+        "name": "rus",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rus",
+  "owner": "poa1spobzSwLQ6eymhwhuGZgRxsdXZi8ohxy6MDGdvu2LNb",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

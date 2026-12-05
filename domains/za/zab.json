@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "91b0c105af990d9df6914f9e3d7e68bfaf52aee59018e295d9fef6295a7f29c0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/za/zab.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib4nzi2iyrg7gqkscqlx4u7udze6mnylugoxynutuqz7mnw6zdss4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreib4nzi2iyrg7gqkscqlx4u7udze6mnylugoxynutuqz7mnw6zdss4",
+      "document": {
+        "description": "PoA Domains metadata for zab",
+        "name": "zab",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zab",
+  "owner": "poa187Brz5iLruhjsHyiDLxM5JpTiy4F6Yyvg7aqKciRF9ue",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

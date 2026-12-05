@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "af953a05a00b3d8c4993646c5db0068c1652b36d49149ba90c696884439ba2b3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/rup.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibtutsk34awasyxdrewghcejprptc7ryru5tyx4nyexpy2xm6ubly",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibtutsk34awasyxdrewghcejprptc7ryru5tyx4nyexpy2xm6ubly",
+      "document": {
+        "description": "PoA Domains metadata for rup",
+        "name": "rup",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rup",
+  "owner": "poa12BqedsNdYRyaNRJ5ojFngDdYTHzzvqbtyFeUc1eKy8xN",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

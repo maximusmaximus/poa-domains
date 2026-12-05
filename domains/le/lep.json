@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "d53e58748c76ba7afb144d2323072c1bde1388b558d5212a35d6d80a0349435e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/le/lep.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaz3tdzvi2drpjn6jwnqowqxoocz6ckm62kizcp3zfgy66szpgjcu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiaz3tdzvi2drpjn6jwnqowqxoocz6ckm62kizcp3zfgy66szpgjcu",
+      "document": {
+        "description": "PoA Domains metadata for lep",
+        "name": "lep",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lep",
+  "owner": "poa14VE5V6P3v6zVEzgtupSK92Y1Zb9tmm2rJmFCgbeSwQ98",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

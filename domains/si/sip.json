@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "dfb22495d1cd37987a4df5fc4bfdab90c2312ced6ac9dfd27e56046d7c621ec8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/sip.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibmeowu2agscnxnupfezfien2qxaxfhcawwhhbdnwlfeiz7xgnape",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibmeowu2agscnxnupfezfien2qxaxfhcawwhhbdnwlfeiz7xgnape",
+      "document": {
+        "description": "PoA Domains metadata for sip",
+        "name": "sip",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sip",
+  "owner": "poa1EHnGki2sA5kKS7o38N8sVPmGRYsB3zZ3jXiwJmhAxiwY",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

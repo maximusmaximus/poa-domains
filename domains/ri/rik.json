@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "7518ae4e6f4b7b3624f6553f6795687729c9da8f63bcebc2a7230045477d5678",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ri/rik.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihn3xkm3ahdqlnd7twuflip5zrlfchzppwnvo4fuhfx7ccovns2sm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihn3xkm3ahdqlnd7twuflip5zrlfchzppwnvo4fuhfx7ccovns2sm",
+      "document": {
+        "description": "PoA Domains metadata for rik",
+        "name": "rik",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rik",
+  "owner": "poa15abnxcwV4gbUcB6od1HrwQbHoQ5LkpScpZ7fBaJ4JCDz",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

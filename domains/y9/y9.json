@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicgldt3wozsyrew7szfdvs2fwmvmv6x34emnf5bsxrfwfqjjfjqny",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicgldt3wozsyrew7szfdvs2fwmvmv6x34emnf5bsxrfwfqjjfjqny",
+    "description": "PoA Domains metadata for y9",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "61edda0fd9ffa8ab6f6d6970728ec6de2e2df2c611cfb808aac72ff4702793a8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/y9/y9.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicgldt3wozsyrew7szfdvs2fwmvmv6x34emnf5bsxrfwfqjjfjqny",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicgldt3wozsyrew7szfdvs2fwmvmv6x34emnf5bsxrfwfqjjfjqny",
+      "document": {
+        "description": "PoA Domains metadata for y9",
+        "name": "y9",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "y9",
+  "owner": "poa17AjfELASFNimbAGNPBBDCx64bcEcJfLmKc8eCGZboKRe",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

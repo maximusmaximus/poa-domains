@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig3dbrxtmhw7m7cogubc4no5ezdhz45t7nkuo7s37vvi7is7z65fm",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig3dbrxtmhw7m7cogubc4no5ezdhz45t7nkuo7s37vvi7is7z65fm",
+    "description": "PoA Domains metadata for haptics",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8b384eebb95d26af1e7a975ac84762c92d618017ebd7adce4775b3fb80659da0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ha/haptics.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig3dbrxtmhw7m7cogubc4no5ezdhz45t7nkuo7s37vvi7is7z65fm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig3dbrxtmhw7m7cogubc4no5ezdhz45t7nkuo7s37vvi7is7z65fm",
+      "document": {
+        "description": "PoA Domains metadata for haptics",
+        "name": "haptics",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "haptics",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

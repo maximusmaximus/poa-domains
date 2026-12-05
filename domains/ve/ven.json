@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "1519ad674d94008ed7ad9e67097e4258475a9079965a5b8d1f0af63c75c2cc90",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ve/ven.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibiouqsyujp7t723ytki4hgd2t4yaklc2xo5i6tqrecbcu54fkjbi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibiouqsyujp7t723ytki4hgd2t4yaklc2xo5i6tqrecbcu54fkjbi",
+      "document": {
+        "description": "PoA Domains metadata for ven",
+        "name": "ven",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ven",
+  "owner": "poa14y7iDUNWQUgWgnqKJMxQ6sYtYZar366htCPYTAEHfQBv",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "805c85e29d5f5029fefca26fd2372ec41ebf2f1633d0f980a58a0fb914a08e83",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/pic.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibk7lin54vwjvtjxtnry5pcwl65cw2sz2ghxcwwl3vd3upoalrheu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibk7lin54vwjvtjxtnry5pcwl65cw2sz2ghxcwwl3vd3upoalrheu",
+      "document": {
+        "description": "PoA Domains metadata for pic",
+        "name": "pic",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pic",
+  "owner": "poa1ERHbaisn7c8hs3WzuuNjDRJEjw6vC3JuZKW2KNtqkinS",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

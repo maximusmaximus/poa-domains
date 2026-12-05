@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibi4iu4hch2csww2pn436v4g45afcmuadhdn32mdwkvrts2cebd64",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibi4iu4hch2csww2pn436v4g45afcmuadhdn32mdwkvrts2cebd64",
+    "description": "PoA Domains: aeb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8fae9f4bcd5c5a2ef99b8f827ed728a5c00a6a06509033e0d492d0d77a99b594",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ae/aeb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibi4iu4hch2csww2pn436v4g45afcmuadhdn32mdwkvrts2cebd64",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibi4iu4hch2csww2pn436v4g45afcmuadhdn32mdwkvrts2cebd64",
+      "document": {
+        "description": "PoA Domains: aeb",
+        "name": "aeb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "aeb",
+  "owner": "poa1597pxqSK78NPSK1ZQvzGDGMq9iEnhYRBB4YMT5h2StQV",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

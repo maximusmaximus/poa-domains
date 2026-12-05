@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaqz2c33frvmttnz2hbbd3af6ias3ogg6cot25rywrdl4rbzkjea4",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaqz2c33frvmttnz2hbbd3af6ias3ogg6cot25rywrdl4rbzkjea4",
+    "description": "PoA Domains metadata for 9l",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "451a7d5a4d0e5e33dac09faaa355ec745aa0e482725647f1da8809d4337300a1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/9l/9l.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaqz2c33frvmttnz2hbbd3af6ias3ogg6cot25rywrdl4rbzkjea4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaqz2c33frvmttnz2hbbd3af6ias3ogg6cot25rywrdl4rbzkjea4",
+      "document": {
+        "description": "PoA Domains metadata for 9l",
+        "name": "9l",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "9l",
+  "owner": "poa196wZyACaAd7Xh4HVvjttrB8CsLQHx9JfjNTMkF6RhBb3",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

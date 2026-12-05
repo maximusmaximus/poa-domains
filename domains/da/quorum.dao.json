@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreifl2pbkdhmgm2lik7vocdjtiyh7ad4z2zizwahkc3wlnnz5gfzt6m",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreifl2pbkdhmgm2lik7vocdjtiyh7ad4z2zizwahkc3wlnnz5gfzt6m",
-    "description": "PoA Domains metadata for quorum.dao",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "41894b80ea2507ea79dfb017ba8e05af95efd93c2738c77b06ff42c8b91f35b4",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreifl2pbkdhmgm2lik7vocdjtiyh7ad4z2zizwahkc3wlnnz5gfzt6m",
       "document": {
         "description": "PoA Domains metadata for quorum.dao",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "quorum.dao",
-  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
-  "ownerVersion": 1,
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 2,
   "parent": "dao",
   "parentId": "ae19b9e2e778a9042dcbfd7939e033f2a2a473f2b8d2a6cc7ec944e79b4e8502",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "9263de20ab0a04eea4195aac5930367416dd820813f8bd7369e49bb95c80c4a2",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

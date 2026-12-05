@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreia3dra3ifwbqjhfsys7zbpp2pyhqq5iahdn3l2i5kxdxhx75vvsui",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreia3dra3ifwbqjhfsys7zbpp2pyhqq5iahdn3l2i5kxdxhx75vvsui",
-    "description": "PoA Domains metadata for passport",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "05cf8414b9ff20e3aea7e5756d3220566bd310e11baff7d9df2ac2b953474f92",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreia3dra3ifwbqjhfsys7zbpp2pyhqq5iahdn3l2i5kxdxhx75vvsui",
       "document": {
         "description": "PoA Domains metadata for passport",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "passport",
-  "owner": "poa1mB3bxoeu5oS66cWcioMRySJGJUuxKUVefT2RAyAU8Uz",
-  "ownerVersion": 1,
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

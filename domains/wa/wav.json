@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "c06e71b6c4fbfa77ee41268426e76c21784f842a665f9f803a193f89e3dc75e9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wa/wav.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiehio5v2xb4pobked3hi3dox6ajecmmgxgvgck3h7rsw7dodbl5tu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreiehio5v2xb4pobked3hi3dox6ajecmmgxgvgck3h7rsw7dodbl5tu",
+      "document": {
+        "description": "PoA Domains metadata for wav",
+        "name": "wav",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wav",
+  "owner": "poa15ftNYoiSKgtxbXZct8QAo83CxadTYw5Dk98JBc41HcTA",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

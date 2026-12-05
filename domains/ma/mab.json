@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "4a22bc1eece0cb6d47f26a0bb6e8648c11699022686a5b2b335f65da42a0c88c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ma/mab.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifrvo6l7xbhvmtmfbdrgqtzikf2zfz6v75hi77f7z242th7z52m4m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreifrvo6l7xbhvmtmfbdrgqtzikf2zfz6v75hi77f7z242th7z52m4m",
+      "document": {
+        "description": "PoA Domains metadata for mab",
+        "name": "mab",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mab",
+  "owner": "poa1GX7QA34EmBmX3Md8MsroMw52TAy42NjYY3QkSNqGjwb4",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

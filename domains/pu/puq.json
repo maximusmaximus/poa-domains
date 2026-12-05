@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreifag6ey63e46pddlu3khqpujc2j3jazyjpzfqi62k6nt43xk2i5ti",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreifag6ey63e46pddlu3khqpujc2j3jazyjpzfqi62k6nt43xk2i5ti",
-    "description": "PoA Domains metadata for puq",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "20df03d0d3294c0aa9ecff1e4f047b347c0969f2fdbe3d6b077764f491241a90",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreifag6ey63e46pddlu3khqpujc2j3jazyjpzfqi62k6nt43xk2i5ti",
       "document": {
         "description": "PoA Domains metadata for puq",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "puq",
-  "owner": "poa1CRSnb7k6haevsYQRtmz2U7vrBirE1KrCqYBkbYwJvBbG",
-  "ownerVersion": 1,
+  "owner": "poa1HrLQVvLmRry27e6BaQbS1Q2dx7HcM8rGTUzNiS3NmyYV",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

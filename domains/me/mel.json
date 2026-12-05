@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "64edda357ac00781db807c7c0f9214e8e25c5d80d09180e0420da26d053e24db",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/mel.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreighyjt5g3aodqrhi2pibjpeqp6eaamaxntx7cactsan3grdpkryhu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreighyjt5g3aodqrhi2pibjpeqp6eaamaxntx7cactsan3grdpkryhu",
+      "document": {
+        "description": "PoA Domains metadata for mel",
+        "name": "mel",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mel",
+  "owner": "poa16bwkqVprT7VGX12jtLp1SiHbu72aiZtukmg4114rKT2g",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

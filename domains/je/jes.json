@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "9e8cabe15e18e757a5fdf4da0bc83aedf488651bd954462a3d4c191183a34b13",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/je/jes.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreickh4hbtoeuw74sgw6jslwezfqxduzg6g6qw7y62lhca7wzhmjwzy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreickh4hbtoeuw74sgw6jslwezfqxduzg6g6qw7y62lhca7wzhmjwzy",
+      "document": {
+        "description": "PoA Domains metadata for jes",
+        "name": "jes",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jes",
+  "owner": "poa1GygTvUxyrPeJofTJiPffU8MUgFocKZi8pH5kHZmobtfa",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "742530408ee55ba003577e31b52f5c09f2026114a7f8528eca3b4d95fcdbfe22",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/pid.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibd67fphu7gntm7sfh7ampta7nidao5dqnn476cmap7cxarzyzrai",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibd67fphu7gntm7sfh7ampta7nidao5dqnn476cmap7cxarzyzrai",
+      "document": {
+        "description": "PoA Domains metadata for pid",
+        "name": "pid",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pid",
+  "owner": "poa14ttdssp7wvsDfKPUzW19bYUitcubravyjrh3PC2rNtSd",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

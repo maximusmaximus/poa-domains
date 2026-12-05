@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "747b46ed14f69ec9b6a30f9f4d5494a24a99b836afd9df7b4dbe45931d9b7161",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/nu/nuz.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreianvwacsi2spmfhcylw7wb6gya2wqtepc23ayifwujevm2k3ag4by",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreianvwacsi2spmfhcylw7wb6gya2wqtepc23ayifwujevm2k3ag4by",
+      "document": {
+        "description": "PoA Domains metadata for nuz",
+        "name": "nuz",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nuz",
+  "owner": "poa1CGg2rcFaUhe8btb1QhKBpY8v4whTJG8MRMFC2WyzSbq1",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

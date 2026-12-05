@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihcx2doe5c3mpun7sbvztuuar6x55yjs7z5rcncnqg5y4a3ed5yii",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihcx2doe5c3mpun7sbvztuuar6x55yjs7z5rcncnqg5y4a3ed5yii",
+    "description": "PoA Domains metadata for 1155",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7d562cea572b3d32815291b311e35a3291514aa530e757b533b12976bad9d25a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/11/1155.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihcx2doe5c3mpun7sbvztuuar6x55yjs7z5rcncnqg5y4a3ed5yii",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihcx2doe5c3mpun7sbvztuuar6x55yjs7z5rcncnqg5y4a3ed5yii",
+      "document": {
+        "description": "PoA Domains metadata for 1155",
+        "name": "1155",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "1155",
+  "owner": "poa19fESpne3CMfCzV98raFfmNts8qubvhj7wCiP5XMUtPtb",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

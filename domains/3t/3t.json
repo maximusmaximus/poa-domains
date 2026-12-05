@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiemapxysl3vldniuqbmabc56zfhvn7lnizu6jzsrcv6ckh5psssmq",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiemapxysl3vldniuqbmabc56zfhvn7lnizu6jzsrcv6ckh5psssmq",
+    "description": "PoA Domains metadata for 3t",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "072c8d5528aa860d5c6601805829f51878b7bfcf195ddab1594a0a2d17e6eeb1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/3t/3t.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiemapxysl3vldniuqbmabc56zfhvn7lnizu6jzsrcv6ckh5psssmq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiemapxysl3vldniuqbmabc56zfhvn7lnizu6jzsrcv6ckh5psssmq",
+      "document": {
+        "description": "PoA Domains metadata for 3t",
+        "name": "3t",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "3t",
+  "owner": "poa15nP2MPmyAy9HZfJ5RbNyVEh43PebsRhEoPitE4xShahu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

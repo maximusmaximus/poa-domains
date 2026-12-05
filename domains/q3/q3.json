@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaos63y6hq3lk623dpbivz6ouwn4pq7eldijkgwuqvmdqfw3bchqi",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaos63y6hq3lk623dpbivz6ouwn4pq7eldijkgwuqvmdqfw3bchqi",
+    "description": "PoA Domains metadata for q3",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "45295a2fa888d98c374457f75cf2a6df334081d2bac343c1aa7a1b3249e00bc4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/q3/q3.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaos63y6hq3lk623dpbivz6ouwn4pq7eldijkgwuqvmdqfw3bchqi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaos63y6hq3lk623dpbivz6ouwn4pq7eldijkgwuqvmdqfw3bchqi",
+      "document": {
+        "description": "PoA Domains metadata for q3",
+        "name": "q3",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "q3",
+  "owner": "poa1HVUW88kTamTmfqH1pQdpzqhwjiNwdRGxe5tCtDYKFbiT",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

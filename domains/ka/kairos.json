@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiellkvqzpuae6aasofn5dqksgbhruwvu6x5xptnsoe4fnduphr54e",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiellkvqzpuae6aasofn5dqksgbhruwvu6x5xptnsoe4fnduphr54e",
+    "description": "PoA Domains metadata for kairos",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "153cadbe5a0ebbf08196a28d24b2eaadb2942e94c6a5c8f5afc35ba104b3f115",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ka/kairos.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiellkvqzpuae6aasofn5dqksgbhruwvu6x5xptnsoe4fnduphr54e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiellkvqzpuae6aasofn5dqksgbhruwvu6x5xptnsoe4fnduphr54e",
+      "document": {
+        "description": "PoA Domains metadata for kairos",
+        "name": "kairos",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kairos",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

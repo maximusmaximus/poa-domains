@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "858562c7518525f0551937b7350d95ccfcd63ba20b9d782720da04f615469f62",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/pix.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidwkln7zifltc6xo4xk46bgaktbjpc4nhw4la7ehvvhkv5sv275py",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreidwkln7zifltc6xo4xk46bgaktbjpc4nhw4la7ehvvhkv5sv275py",
+      "document": {
+        "description": "PoA Domains metadata for pix",
+        "name": "pix",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pix",
+  "owner": "poa1FgVMfMjpijAHeheFfU3SdCYe9aGKKGrCk3hoK8eyeff3",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

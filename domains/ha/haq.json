@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "1017311ee3b0b166fe7683b25b4cc635db78abb84c15c06afc6f38aba2520601",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ha/haq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibb6wkn5ma4z53cin276phbr7kewqlv3kj5yxano6rkqmze72p3em",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibb6wkn5ma4z53cin276phbr7kewqlv3kj5yxano6rkqmze72p3em",
+      "document": {
+        "description": "PoA Domains metadata for haq",
+        "name": "haq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "haq",
+  "owner": "poa1Es4CziHqWH4d7mqQa8aXgP5DG7LGvFnjBtqnhKeyechW",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

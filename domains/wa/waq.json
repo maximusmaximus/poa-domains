@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreiakzolnelvk6a6vunnhaognbvuwzklpuqjjvyzhtdyzflejjm7v6q",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreiakzolnelvk6a6vunnhaognbvuwzklpuqjjvyzhtdyzflejjm7v6q",
-    "description": "PoA Domains metadata for waq",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "b8863c0a743261277e398be3a4eb4748ac79d16b417745ac517298f871e9b4d8",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreiakzolnelvk6a6vunnhaognbvuwzklpuqjjvyzhtdyzflejjm7v6q",
       "document": {
         "description": "PoA Domains metadata for waq",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "waq",
-  "owner": "poa17xa7QhK7uW4SQqtzyCjSgdRxFBmPJKJfWcv8QJF9RnJs",
-  "ownerVersion": 1,
+  "owner": "poa15J5ed8dbqUAntDZNfKnKJD9MP2JXZBhdE4igvBfSXMfH",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

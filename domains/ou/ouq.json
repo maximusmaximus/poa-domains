@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibhl6cbjkb6lbsfhck3jvw64el7zwisbq36thxzseacrm4gxyplra",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibhl6cbjkb6lbsfhck3jvw64el7zwisbq36thxzseacrm4gxyplra",
+    "description": "PoA Domains: ouq",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "231826a6270966cf89b37999c58d04a6fbb2ad74d38369687b2dde361eb1ab39",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ou/ouq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibhl6cbjkb6lbsfhck3jvw64el7zwisbq36thxzseacrm4gxyplra",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibhl6cbjkb6lbsfhck3jvw64el7zwisbq36thxzseacrm4gxyplra",
+      "document": {
+        "description": "PoA Domains: ouq",
+        "name": "ouq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ouq",
+  "owner": "poa14C1SavqC1YkzJycwe8ZnNw2i3w1KMrHXopMknXdbLNzZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

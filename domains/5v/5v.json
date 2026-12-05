@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibdzcr3bey3h45reqffulknwubp74lchn5zij2wndrvap6bl7u4si",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibdzcr3bey3h45reqffulknwubp74lchn5zij2wndrvap6bl7u4si",
+    "description": "PoA Domains metadata for 5v",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f1641d7d9efd74f64c8bf8c124f81137eac29c23ddb1955ed383c2b8dcd9a8f1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/5v/5v.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibdzcr3bey3h45reqffulknwubp74lchn5zij2wndrvap6bl7u4si",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibdzcr3bey3h45reqffulknwubp74lchn5zij2wndrvap6bl7u4si",
+      "document": {
+        "description": "PoA Domains metadata for 5v",
+        "name": "5v",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "5v",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

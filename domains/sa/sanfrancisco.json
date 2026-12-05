@@ -1,0 +1,89 @@
+{
+  "activeCid": "bafkreibcz7bfsgcpmklzgyarn3sjtvvbcbj755d242f7ap7gjipgim36su",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibcz7bfsgcpmklzgyarn3sjtvvbcbj755d242f7ap7gjipgim36su",
+    "description": "# 🌉 San Francisco 🌁\n<Badge tone=\"gold\">🌉 Golden Gate</Badge> <Badge tone=\"mint\">🌁 Karl the Fog</Badge> <Badge tone=\"gold\">🚋 Cable Cars</Badge> <Badge tone=\"mint\">🦭 Sea Lions</Badge> <Badge tone=\"muted\">🥖 Sourdough</Badge>\n> 🥓🌉 *The Golden Gate, rebuilt in charcuterie. Salami towers, prosciutto cables, burrata fog.* 🧀🌁\n<Callout type=\"tip\" title=\"🧠 Fun Facts About SF\">\n- 🧡 The Golden Gate Bridge is painted **International Orange**, not gold 🎨\n- 📏 Its towers rise about **746 ft** (227 m) above the water 🗼\n- 🏗️ It opened in **1937** and was then the world's longest suspension span 🥇\n- 🚋 The cable cars are the world's last manually operated cable car system, and they're a moving **National Historic Landmark** 🏛️\n- 🌁 The fog has its own nickname, **Karl** 🌫️\n- 🦭 Sea lions moved onto **Pier 39** after the 1989 earthquake and never left 🌊\n- 🥖 Sourdough bread became an SF icon during the **Gold Rush** ⛏️💰\n- 🥠 The fortune cookie, as Americans know it, is often credited to SF's **Japanese Tea Garden** 🍵\n- 🏝️ **Alcatraz** held a federal prison from 1934 to 1963 🔒\n- 🌈 The first **rainbow Pride flag** flew in SF in 1978 🌈\n- ⛰️ The city sits on more than **40 hills** 🥾\n- 👖 Levi Strauss started selling his famous jeans in SF 🧵\n</Callout>\n<Grid cols=\"3\">\n<Card title=\"🌉 Iconic\">\n- 🧡 Golden Gate Bridge\n- 🚋 Cable cars\n- 🏠 Painted Ladies\n- 🏝️ Alcatraz\n</Card>\n<Card title=\"🍽️ Tasty\">\n- 🥖 Sourdough\n- 🌯 Mission burritos\n- 🍫 Ghirardelli chocolate\n- 🦀 Dungeness crab\n</Card>\n<Card title=\"🤖 Builder City\">\n- 💻 Tech HQs\n- 🧠 AI labs\n- ⛏️ Gold Rush to PoA mining\n- 🌐 On-chain at `sanfrancisco`\n</Card>\n</Grid>\n---\n🌁🌉🚋🦭🥖🌯🍫🦀🏝️🌈⛰️💻🤖⛏️🪙 **Welcome to sanfrancisco on PoA Domains** 🪙⛏️🤖💻⛰️🌈🏝️🦀🍫🌯🥖🦭🚋🌉🌁\n",
+    "eth": null,
+    "extra": null,
+    "image": "ipfs://bafkreif7fq4aqtg3t7uzhautc7dbcbtogguqmj66awvaezmykmdwyqpxgm",
+    "poa": "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "48388b59e092d8c41cc9b0fe47dbe2813b8698b444f6a5e49524c282abaefdfe",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/sanfrancisco.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibcz7bfsgcpmklzgyarn3sjtvvbcbj755d242f7ap7gjipgim36su",
+  "lock": null,
+  "metadataCount": 3,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigyttea33c2eoq7lgpauojsrf7fwsamskwozyljbtgc2loig64tvu",
+      "document": {
+        "description": "PoA Domains metadata for sanfrancisco",
+        "name": "sanfrancisco",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreidpyzj4sl52jgnzcledb7nqggxhj77wbfxurhlnp5izmrarp3ftje",
+      "document": {
+        "btc": null,
+        "description": "# 🌉 San Francisco 🌁\n<Badge tone=\"gold\">🌉 Golden Gate</Badge> <Badge tone=\"mint\">🌁 Karl the Fog</Badge> <Badge tone=\"gold\">🚋 Cable Cars</Badge> <Badge tone=\"mint\">🦭 Sea Lions</Badge> <Badge tone=\"muted\">🥖 Sourdough</Badge>\n> 🥓🌉 *The Golden Gate, rebuilt in charcuterie. Salami towers, prosciutto cables, burrata fog.* 🧀🌁\n<Callout type=\"tip\" title=\"🧠 Fun Facts About SF\">\n- 🧡 The Golden Gate Bridge is painted **International Orange**, not gold 🎨\n- 📏 Its towers rise about **746 ft** (227 m) above the water 🗼\n- 🏗️ It opened in **1937** and was then the world's longest suspension span 🥇\n- 🚋 The cable cars are the world's last manually operated cable car system, and they're a moving **National Historic Landmark** 🏛️\n- 🌁 The fog has its own nickname, **Karl** 🌫️\n- 🦭 Sea lions moved onto **Pier 39** after the 1989 earthquake and never left 🌊\n- 🥖 Sourdough bread became an SF icon during the **Gold Rush** ⛏️💰\n- 🥠 The fortune cookie, as Americans know it, is often credited to SF's **Japanese Tea Garden** 🍵\n- 🏝️ **Alcatraz** held a federal prison from 1934 to 1963 🔒\n- 🌈 The first **rainbow Pride flag** flew in SF in 1978 🌈\n- ⛰️ The city sits on more than **40 hills** 🥾\n- 👖 Levi Strauss started selling his famous jeans in SF 🧵\n</Callout>\n<Grid cols=\"3\">\n<Card title=\"🌉 Iconic\">\n- 🧡 Golden Gate Bridge\n- 🚋 Cable cars\n- 🏠 Painted Ladies\n- 🏝️ Alcatraz\n</Card>\n<Card title=\"🍽️ Tasty\">\n- 🥖 Sourdough\n- 🌯 Mission burritos\n- 🍫 Ghirardelli chocolate\n- 🦀 Dungeness crab\n</Card>\n<Card title=\"🤖 Builder City\">\n- 💻 Tech HQs\n- 🧠 AI labs\n- ⛏️ Gold Rush to PoA mining\n- 🌐 On-chain at `sanfrancisco`\n</Card>\n</Grid>\n---\n🌁🌉🚋🦭🥖🌯🍫🦀🏝️🌈⛰️💻🤖⛏️🪙 **Welcome to sanfrancisco on PoA Domains** 🪙⛏️🤖💻⛰️🌈🏝️🦀🍫🌯🥖🦭🚋🌉🌁\n",
+        "eth": null,
+        "image": "https://gateway.pinata.cloud/ipfs/bafybeic75npzwgkpjslq46yyahvijhl3tv2k6z7l3scd5mazkfmz4ngssa",
+        "name": "sanfrancisco",
+        "poa": "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    },
+    {
+      "archived": false,
+      "cid": "bafkreibcz7bfsgcpmklzgyarn3sjtvvbcbj755d242f7ap7gjipgim36su",
+      "document": {
+        "btc": null,
+        "description": "# 🌉 San Francisco 🌁\n<Badge tone=\"gold\">🌉 Golden Gate</Badge> <Badge tone=\"mint\">🌁 Karl the Fog</Badge> <Badge tone=\"gold\">🚋 Cable Cars</Badge> <Badge tone=\"mint\">🦭 Sea Lions</Badge> <Badge tone=\"muted\">🥖 Sourdough</Badge>\n> 🥓🌉 *The Golden Gate, rebuilt in charcuterie. Salami towers, prosciutto cables, burrata fog.* 🧀🌁\n<Callout type=\"tip\" title=\"🧠 Fun Facts About SF\">\n- 🧡 The Golden Gate Bridge is painted **International Orange**, not gold 🎨\n- 📏 Its towers rise about **746 ft** (227 m) above the water 🗼\n- 🏗️ It opened in **1937** and was then the world's longest suspension span 🥇\n- 🚋 The cable cars are the world's last manually operated cable car system, and they're a moving **National Historic Landmark** 🏛️\n- 🌁 The fog has its own nickname, **Karl** 🌫️\n- 🦭 Sea lions moved onto **Pier 39** after the 1989 earthquake and never left 🌊\n- 🥖 Sourdough bread became an SF icon during the **Gold Rush** ⛏️💰\n- 🥠 The fortune cookie, as Americans know it, is often credited to SF's **Japanese Tea Garden** 🍵\n- 🏝️ **Alcatraz** held a federal prison from 1934 to 1963 🔒\n- 🌈 The first **rainbow Pride flag** flew in SF in 1978 🌈\n- ⛰️ The city sits on more than **40 hills** 🥾\n- 👖 Levi Strauss started selling his famous jeans in SF 🧵\n</Callout>\n<Grid cols=\"3\">\n<Card title=\"🌉 Iconic\">\n- 🧡 Golden Gate Bridge\n- 🚋 Cable cars\n- 🏠 Painted Ladies\n- 🏝️ Alcatraz\n</Card>\n<Card title=\"🍽️ Tasty\">\n- 🥖 Sourdough\n- 🌯 Mission burritos\n- 🍫 Ghirardelli chocolate\n- 🦀 Dungeness crab\n</Card>\n<Card title=\"🤖 Builder City\">\n- 💻 Tech HQs\n- 🧠 AI labs\n- ⛏️ Gold Rush to PoA mining\n- 🌐 On-chain at `sanfrancisco`\n</Card>\n</Grid>\n---\n🌁🌉🚋🦭🥖🌯🍫🦀🏝️🌈⛰️💻🤖⛏️🪙 **Welcome to sanfrancisco on PoA Domains** 🪙⛏️🤖💻⛰️🌈🏝️🦀🍫🌯🥖🦭🚋🌉🌁\n",
+        "eth": null,
+        "image": "ipfs://bafkreif7fq4aqtg3t7uzhautc7dbcbtogguqmj66awvaezmykmdwyqpxgm",
+        "name": "sanfrancisco",
+        "poa": "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 3
+    }
+  ],
+  "name": "sanfrancisco",
+  "owner": "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 3
+}

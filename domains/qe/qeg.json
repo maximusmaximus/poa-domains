@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "eaf55d987d3844859cd27b4072ad6349b985aba51bc16e4da7ef52a2eb596d8a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qe/qeg.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidv7rkn6vdzjtxo6fgxel3pjmbvdwkt32rzkphipgpndw5adn4ine",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreidv7rkn6vdzjtxo6fgxel3pjmbvdwkt32rzkphipgpndw5adn4ine",
+      "document": {
+        "description": "PoA Domains metadata for qeg",
+        "name": "qeg",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "qeg",
+  "owner": "poa1h3RcvNbx9oTMJECwigYGk7LjS6LLu3i4b2MP6vH4Nm2",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

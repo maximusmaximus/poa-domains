@@ -1,10 +1,10 @@
 {
-  "activeCid": "bafkreicmvffclmb3atfiuc6i46kduffggdmckysaw6dma2gluzmmuneprm",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
+  "activeCid": "bafkreiaiavy7yaquv2ft5w3yerrmhxtl5n7czgxpkxfp64m7qefa7qy7lu",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
   "currentProfile": {
     "btc": null,
-    "cid": "bafkreicmvffclmb3atfiuc6i46kduffggdmckysaw6dma2gluzmmuneprm",
-    "description": "As an order: \"Fuck AI.\" - go on then, it is up there and it does not bite. | As a review: \"Fuck AI.\" - sunk cost, habit, and you will come back anyway.",
+    "cid": "bafkreiaiavy7yaquv2ft5w3yerrmhxtl5n7czgxpkxfp64m7qefa7qy7lu",
+    "description": "--- title: \"fuck.ai\" --- | <Callout>Two sides, one answer. You decide.</Callout> | ## Why you should | > \"Man is a machine.\" - Julien Offray de La Mettrie, 1748 | > \"We are all cyborgs now.\" - Donna Haraway | > \"The machine does not isolate man from the great problems of nature, it plunges him more deeply into them.\" - Antoine de Saint-Exupery | > \"The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.\" - Carl Jung | > \"Sex without love is an empty experience, but as empty experiences go, it is one of the best.\" - Woody Allen | ## Why you shouldn't | > \"The cyborg would not recognize the Garden of Eden; it is not made of mud and cannot dream of returning to dust.\" - Donna Haraway | > \"We shape our tools, and thereafter our tools shape us.\" - Marshall McLuhan | > \"Technology is a way of organizing the universe so that man does not have to experience it.\" - Max Frisch | > \"The real problem is not whether machines think but whether men do.\" - B. F. Skinner | > \"Once a new technology rolls over you, if you are not part of the steamroller, you are part of the road.\" - Stewart Brand | <Divider /> | *Say it out loud: fuck dot a i.*",
     "eth": null,
     "extra": null,
     "image": "ipfs://bafkreicewj4xohtpuslipwa7phegilex4juhilv4p7qo4fgu5pbkx7lj5q",
@@ -19,9 +19,9 @@
   "generation": 1,
   "isPrimary": true,
   "kind": "subdomain",
-  "latestCid": "bafkreicmvffclmb3atfiuc6i46kduffggdmckysaw6dma2gluzmmuneprm",
+  "latestCid": "bafkreiaiavy7yaquv2ft5w3yerrmhxtl5n7czgxpkxfp64m7qefa7qy7lu",
   "lock": null,
-  "metadataCount": 2,
+  "metadataCount": 3,
   "metadataHistory": [
     {
       "archived": true,
@@ -49,6 +49,22 @@
         "version": 1
       },
       "version": 2
+    },
+    {
+      "archived": false,
+      "cid": "bafkreiaiavy7yaquv2ft5w3yerrmhxtl5n7czgxpkxfp64m7qefa7qy7lu",
+      "document": {
+        "btc": null,
+        "description": "--- title: \"fuck.ai\" --- | <Callout>Two sides, one answer. You decide.</Callout> | ## Why you should | > \"Man is a machine.\" - Julien Offray de La Mettrie, 1748 | > \"We are all cyborgs now.\" - Donna Haraway | > \"The machine does not isolate man from the great problems of nature, it plunges him more deeply into them.\" - Antoine de Saint-Exupery | > \"The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.\" - Carl Jung | > \"Sex without love is an empty experience, but as empty experiences go, it is one of the best.\" - Woody Allen | ## Why you shouldn't | > \"The cyborg would not recognize the Garden of Eden; it is not made of mud and cannot dream of returning to dust.\" - Donna Haraway | > \"We shape our tools, and thereafter our tools shape us.\" - Marshall McLuhan | > \"Technology is a way of organizing the universe so that man does not have to experience it.\" - Max Frisch | > \"The real problem is not whether machines think but whether men do.\" - B. F. Skinner | > \"Once a new technology rolls over you, if you are not part of the steamroller, you are part of the road.\" - Stewart Brand | <Divider /> | *Say it out loud: fuck dot a i.*",
+        "eth": null,
+        "image": "ipfs://bafkreicewj4xohtpuslipwa7phegilex4juhilv4p7qo4fgu5pbkx7lj5q",
+        "name": "fuck.ai",
+        "poa": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+        "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 3
     }
   ],
   "name": "fuck.ai",
@@ -67,7 +83,7 @@
   },
   "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 3
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 4
 }

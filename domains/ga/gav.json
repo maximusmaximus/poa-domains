@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreica6zzv3esyvfra5fv5v6qsuphlpsgdezbje5hakidt23mu3kinyi",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreica6zzv3esyvfra5fv5v6qsuphlpsgdezbje5hakidt23mu3kinyi",
-    "description": "PoA Domains metadata for gav",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "da5665f16b8918ce3facf33f82480ac9937a3c8dbdf026ce25259e24e87edd1d",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreica6zzv3esyvfra5fv5v6qsuphlpsgdezbje5hakidt23mu3kinyi",
       "document": {
         "description": "PoA Domains metadata for gav",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "gav",
-  "owner": "poa14x6BLvvaqgJjHAPTJXSkt1fygofBMQy6rEEVvn4N15iG",
-  "ownerVersion": 1,
+  "owner": "poa1DVxBANyWkph31bo841pA5hrd9paUoJ1yRotg8c7tChJG",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

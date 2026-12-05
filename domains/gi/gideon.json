@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigbksswpvhmue4qnsrztkx6zzehjxcbkd3zniq2v7h7pqpzp2zebu",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigbksswpvhmue4qnsrztkx6zzehjxcbkd3zniq2v7h7pqpzp2zebu",
+    "description": "PoA Domains metadata for gideon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "99877c3dddaf8eb0a1bbda7d9d3d8e156e237319c54a24a7bf563813efcf4fbf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gi/gideon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigbksswpvhmue4qnsrztkx6zzehjxcbkd3zniq2v7h7pqpzp2zebu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigbksswpvhmue4qnsrztkx6zzehjxcbkd3zniq2v7h7pqpzp2zebu",
+      "document": {
+        "description": "PoA Domains metadata for gideon",
+        "name": "gideon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gideon",
+  "owner": "poa16A1JQVeS4D4nuM4cT24bd3wRdW7UZVPpdGVBvtXqurJv",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

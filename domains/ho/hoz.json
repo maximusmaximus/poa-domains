@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "44d5ff6050bda66f96520414dbdc20892ce95a70bd7581b67f3d8de5a1ae17f1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ho/hoz.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigjnhnr5h3qmjjkv7hsg7vftgifoig357thalmpuc3bplqsarb67e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreigjnhnr5h3qmjjkv7hsg7vftgifoig357thalmpuc3bplqsarb67e",
+      "document": {
+        "description": "PoA Domains metadata for hoz",
+        "name": "hoz",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hoz",
+  "owner": "poa1FCTT3zDvpYhR629jpSL63D4cBvSu12iTZTB3wkDcz2MY",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

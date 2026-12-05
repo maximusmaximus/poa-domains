@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreig3xjiikpsg52viy62sok2ilnwrk5s7uukpj6w3a537n6z5u45fda",
-  "capturedAt": "2026-12-03T19:29:44.566Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreig3xjiikpsg52viy62sok2ilnwrk5s7uukpj6w3a537n6z5u45fda",
-    "description": "PoA Domains metadata for taf",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
   "deedId": "38f5faa8a08864eee0dbdf17fb04f3760d469559c9333609351fa941ef4948e0",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreig3xjiikpsg52viy62sok2ilnwrk5s7uukpj6w3a537n6z5u45fda",
       "document": {
         "description": "PoA Domains metadata for taf",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "taf",
-  "owner": "poa18bMZgZs5ezCVbsaL8T7i31g7RJrxttqV5FKKJxnW66zp",
-  "ownerVersion": 1,
+  "owner": "poa12rmyzzLvQZ7Q2DeLm9Fhf2FnBNW8oFYX2Q1esVA6BSLN",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 4971,
-  "stateHash": "0a12df45bbc1d1df68d9035ba93d2b3df75e32555ee20eb0b5a46590f4c36e25",
-  "version": 1
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
 }

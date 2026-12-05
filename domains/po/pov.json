@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "6928fcb203771e83ea86cc259c82852b168a31d513a7a9b8b38c6e20587256c2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/po/pov.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid4vpfqzwhemxkee2z6fuawrk53f546ii3mdjuj2h7z3cwmwaobke",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreid4vpfqzwhemxkee2z6fuawrk53f546ii3mdjuj2h7z3cwmwaobke",
+      "document": {
+        "description": "PoA Domains metadata for pov",
+        "name": "pov",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pov",
+  "owner": "poa13WLu8f4g3vRiEAxcSpyDVYcBQSmDjQqm1iKWaBDU7UsS",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

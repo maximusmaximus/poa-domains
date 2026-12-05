@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "98c0b69f96229ccf3c462f0bd9e9c51afffe862b9c4241696c5e01a7cc4c10d9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fo/fop.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifqlaayejcixivhxeastvfpfigoj5qyhy5ucmgyn4usxb27lovve4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreifqlaayejcixivhxeastvfpfigoj5qyhy5ucmgyn4usxb27lovve4",
+      "document": {
+        "description": "PoA Domains metadata for fop",
+        "name": "fop",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fop",
+  "owner": "poa1pbXk7TXr4a4FpAuLTQZWNA1kiZfye6w1dQCAs6Gq9Ry",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "7c1bda8ff8bd3b970f58d981ca3319d5d4e08ce178a152929450b00d1bb9a051",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wu/wum.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihczyn6isbigqvmqwyag3rpoenmjr4nuftxvqnft2kc6kytu3m2f4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreihczyn6isbigqvmqwyag3rpoenmjr4nuftxvqnft2kc6kytu3m2f4",
+      "document": {
+        "description": "PoA Domains metadata for wum",
+        "name": "wum",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wum",
+  "owner": "poa18z7ZtSRWTGWt4NsyFLAG48fNyceHoMbyi7382fyGmDPR",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

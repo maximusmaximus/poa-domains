@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigk4hpt7v3iz2clgkrtn6s63tsnujyjlouxxra5c3h6s3cdmy3a6q",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigk4hpt7v3iz2clgkrtn6s63tsnujyjlouxxra5c3h6s3cdmy3a6q",
+    "description": "PoA Domains metadata for r9",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "240b6ed3b0623056a160aa0c01cbcb3b3c9aaa5fe1c418509f9925f4e5105e64",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/r9/r9.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigk4hpt7v3iz2clgkrtn6s63tsnujyjlouxxra5c3h6s3cdmy3a6q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigk4hpt7v3iz2clgkrtn6s63tsnujyjlouxxra5c3h6s3cdmy3a6q",
+      "document": {
+        "description": "PoA Domains metadata for r9",
+        "name": "r9",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "r9",
+  "owner": "poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

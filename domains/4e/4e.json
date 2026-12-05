@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifud7ea5l5h4y5pveyyswkp2jn3v3he6dgkodetluvovq6slc5e2i",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifud7ea5l5h4y5pveyyswkp2jn3v3he6dgkodetluvovq6slc5e2i",
+    "description": "PoA Domains metadata for 4e",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "954b6dc42720bf16b1ddc8554d1e28de73f26a2a29da4e7ea782efe965b3a345",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/4e/4e.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifud7ea5l5h4y5pveyyswkp2jn3v3he6dgkodetluvovq6slc5e2i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifud7ea5l5h4y5pveyyswkp2jn3v3he6dgkodetluvovq6slc5e2i",
+      "document": {
+        "description": "PoA Domains metadata for 4e",
+        "name": "4e",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "4e",
+  "owner": "poa19qXKMLCFth9JeDqQZKDqw3wXnioSyFfZvG2L7qDwcV49",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicmzgxlmryafzeh2ntzu5ulcu6mscndlmv2j57jdfzkvbzgyxudoe",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicmzgxlmryafzeh2ntzu5ulcu6mscndlmv2j57jdfzkvbzgyxudoe",
+    "description": "PoA Domains: yvx",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7b4b42d5be5c19545a8ed9bd035cf8e8fb026ab87d43760f95532eb71b6d354b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/yv/yvx.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicmzgxlmryafzeh2ntzu5ulcu6mscndlmv2j57jdfzkvbzgyxudoe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicmzgxlmryafzeh2ntzu5ulcu6mscndlmv2j57jdfzkvbzgyxudoe",
+      "document": {
+        "description": "PoA Domains: yvx",
+        "name": "yvx",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "yvx",
+  "owner": "poa122BNVfiUZTm4PipRQtiu9EEdRHpo9hn8xsMH9tLJo8P1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

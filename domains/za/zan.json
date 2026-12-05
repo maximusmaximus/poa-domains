@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "5c66dd3e85b7c6e88aea1f65ed13c3c2b4a2ad17036aaac732e9f49281a668b1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/za/zan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigk5taiwvw3kv4kb77v6t6qvupdckkc2ugrjxjjqopa5s4p6l4tk4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreigk5taiwvw3kv4kb77v6t6qvupdckkc2ugrjxjjqopa5s4p6l4tk4",
+      "document": {
+        "description": "PoA Domains metadata for zan",
+        "name": "zan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zan",
+  "owner": "poa1S6dckDCgwntUG4kTJkPFb9cbXUtb6L23Ki3oDaPoPWq",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

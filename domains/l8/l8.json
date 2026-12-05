@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieoxllgx5mgsloeyoi7jpvgjqnfodlfq6yi2opaef2glgg26agxoy",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieoxllgx5mgsloeyoi7jpvgjqnfodlfq6yi2opaef2glgg26agxoy",
+    "description": "PoA Domains metadata for l8",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7d99879ad973bdaa2c34748c95b0f5be87e0d4f3e67ee38f22065abcccff4228",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/l8/l8.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieoxllgx5mgsloeyoi7jpvgjqnfodlfq6yi2opaef2glgg26agxoy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieoxllgx5mgsloeyoi7jpvgjqnfodlfq6yi2opaef2glgg26agxoy",
+      "document": {
+        "description": "PoA Domains metadata for l8",
+        "name": "l8",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "l8",
+  "owner": "poa1DF4J47iDPiKXrMSDYKDykRfqRzxViAqZaX8PruHzLVFH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}

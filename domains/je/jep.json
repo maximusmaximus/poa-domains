@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": null,
+  "deedId": "70a9633662cf94faf036abd182e7dc94d855bfac9acd861b9ebdf1ee4592b03b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/je/jep.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifumlfant6pdbarfwcieblxyv6bsxgxrrrw5zi4u4g3av6bs7u4cq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreifumlfant6pdbarfwcieblxyv6bsxgxrrrw5zi4u4g3av6bs7u4cq",
+      "document": {
+        "description": "PoA Domains metadata for jep",
+        "name": "jep",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jep",
+  "owner": "poa19PNHtUha6brBdrQTiugEa1JyoJ46uDscNsgWPWRo3jNR",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 2
+}

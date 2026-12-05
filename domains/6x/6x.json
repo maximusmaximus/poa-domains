@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia44uzfxz2ojtzvmvxy6t4tyjwwhsejmlti52bd4tzoxtslotvbam",
+  "capturedAt": "2026-12-05T00:53:34.208Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia44uzfxz2ojtzvmvxy6t4tyjwwhsejmlti52bd4tzoxtslotvbam",
+    "description": "PoA Domains metadata for 6x",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fb2ba800d8901f875e5c0d80386b51e2cfebacea0b0ec9045052227e65b1a81b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/6x/6x.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia44uzfxz2ojtzvmvxy6t4tyjwwhsejmlti52bd4tzoxtslotvbam",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia44uzfxz2ojtzvmvxy6t4tyjwwhsejmlti52bd4tzoxtslotvbam",
+      "document": {
+        "description": "PoA Domains metadata for 6x",
+        "name": "6x",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "6x",
+  "owner": "poa1CvkNGinAxsgUPcjF1seSenZcaHR6qNyHfQ4jHbMcRjdU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 7172,
+  "stateHash": "bf1ed109f7688059e280c305c63dae8347bd4e799e5028885aaa92ba6de99422",
+  "version": 1
+}
