@@ -14,7 +14,9 @@ import {
 import { API_ORIGIN } from "../src/api-contract.js";
 import {
   buildSiteOgPreview,
+  buildSiteTabOgPreview,
   injectOgMetaIntoHtml,
+  parseSiteTabView,
   type OgEscrowSnapshot,
   type OgPreviewSpec,
 } from "../src/og-preview.js";
@@ -151,15 +153,22 @@ export async function handleNegotiablePage(
       });
     }
     let statePayload: any = null;
+    let escrowSnapshot: OgEscrowSnapshot | null = null;
+    const tabSlug = u.pathname === "/" ? parseSiteTabView(u.searchParams) : null;
     if (u.pathname === "/") {
-      const preview = deps.readPagePreview ? await deps.readPagePreview("site").catch(() => null) : null;
+      const [preview, escrow] = await Promise.all([
+        deps.readPagePreview ? deps.readPagePreview("site").catch(() => null) : Promise.resolve(null),
+        tabSlug && deps.readEscrowAll ? deps.readEscrowAll().catch(() => null) : Promise.resolve(null),
+      ]);
       statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
+      escrowSnapshot = escrow;
     }
-    const spec = buildSiteOgPreview(
-      u.pathname === "/terms" ? "terms" : "home",
-      statePayload,
-      deps.publicOrigin || API_ORIGIN,
-    );
+    const spec =
+      u.pathname === "/terms"
+        ? buildSiteOgPreview("terms", null, deps.publicOrigin || API_ORIGIN)
+        : tabSlug
+          ? buildSiteTabOgPreview(tabSlug, statePayload, escrowSnapshot, deps.publicOrigin || API_ORIGIN)
+          : buildSiteOgPreview("home", statePayload, deps.publicOrigin || API_ORIGIN);
     deps.onOgSpec?.(spec);
     headers.delete("content-length");
     return new Response(injectOgMetaIntoHtml(html, spec), {

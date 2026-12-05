@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>PoA Domains — Live Protocol &amp; Market Stats</title>
+    <meta name="description" content="In-depth live protocol, market volume, subdomain ecosystem, auction, holder decentralization, and profile analytics for PoA Domains (poadomains.link)." />
+    <link rel="canonical" href="https://maximusmaximus.github.io/poa-domains/stats/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PoA Domains — Live Protocol &amp; Market Stats" />
+    <meta property="og:description" content="Live POA volume, daily mint &amp; sales charts, subdomain ecosystem, holder Gini concentration, auction metrics, and top sales for poadomains.link." />
+    <meta property="og:url" content="https://maximusmaximus.github.io/poa-domains/stats/" />
+    <meta property="og:image" content="https://poadomains.link/og/view/explore-names.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PoA Domains — Live Protocol &amp; Market Stats" />
+    <meta name="twitter:description" content="Live POA volume, daily mint &amp; sales charts, subdomain ecosystem, holder concentration, and top sales for poadomains.link." />
+    <meta name="twitter:image" content="https://poadomains.link/og/view/explore-names.png" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./stats.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#statsMain">Skip to content</a>
+    <main id="statsMain" class="stats-main" tabindex="-1">
+      <nav class="top-nav" aria-label="Stats navigation">
+        <a class="brand-pill" href="../">← PoA Domains Mirror</a>
+        <div class="top-nav-links">
+          <a href="#overview">Overview</a>
+          <a href="#charts">Charts</a>
+          <a href="#taxonomy">Taxonomy</a>
+          <a href="#subdomains">Subdomains</a>
+          <a href="#market">Market</a>
+          <a href="#holders">Holders</a>
+          <a href="#profiles">Profiles</a>
+          <a href="../registry/">Ownership</a>
+        </div>
+        <a class="top-nav-cta" href="https://poadomains.link/?tab=explore" rel="noreferrer">Live Explorer ↗</a>
+      </nav>
+
+      <header class="hero stats-hero">
+        <span class="section-kicker">Deep Protocol &amp; Market Analytics</span>
+        <h1 id="statsTitle">PoA Domains Stats</h1>
+        <p class="value">Live on-chain deed supply, POA escrow volume, subdomain minting, auction performance, holder decentralization, and profile adoption from <a href="https://poadomains.link/?tab=explore" rel="noreferrer">poadomains.link</a> with automatic fallback to the verified GitHub ownership archive.</p>
+
+        <div class="stats-pulse-bar" role="status" aria-live="polite">
+          <span id="sourcePill" class="pulse-pill">⏳ Connecting to live registry…</span>
+          <span id="seqPill" class="pulse-meta">Sequence: —</span>
+          <span id="treasuryPill" class="pulse-meta">Treasury: —</span>
+          <span id="updatedPill" class="pulse-meta">Updated: —</span>
+        </div>
+
+        <div class="stats-toolbar">
+          <div class="range-group" role="group" aria-label="Chart timeframe">
+            <button type="button" class="range-btn is-active" data-range="all" aria-pressed="true">All time</button>
+            <button type="button" class="range-btn" data-range="30" aria-pressed="false">30d</button>
+            <button type="button" class="range-btn" data-range="7" aria-pressed="false">7d</button>
+            <button type="button" class="range-btn" data-range="1" aria-pressed="false">24h</button>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="refreshStatsBtn" class="stats-action-btn">🔄 Refresh</button>
+            <button type="button" id="exportStatsBtn" class="stats-action-btn secondary">⬇️ Export JSON</button>
+          </div>
+        </div>
+
+        <div class="hero-sublinks">
+          <a href="https://poadomains.link/?tab=listings&amp;listings=subdomains" rel="noreferrer">🌿 Live Subdomains ↗</a>
+          <a href="https://poadomains.link/?tab=auctions&amp;auctions=current" rel="noreferrer">🏷️ Live Auctions ↗</a>
+          <a href="https://poadomains.link/?tab=explore&amp;explore=leaderboard" rel="noreferrer">🏆 Leaderboard ↗</a>
+          <a href="https://poadomains.link/?tab=listings&amp;listings=coupons" rel="noreferrer">🎟️ Coupons ↗</a>
+          <a href="../registry/">📋 Public Ownership Archive</a>
+        </div>
+      </header>
+
+      <section id="overview" aria-labelledby="overview-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Executive Summary</span>
+          <h2 id="overview-heading">Key Protocol &amp; Market Metrics</h2>
+          <p id="overviewNote" class="section-lead">Loading live registry state and POA escrow market data…</p>
+        </div>
+        <div id="kpiGrid" class="kpi-grid"></div>
+      </section>
+
+      <section id="charts" aria-labelledby="charts-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Time Series</span>
+          <h2 id="charts-heading">Registration Velocity &amp; Market Volume</h2>
+          <p class="section-lead">Hover or tap any bar to inspect exact daily breakdowns and cumulative totals.</p>
+        </div>
+        <div class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>📈 Daily Registrations &amp; Supply Growth</h3>
+                <p id="mintChartSub" class="muted">Roots, single-emoji premiums, subdomains &amp; coupons</p>
+              </div>
+              <div class="chart-legend" aria-label="Registration chart legend">
+                <span class="leg-item"><i class="swatch sw-cyan"></i>Roots</span>
+                <span class="leg-item"><i class="swatch sw-amber"></i>Emoji</span>
+                <span class="leg-item"><i class="swatch sw-emerald"></i>Subdomains</span>
+                <span class="leg-item"><i class="swatch sw-violet"></i>Coupons</span>
+              </div>
+            </div>
+            <div id="mintChartWrap" class="svg-chart-wrap"></div>
+            <p id="mintChartHover" class="chart-hover-readout muted">Hover a day bar to inspect details.</p>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>💰 Daily Secondary Market Volume (POA)</h3>
+                <p id="volChartSub" class="muted">Completed fixed-price resales &amp; settled POA auctions</p>
+              </div>
+              <div class="chart-legend" aria-label="Volume chart legend">
+                <span class="leg-item"><i class="swatch sw-emerald"></i>Daily POA</span>
+                <span class="leg-item"><i class="swatch sw-amber"></i>Cumulative</span>
+              </div>
+            </div>
+            <div id="volChartWrap" class="svg-chart-wrap"></div>
+            <p id="volChartHover" class="chart-hover-readout muted">Hover a day bar to inspect sales volume.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="taxonomy" aria-labelledby="taxonomy-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Name Anatomy</span>
+          <h2 id="taxonomy-heading">Domain Taxonomy, Length &amp; Action Mix</h2>
+          <p class="section-lead">Breakdown of every active permanent deed by type, character/grapheme length, and committed protocol activity.</p>
+        </div>
+        <div class="charts-grid three-col">
+          <article class="chart-card">
+            <h3>🎨 Active Supply by Category</h3>
+            <div id="categoryChartWrap" class="donut-layout"></div>
+          </article>
+          <article class="chart-card">
+            <h3>📏 Root Name Length Distribution</h3>
+            <div id="lengthChartWrap" class="hbar-list"></div>
+          </article>
+          <article class="chart-card">
+            <h3>⚡ Committed Protocol Action Mix</h3>
+            <div id="actionMixWrap" class="hbar-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="subdomains" aria-labelledby="subdomains-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Subdomain Economy</span>
+          <h2 id="subdomains-heading">Top Parent Names &amp; Open Subdomain Minting</h2>
+          <p class="section-lead">Root domains powering the subdomain layer — ranked by minted children and live open <code>*.parent</code> offers.</p>
+        </div>
+        <div class="charts-grid">
+          <article class="chart-card">
+            <h3>🌿 Top Parent Domains by Subdomains</h3>
+            <div id="topParentsWrap" class="table-wrap"></div>
+          </article>
+          <article class="chart-card">
+            <h3>🛒 Open Subdomain Mint Programs</h3>
+            <div id="openSubOffersWrap" class="table-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="market" aria-labelledby="market-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Secondary Market &amp; Auctions</span>
+          <h2 id="market-heading">Price Depth, Top Sales &amp; Trader Leaderboards</h2>
+          <p class="section-lead">Live fixed-price listing distribution, auction conversion metrics, record sales, and highest-volume participants.</p>
+        </div>
+        <div id="auctionSummaryGrid" class="kpi-grid compact-grid"></div>
+        <div class="charts-grid">
+          <article class="chart-card">
+            <h3>📊 Active Fixed-Price Listings by Price Tier</h3>
+            <div id="priceHistWrap" class="hbar-list"></div>
+          </article>
+          <article class="chart-card">
+            <h3>🏆 Record Completed Sales</h3>
+            <div id="topSalesWrap" class="table-wrap"></div>
+          </article>
+        </div>
+        <div class="charts-grid">
+          <article class="chart-card">
+            <h3>🛒 Top Buyers by POA Volume</h3>
+            <div id="topBuyersWrap" class="table-wrap"></div>
+          </article>
+          <article class="chart-card">
+            <h3>💼 Top Sellers by POA Volume</h3>
+            <div id="topSellersWrap" class="table-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="holders" aria-labelledby="holders-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Ownership Distribution</span>
+          <h2 id="holders-heading">Decentralization, Concentration &amp; Top Holders</h2>
+          <p class="section-lead">Gini inequality index, 50%-supply threshold, portfolio size buckets, and top permanent deed holders.</p>
+        </div>
+        <div id="decentGrid" class="kpi-grid compact-grid"></div>
+        <div class="charts-grid">
+          <article class="chart-card">
+            <h3>📦 Holder Portfolio Size Tiers</h3>
+            <div id="holderTiersWrap" class="hbar-list"></div>
+          </article>
+          <article class="chart-card">
+            <h3>👑 Top 25 Holders</h3>
+            <div id="topHoldersWrap" class="table-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="profiles" aria-labelledby="profiles-heading">
+        <div class="section-head section-head-compact">
+          <span class="section-kicker">Identity &amp; Metadata</span>
+          <h2 id="profiles-heading">Profiles, Avatars, Wallets &amp; Coupons</h2>
+          <p class="section-lead">How holders customize permanent deeds with bios, avatars, linked wallets, Main domains, and coupon redemptions.</p>
+        </div>
+        <div class="charts-grid">
+          <article class="chart-card">
+            <h3>🪪 Profile &amp; Metadata Adoption</h3>
+            <div id="profileBarsWrap" class="hbar-list"></div>
+          </article>
+          <article class="chart-card">
+            <h3>🎟️ Domain Coupon &amp; Treasury Breakdown</h3>
+            <div id="couponTreasuryWrap" class="table-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <nav class="mirror-nav" aria-label="Project and ecosystem links">
+          <a href="../">← PoA Domains Mirror</a>
+          <a href="../registry/">📋 Public Ownership List</a>
+          <a href="https://poadomains.link/?tab=explore" rel="noreferrer" class="primary-link">🧭 Live Explore</a>
+          <a href="https://github.com/maximusmaximus/poa-domains" rel="noreferrer">GitHub ↗</a>
+          <a href="../terms.html" target="_blank" rel="noopener noreferrer">📜 Terms</a>
+        </nav>
+        <hr class="footer-divider" aria-hidden="true" />
+        <p class="footer-credit">Read-only analytics dashboard hosted on GitHub Pages · Live public data from poadomains.link with verified archive fallback · Zero keys, zero writes, zero trackers</p>
+      </footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1262,4 +1262,33 @@ test("nonexistent domains return 404 with no OG/X tags, IPFS avatars take zero-D
     calls.some((p) => p === "/v1/page-preview?kind=p&name=poa1CaseSensitiveAddr123456789012345678901234"),
     "profile /p/ preview preserves Base58 case",
   );
+
+  // Tabbed view URLs serve tailored X/OG meta tags and 1200x630 PNGs on /og/view/<slug>.png
+  const subTabHtml = await (await handleWebRequest(
+    new Request("https://poadomains.link/?tab=listings&listings=subdomains"),
+    env,
+    ctx,
+    mockCache,
+  )).text();
+  await Promise.all(pending.splice(0));
+  assert.match(subTabHtml, /<title>Subdomains · Listings · PoA domains<\/title>/);
+  assert.match(subTabHtml, /property="og:image" content="https:\/\/poadomains\.link\/og\/view\/listings-subdomains\.png\?v=[0-9a-f]{10}"/);
+  assert.match(subTabHtml, /name="twitter:image" content="https:\/\/poadomains\.link\/og\/view\/listings-subdomains\.png\?v=[0-9a-f]{10}"/);
+
+  const subTabOg = await handleWebRequest(
+    new Request("https://poadomains.link/og/view/listings-subdomains.png"),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(subTabOg.status, 200);
+  assert.equal(subTabOg.headers.get("content-type"), "image/png");
+  assert.equal(subTabOg.headers.get("access-control-allow-origin"), "*");
+  const badTabOg = await handleWebRequest(
+    new Request("https://poadomains.link/og/view/nonexistent-tab.png"),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(badTabOg.status, 404);
 });

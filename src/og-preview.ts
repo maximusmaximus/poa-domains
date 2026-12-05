@@ -218,6 +218,643 @@ function normalizeOrigin(origin?: string): string {
   return /^https?:\/\//i.test(clean) ? clean : API_ORIGIN;
 }
 
+export const OG_TAB_VIEW_SLUGS = [
+  "auctions-current",
+  "auctions-upcoming",
+  "auctions-past",
+  "listings-domains",
+  "listings-subdomains",
+  "listings-coupons",
+  "explore-names",
+  "explore-leaderboard",
+  "explore-actions",
+  "explore-offers",
+  "explore-history",
+  "explore-balances",
+  "explore-resources",
+  "explore-raw",
+  "manage-all",
+  "manage-listed-sale",
+  "manage-listed-auction",
+  "manage-subdomains",
+  "handoff",
+] as const;
+
+export type OgTabViewSlug = (typeof OG_TAB_VIEW_SLUGS)[number];
+
+const OG_TAB_VIEW_SET = new Set<string>(OG_TAB_VIEW_SLUGS);
+const TAB_ALIASES: Record<string, string> = { advanced: "handoff", listings: "market", manage: "escrow" };
+const VALID_AUCTION_TABS = new Set(["current", "upcoming", "past"]);
+const VALID_LISTING_TABS = new Set(["domains", "subdomains", "coupons"]);
+const VALID_EXPLORE_TABS = new Set(["names", "leaderboard", "actions", "offers", "history", "balances", "resources", "raw"]);
+const VALID_MANAGE_TABS = new Set(["all", "listed", "subdomains"]);
+const VALID_LISTED_SUBTABS = new Set(["sale", "auction"]);
+
+export function parseOgViewSlug(raw: string): OgTabViewSlug | null {
+  const s = String(raw || "").trim().toLowerCase();
+  return OG_TAB_VIEW_SET.has(s) ? (s as OgTabViewSlug) : null;
+}
+
+/** Parses URL query parameters into a canonical tabbed-view OG slug, or null for the default home Find view. */
+export function parseSiteTabView(search: string | URLSearchParams): OgTabViewSlug | null {
+  const sp = typeof search === "string" ? new URLSearchParams(search) : search;
+  const rawTab = (sp.get("tab") ?? "").trim().toLowerCase();
+  const aliased = TAB_ALIASES[rawTab] ?? rawTab;
+  const au = (sp.get("auctions") ?? "").trim().toLowerCase();
+  const mk = (sp.get("listings") ?? sp.get("market") ?? sp.get("sub") ?? "").trim().toLowerCase();
+  const exRaw = (sp.get("explore") ?? "").trim().toLowerCase();
+  const ex = exRaw === "activity" ? "actions" : exRaw;
+  const mg = (sp.get("manage") ?? "").trim().toLowerCase();
+  const ls = (sp.get("listed") ?? "").trim().toLowerCase();
+
+  const hasAu = VALID_AUCTION_TABS.has(au);
+  const hasMk = VALID_LISTING_TABS.has(mk);
+  const hasEx = VALID_EXPLORE_TABS.has(ex);
+  const hasMg = VALID_MANAGE_TABS.has(mg);
+  const hasLs = VALID_LISTED_SUBTABS.has(ls);
+
+  const tab =
+    aliased === "auctions" || aliased === "market" || aliased === "explore" || aliased === "escrow" || aliased === "handoff"
+      ? aliased
+      : !rawTab && hasAu
+        ? "auctions"
+        : !rawTab && hasMk
+          ? "market"
+          : !rawTab && hasEx
+            ? "explore"
+            : !rawTab && (hasMg || hasLs)
+              ? "escrow"
+              : "find";
+
+  if (tab === "find") return null;
+  if (tab === "auctions") return `auctions-${hasAu ? au : "current"}` as OgTabViewSlug;
+  if (tab === "market") return `listings-${hasMk ? mk : "domains"}` as OgTabViewSlug;
+  if (tab === "explore") return `explore-${hasEx ? ex : "names"}` as OgTabViewSlug;
+  if (tab === "escrow") {
+    const m = hasMg ? mg : hasLs ? "listed" : "all";
+    if (m === "listed") return `manage-listed-${hasLs ? ls : "sale"}` as OgTabViewSlug;
+    return `manage-${m}` as OgTabViewSlug;
+  }
+  return "handoff";
+}
+
+function poaMicrosSafe(raw: unknown): bigint {
+  const s = String(raw ?? "").trim();
+  if (!/^\d+(?:\.\d{1,6})?$/.test(s)) return 0n;
+  const [i, f = ""] = s.split(".");
+  return BigInt(i!) * 1_000_000n + BigInt(f.padEnd(6, "0"));
+}
+
+function formatMicrosShort(micros: bigint): string {
+  const whole = micros / 1_000_000n;
+  const frac = String(micros % 1_000_000n).padStart(6, "0").replace(/0+$/, "");
+  const intStr = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return frac ? `${intStr}.${frac}` : intStr;
+}
+
+function extractSiteCounts(statePayload: any): {
+  activeCount: number;
+  rootCount: number;
+  subCount: number;
+  uniqueOwners: number;
+  sequence: number;
+  offersCount: number;
+  auctionsCount: number;
+  receiptsCount: number;
+} {
+  const state = unwrapState(statePayload);
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.trunc(v)) : null);
+  let activeCount = num(statePayload?.activeCount) ?? 0;
+  let rootCount = num(statePayload?.rootCount) ?? 0;
+  let subCount = num(statePayload?.subCount) ?? 0;
+  let uniqueOwners = num(statePayload?.uniqueOwners) ?? 0;
+  let sequence = num(statePayload?.sequence) ?? num(state?.sequence) ?? 0;
+  let offersCount = num(statePayload?.offersCount) ?? 0;
+  let auctionsCount = num(statePayload?.auctionsCount) ?? 0;
+  let receiptsCount = num(statePayload?.receiptsCount) ?? 0;
+
+  if (state?.names && state?.deeds && (!activeCount || (!rootCount && !subCount))) {
+    const owners = new Set<string>();
+    activeCount = 0;
+    rootCount = 0;
+    subCount = 0;
+    for (const [name, entry] of Object.entries<any>(state.names)) {
+      const deed = entry?.activeId ? state.deeds[entry.activeId] : null;
+      if (!deed || deed.retired) continue;
+      activeCount++;
+      if (name.includes(".") || deed.parentId) subCount++;
+      else rootCount++;
+      if (typeof deed.owner === "string" && deed.owner) owners.add(deed.owner);
+    }
+    uniqueOwners = owners.size;
+    if (!offersCount && state.offers && typeof state.offers === "object") {
+      offersCount = Object.values<any>(state.offers).filter((o) => o && !o.cancelled && o.uses < o.maxUses).length;
+    }
+    if (!auctionsCount && state.auctions && typeof state.auctions === "object") {
+      auctionsCount = Object.keys(state.auctions).length;
+    }
+    if (!receiptsCount && state.receipts && typeof state.receipts === "object") {
+      receiptsCount = Object.keys(state.receipts).length;
+    }
+  }
+  return { activeCount, rootCount, subCount, uniqueOwners, sequence, offersCount, auctionsCount, receiptsCount };
+}
+
+function summarizeEscrowForTabs(escrow?: OgEscrowSnapshot | null) {
+  const market = Array.isArray(escrow?.market) ? escrow!.market : [];
+  const subnames = Array.isArray(escrow?.subnames) ? escrow!.subnames : [];
+
+  let openDomainListings = 0;
+  let domainFloor: bigint | null = null;
+  let openSubListings = 0;
+  let subFloor: bigint | null = null;
+  let openCouponListings = 0;
+  let couponFloor: bigint | null = null;
+  let liveAuctions = 0;
+  let highLiveBid: bigint | null = null;
+  let upcomingAuctions = 0;
+  let minUpcomingReserve: bigint | null = null;
+  let pastAuctions = 0;
+  let topPastAuction: bigint | null = null;
+
+  for (const item of market) {
+    if (!item) continue;
+    const name = String(item.name || "");
+    const isCoupon = name.endsWith(".coupon");
+    const isSub = name.includes(".") && !isCoupon;
+    if (item.status === "OPEN") {
+      if (item.kind === "auction") {
+        if (item.high?.amount) {
+          liveAuctions++;
+          const hb = poaMicrosSafe(item.high.amount);
+          if (hb > 0n && (highLiveBid === null || hb > highLiveBid)) highLiveBid = hb;
+        } else {
+          upcomingAuctions++;
+          const rv = poaMicrosSafe(item.price);
+          if (rv > 0n && (minUpcomingReserve === null || rv < minUpcomingReserve)) minUpcomingReserve = rv;
+        }
+      } else {
+        const p = poaMicrosSafe(item.price);
+        if (isCoupon) {
+          openCouponListings++;
+          if (p > 0n && (couponFloor === null || p < couponFloor)) couponFloor = p;
+        } else if (isSub) {
+          openSubListings++;
+          if (p > 0n && (subFloor === null || p < subFloor)) subFloor = p;
+        } else {
+          openDomainListings++;
+          if (p > 0n && (domainFloor === null || p < domainFloor)) domainFloor = p;
+        }
+      }
+    } else if (item.kind === "auction" && (item.status === "COMPLETE" || item.status === "SETTLED" || item.status === "SOLD" || item.status === "SETTLING")) {
+      pastAuctions++;
+      const w = poaMicrosSafe(item.settledPrice || item.high?.amount || item.price);
+      if (w > 0n && (topPastAuction === null || w > topPastAuction)) topPastAuction = w;
+    }
+  }
+
+  let openSubPrograms = 0;
+  for (const s of subnames) {
+    if (!s || s.status !== "OPEN") continue;
+    openSubPrograms++;
+    const p = poaMicrosSafe(s.price);
+    if (p > 0n && (subFloor === null || p < subFloor)) subFloor = p;
+  }
+
+  return {
+    openDomainListings,
+    domainFloor,
+    openSubListings,
+    openSubPrograms,
+    subFloor,
+    openCouponListings,
+    couponFloor,
+    liveAuctions,
+    highLiveBid,
+    upcomingAuctions,
+    minUpcomingReserve,
+    pastAuctions,
+    topPastAuction,
+  };
+}
+
+export function buildSiteTabOgPreview(
+  slug: OgTabViewSlug,
+  statePayload?: any,
+  escrow?: OgEscrowSnapshot | null,
+  origin?: string,
+): OgPreviewSpec {
+  const baseOrigin = normalizeOrigin(origin);
+  const c = extractSiteCounts(statePayload);
+  const e = summarizeEscrowForTabs(escrow);
+
+  let queryPath = "/";
+  let headerLink = "poadomains.link";
+  let title = "PoA domains";
+  let description = "Permanent POA domains, emoji names, auctions, and subdomains on poadomains.link.";
+  let statusText = "POA DOMAINS";
+  let accent: OgRenderCard["accent"] = "cyan";
+  let emoji = "🌐";
+  let heroTitle = "PoA domains";
+  const badges: OgBadge[] = [];
+  let subtitle = "Permanent POA domains, emoji names, auctions & subdomains.";
+  let footerLeft = "PERMANENT POA REGISTRY";
+  let footerRight = "NO RENEWALS · NATIVE POA ESCROW";
+
+  switch (slug) {
+    case "listings-subdomains": {
+      queryPath = "/?tab=listings&listings=subdomains";
+      headerLink = "poadomains.link · listings / subdomains";
+      accent = "emerald";
+      statusText = "LISTINGS · SUBDOMAINS";
+      emoji = "🌿";
+      heroTitle = "Subdomains";
+      title = "Subdomains · Listings · PoA domains";
+      const totalOpts = e.openSubPrograms + e.openSubListings;
+      description =
+        totalOpts > 0
+          ? `Mint permanent subdomains under ${e.openSubPrograms} open parent ${e.openSubPrograms === 1 ? "domain" : "domains"}${e.openSubListings ? ` or buy ${e.openSubListings} listed subdomains` : ""}${e.subFloor ? ` starting at ${formatMicrosShort(e.subFloor)} POA` : ""} on poadomains.link.`
+          : "Explore open subdomain mint programs and permanent subdomains listed for sale in POA on poadomains.link.";
+      if (e.openSubPrograms > 0) badges.push({ text: `${e.openSubPrograms} OPEN ${e.openSubPrograms === 1 ? "PARENT" : "PARENTS"}`, tone: "emerald" });
+      if (e.openSubListings > 0) badges.push({ text: `${e.openSubListings} ${e.openSubListings === 1 ? "RESALE" : "RESALES"}`, tone: "cyan" });
+      if (e.subFloor) badges.push({ text: `FROM ${formatMicrosShort(e.subFloor)} POA`, tone: "amber" });
+      if (!badges.length) badges.push({ text: "OPEN SUBDOMAIN MINTING", tone: "emerald" });
+      badges.push({ text: "PERMANENT DEEDS", tone: "muted" });
+      subtitle = "Mint directly under *.parent domains or buy listed subdomains with instant POA escrow.";
+      footerLeft = "SUBDOMAIN MARKETPLACE";
+      footerRight = "AUTOMATIC POA ESCROW · NO RENEWALS";
+      break;
+    }
+    case "listings-domains": {
+      queryPath = "/?tab=listings";
+      headerLink = "poadomains.link · listings / domains";
+      accent = "emerald";
+      statusText = "LISTINGS · DOMAINS";
+      emoji = "🌐";
+      heroTitle = "Domain Listings";
+      title = "Domain Listings · PoA domains";
+      description =
+        e.openDomainListings > 0
+          ? `Browse ${e.openDomainListings} permanent root domains for sale${e.domainFloor ? ` from ${formatMicrosShort(e.domainFloor)} POA` : ""} with instant POA escrow on poadomains.link.`
+          : "Browse permanent text and emoji domains listed for fixed-price sale in POA on poadomains.link.";
+      if (e.openDomainListings > 0) badges.push({ text: `${e.openDomainListings} FOR SALE`, tone: "emerald" });
+      if (e.domainFloor) badges.push({ text: `FLOOR ${formatMicrosShort(e.domainFloor)} POA`, tone: "amber" });
+      badges.push({ text: "INSTANT POA ESCROW", tone: "cyan" });
+      subtitle = "Fixed-price root domain marketplace with automatic on-chain title settlement.";
+      footerLeft = "POA MARKETPLACE";
+      footerRight = "INSTANT AUTOMATIC SETTLEMENT";
+      break;
+    }
+    case "listings-coupons": {
+      queryPath = "/?tab=listings&listings=coupons";
+      headerLink = "poadomains.link · listings / coupons";
+      accent = "emerald";
+      statusText = "LISTINGS · COUPONS";
+      emoji = "🎟️";
+      heroTitle = "Domain Coupons";
+      title = "Coupons · Listings · PoA domains";
+      description =
+        e.openCouponListings > 0
+          ? `Shop ${e.openCouponListings} transferable *.coupon vouchers${e.couponFloor ? ` starting at ${formatMicrosShort(e.couponFloor)} POA` : ""} — each redeems for 1 free permanent Standard domain.`
+          : "Buy and trade transferable *.coupon vouchers redeemable for 1 free permanent Standard PoA domain.";
+      if (e.openCouponListings > 0) badges.push({ text: `${e.openCouponListings} FOR SALE`, tone: "emerald" });
+      if (e.couponFloor) badges.push({ text: `FROM ${formatMicrosShort(e.couponFloor)} POA`, tone: "amber" });
+      badges.push({ text: "1 FREE STANDARD DOMAIN", tone: "cyan" });
+      subtitle = "Transferable *.coupon deeds redeemable for any available 100 POA Standard root domain.";
+      footerLeft = "COUPON MARKETPLACE";
+      footerRight = "REDEEM OR TRADE ANYTIME";
+      break;
+    }
+    case "auctions-current": {
+      queryPath = "/?tab=auctions&auctions=current";
+      headerLink = "poadomains.link · auctions / current";
+      accent = "amber";
+      statusText = "AUCTIONS · LIVE";
+      emoji = "🏷️";
+      heroTitle = "Live Auctions";
+      title = "Live Auctions · PoA domains";
+      description =
+        e.liveAuctions > 0
+          ? `${e.liveAuctions} live POA domain ${e.liveAuctions === 1 ? "auction" : "auctions"} underway${e.highLiveBid ? ` (top bid ${formatMicrosShort(e.highLiveBid)} POA)` : ""}. Outbids credit back automatically.`
+          : "Bid on live POA domain auctions with 3-hour timers, >10% bid increments, and automatic settlement.";
+      badges.push({ text: `${e.liveAuctions} LIVE NOW`, tone: "amber" });
+      if (e.highLiveBid) badges.push({ text: `TOP BID ${formatMicrosShort(e.highLiveBid)} POA`, tone: "emerald" });
+      badges.push({ text: "3H TIMER · >10% STEP", tone: "cyan" });
+      subtitle = "Active first-bid POA auctions with instant outbid credits and automatic title handover.";
+      footerLeft = "POA AUCTION HOUSE";
+      footerRight = "AUTOMATIC ESCROW SETTLEMENT";
+      break;
+    }
+    case "auctions-upcoming": {
+      queryPath = "/?tab=auctions&auctions=upcoming";
+      headerLink = "poadomains.link · auctions / upcoming";
+      accent = "amber";
+      statusText = "AUCTIONS · UPCOMING";
+      emoji = "⏳";
+      heroTitle = "Upcoming Auctions";
+      title = "Upcoming Auctions · PoA domains";
+      description =
+        e.upcomingAuctions > 0
+          ? `${e.upcomingAuctions} queued POA ${e.upcomingAuctions === 1 ? "auction" : "auctions"} waiting for the first bid${e.minUpcomingReserve ? ` from ${formatMicrosShort(e.minUpcomingReserve)} POA reserve` : ""}. First bid starts the 3h clock.`
+          : "Browse upcoming POA domain auctions — place the opening bid to start the 3-hour countdown.";
+      badges.push({ text: `${e.upcomingAuctions} QUEUED`, tone: "amber" });
+      if (e.minUpcomingReserve) badges.push({ text: `FROM ${formatMicrosShort(e.minUpcomingReserve)} POA`, tone: "emerald" });
+      badges.push({ text: "FIRST BID STARTS 3H CLOCK", tone: "cyan" });
+      subtitle = "Queued inventory and holder auctions ready to launch as soon as the opening reserve is met.";
+      footerLeft = "POA AUCTION QUEUE";
+      footerRight = "FIRST BID TRIGGERS 3H COUNTDOWN";
+      break;
+    }
+    case "auctions-past": {
+      queryPath = "/?tab=auctions&auctions=past";
+      headerLink = "poadomains.link · auctions / past";
+      accent = "slate";
+      statusText = "AUCTIONS · PAST";
+      emoji = "🏛️";
+      heroTitle = "Past Auctions";
+      title = "Past Auctions · PoA domains";
+      description =
+        e.pastAuctions > 0
+          ? `Review ${e.pastAuctions} settled POA domain auctions${e.topPastAuction ? ` (top sale ${formatMicrosShort(e.topPastAuction)} POA)` : ""} with verifiable escrow history on poadomains.link.`
+          : "Review completed POA domain auctions, final winning bids, and verified title settlements.";
+      if (e.pastAuctions > 0) badges.push({ text: `${e.pastAuctions} SETTLED`, tone: "cyan" });
+      if (e.topPastAuction) badges.push({ text: `TOP WIN ${formatMicrosShort(e.topPastAuction)} POA`, tone: "amber" });
+      badges.push({ text: "VERIFIED SETTLEMENTS", tone: "muted" });
+      subtitle = "Completed POA domain auctions with verifiable winning bids and permanent on-chain deeds.";
+      footerLeft = "AUCTION ARCHIVE";
+      footerRight = "VERIFIED ON-CHAIN SETTLEMENTS";
+      break;
+    }
+    case "explore-names": {
+      queryPath = "/?tab=explore";
+      headerLink = "poadomains.link · explore / names";
+      accent = "cyan";
+      statusText = "EXPLORE · NAMES";
+      emoji = "🧭";
+      heroTitle = "Registered Names";
+      title = "Registered Names · Explore · PoA domains";
+      description =
+        c.activeCount > 0
+          ? `Explore ${c.activeCount.toLocaleString("en-US")} active permanent PoA domains and subdomains across ${c.uniqueOwners.toLocaleString("en-US")} holders on poadomains.link.`
+          : "Explore every registered permanent text domain, emoji name, and subdomain on poadomains.link.";
+      if (c.activeCount > 0) badges.push({ text: `${c.activeCount.toLocaleString("en-US")} ACTIVE NAMES`, tone: "cyan" });
+      if (c.uniqueOwners > 0) badges.push({ text: `${c.uniqueOwners.toLocaleString("en-US")} HOLDERS`, tone: "emerald" });
+      if (c.subCount > 0) badges.push({ text: `${c.subCount.toLocaleString("en-US")} SUBDOMAINS`, tone: "amber" });
+      subtitle = "Filter registered domains, emoji names, subdomains, coupons, and custom profiles live.";
+      footerLeft = "PUBLIC REGISTRY EXPLORER";
+      footerRight = c.sequence > 0 ? `SEQUENCE #${c.sequence.toLocaleString("en-US")}` : "PERMANENT ON-CHAIN DEEDS";
+      break;
+    }
+    case "explore-leaderboard": {
+      queryPath = "/?tab=explore&explore=leaderboard";
+      headerLink = "poadomains.link · explore / leaderboard";
+      accent = "amber";
+      statusText = "EXPLORE · LEADERBOARD";
+      emoji = "🏆";
+      heroTitle = "Leaderboard";
+      title = "Leaderboard · Explore · PoA domains";
+      description =
+        c.uniqueOwners > 0
+          ? `Rankings of top POA domain buyers, sellers, and ${c.uniqueOwners.toLocaleString("en-US")} permanent holders across ${c.activeCount.toLocaleString("en-US")} active names.`
+          : "Live rankings of top POA domain buyers, sellers, and domain holders on poadomains.link.";
+      if (c.uniqueOwners > 0) badges.push({ text: `${c.uniqueOwners.toLocaleString("en-US")} HOLDERS`, tone: "amber" });
+      if (c.activeCount > 0) badges.push({ text: `${c.activeCount.toLocaleString("en-US")} ACTIVE NAMES`, tone: "cyan" });
+      badges.push({ text: "VOLUME · BUYERS · SELLERS", tone: "emerald" });
+      subtitle = "Top buyers, sellers, and permanent deed holders ranked by live POA volume and holdings.";
+      footerLeft = "POA DOMAINS RANKINGS";
+      footerRight = "LIVE MARKET & HOLDER STATS";
+      break;
+    }
+    case "explore-actions": {
+      queryPath = "/?tab=explore&explore=actions";
+      headerLink = "poadomains.link · explore / activity";
+      accent = "cyan";
+      statusText = "EXPLORE · ACTIVITY";
+      emoji = "⚡";
+      heroTitle = "Live Activity";
+      title = "Activity · Explore · PoA domains";
+      description =
+        c.receiptsCount > 0
+          ? `Real-time feed of ${c.receiptsCount.toLocaleString("en-US")} committed registrations, sales, bids, transfers, and profile updates on poadomains.link.`
+          : "Real-time feed of committed domain mints, POA sales, bids, transfers, and profile updates.";
+      if (c.receiptsCount > 0) badges.push({ text: `${c.receiptsCount.toLocaleString("en-US")} COMMITTED ACTIONS`, tone: "cyan" });
+      badges.push({ text: "MINTS · SALES · TRANSFERS", tone: "emerald" });
+      badges.push({ text: "AGENT POLLING READY", tone: "muted" });
+      subtitle = "Every committed registry receipt and escrow event streamed newest-first with agent poll URLs.";
+      footerLeft = "LIVE ACTIVITY FEED";
+      footerRight = "COMMITTED PROTOCOL RECEIPTS";
+      break;
+    }
+    case "explore-offers": {
+      queryPath = "/?tab=explore&explore=offers";
+      headerLink = "poadomains.link · explore / offers";
+      accent = "emerald";
+      statusText = "EXPLORE · OFFERS";
+      emoji = "🤝";
+      heroTitle = "Standing Offers";
+      title = "Offers · Explore · PoA domains";
+      description = "Inspect standing registry offers, subdomain minting terms, and public offer conditions on poadomains.link.";
+      if (c.offersCount > 0) badges.push({ text: `${c.offersCount.toLocaleString("en-US")} OPEN OFFERS`, tone: "emerald" });
+      if (e.openSubPrograms > 0) badges.push({ text: `${e.openSubPrograms} SUBDOMAIN PROGRAMS`, tone: "cyan" });
+      badges.push({ text: "PUBLIC REGISTRY", tone: "muted" });
+      subtitle = "Standing registry offers and open subdomain terms verified directly against live state.";
+      footerLeft = "PUBLIC REGISTRY OFFERS";
+      footerRight = "VERIFIABLE ON-CHAIN TERMS";
+      break;
+    }
+    case "explore-history": {
+      queryPath = "/?tab=explore&explore=history";
+      headerLink = "poadomains.link · explore / history";
+      accent = "violet";
+      statusText = "EXPLORE · HISTORY";
+      emoji = "📜";
+      heroTitle = "Auction History";
+      title = "Auction History · Explore · PoA domains";
+      description = "Browse complete auction records, bids, and historical settlement events on PoA domains.";
+      if (c.auctionsCount > 0) badges.push({ text: `${c.auctionsCount.toLocaleString("en-US")} RECORDS`, tone: "cyan" });
+      badges.push({ text: "BIDS & SETTLEMENTS", tone: "amber" });
+      badges.push({ text: "IMMUTABLE JOURNAL", tone: "muted" });
+      subtitle = "Full historical log of registry auctions, bids, and committed ownership transitions.";
+      footerLeft = "REGISTRY HISTORY";
+      footerRight = "VERIFIABLE JOURNAL LOG";
+      break;
+    }
+    case "explore-balances": {
+      queryPath = "/?tab=explore&explore=balances";
+      headerLink = "poadomains.link · explore / balances";
+      accent = "cyan";
+      statusText = "EXPLORE · BALANCES";
+      emoji = "💰";
+      heroTitle = "Registry Balances";
+      title = "Balances · Explore · PoA domains";
+      description = "Inspect public registry balance accounts and verifiable ledger state on poadomains.link.";
+      if (c.uniqueOwners > 0) badges.push({ text: `${c.uniqueOwners.toLocaleString("en-US")} HOLDERS`, tone: "cyan" });
+      badges.push({ text: "PUBLIC LEDGER VIEW", tone: "emerald" });
+      subtitle = "Transparent read-only inspection of public registry account balances and state snapshots.";
+      footerLeft = "PUBLIC LEDGER";
+      footerRight = "ZERO PRIVATE KEYS · READ-ONLY";
+      break;
+    }
+    case "explore-resources": {
+      queryPath = "/?tab=explore&explore=resources";
+      headerLink = "poadomains.link · explore / resources";
+      accent = "violet";
+      statusText = "EXPLORE · RESOURCES";
+      emoji = "📚";
+      heroTitle = "Agent & API Docs";
+      title = "Resources · Explore · PoA domains";
+      description = "Connect AI agents and tools via Remote MCP, OpenAPI, llms.txt, and verified GitHub ownership backups.";
+      badges.push({ text: "REMOTE MCP", tone: "cyan" });
+      badges.push({ text: "OPENAPI · LLMS.TXT", tone: "emerald" });
+      badges.push({ text: "LOCAL ED25519 SIGNING", tone: "amber" });
+      subtitle = "Machine-readable discovery endpoints, schemas, and public backups for humans and AI agents.";
+      footerLeft = "DEVELOPER & AGENT DOCS";
+      footerRight = "MCP · OPENAPI · GITHUB ARCHIVE";
+      break;
+    }
+    case "explore-raw": {
+      queryPath = "/?tab=explore&explore=raw";
+      headerLink = "poadomains.link · explore / raw";
+      accent = "slate";
+      statusText = "EXPLORE · RAW STATE";
+      emoji = "🧾";
+      heroTitle = "Raw Registry State";
+      title = "Raw State · Explore · PoA domains";
+      description = "Inspect the verifiable raw JSON registry state, sequence number, and state hash directly on poadomains.link.";
+      if (c.sequence > 0) badges.push({ text: `SEQ #${c.sequence.toLocaleString("en-US")}`, tone: "cyan" });
+      if (c.activeCount > 0) badges.push({ text: `${c.activeCount.toLocaleString("en-US")} ACTIVE NAMES`, tone: "emerald" });
+      badges.push({ text: "VERIFIABLE JSON", tone: "muted" });
+      subtitle = "Direct canonical JSON projection of the live PoA Domains registry state.";
+      footerLeft = "CANONICAL STATE";
+      footerRight = "CRYPTOGRAPHIC STATE HASH";
+      break;
+    }
+    case "manage-all": {
+      queryPath = "/?tab=manage";
+      headerLink = "poadomains.link · manage";
+      accent = "cyan";
+      statusText = "MANAGE · DOMAINS";
+      emoji = "⚙️";
+      heroTitle = "Manage Domains";
+      title = "Manage Domains · PoA domains";
+      description = "Build unsigned agent handoffs to edit profiles, set your Main domain, sell, auction, transfer, or launch subdomains — zero keys in browser.";
+      badges.push({ text: "ZERO KEYS IN BROWSER", tone: "emerald" });
+      badges.push({ text: "PROFILES · TRANSFERS", tone: "cyan" });
+      badges.push({ text: "UNSIGNED HANDOFFS", tone: "amber" });
+      subtitle = "Select any public poa1 address or domain to prepare signed-locally agent actions safely.";
+      footerLeft = "MANAGE DOMAIN BUILDER";
+      footerRight = "UNSIGNED AGENT HANDOFFS";
+      break;
+    }
+    case "manage-listed-sale": {
+      queryPath = "/?tab=manage&manage=listed";
+      headerLink = "poadomains.link · manage / for sale";
+      accent = "emerald";
+      statusText = "MANAGE · LISTED FOR SALE";
+      emoji = "🏷️";
+      heroTitle = "Listed For Sale";
+      title = "Listed For Sale · Manage · PoA domains";
+      description = "View, reprice, or cancel your active fixed-price POA domain listings with unsigned agent handoffs.";
+      badges.push({ text: "FIXED-PRICE LISTINGS", tone: "emerald" });
+      badges.push({ text: "REPRICE OR UNLIST", tone: "cyan" });
+      badges.push({ text: "ZERO KEYS", tone: "muted" });
+      subtitle = "Manage your open fixed-price POA escrow listings and prepare local-signed updates.";
+      footerLeft = "MANAGE LISTINGS";
+      footerRight = "NATIVE POA ESCROW";
+      break;
+    }
+    case "manage-listed-auction": {
+      queryPath = "/?tab=manage&manage=listed&listed=auction";
+      headerLink = "poadomains.link · manage / auctions";
+      accent = "amber";
+      statusText = "MANAGE · FOR AUCTION";
+      emoji = "🔥";
+      heroTitle = "Listed For Auction";
+      title = "Listed For Auction · Manage · PoA domains";
+      description = "Track bids, reserves, and timers on your active POA domain auctions in Manage Domain Builder.";
+      badges.push({ text: "HOLDER AUCTIONS", tone: "amber" });
+      badges.push({ text: "TRACK BIDS & RESERVES", tone: "cyan" });
+      badges.push({ text: "ZERO KEYS", tone: "muted" });
+      subtitle = "Monitor live and queued POA auctions for your owned domains with automatic escrow payout.";
+      footerLeft = "MANAGE AUCTIONS";
+      footerRight = "AUTOMATIC ESCROW PAYOUT";
+      break;
+    }
+    case "manage-subdomains": {
+      queryPath = "/?tab=manage&manage=subdomains";
+      headerLink = "poadomains.link · manage / subdomains";
+      accent = "emerald";
+      statusText = "MANAGE · SUBDOMAINS";
+      emoji = "🌿";
+      heroTitle = "Manage Subdomains";
+      title = "Subdomains · Manage · PoA domains";
+      description = "Open public *.yourdomain subdomain minting, set fixed POA prices, and receive automatic holder payouts.";
+      badges.push({ text: "OPEN *.DOMAIN MINTING", tone: "emerald" });
+      badges.push({ text: "SET FIXED POA PRICE", tone: "amber" });
+      badges.push({ text: "AUTOMATIC PAYOUTS", tone: "cyan" });
+      subtitle = "Turn any owned root domain into an open subdomain mint program settled via POA escrow.";
+      footerLeft = "SUBDOMAIN BUILDER";
+      footerRight = "AUTOMATIC HOLDER PAYOUTS";
+      break;
+    }
+    case "handoff": {
+      queryPath = "/?tab=handoff";
+      headerLink = "poadomains.link · agent handoff";
+      accent = "violet";
+      statusText = "ADVANCED · HANDOFF";
+      emoji = "🤖";
+      heroTitle = "Agent Handoff";
+      title = "Agent Handoff · PoA domains";
+      description = "Build canonical unsigned JSON registry intents with deterministic digests for local Ed25519 agent signing.";
+      badges.push({ text: "CANONICAL UNSIGNED JSON", tone: "cyan" });
+      badges.push({ text: "LOCAL ED25519 SIGNING", tone: "emerald" });
+      badges.push({ text: "ZERO KEYS", tone: "muted" });
+      subtitle = "Inspect exact parameters, caps, and digests before your agent signs and submits locally.";
+      footerLeft = "UNSIGNED INTENT BUILDER";
+      footerRight = "LOCAL ED25519 SIGNING ONLY";
+      break;
+    }
+  }
+
+  const card: OgRenderCard = {
+    accent,
+    statusText,
+    headerLink,
+    heroRuns: [
+      { kind: "emoji", value: emoji },
+      { kind: "text", value: heroTitle },
+    ],
+    badges: badges.slice(0, 4),
+    subtitle,
+    footerLeft,
+    footerRight,
+  };
+
+  const version = computeVersionHash({
+    kind: "tab",
+    slug,
+    title,
+    description,
+    badges: card.badges,
+    footerRight,
+  });
+  const imagePath = `/og/view/${slug}.png?v=${version}`;
+  return {
+    kind: "site",
+    title,
+    description,
+    canonicalUrl: `${baseOrigin}${queryPath}`,
+    imagePath,
+    imageUrl: `${baseOrigin}${imagePath}`,
+    imageAlt: `${heroTitle} — PoA domains`,
+    version,
+    card,
+    emojiGraphemes: [emoji],
+    avatarDomain: null,
+    avatarImageUri: null,
+  };
+}
+
 export function buildSiteOgPreview(
   pageKind: "home" | "terms" = "home",
   statePayload?: any,

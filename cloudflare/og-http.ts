@@ -6,7 +6,9 @@ import {
   buildDomainOgPreview,
   buildOwnerOgPreview,
   buildSiteOgPreview,
+  buildSiteTabOgPreview,
   notoEmojiPngUrl,
+  parseOgViewSlug,
   type OgEscrowSnapshot,
   type OgPreviewSpec,
 } from "../src/og-preview.js";
@@ -376,8 +378,10 @@ export async function handleOgImageRequest(
   }
 
   const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
+  const viewMatch = /^\/og\/view\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
   const entityMatch = /^\/og\/(d|p)\/([^/]+?)(?:\.png)?$/.exec(u.pathname);
-  if (!siteMatch && !entityMatch) {
+  const tabSlug = viewMatch ? parseOgViewSlug(viewMatch[1]!) : null;
+  if (!siteMatch && !tabSlug && !entityMatch) {
     return deps.fail(404, { code: "NOT_FOUND" });
   }
 
@@ -414,6 +418,13 @@ export async function handleOgImageRequest(
     const preview = deps.readPagePreview ? await deps.readPagePreview("site").catch(() => null) : null;
     const statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
     spec = buildSiteOgPreview("home", statePayload, origin);
+  } else if (tabSlug) {
+    const [preview, escrow] = await Promise.all([
+      deps.readPagePreview ? deps.readPagePreview("site").catch(() => null) : Promise.resolve(null),
+      deps.readEscrow ? deps.readEscrow().catch(() => null) : Promise.resolve(null),
+    ]);
+    const statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
+    spec = buildSiteTabOgPreview(tabSlug, statePayload, escrow, origin);
   } else {
     const kind = entityMatch![1] as "d" | "p";
     let segment = entityMatch![2]!;

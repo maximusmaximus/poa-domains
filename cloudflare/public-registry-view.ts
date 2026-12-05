@@ -480,12 +480,23 @@ export interface PagePreviewEscrowInput {
 }
 
 /** Tiny (<2 KB) page/OG preview payload built inside the DO without shipping /v1/state to the edge Worker. */
+export interface CachedSiteSummary {
+  sequence: number;
+  count: number;
+  rootCount?: number;
+  subCount?: number;
+  uniqueOwners?: number;
+  offersCount?: number;
+  auctionsCount?: number;
+  receiptsCount?: number;
+}
+
 export function publicPagePreview(
   e: Engine,
   kind: "site" | "d" | "p",
   segment = "",
   escrow?: PagePreviewEscrowInput | null,
-  cachedSiteCount?: { sequence: number; count: number },
+  cachedSiteCount?: CachedSiteSummary,
 ): Record<string, unknown> {
   const raw = e.peekState();
   const audited = e.registryId === AUDITED_REGISTRY;
@@ -493,9 +504,22 @@ export function publicPagePreview(
 
   if (kind === "site") {
     let activeCount = 0;
-    if (cachedSiteCount && cachedSiteCount.sequence === raw.sequence) {
+    let rootCount = 0;
+    let subCount = 0;
+    let uniqueOwners = 0;
+    let offersCount = 0;
+    let auctionsCount = 0;
+    let receiptsCount = 0;
+    if (cachedSiteCount && cachedSiteCount.sequence === raw.sequence && typeof cachedSiteCount.uniqueOwners === "number") {
       activeCount = cachedSiteCount.count;
+      rootCount = cachedSiteCount.rootCount ?? 0;
+      subCount = cachedSiteCount.subCount ?? 0;
+      uniqueOwners = cachedSiteCount.uniqueOwners;
+      offersCount = cachedSiteCount.offersCount ?? 0;
+      auctionsCount = cachedSiteCount.auctionsCount ?? 0;
+      receiptsCount = cachedSiteCount.receiptsCount ?? 0;
     } else {
+      const owners = new Set<string>();
       for (const [name, entry] of Object.entries(raw.names)) {
         if (!entry?.activeId) continue;
         if (audited && hiddenReference(name) && !protocolDomainSet.has(name)) continue;
@@ -503,9 +527,27 @@ export function publicPagePreview(
         if (!deed || deed.retired) continue;
         if (!isPublicDeedForView(e, deed, audited)) continue;
         activeCount++;
+        if (name.includes(".") || deed.parentId) subCount++;
+        else rootCount++;
+        if (typeof deed.owner === "string" && deed.owner) owners.add(deed.owner);
       }
+      uniqueOwners = owners.size;
+      offersCount = Object.values(raw.offers ?? {}).filter((o: any) => o && !o.cancelled && o.uses < o.maxUses).length;
+      auctionsCount = Object.keys(raw.auctions ?? {}).length;
+      receiptsCount = Object.keys(raw.receipts ?? {}).length;
     }
-    return { preview: true, kind: "site", activeCount, sequence: raw.sequence };
+    return {
+      preview: true,
+      kind: "site",
+      activeCount,
+      rootCount,
+      subCount,
+      uniqueOwners,
+      offersCount,
+      auctionsCount,
+      receiptsCount,
+      sequence: raw.sequence,
+    };
   }
 
   const safeInput = segment.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 256);

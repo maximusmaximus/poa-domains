@@ -66,6 +66,12 @@ test("production Pages allowlist publishes external Worker discovery but no fixt
     assert.match(html, /<section id="faq"/);
     const registryHtml = readFileSync(join(dir, "registry/index.html"), "utf8");
     assert.match(registryHtml, /default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'/);
+    const statsHtml = readFileSync(join(dir, "stats/index.html"), "utf8");
+    assert.match(statsHtml, /default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https:\/\/poadomains\.link; img-src 'self'; base-uri 'none'; form-action 'none'/);
+    assert.doesNotMatch(statsHtml, /<form|<input|<select|<textarea/);
+    const statsApp = readFileSync(join(dir, "stats/app.js"), "utf8");
+    assert.doesNotMatch(statsApp, /innerHTML|eval\(|generateKeyPair|localhost|127\.0\.0\.1/);
+    assert.match(html, /href="\.\/stats\/"/);
     const regManifest = JSON.parse(readFileSync(join(dir, "registry/manifest.json"), "utf8"));
     assert.equal(regManifest.schemaVersion, "poa-domains.public-backup-manifest.v1");
     assert.match(html, /Read-only mirror/);
@@ -122,7 +128,7 @@ test("Pages deployment archive retains exactly the tested public discovery files
       offset+=512+Math.ceil(size/512)*512;
     }
     assert.deepEqual(regular.sort(),[...PUBLIC_FILES].map(file=>"./"+file).sort());
-    assert.deepEqual(directories.sort(),["./","./.well-known/","./.well-known/agent-skills/","./.well-known/mcp/","./registry/","./schemas/"].sort());
+    assert.deepEqual(directories.sort(),["./","./.well-known/","./.well-known/agent-skills/","./.well-known/mcp/","./registry/","./schemas/","./stats/"].sort());
     for(const file of [".well-known/agent.json",".nojekyll"])assert.equal(execFileSync("tar",["--extract","--to-stdout","--file",archive,"--","./"+file],{encoding:"utf8"}),readFileSync(join(dir,file),"utf8"));
     mkdirSync(join(dir,"demo"));
     assert.throws(()=>execFileSync(process.execPath,["scripts/pages-archive.mjs",dir,join(work,"empty-private.tar")],{stdio:"pipe"}));

@@ -3331,7 +3331,12 @@ try {
     await expect(backdrop).toBeVisible();
     await expect(backdrop).toHaveClass(/is-open/);
     await expect(pageMobZoom.locator("#avatarZoomImg")).toHaveAttribute("src", new RegExp(`/v1/media/${zoomCid}$`));
-    await pageMobZoom.waitForTimeout(260);
+    await pageMobZoom.waitForFunction(() => {
+      const f = document.getElementById("avatarZoomFrame");
+      if (!f) return false;
+      const s = getComputedStyle(f);
+      return s.transform === "none" && s.opacity === "1";
+    });
     const frameBox = await frame.boundingBox();
     assert.ok(frameBox && frameBox.width >= 260 && frameBox.width <= 360, `Expected square zoom frame width 260..360, got ${JSON.stringify(frameBox)}`);
     assert.ok(Math.abs(frameBox.width - frameBox.height) <= 1.5, `Expected clean 1:1 square frame, got ${JSON.stringify(frameBox)}`);
@@ -3379,7 +3384,12 @@ try {
     await expect(deskBackdrop).toBeVisible();
     await expect(deskBackdrop).toHaveClass(/is-open/);
     await expect(pageDeskZoom.locator("#avatarZoomImg")).toHaveAttribute("src", new RegExp(`/v1/media/${zoomCid}$`));
-    await pageDeskZoom.waitForTimeout(260);
+    await pageDeskZoom.waitForFunction(() => {
+      const f = document.getElementById("avatarZoomFrame");
+      if (!f) return false;
+      const s = getComputedStyle(f);
+      return s.transform === "none" && s.opacity === "1";
+    });
     const deskBox = await deskFrame.boundingBox();
     // On 1440x900 desktop, 50% width = 720px and 50% height = 450px -> 1:1 image fills 450x450
     assert.ok(deskBox && deskBox.width <= 720.5 && deskBox.height <= 450.5, `Desktop preview must fit <= 50vw x 50vh, got ${JSON.stringify(deskBox)}`);
@@ -5031,6 +5041,73 @@ try {
       h.payload.state.names = prevNames;
       h.payload.state.sequence = prevSeq;
     }
+  }
+
+  // Collapsible Explore Stats + More link to GH Pages Stats, and shareable tab URLs across Listings, Explore, and Manage
+  {
+    const ctxShare = await browser.newContext({ viewport: { width: 1280, height: 860 }, permissions: ["clipboard-read", "clipboard-write"] });
+    const pageShare = await ctxShare.newPage();
+    const errsShare = [];
+    pageShare.on("pageerror", (e) => errsShare.push(e.message));
+    await pageShare.route("https://**", (r) => r.abort());
+
+    // 1. Explore Stats starts open, shows Stats + More ↗ to GH Pages stats, minimizes cleanly and persists
+    await pageShare.goto(`${h.url}/?tab=explore`);
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await pageShare.locator("#termsAgreeBtn").click();
+    const statsToggle = pageShare.locator("#exploreStatsToggle");
+    await expect(statsToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(statsToggle).toContainText("Stats");
+    await expect(pageShare.locator("#stats")).toBeVisible();
+    const moreLink = pageShare.locator("#exploreStatsMore");
+    await expect(moreLink).toHaveAttribute("href", "https://maximusmaximus.github.io/poa-domains/stats/");
+    await expect(moreLink).toContainText("More");
+    // Minimize stats via toggle button and confirm persistence across reload
+    await statsToggle.click();
+    await expect(statsToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(pageShare.locator("#stats")).toBeHidden();
+    await pageShare.reload();
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await expect(pageShare.locator("#exploreStatsToggle")).toHaveAttribute("aria-expanded", "false");
+    await expect(pageShare.locator("#stats")).toBeHidden();
+    // Re-expand stats
+    await pageShare.locator("#exploreStatsToggle").click();
+    await expect(pageShare.locator("#exploreStatsToggle")).toHaveAttribute("aria-expanded", "true");
+    await expect(pageShare.locator("#stats")).toBeVisible();
+
+    // 2. Explore subtabs update URL and restore cleanly on navigation + Back/Forward
+    await pageShare.locator("#exploreTabLeaderboard").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=leaderboard");
+    await pageShare.locator("#exploreTabActions").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=actions");
+    await pageShare.goBack();
+    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=leaderboard");
+    await expect(pageShare.locator("#exploreTabLeaderboard")).toHaveAttribute("aria-selected", "true");
+
+    // 3. Listings -> Subdomains updates URL, supports direct deep-link, and copies via #marketCopyLink
+    await pageShare.locator("#tabMarket").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=listings");
+    await pageShare.locator("#marketTabSubdomains").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=listings&listings=subdomains");
+    await pageShare.locator("#marketCopyLink").click();
+    const copiedSubUrl = await pageShare.evaluate(() => navigator.clipboard.readText());
+    assert.equal(new URL(copiedSubUrl).search, "?tab=listings&listings=subdomains");
+
+    // Direct load of ?tab=listings&listings=subdomains lands straight on Subdomains tab
+    await pageShare.goto(`${h.url}/?tab=listings&listings=subdomains`);
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await expect(pageShare.locator("#marketTabSubdomains")).toHaveAttribute("aria-selected", "true");
+    await expect(pageShare.locator("#marketPanelSubdomains")).toBeVisible();
+
+    // Direct load of ?tab=manage&manage=subdomains activates Manage Sub Domains tab
+    await pageShare.goto(`${h.url}/?tab=manage&manage=subdomains`);
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await expect(pageShare.locator("#manageTabSubdomains")).toHaveAttribute("aria-selected", "true");
+    await expect(pageShare.locator("#managePanelSubdomains")).toBeVisible();
+
+    await auditUiGeometry(pageShare, "desktop-1280:shareable-tabs-and-stats");
+    assert.deepEqual(errsShare, []);
+    await ctxShare.close();
   }
 
   console.log("PASS Cart copy regression + full-site UI spacing & alignment audit across desktop (1280) and mobile (390)");

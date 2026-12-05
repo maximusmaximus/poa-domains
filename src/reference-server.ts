@@ -23,7 +23,7 @@ import { buildTermsInfo, TERMS_HASH, TERMS_VERSION, verifyTermsAgreement } from 
 import { buildActivityFeed, parseActivityQuery } from "./activity.js";
 import { parseMcpJSON } from "./mcp-json.js";
 import { API_ORIGIN } from "./api-contract.js";
-import { buildDomainOgPreview, buildOwnerOgPreview, buildSiteOgPreview, injectOgMetaIntoHtml } from "./og-preview.js";
+import { buildDomainOgPreview, buildOwnerOgPreview, buildSiteOgPreview, buildSiteTabOgPreview, injectOgMetaIntoHtml, parseOgViewSlug, parseSiteTabView } from "./og-preview.js";
 import { renderOgCardPng } from "./og-png.js";
 const files: Record<string, [string, string]> = {
   "/icon.svg": ["icon.svg", "image/svg+xml"],
@@ -180,8 +180,10 @@ export async function startReferenceServer(
       if (u.pathname.startsWith("/og/")) {
         if (req.method !== "GET" && req.method !== "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
         const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
+        const viewMatch = /^\/og\/view\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
         const entityMatch = /^\/og\/(d|p)\/([^/]+?)(?:\.png)?$/.exec(u.pathname);
-        if (!siteMatch && !entityMatch) return send(404, { code: "NOT_FOUND" });
+        const tabSlug = viewMatch ? parseOgViewSlug(viewMatch[1]!) : null;
+        if (!siteMatch && !tabSlug && !entityMatch) return send(404, { code: "NOT_FOUND" });
         const publicOrigin = options.publicUrl || API_ORIGIN;
         let statePayload: any = null;
         try {
@@ -191,6 +193,8 @@ export async function startReferenceServer(
         let spec;
         if (siteMatch) {
           spec = buildSiteOgPreview("home", statePayload, publicOrigin);
+        } else if (tabSlug) {
+          spec = buildSiteTabOgPreview(tabSlug, statePayload, null, publicOrigin);
         } else {
           let segment = entityMatch![2]!;
           try { segment = decodeURIComponent(segment); } catch {}
@@ -275,7 +279,13 @@ export async function startReferenceServer(
                   if (stateReply.status === 200) statePayload = JSON.parse(stateReply.jsonText);
                 } catch {}
               }
-              spec = buildSiteOgPreview(u.pathname === "/terms" ? "terms" : "home", statePayload, publicOrigin);
+              const tabSlug = u.pathname === "/" ? parseSiteTabView(u.searchParams) : null;
+              spec =
+                u.pathname === "/terms"
+                  ? buildSiteOgPreview("terms", null, publicOrigin)
+                  : tabSlug
+                    ? buildSiteTabOgPreview(tabSlug, statePayload, null, publicOrigin)
+                    : buildSiteOgPreview("home", statePayload, publicOrigin);
             } else {
               let segment = deepMatch![2]!;
               try { segment = decodeURIComponent(segment); } catch {}
