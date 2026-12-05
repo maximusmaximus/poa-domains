@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiagy2rkbvlnv434ptjwg66iu56wb6gypimrnnuthqeshhssxwwb3i",
+  "capturedAt": "2026-12-05T23:59:19.266Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiagy2rkbvlnv434ptjwg66iu56wb6gypimrnnuthqeshhssxwwb3i",
+    "description": "PoA Domains: sahara",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d7a1f4507b0581c466cc7e7892d0cebbf854cc1e60f7fcc1e0d92168dba4461b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/sahara.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiagy2rkbvlnv434ptjwg66iu56wb6gypimrnnuthqeshhssxwwb3i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiagy2rkbvlnv434ptjwg66iu56wb6gypimrnnuthqeshhssxwwb3i",
+      "document": {
+        "description": "PoA Domains: sahara",
+        "name": "sahara",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sahara",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8082,
+  "stateHash": "9ff5770f29cbc0ef1a64a3ce122000071930330ed7d677ca9666dfb6a93cef4c",
+  "version": 1
+}

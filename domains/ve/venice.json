@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreignuvkf7u63j3ft227gaedrvr7pgroob6bvj3kf27xiltqf4fwhdi",
+  "capturedAt": "2026-12-05T23:59:19.266Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreignuvkf7u63j3ft227gaedrvr7pgroob6bvj3kf27xiltqf4fwhdi",
+    "description": "PoA Domains: venice",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "70dc587a5325cd46ee970b6bb156d6e94d4fa8313e3a584436c3e2eb100abb62",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ve/venice.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreignuvkf7u63j3ft227gaedrvr7pgroob6bvj3kf27xiltqf4fwhdi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreignuvkf7u63j3ft227gaedrvr7pgroob6bvj3kf27xiltqf4fwhdi",
+      "document": {
+        "description": "PoA Domains: venice",
+        "name": "venice",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "venice",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8082,
+  "stateHash": "9ff5770f29cbc0ef1a64a3ce122000071930330ed7d677ca9666dfb6a93cef4c",
+  "version": 1
+}

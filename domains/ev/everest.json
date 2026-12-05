@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibfaf65fx4zlnfc5skyr5tc3r76s2zc35tefehy5rkr7iw6mmjrly",
+  "capturedAt": "2026-12-05T23:59:19.266Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibfaf65fx4zlnfc5skyr5tc3r76s2zc35tefehy5rkr7iw6mmjrly",
+    "description": "PoA Domains: everest",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9d238b6a265923a34cc9ab1559685fc0df0894bc788c7185c4f6eda46dc9116b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ev/everest.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibfaf65fx4zlnfc5skyr5tc3r76s2zc35tefehy5rkr7iw6mmjrly",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibfaf65fx4zlnfc5skyr5tc3r76s2zc35tefehy5rkr7iw6mmjrly",
+      "document": {
+        "description": "PoA Domains: everest",
+        "name": "everest",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "everest",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8082,
+  "stateHash": "9ff5770f29cbc0ef1a64a3ce122000071930330ed7d677ca9666dfb6a93cef4c",
+  "version": 1
+}

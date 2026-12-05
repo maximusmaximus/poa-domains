@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicc6odjqdoc63f4xd4gh6bc6oxmsbkf6rr3gargiygvwtcozonzre",
+  "capturedAt": "2026-12-05T23:59:19.266Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicc6odjqdoc63f4xd4gh6bc6oxmsbkf6rr3gargiygvwtcozonzre",
+    "description": "PoA Domains: mozart",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3048e88cc15fae71c44a70862263f217b10380599e63bace08bb849422956225",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/mozart.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicc6odjqdoc63f4xd4gh6bc6oxmsbkf6rr3gargiygvwtcozonzre",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicc6odjqdoc63f4xd4gh6bc6oxmsbkf6rr3gargiygvwtcozonzre",
+      "document": {
+        "description": "PoA Domains: mozart",
+        "name": "mozart",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mozart",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8082,
+  "stateHash": "9ff5770f29cbc0ef1a64a3ce122000071930330ed7d677ca9666dfb6a93cef4c",
+  "version": 1
+}

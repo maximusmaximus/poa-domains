@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicbnrp24qbv5c7u7wtw6fxpkbx3f7lonovraeugs3cila3gsfbaai",
+  "capturedAt": "2026-12-05T23:59:19.266Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicbnrp24qbv5c7u7wtw6fxpkbx3f7lonovraeugs3cila3gsfbaai",
+    "description": "PoA Domains metadata for asgard",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e755f4439c23ef463728dc976371c3d2b8e592681dd5629356a6df9c1fab7f69",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/as/asgard.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicbnrp24qbv5c7u7wtw6fxpkbx3f7lonovraeugs3cila3gsfbaai",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicbnrp24qbv5c7u7wtw6fxpkbx3f7lonovraeugs3cila3gsfbaai",
+      "document": {
+        "description": "PoA Domains metadata for asgard",
+        "name": "asgard",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "asgard",
+  "owner": "poa15CZ2kvPokVyH7Sofspzxk1YEuUYLY8FDpcEjeqsvjF26",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8082,
+  "stateHash": "9ff5770f29cbc0ef1a64a3ce122000071930330ed7d677ca9666dfb6a93cef4c",
+  "version": 1
+}

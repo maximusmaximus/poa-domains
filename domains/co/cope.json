@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigcg22q7artlfnlanvyn5vfp3ynosod5fnsgv5wpywcpejphifnfm",
+  "capturedAt": "2026-12-05T23:59:19.266Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigcg22q7artlfnlanvyn5vfp3ynosod5fnsgv5wpywcpejphifnfm",
+    "description": "PoA Domains metadata for cope",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "67bf60f8ebe9129c458a8a65ef847d62f0b560e97a331a86c9f8e432f946eb10",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cope.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigcg22q7artlfnlanvyn5vfp3ynosod5fnsgv5wpywcpejphifnfm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigcg22q7artlfnlanvyn5vfp3ynosod5fnsgv5wpywcpejphifnfm",
+      "document": {
+        "description": "PoA Domains metadata for cope",
+        "name": "cope",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cope",
+  "owner": "poa15CZ2kvPokVyH7Sofspzxk1YEuUYLY8FDpcEjeqsvjF26",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8082,
+  "stateHash": "9ff5770f29cbc0ef1a64a3ce122000071930330ed7d677ca9666dfb6a93cef4c",
+  "version": 1
+}

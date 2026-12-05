@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidijf2ekl63hthkagqfugwsjnwz23nyn2bktjc6s25liussxjeahu",
+  "capturedAt": "2026-12-05T23:59:19.266Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidijf2ekl63hthkagqfugwsjnwz23nyn2bktjc6s25liussxjeahu",
+    "description": "PoA Domains metadata for periskop",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a31e96ba01adc67d0a09a70287149f57a8c2bfdb26f05a9e979de3130493c37b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pe/periskop.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidijf2ekl63hthkagqfugwsjnwz23nyn2bktjc6s25liussxjeahu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidijf2ekl63hthkagqfugwsjnwz23nyn2bktjc6s25liussxjeahu",
+      "document": {
+        "description": "PoA Domains metadata for periskop",
+        "name": "periskop",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "periskop",
+  "owner": "poa1BH7UaTXjNKfMJ5UC7usNbbe8x6nabEmkfBj3yscxqkzG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8082,
+  "stateHash": "9ff5770f29cbc0ef1a64a3ce122000071930330ed7d677ca9666dfb6a93cef4c",
+  "version": 1
+}
