@@ -115,18 +115,61 @@ export class SQLiteJournal implements Persistence {
   #saveSnapshot(stateHash: string): void {
     const seq = this.engine.sequence;
     if (seq <= 0) return;
-    const raw = JSON.stringify({ state: this.engine.peekState(), history: this.engine.peekHistory() });
-    const count = Math.ceil(raw.length / this.chunkChars);
+    const state = this.engine.peekState();
+    const history = this.engine.peekHistory();
     const sql = this.storage.sql;
+    const maxChars = this.chunkChars;
+    // Stream snapshot JSON directly into bounded SQLite chunks so 18+ MB states never allocate
+    // a single multi-tens-of-MB UTF-16 string inside the 128 MB Durable Object isolate.
     this.storage.transactionSync(() => {
       sql.exec("DELETE FROM registry_snapshot_chunks");
-      for (let i = 0; i < count; i++) {
+      let buf = "";
+      let count = 0;
+      const flushChunk = (chunk: string) => {
         sql.exec(
           "INSERT INTO registry_snapshot_chunks(chunk_index, data) VALUES (?, ?)",
-          i,
-          raw.slice(i * this.chunkChars, (i + 1) * this.chunkChars),
+          count++,
+          chunk,
         );
+      };
+      const emit = (s: string) => {
+        buf += s;
+        while (buf.length >= maxChars) {
+          flushChunk(buf.slice(0, maxChars));
+          buf = buf.slice(maxChars);
+        }
+      };
+      emit('{"state":{');
+      let firstField = true;
+      for (const [field, val] of Object.entries(state)) {
+        if (val === undefined) continue;
+        if (!firstField) emit(",");
+        firstField = false;
+        emit(JSON.stringify(field));
+        emit(":");
+        if (val !== null && typeof val === "object" && !Array.isArray(val)) {
+          emit("{");
+          let firstEntry = true;
+          for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+            if (v === undefined) continue;
+            if (!firstEntry) emit(",");
+            firstEntry = false;
+            emit(JSON.stringify(k));
+            emit(":");
+            emit(JSON.stringify(v));
+          }
+          emit("}");
+        } else {
+          emit(JSON.stringify(val));
+        }
       }
+      emit('},"history":[');
+      for (let i = 0; i < history.length; i++) {
+        if (i > 0) emit(",");
+        emit(JSON.stringify(history[i]));
+      }
+      emit("]}");
+      if (buf.length > 0) flushChunk(buf);
       sql.exec(
         "INSERT OR REPLACE INTO registry_snapshot_meta(id, sequence, journal_head, policy_hash, state_hash, chunk_count) VALUES (1, ?, ?, ?, ?, ?)",
         seq,

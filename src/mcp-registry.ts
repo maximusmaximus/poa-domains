@@ -57,7 +57,7 @@ const packet = (args: any) => {
 export function registryMcpProfile(
   backend: McpRegistryBackend,
   beforeWitness?: (args: any) => Promise<void>,
-  options?: { legacyActionQuotes?: boolean },
+  options?: { legacyActionQuotes?: boolean; ownerProfile?: (rawOwnerOrName: string) => Promise<any> },
 ): McpProfile {
   const read = (path: string, query: Record<string, string> = {}) =>
     backend("GET", path, query);
@@ -219,6 +219,10 @@ export function registryMcpProfile(
       }),
       call: async (a: any) => {
         const raw = String(a.owner ?? "").trim();
+        if (options?.ownerProfile) {
+          const fast = await options.ownerProfile(raw);
+          if (fast !== undefined) return fast;
+        }
         const snap = await read("/v1/state");
         const state = snap?.state ?? {};
         let owner: string | null = null;

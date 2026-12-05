@@ -96,7 +96,6 @@ export function createTreasuryReader(deps?: { fetch?: typeof fetch; now?: () => 
   const fetcher = deps?.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init));
   const now = deps?.now ?? Date.now;
   let cached: { key: string; at: number; snap: TreasurySnapshot } | null = null;
-  let inflight: Promise<TreasurySnapshot> | null = null;
 
   async function read(input: {
     escrowAddress: string | null;
@@ -111,72 +110,64 @@ export function createTreasuryReader(deps?: { fetch?: typeof fetch; now?: () => 
     if (!input.bypassCache && cached && cached.key === key && t - cached.at < CACHE_TTL_MS) {
       return cached.snap;
     }
-    if (inflight && !input.bypassCache) return inflight;
 
-    const task = (async (): Promise<TreasurySnapshot> => {
-      const unique = [...new Set([escrowAddr, treasuryAddr].filter((x): x is string => Boolean(x)))];
-      const balances = new Map<string, string | null>();
-      await Promise.all(
-        unique.map(async (addr) => {
-          balances.set(addr, await fetchAddressBalance(addr, fetcher, input.apiToken));
-        }),
-      );
+    const unique = [...new Set([escrowAddr, treasuryAddr].filter((x): x is string => Boolean(x)))];
+    const balances = new Map<string, string | null>();
+    await Promise.all(
+      unique.map(async (addr) => {
+        balances.set(addr, await fetchAddressBalance(addr, fetcher, input.apiToken));
+      }),
+    );
 
-      // Retain last-known individual balances when upstream is momentarily busy (e.g. 503 during mining).
-      let stale = false;
-      const prevMap = new Map<string, string | null>();
-      if (cached && cached.key === key) {
-        if (cached.snap.escrow) prevMap.set(cached.snap.escrow.address, cached.snap.escrow.balance);
-        if (cached.snap.treasury) prevMap.set(cached.snap.treasury.address, cached.snap.treasury.balance);
+    // Retain last-known individual balances when upstream is momentarily busy (e.g. 503 during mining).
+    let stale = false;
+    const prevMap = new Map<string, string | null>();
+    if (cached && cached.key === key) {
+      if (cached.snap.escrow) prevMap.set(cached.snap.escrow.address, cached.snap.escrow.balance);
+      if (cached.snap.treasury) prevMap.set(cached.snap.treasury.address, cached.snap.treasury.balance);
+    }
+    for (const addr of unique) {
+      if (balances.get(addr) === null) {
+        const prev = prevMap.get(addr) ?? null;
+        if (prev !== null) {
+          balances.set(addr, prev);
+          stale = true;
+        }
       }
-      for (const addr of unique) {
-        if (balances.get(addr) === null) {
-          const prev = prevMap.get(addr) ?? null;
-          if (prev !== null) {
-            balances.set(addr, prev);
-            stale = true;
+    }
+
+    let totalMicros = 0n;
+    let anyKnown = false;
+    for (const addr of unique) {
+      const m = parsePoaMicros(balances.get(addr));
+      if (m !== null) {
+        totalMicros += m;
+        anyKnown = true;
+      }
+    }
+
+    const snap: TreasurySnapshot = {
+      total: anyKnown ? formatPoaMicros(totalMicros) : null,
+      escrow: escrowAddr
+        ? {
+            address: escrowAddr,
+            balance: balances.get(escrowAddr) ?? null,
+            poascanUrl: poascanAddressUrl(escrowAddr),
           }
-        }
-      }
-
-      let totalMicros = 0n;
-      let anyKnown = false;
-      for (const addr of unique) {
-        const m = parsePoaMicros(balances.get(addr));
-        if (m !== null) {
-          totalMicros += m;
-          anyKnown = true;
-        }
-      }
-
-      const snap: TreasurySnapshot = {
-        total: anyKnown ? formatPoaMicros(totalMicros) : null,
-        escrow: escrowAddr
-          ? {
-              address: escrowAddr,
-              balance: balances.get(escrowAddr) ?? null,
-              poascanUrl: poascanAddressUrl(escrowAddr),
-            }
-          : null,
-        treasury: treasuryAddr
-          ? {
-              address: treasuryAddr,
-              balance: balances.get(treasuryAddr) ?? null,
-              poascanUrl: poascanAddressUrl(treasuryAddr),
-            }
-          : null,
-        poascanHomeUrl: POASCAN_HOME_URL,
-        checkedAt: now(),
-        stale,
-      };
-      cached = { key, at: snap.checkedAt, snap };
-      return snap;
-    })().finally(() => {
-      inflight = null;
-    });
-
-    inflight = task;
-    return task;
+        : null,
+      treasury: treasuryAddr
+        ? {
+            address: treasuryAddr,
+            balance: balances.get(treasuryAddr) ?? null,
+            poascanUrl: poascanAddressUrl(treasuryAddr),
+          }
+        : null,
+      poascanHomeUrl: POASCAN_HOME_URL,
+      checkedAt: now(),
+      stale,
+    };
+    cached = { key, at: snap.checkedAt, snap };
+    return snap;
   }
 
   return { read };

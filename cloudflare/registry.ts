@@ -3,11 +3,13 @@ import {
   hiddenName,
   publicActivityState,
   publicDomainAvatarDeed,
+  publicOwnerProfile,
   publicPagePreview,
   publicRegistryRoute,
   publicSitemapNames,
   publicSubdomainsPage,
-  publicUiState,
+  streamPublicStateResponse,
+  streamPublicUiStateResponse,
 } from "./public-registry-view.js";
 import { buildActivityFeed, type ActivityQueryOptions } from "../src/activity.js";
 import { registryRoute, type RegistryCall, type RegistryReply } from "../src/registry-routes.js";
@@ -93,20 +95,15 @@ export function newNameCheckout(env:{POA_ESCROW_NEW_NAMES?:string}):{status:"on"
 }
 
 const UTF8_ENC = new TextEncoder();
-const UTF8_DEC = new TextDecoder();
 
 export class PoaRegistry extends DurableObject<Env> {
   private engine!: CloudflareEngine;
   private escrowService?: Escrow;
   private principals!: Record<string, string>;
   private pendingProtocolBackups: Array<Pick<ProvisionedProtocolDomain, "packet" | "receipt">> = [];
-  private cachedPublicState?: { sequence: number; prefix: Uint8Array; suffix: Uint8Array };
-  private cachedUiState?: { sequence: number; prefix: Uint8Array; suffix: Uint8Array };
   private cachedSitemapNames?: { sequence: number; body: Uint8Array };
   private cachedSiteActiveCount?: { sequence: number; count: number };
   #clearReadCaches(): void {
-    this.cachedPublicState = undefined;
-    this.cachedUiState = undefined;
     this.cachedSitemapNames = undefined;
     this.cachedSiteActiveCount = undefined;
   }
@@ -1307,72 +1304,23 @@ export class PoaRegistry extends DurableObject<Env> {
   domainAvatarDeed(rawName: string, requestId = "registry"): RegistryReply {
     return publicDomainAvatarDeed(this.engine, rawName, requestId);
   }
-  #splitStateBytes(jsonText: string, sequence: number): { sequence: number; prefix: Uint8Array; suffix: Uint8Array } | null {
-    const match = /"observedServerTime":\d+/.exec(jsonText);
-    if (!match) return null;
-    return {
-      sequence,
-      prefix: UTF8_ENC.encode(jsonText.slice(0, match.index) + '"observedServerTime":'),
-      suffix: UTF8_ENC.encode(jsonText.slice(match.index + match[0].length)),
-    };
-  }
-  #streamSplitJson(cached: { prefix: Uint8Array; suffix: Uint8Array }, observedTime: number, method: string): Response {
-    const tsBytes = UTF8_ENC.encode(String(observedTime));
-    const totalLen = cached.prefix.byteLength + tsBytes.byteLength + cached.suffix.byteLength;
-    const headers = {
-      "content-type": "application/json; charset=utf-8",
-      "content-length": String(totalLen),
-    };
-    if (method === "HEAD") return new Response(null, { status: 200, headers });
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(cached.prefix);
-        controller.enqueue(tsBytes);
-        controller.enqueue(cached.suffix);
-        controller.close();
-      },
-    });
-    return new Response(stream, { status: 200, headers });
-  }
-  #ensureCachedPublicState(requestId: string): { sequence: number; prefix: Uint8Array; suffix: Uint8Array } | null {
-    const e = this.engine;
-    if (this.cachedPublicState && this.cachedPublicState.sequence === e.sequence) {
-      return this.cachedPublicState;
+  /** Fast in-DO owner profile lookup for MCP get_owner_profile (avoids 18+ MB /v1/state RPC). */
+  ownerProfile(rawOwnerOrName: string, requestId = "registry"): RegistryReply {
+    try {
+      return { status: 200, jsonText: JSON.stringify(publicOwnerProfile(this.engine, rawOwnerOrName)) };
+    } catch (error) {
+      if (error instanceof Fault) {
+        const status = error.code === "PUBLIC_RECORD_WITHHELD" ? 409 : 400;
+        const r = errorReply(status, { code: error.code, accepted: false }, requestId);
+        return { status: r.status, jsonText: JSON.stringify(r.body) };
+      }
+      throw new Error("REGISTRY_UNAVAILABLE");
     }
-    this.cachedPublicState = undefined;
-    const reply = publicRegistryRoute(
-      e,
-      { method: "GET", path: "/v1/state", query: {}, requestId },
-      {
-        health: { livePoA: false, principals: this.principals },
-        capabilities: {
-          publicExplorerUrl: this.env.PUBLIC_EXPLORER_URL,
-          escrow: { enabled: String(this.env.POA_ESCROW_ENABLED) === "true", capabilities: "/v1/escrow/capabilities" },
-        },
-        beforeSubmit: (packet) => need(!this.escrowTitleLocked(packet), "ESCROW_TITLE_RESERVED"),
-      },
-    );
-    if (reply.status !== 200) return null;
-    const split = this.#splitStateBytes(reply.jsonText, e.sequence);
-    if (split) this.cachedPublicState = split;
-    return split;
-  }
-  #ensureCachedUiState(): { sequence: number; prefix: Uint8Array; suffix: Uint8Array } | null {
-    const e = this.engine;
-    if (this.cachedUiState && this.cachedUiState.sequence === e.sequence) {
-      return this.cachedUiState;
-    }
-    this.cachedUiState = undefined;
-    const text = JSON.stringify(publicUiState(e));
-    const split = this.#splitStateBytes(text, e.sequence);
-    if (split) this.cachedUiState = split;
-    return split;
   }
   /**
-   * HTTP streaming interface on the Durable Object for large/read-only endpoints.
-   * Returning a streamed Response bypasses Cloudflare Workers RPC's 32 MiB structured-clone
-   * return-value ceiling (which triggers at ~16 MiB for UTF-16 emoji-containing JSON strings)
-   * and stores cached snapshots as compact UTF-8 Uint8Arrays (half the DO RAM footprint).
+   * Backpressure-driven HTTP streaming interface on the Durable Object for large read-only endpoints.
+   * Streams /v1/state and /v1/ui-state in ~64 KB UTF-8 chunks without holding 28+ MB of permanent
+   * cached buffers in DO RAM or hitting Cloudflare Workers RPC's 32 MiB return-value ceiling.
    */
   async fetch(request: Request): Promise<Response> {
     const e = this.engine;
@@ -1392,8 +1340,7 @@ export class PoaRegistry extends DurableObject<Env> {
       }
       if (u.pathname === "/v1/state") {
         if (u.search === "") {
-          const cached = this.#ensureCachedPublicState(requestId);
-          if (cached) return this.#streamSplitJson(cached, e.observedTime(), request.method);
+          return streamPublicStateResponse(e, request.method);
         }
         const reply = publicRegistryRoute(
           e,
@@ -1411,10 +1358,7 @@ export class PoaRegistry extends DurableObject<Env> {
       }
       if (u.pathname === "/v1/ui-state") {
         need(u.search === "", "QUERY_NOT_ALLOWED");
-        const cached = this.#ensureCachedUiState();
-        if (cached) return this.#streamSplitJson(cached, e.observedTime(), request.method);
-        const bytes = UTF8_ENC.encode(JSON.stringify(publicUiState(e)));
-        return jsonBytesResponse(200, bytes, request.method);
+        return streamPublicUiStateResponse(e, request.method);
       }
       if (u.pathname === "/v1/sitemap-names") {
         need(u.search === "", "QUERY_NOT_ALLOWED");
@@ -1437,7 +1381,7 @@ export class PoaRegistry extends DurableObject<Env> {
     } catch (error) {
       if (error instanceof Fault) {
         const r = errorReply(400, { code: error.code, accepted: false }, requestId);
-        return jsonBytesResponse(r.status, UTF8_ENC.encode(JSON.stringify(r.body)), request.method);
+        return jsonBytesResponse(r.status, UTF8_ENC.encode(JSON.stringify(r.body)), requestId);
       }
       console.error(
         JSON.stringify({
@@ -1457,24 +1401,15 @@ export class PoaRegistry extends DurableObject<Env> {
   // No await between reading registry state and synchronously appending a commit.
   handle(call: RegistryCall): RegistryReply {
     const e = this.engine;
+    const seqBefore = e.sequence;
     try {
-      const cacheableState = call.method === "GET" && call.path === "/v1/state" && Object.keys(call.query).length === 0;
-      if (cacheableState && this.cachedPublicState && this.cachedPublicState.sequence === e.sequence) {
-        return {
-          status: 200,
-          jsonText: `${UTF8_DEC.decode(this.cachedPublicState.prefix)}${e.observedTime()}${UTF8_DEC.decode(this.cachedPublicState.suffix)}`,
-        };
-      }
       const reply = publicRegistryRoute(e, call, {
         health: { livePoA: false, principals: this.principals },
         capabilities: { publicExplorerUrl: this.env.PUBLIC_EXPLORER_URL, escrow: {enabled:String(this.env.POA_ESCROW_ENABLED)==="true",capabilities:"/v1/escrow/capabilities"} },
         // Scope title/nonce reservation to domains currently in escrow (and settling seller nonces).
         beforeSubmit: (packet) => need(!this.escrowTitleLocked(packet), "ESCROW_TITLE_RESERVED"),
       });
-      if (cacheableState && reply.status === 200) {
-        const split = this.#splitStateBytes(reply.jsonText, e.sequence);
-        if (split) this.cachedPublicState = split;
-      }
+      if (e.sequence !== seqBefore) this.#clearReadCaches();
       if (call.method === "POST" && call.path === "/v1/intents" && reply.status === 200 && String(this.env.POA_ESCROW_ENABLED) === "true") {
         try {
           const parsed = JSON.parse(reply.jsonText) as { status?: string; result?: { deedId?: string } };

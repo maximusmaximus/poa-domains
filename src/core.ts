@@ -90,10 +90,63 @@ export function canonical(v: any): string {
     "}"
   );
 }
-export const hash = (domain: string, value: any) =>
-  createHash("sha256")
-    .update(canonical([domain, value]))
-    .digest("hex");
+function writeCanonical(v: any, emit: (chunk: string) => void): void {
+  if (v === null || typeof v === "boolean") {
+    emit(v === null ? "null" : v ? "true" : "false");
+    return;
+  }
+  if (typeof v === "string") {
+    multilineText(v, 1000000);
+    emit(JSON.stringify(v));
+    return;
+  }
+  if (typeof v === "number") {
+    integer(v);
+    emit(String(v));
+    return;
+  }
+  if (Array.isArray(v)) {
+    emit("[");
+    for (let i = 0; i < v.length; i++) {
+      if (i > 0) emit(",");
+      writeCanonical(v[i], emit);
+    }
+    emit("]");
+    return;
+  }
+  const o = obj(v);
+  const keys = Object.keys(o);
+  if (keys.length > 1) keys.sort();
+  emit("{");
+  for (let i = 0; i < keys.length; i++) {
+    if (i > 0) emit(",");
+    const k = keys[i]!;
+    emit(JSON.stringify(text(k, 1024)));
+    emit(":");
+    writeCanonical(o[k], emit);
+  }
+  emit("}");
+}
+export function hash(domain: string, value: any): string {
+  const h = createHash("sha256");
+  let buf = "";
+  const emit = (s: string) => {
+    if (buf.length + s.length >= 16384) {
+      if (buf.length > 0) {
+        h.update(buf);
+        buf = "";
+      }
+      if (s.length >= 16384) {
+        h.update(s);
+        return;
+      }
+    }
+    buf += s;
+  };
+  writeCanonical([domain, value], emit);
+  if (buf.length > 0) h.update(buf);
+  return h.digest("hex");
+}
 export function noSecrets(v: any, depth = 0, maxArray = 256): void {
   need(depth <= 24, "DEPTH");
   if (typeof v === "string") {

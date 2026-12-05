@@ -506,19 +506,48 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
   assert.equal(m2.headers.get("etag"), mEtag);
   assert.equal(marketOriginCalls, 2);
 
-  // Coalescing: 3 simultaneous cold requests trigger only 1 origin fetch
+  // Request isolation: separate requests never share module-global I/O Promises across requests
+  // (avoids Cloudflare Workers' cross-request promise resolution 503 when an earlier request hangs or cancels).
   store.clear();
   let capCalls = 0;
   const capRule = edgeCachePolicy(new URL("https://poadomains.link/v1/capabilities"), new Request("https://poadomains.link/v1/capabilities"));
-  const slowCap = () => new Promise((resolve) => setTimeout(() => { capCalls++; resolve(Response.json({ revision: "v1" })); }, 15));
-  const [c1, c2, c3] = await Promise.all([1, 2, 3].map(() =>
-    fetchWithEdgeCache(new Request("https://poadomains.link/v1/capabilities"), new URL("https://poadomains.link/v1/capabilities"), capRule, slowCap, { cache: mockCache, ctx, now: () => nowMs }),
-  ));
+  assert.equal(capRule?.staleIfSlowMs, 2_500);
+  const hungReq = fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/capabilities"),
+    new URL("https://poadomains.link/v1/capabilities"),
+    capRule,
+    () => new Promise(() => {}), // Simulates a request whose origin fetch never settles / gets canceled by Workers
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  void hungReq;
+  const healthyCap = await fetchWithEdgeCache(
+    new Request("https://poadomains.link/v1/capabilities"),
+    new URL("https://poadomains.link/v1/capabilities"),
+    capRule,
+    async () => { capCalls++; return Response.json({ revision: "v1" }); },
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
   await Promise.all(pendingBg.splice(0));
   assert.equal(capCalls, 1);
-  assert.equal(c1.headers.get("cache-control"), "public, max-age=60, stale-while-revalidate=300");
-  assert.equal((await c2.json()).revision, "v1");
-  assert.equal((await c3.json()).revision, "v1");
+  assert.equal(healthyCap.status, 200);
+  assert.equal(healthyCap.headers.get("cache-control"), "public, max-age=60, stale-while-revalidate=300");
+  assert.equal((await healthyCap.json()).revision, "v1");
+
+  // Verify staleIfSlowMs is configured on all core read routes to rescue DO restarts quickly
+  for (const [path, expectedSlowMs] of [
+    ["/v1/state", 4_000],
+    ["/v1/ui-state", 4_000],
+    ["/v1/escrow/market", 2_500],
+    ["/v1/escrow/subnames", 2_500],
+    ["/v1/escrow/capabilities", 2_500],
+    ["/v1/activity", 2_500],
+    ["/v1/treasury", 2_500],
+    ["/v1/network-status", 2_500],
+    ["/v1/sitemap-names", 2_500],
+  ]) {
+    const r = edgeCachePolicy(new URL("https://poadomains.link" + path), new Request("https://poadomains.link" + path));
+    assert.equal(r?.staleIfSlowMs, expectedSlowMs, `${path} has staleIfSlowMs=${expectedSlowMs}`);
+  }
 
   // Non-200 origin error is NEVER cached; cache read error fails open to origin
   const errRes = await fetchWithEdgeCache(

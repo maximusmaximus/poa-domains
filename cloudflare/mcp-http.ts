@@ -242,6 +242,19 @@ export async function mcpHttp(
         const stub = env.REGISTRY.getByName(SINGLETON);
         if (
           method === "GET" &&
+          path === "/v1/state" &&
+          Object.keys(query).length === 0 &&
+          typeof (stub as { fetch?: unknown }).fetch === "function"
+        ) {
+          const res = await stub.fetch(
+            new Request("https://registry.internal/v1/state", {
+              method: "GET",
+              headers: { "x-request-id": requestId },
+            }),
+          );
+          reply = { status: res.status, jsonText: await res.text() };
+        } else if (
+          method === "GET" &&
           path === "/v1/quote" &&
           query.action === undefined &&
           typeof (stub as { liveQuote?: unknown }).liveQuote === "function"
@@ -301,6 +314,24 @@ export async function mcpHttp(
       }
       return data;
     };
+    const ownerProfile = async (rawOwnerOrName: string) => {
+      const stub = env.REGISTRY.getByName(SINGLETON);
+      if (typeof (stub as { ownerProfile?: unknown }).ownerProfile !== "function") {
+        return undefined;
+      }
+      let reply, data;
+      try {
+        reply = await stub.ownerProfile(rawOwnerOrName, requestId);
+        data = JSON.parse(reply.jsonText);
+      } catch (error) {
+        const code = error instanceof Fault ? error.code : "REGISTRY_UNAVAILABLE";
+        throw Object.assign(new Fault(code), { detail: errorEnvelope(code, requestId) });
+      }
+      if (reply.status >= 400) {
+        throw Object.assign(new Fault(data.code), { detail: errorReply(reply.status, data, requestId).body });
+      }
+      return data;
+    };
     const response = await new McpCore(
       registryMcpProfile(
         backend,
@@ -308,7 +339,7 @@ export async function mcpHttp(
           await backend("GET", "/v1/resolve", {name: args.name});
           if(args.parentId && (HIDDEN.deeds as readonly string[]).includes(args.parentId)) throw new Fault("PUBLIC_RECORD_WITHHELD");
         },
-        options,
+        { ...options, ownerProfile },
       ),
       true,
     ).handle(raw);

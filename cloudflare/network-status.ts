@@ -141,10 +141,9 @@ export function createNetworkStatusMonitor(deps: NetworkStatusDeps = {}) {
   let consecutiveFailures = 0;
   let everSucceeded = false;
   const requestMs = deps.requestMs ?? REQUEST_MS;
-  // Hard per-caller deadline: a probe shared from another request (or a stalled body) can never hang a response.
+  // Hard per-caller deadline: a stalled probe can never hang a response.
   const deadlineMs = requestMs + 1000;
-  let inflight: Promise<NetworkStatusSnapshot> | null = null;
-  let inflightAt = 0;
+  let lastProbeStartedAt = 0;
   let primarySlowUntil = 0;
 
   async function fetchStatusJson(url: string, timeoutMs: number): Promise<{ body: Record<string, unknown> } | { retryable: boolean }> {
@@ -308,8 +307,8 @@ export function createNetworkStatusMonitor(deps: NetworkStatusDeps = {}) {
       } catch { row = null; } finally { clearTimeout(id); }
       const last = fromShared(row, t);
       if (last) {
-        // Answer instantly; refresh in the background (one probe per isolate per cache window, deduplicated).
-        if (!fresh && !(inflight && t - inflightAt < deadlineMs)) {
+        // Answer instantly; throttle background refresh by timestamp (never await another request's Promise in Workers).
+        if (!fresh && t - lastProbeStartedAt >= deadlineMs) {
           const run = start(t);
           const bg = persist(run, shared);
           if (options?.waitUntil) options.waitUntil(bg);
@@ -318,8 +317,6 @@ export function createNetworkStatusMonitor(deps: NetworkStatusDeps = {}) {
       }
       if (fresh) return cache!.snap;
     }
-    // Reuse a recent shared probe, but never one older than the deadline (its request may have been cancelled).
-    if (inflight && t - inflightAt < deadlineMs) return withDeadline(inflight);
     const run = start(t);
     const saved = persist(run, shared);
     if (options?.waitUntil) options.waitUntil(saved);
@@ -327,14 +324,11 @@ export function createNetworkStatusMonitor(deps: NetworkStatusDeps = {}) {
   }
 
   function start(t: number): Promise<NetworkStatusSnapshot> {
-    const run: Promise<NetworkStatusSnapshot> = probe().then((snap) => {
+    lastProbeStartedAt = t;
+    return probe().then((snap) => {
       cache = { at: now(), snap };
-      if (inflight === run) inflight = null;
       return snap;
     });
-    inflight = run;
-    inflightAt = t;
-    return run;
   }
 
   /** Non-probing read for write-hold: never increments failures on a POST path, and expires stale isolate holds. */

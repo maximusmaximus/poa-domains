@@ -4,13 +4,13 @@ import { Engine, POA_ONLY_CLOSED_ACTIONS, poaOnlyRegistry } from "../src/engine.
 import { COUPON_ROOT_NAME, POA_NEW_NAME_PRICES } from "../src/new-name-prices.js";
 import { PUBLIC_VIEW_POLICY } from "../src/api-contract.js";
 import { normalizeName } from "../src/names.js";
-import { parseJSON } from "../src/core.js";
+import { Fault, parseJSON } from "../src/core.js";
 import { errorReply } from "../src/errors.js";
 import { registryRoute, RegistryCall, RegistryReply, RegistryRouteOptions } from "../src/registry-routes.js";
 import { parseLiveQuoteTarget } from "../src/registry-reads.js";
 import { PUBLIC_PROTOCOL_DOMAIN_NAMES } from "../src/protocol-domains.js";
 import { TREASURY_CRYPTO_AI_AUCTION_NAMES } from "../src/treasury-auctions.js";
-import { PROFILE_SCHEMA_V1 } from "../src/profile.js";
+import { extractLatestProfile, PROFILE_SCHEMA_V1 } from "../src/profile.js";
 export const AUDITED_REGISTRY = "4c27c2d05c20f03e3ca1dfe90bb2cea4eb24c57b72a6a5d4074dbf15b6bbbed3";
 const protocolDomainSet = new Set<string>([
   ...PUBLIC_PROTOCOL_DOMAIN_NAMES,
@@ -961,5 +961,375 @@ export function publicSubdomainsPage(
       observedServerTime: e.observedTime(),
       finality: "registry-committed",
     }),
+  };
+}
+
+const STREAM_CHUNK_CHARS = 65536;
+const STREAM_UTF8_ENC = new TextEncoder();
+
+function jsonChunkStreamResponse(
+  generatorFactory: () => Generator<string, void, void>,
+  method: string,
+): Response {
+  const headers = { "content-type": "application/json; charset=utf-8" };
+  if (method === "HEAD") return new Response(null, { status: 200, headers });
+  let gen: Generator<string, void, void> | null = null;
+  const stream = new ReadableStream<Uint8Array>({
+    start() {
+      gen = generatorFactory();
+    },
+    pull(controller) {
+      if (!gen) {
+        controller.close();
+        return;
+      }
+      const next = gen.next();
+      if (next.done) {
+        gen = null;
+        controller.close();
+      } else if (next.value.length > 0) {
+        controller.enqueue(STREAM_UTF8_ENC.encode(next.value));
+      }
+    },
+    cancel() {
+      gen = null;
+    },
+  });
+  return new Response(stream, { status: 200, headers });
+}
+
+function* streamRecordEntries<T>(
+  src: Record<string, T> | undefined,
+  include: (k: string, v: T) => boolean,
+  transform?: (k: string, v: T) => unknown,
+  bufRef: { buf: string } = { buf: "" },
+): Generator<string, void, void> {
+  bufRef.buf += "{";
+  let first = true;
+  for (const [k, v] of Object.entries(src ?? {})) {
+    if (!include(k, v)) continue;
+    const outVal = transform ? transform(k, v) : v;
+    if (outVal === undefined) continue;
+    if (!first) bufRef.buf += ",";
+    first = false;
+    bufRef.buf += `${JSON.stringify(k)}:${JSON.stringify(outVal)}`;
+    if (bufRef.buf.length >= STREAM_CHUNK_CHARS) {
+      yield bufRef.buf;
+      bufRef.buf = "";
+    }
+  }
+  bufRef.buf += "}";
+  if (bufRef.buf.length >= STREAM_CHUNK_CHARS) {
+    yield bufRef.buf;
+    bufRef.buf = "";
+  }
+}
+
+/**
+ * Backpressure-driven streaming Response for GET/HEAD /v1/state.
+ * Produces the exact same JSON as publicRegistryRoute('/v1/state') while holding at most
+ * one ~64 KB UTF-8 chunk in DO RAM (eliminating 18+ MB resident buffers and 36+ MB stringify spikes).
+ */
+export function streamPublicStateResponse(e: Engine, method = "GET"): Response {
+  // Capture atomic copy-on-write snapshot references synchronously before returning the stream.
+  const raw = e.peekState();
+  const rawHistory = e.peekHistory();
+  const histLen = rawHistory.length;
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const treasuryPublic = audited ? hasPublicProtocolDomains(e) : false;
+  const stateHash = e.stateHash();
+  const observedServerTime = e.observedTime();
+  const durability = e.durability();
+  const treasury = e.config.treasury;
+
+  return jsonChunkStreamResponse(function* () {
+    const b = { buf: "" };
+    b.buf += `{"state":{"revision":${JSON.stringify(raw.revision)},"configHash":${JSON.stringify(raw.configHash)},"sequence":${raw.sequence},"time":${raw.time}`;
+
+    const rawDeeds = raw.deeds;
+    const rawReceipts = raw.receipts;
+    const collections = [
+      "names",
+      "deeds",
+      "auctions",
+      "offers",
+      "balances",
+      "credits",
+      "nonces",
+      "receipts",
+      "requests",
+      "bids",
+    ] as const;
+
+    for (const key of collections) {
+      b.buf += `,"${key}":`;
+      yield* streamRecordEntries(
+        raw[key] as Record<string, any> | undefined,
+        (k, v) => {
+          if (!audited) return true;
+          if (key === "deeds" && isPublicProtocolDeed(e, v)) return true;
+          if (key === "receipts" && isPublicProtocolReceipt(e, v, rawDeeds, treasuryPublic)) return true;
+          if (key === "requests" && typeof v === "string" && isPublicProtocolReceipt(e, rawReceipts[v], rawDeeds, treasuryPublic)) return true;
+          if (key === "nonces" && treasuryPublic && k === treasury) return true;
+          return !hiddenReference(k) && !hiddenReference(v);
+        },
+        undefined,
+        b,
+      );
+    }
+
+    if (raw.primaryNames && typeof raw.primaryNames === "object") {
+      const filteredPrimary: Record<string, string> = {};
+      for (const [k, v] of Object.entries(raw.primaryNames)) {
+        if (typeof v !== "string") continue;
+        if (!audited) {
+          filteredPrimary[k] = v;
+          continue;
+        }
+        const nEntry = raw.names[v];
+        if (!nEntry || hiddenReference(v) || hiddenReference(nEntry)) continue;
+        const activeId = nEntry.activeId;
+        if (!activeId) continue;
+        const deed = rawDeeds[activeId];
+        if (k === treasury && deed && isPublicProtocolDeed(e, deed)) {
+          filteredPrimary[k] = v;
+        } else if (!hiddenReference(k) && !hiddenReference(v)) {
+          filteredPrimary[k] = v;
+        }
+      }
+      if (Object.keys(filteredPrimary).length) {
+        b.buf += `,"primaryNames":${JSON.stringify(filteredPrimary)}`;
+      }
+    }
+
+    b.buf += '},"history":[';
+    let firstHist = true;
+    for (let i = 0; i < histLen; i++) {
+      const entry = rawHistory[i];
+      if (audited && !isPublicHistoryEntry(e, entry, treasuryPublic)) continue;
+      if (!firstHist) b.buf += ",";
+      firstHist = false;
+      b.buf += JSON.stringify(entry);
+      if (b.buf.length >= STREAM_CHUNK_CHARS) {
+        yield b.buf;
+        b.buf = "";
+      }
+    }
+    b.buf += `],"stateHash":${JSON.stringify(stateHash)},"observedServerTime":${observedServerTime},"durability":${JSON.stringify(durability)},"finality":"registry-committed"`;
+    if (audited) {
+      b.buf += `,"publicView":${JSON.stringify({
+        filtered: true,
+        policy: PUBLIC_VIEW_POLICY,
+        stateHashScope: "complete-stored-state",
+        sequenceScope: "complete-stored-state",
+      })},"pricing":${JSON.stringify(POA_PRICING)}`;
+    }
+    b.buf += "}";
+    if (b.buf.length > 0) yield b.buf;
+  }, method);
+}
+
+/**
+ * Backpressure-driven streaming Response for GET/HEAD /v1/ui-state.
+ * Produces the exact same JSON as publicUiState(e) without caching 10+ MB in DO RAM
+ * or allocating an intermediate 20+ MB UTF-16 JSON string.
+ */
+export function streamPublicUiStateResponse(e: Engine, method = "GET"): Response {
+  const raw = e.peekState();
+  const rawHistory = e.peekHistory();
+  const histLen = rawHistory.length;
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const treasuryPublic = audited ? hasPublicProtocolDomains(e) : false;
+  const stateHash = e.stateHash();
+  const observedServerTime = e.observedTime();
+  const durability = e.durability();
+  const treasury = e.config.treasury;
+
+  return jsonChunkStreamResponse(function* () {
+    const b = { buf: "" };
+    b.buf += `{"state":{"revision":${JSON.stringify(raw.revision)},"configHash":${JSON.stringify(raw.configHash)},"sequence":${raw.sequence},"time":${raw.time},"names":`;
+
+    yield* streamRecordEntries(
+      raw.names,
+      (k, v) => !audited || (!hiddenReference(k) && !hiddenReference(v)),
+      (_k, v) => ({
+        name: v.name,
+        generation: v.generation,
+        activeId: v.activeId,
+        auctionId: v.auctionId,
+      }),
+      b,
+    );
+
+    b.buf += ',"deeds":';
+    yield* streamRecordEntries(
+      raw.deeds,
+      (_id, d) => isPublicDeedForView(e, d, audited),
+      (_id, d) => slimUiDeed(d),
+      b,
+    );
+
+    const stdMaps = ["auctions", "offers", "balances", "credits"] as const;
+    for (const key of stdMaps) {
+      b.buf += `,"${key}":`;
+      yield* streamRecordEntries(
+        raw[key] as Record<string, any> | undefined,
+        (k, v) => !audited || (!hiddenReference(k) && !hiddenReference(v)),
+        undefined,
+        b,
+      );
+    }
+
+    b.buf += ',"nonces":';
+    yield* streamRecordEntries(
+      raw.nonces,
+      (k, v) => !audited || (treasuryPublic && k === treasury) || (!hiddenReference(k) && !hiddenReference(v)),
+      undefined,
+      b,
+    );
+
+    b.buf += ',"receipts":';
+    yield* streamRecordEntries(
+      raw.receipts,
+      (id, r) => {
+        if (!r || r.status !== "succeeded") return false;
+        if (!audited) return true;
+        if (isPublicProtocolReceipt(e, r, raw.deeds, treasuryPublic)) return true;
+        return !hiddenReference(id) && !hiddenReference(r);
+      },
+      (_id, r) => slimUiReceipt(r),
+      b,
+    );
+
+    b.buf += ',"requests":{},"bids":';
+    yield* streamRecordEntries(
+      raw.bids,
+      (k, v) => !audited || (!hiddenReference(k) && !hiddenReference(v)),
+      undefined,
+      b,
+    );
+
+    if (raw.primaryNames && typeof raw.primaryNames === "object") {
+      const filteredPrimary: Record<string, string> = {};
+      for (const owner of Object.keys(raw.primaryNames)) {
+        const pName = resolvePublicPrimaryName(e, raw, owner, audited);
+        if (!pName) continue;
+        const nEntry = raw.names[pName];
+        if (!nEntry?.activeId) continue;
+        if (audited && (hiddenReference(pName) || hiddenReference(nEntry))) continue;
+        filteredPrimary[owner] = pName;
+      }
+      if (Object.keys(filteredPrimary).length) {
+        b.buf += `,"primaryNames":${JSON.stringify(filteredPrimary)}`;
+      }
+    }
+
+    // Collect up to UI_STATE_MAX_HISTORY most recent public entries by scanning backwards (O(500) vs O(N)).
+    const recent: unknown[] = [];
+    for (let i = histLen - 1; i >= 0 && recent.length < UI_STATE_MAX_HISTORY; i--) {
+      const entry = rawHistory[i];
+      if (!audited || isPublicHistoryEntry(e, entry, treasuryPublic)) {
+        recent.push(entry);
+      }
+    }
+    recent.reverse();
+
+    b.buf += '},"history":[';
+    for (let i = 0; i < recent.length; i++) {
+      if (i > 0) b.buf += ",";
+      b.buf += JSON.stringify(recent[i]);
+      if (b.buf.length >= STREAM_CHUNK_CHARS) {
+        yield b.buf;
+        b.buf = "";
+      }
+    }
+    b.buf += `],"stateHash":${JSON.stringify(stateHash)},"observedServerTime":${observedServerTime},"durability":${JSON.stringify(durability)},"finality":"registry-committed","uiCompact":true,"publicView":${JSON.stringify({
+      filtered: true,
+      policy: audited ? PUBLIC_VIEW_POLICY : "compact-ui-view-v1",
+      stateHashScope: "complete-stored-state",
+      sequenceScope: "complete-stored-state",
+    })},"pricing":${JSON.stringify(POA_PRICING)}}`;
+    if (b.buf.length > 0) yield b.buf;
+  }, method);
+}
+
+/**
+ * Lightweight O(N_names) in-DO owner profile lookup for MCP get_owner_profile so agents
+ * never download or RPC-serialize the 18+ MB /v1/state snapshot.
+ */
+export function publicOwnerProfile(e: Engine, rawInput: string): Record<string, unknown> {
+  const raw = String(rawInput ?? "").trim();
+  const snap = e.peekState();
+  const audited = e.registryId === AUDITED_REGISTRY;
+  let owner: string | null = null;
+  let resolvedFromDomain: string | null = null;
+
+  if (/^(poa1[1-9A-HJ-NP-Za-km-z]{32,50}|ed25519:[a-f0-9]{64})$/.test(raw)) {
+    owner = raw;
+  } else {
+    if (audited && hiddenName(e, raw)) {
+      throw new Fault("PUBLIC_RECORD_WITHHELD");
+    }
+    const canonical = normalizeName(raw, e.normalizationMode).canonical;
+    const entry = snap.names[canonical];
+    const d = entry?.activeId ? snap.deeds[entry.activeId] ?? null : null;
+    const t = snap.time;
+    const active =
+      d &&
+      !d.retired &&
+      (d.rights.kind === "permanent" ||
+        t < d.expiry! ||
+        (d.rights.resolveDuringGrace && t < d.expiry! + d.rights.graceSeconds));
+    if (active && isPublicDeedForView(e, d, audited) && typeof d.owner === "string") {
+      owner = d.owner;
+      resolvedFromDomain = d.name;
+    }
+  }
+
+  if (!owner) {
+    return {
+      owner: null,
+      resolvedFromDomain: null,
+      primaryName: null,
+      primaryDeedId: null,
+      primaryProfile: null,
+      names: [],
+      sequence: snap.sequence,
+    };
+  }
+
+  const heldDeeds: any[] = [];
+  for (const [name, entry] of Object.entries(snap.names ?? {})) {
+    if (!entry?.activeId) continue;
+    if (audited && (hiddenReference(name) || hiddenReference(entry))) continue;
+    const d = snap.deeds[entry.activeId];
+    if (!d || d.retired || d.owner !== owner) continue;
+    if (!isPublicDeedForView(e, d, audited)) continue;
+    heldDeeds.push(d);
+  }
+
+  const rawPrimary = resolvePublicPrimaryName(e, snap, owner, audited);
+  const primaryDeed = rawPrimary
+    ? heldDeeds.find((d) => d.name === rawPrimary) ?? null
+    : null;
+  const extracted = primaryDeed ? extractLatestProfile(primaryDeed) : null;
+  const names = heldDeeds
+    .map((d) => String(d.name))
+    .sort((x, y) =>
+      primaryDeed && x === primaryDeed.name
+        ? -1
+        : primaryDeed && y === primaryDeed.name
+          ? 1
+          : x.localeCompare(y),
+    );
+
+  return {
+    owner,
+    resolvedFromDomain,
+    primaryName: primaryDeed?.name ?? null,
+    primaryDeedId: primaryDeed?.id ?? null,
+    primaryProfile: extracted && !extracted.isDefault ? extracted.profile : null,
+    names,
+    sequence: snap.sequence,
   };
 }

@@ -34,8 +34,6 @@ interface RenderedOgOutcome {
   avatarTransientError: boolean;
 }
 
-const inFlightOg = new Map<string, Promise<RenderedOgOutcome>>();
-
 export interface OgDeps {
   security: Record<string, string>;
   fail: (status: number, body: unknown) => Response;
@@ -331,26 +329,19 @@ function buildPngResponse(
   return new Response(method === "HEAD" ? null : new Uint8Array(png), { status: 200, headers });
 }
 
-function renderOrJoinOg(
-  coalesceKey: string,
+async function renderOrJoinOg(
+  _coalesceKey: string,
   spec: OgPreviewSpec,
   deps: Pick<OgDeps, "readMediaByCid" | "readDomainAvatar" | "fetchEmoji" | "cache" | "publicOrigin">,
 ): Promise<RenderedOgOutcome> {
-  const existing = inFlightOg.get(coalesceKey);
-  if (existing) return existing;
-  const task = (async (): Promise<RenderedOgOutcome> => {
-    const assets = await loadOgAssets(spec, deps);
-    const png = assets.avatarTransientError ? new Uint8Array(0) : renderOgCardPng(spec.card, assets);
-    return {
-      png,
-      avatarMissing: assets.avatarMissing,
-      avatarTransientError: assets.avatarTransientError,
-    };
-  })().finally(() => {
-    inFlightOg.delete(coalesceKey);
-  });
-  inFlightOg.set(coalesceKey, task);
-  return task;
+  // Always keep OG asset I/O request-scoped (never share I/O Promises across Worker requests).
+  const assets = await loadOgAssets(spec, deps);
+  const png = assets.avatarTransientError ? new Uint8Array(0) : renderOgCardPng(spec.card, assets);
+  return {
+    png,
+    avatarMissing: assets.avatarMissing,
+    avatarTransientError: assets.avatarTransientError,
+  };
 }
 
 /** Pre-warms the exact versioned OG PNG in Cloudflare Edge Cache on page visit (intended for ctx.waitUntil). */
