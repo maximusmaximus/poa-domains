@@ -118,7 +118,10 @@ export async function handleWebRequest(
     };
     const readPagePreview = (kind: "site" | "d" | "p", segment?: string) => {
       const qs = new URLSearchParams({ kind });
-      if (kind !== "site" && segment !== undefined) qs.set("name", segment);
+      if (kind !== "site" && segment !== undefined) {
+        // Normalize domain case so /d/FUCK.AI and /d/fuck.ai share the exact same edge cache entry; keep /p/ Base58 case-sensitive.
+        qs.set("name", kind === "d" ? segment.trim().toLowerCase() : segment.trim());
+      }
       return readCachedRegistryJson(`/v1/page-preview?${qs.toString()}`);
     };
     const readEscrowAll = async () => {

@@ -1103,4 +1103,134 @@ test("nonexistent domains return 404 with no OG/X tags, IPFS avatars take zero-D
   );
   assert.equal(downOg.status, 503);
   assert.equal(downOg.headers.get("retry-after"), "5");
+
+  // 6. Extended /v1/page-preview SWR (60s fresh, 10m SWR, 1h stale-if-error, 2.5s stale-if-slow) + case-normalized domain cache sharing
+  const previewUrl = new URL("https://poadomains.link/v1/page-preview?kind=d&name=fuck.ai");
+  const previewRule = edgeCachePolicy(previewUrl, new Request(previewUrl));
+  assert.equal(previewRule?.id, "page-preview");
+  assert.equal(previewRule?.freshMs, 60_000);
+  assert.equal(previewRule?.staleMs, 600_000);
+  assert.equal(previewRule?.staleIfErrorMs, 3_600_000);
+  assert.equal(previewRule?.staleIfSlowMs, 2_500);
+
+  // Case-normalized /d/FUCK.AI hits the same /v1/page-preview?kind=d&name=fuck.ai cache entry as /d/fuck.ai (0 extra origin calls)
+  store.clear();
+  calls.length = 0;
+  mediaFailuresRemaining = 0;
+  const lowerRes = await handleWebRequest(new Request("https://poadomains.link/d/fuck.ai"), env, ctx, mockCache);
+  assert.equal(lowerRes.status, 200);
+  await Promise.all(pending.splice(0));
+  const callsAfterLower = calls.filter((p) => p.startsWith("/v1/page-preview")).length;
+  assert.equal(callsAfterLower, 1);
+  const upperRes = await handleWebRequest(new Request("https://poadomains.link/d/FUCK.AI"), env, ctx, mockCache);
+  assert.equal(upperRes.status, 200);
+  await Promise.all(pending.splice(0));
+  assert.equal(calls.filter((p) => p.startsWith("/v1/page-preview")).length, 1, "mixed-case /d/FUCK.AI reuses lowercase page-preview edge cache");
+
+  // Stale-if-slow rescues immediately when a cached copy is past fresh+stale and origin hangs past staleIfSlowMs
+  const slowStore = new Map();
+  const slowCache = {
+    async match(req) {
+      const hit = slowStore.get(req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, res) {
+      slowStore.set(req.url, res.clone());
+    },
+  };
+  const slowBg = [];
+  const slowCtx = { waitUntil: (p) => slowBg.push(p) };
+  let clockMs = 1_800_000_000_000;
+  const fastTestRule = { ...previewRule, staleIfSlowMs: 25 };
+  const seedSlow = await fetchWithEdgeCache(
+    new Request(previewUrl),
+    previewUrl,
+    fastTestRule,
+    async () => Response.json({ preview: true, kind: "d", seq: 1 }),
+    { cache: slowCache, ctx: slowCtx, now: () => clockMs },
+  );
+  await Promise.all(slowBg.splice(0));
+  assert.equal(seedSlow.status, 200);
+
+  // Within 10m SWR window (+5m): immediate STALE reply + background refresh
+  clockMs += 300_000;
+  let releaseSwr;
+  const swrRes = await fetchWithEdgeCache(
+    new Request(previewUrl),
+    previewUrl,
+    fastTestRule,
+    () => new Promise((r) => { releaseSwr = () => r(Response.json({ preview: true, kind: "d", seq: 2 })); }),
+    { cache: slowCache, ctx: slowCtx, now: () => clockMs },
+  );
+  assert.equal(swrRes.status, 200);
+  assert.equal(swrRes.headers.get("x-edge-cache"), "STALE");
+  assert.equal((await swrRes.json()).seq, 1);
+  releaseSwr();
+  await Promise.all(slowBg.splice(0));
+
+  // Past fresh + stale (+15m) inside 1h staleIfErrorMs: hanging origin is rescued after staleIfSlowMs (25ms) with STALE-IF-ERROR, then refreshes in background
+  clockMs += 900_000;
+  let releaseSlow;
+  const t0 = Date.now();
+  const rescuedSlow = await fetchWithEdgeCache(
+    new Request(previewUrl),
+    previewUrl,
+    fastTestRule,
+    () => new Promise((r) => { releaseSlow = () => r(Response.json({ preview: true, kind: "d", seq: 3 })); }),
+    { cache: slowCache, ctx: slowCtx, now: () => clockMs },
+  );
+  assert.equal(rescuedSlow.status, 200);
+  assert.equal(rescuedSlow.headers.get("x-edge-cache"), "STALE-IF-ERROR");
+  assert.equal((await rescuedSlow.json()).seq, 2);
+  assert.ok(Date.now() - t0 < 500, "stale-if-slow rescues quickly instead of hanging");
+  releaseSlow();
+  await Promise.all(slowBg.splice(0));
+
+  // Background refresh populated seq=3 into cache for the next visitor
+  const afterRefresh = await fetchWithEdgeCache(
+    new Request(previewUrl),
+    previewUrl,
+    fastTestRule,
+    async () => { throw new Error("should be a cache HIT"); },
+    { cache: slowCache, ctx: slowCtx, now: () => clockMs },
+  );
+  assert.equal(afterRefresh.status, 200);
+  assert.equal(afterRefresh.headers.get("x-edge-cache"), "HIT");
+  assert.equal((await afterRefresh.json()).seq, 3);
+
+  // Fast origin beats staleIfSlowMs when past fresh+stale and updates cache cleanly
+  clockMs += 900_000;
+  const fastOriginRes = await fetchWithEdgeCache(
+    new Request(previewUrl),
+    previewUrl,
+    fastTestRule,
+    async () => Response.json({ preview: true, kind: "d", seq: 4 }),
+    { cache: slowCache, ctx: slowCtx, now: () => clockMs },
+  );
+  await Promise.all(slowBg.splice(0));
+  assert.equal(fastOriginRes.status, 200);
+  assert.equal(fastOriginRes.headers.get("x-edge-cache"), "MISS");
+  assert.equal((await fastOriginRes.json()).seq, 4);
+
+  // Fast throwing origin under staleIfSlowMs clears timer and rescues with STALE-IF-ERROR
+  clockMs += 900_000;
+  const fastThrowRes = await fetchWithEdgeCache(
+    new Request(previewUrl),
+    previewUrl,
+    fastTestRule,
+    async () => { throw new Error("do reset"); },
+    { cache: slowCache, ctx: slowCtx, now: () => clockMs },
+  );
+  assert.equal(fastThrowRes.status, 200);
+  assert.equal(fastThrowRes.headers.get("x-edge-cache"), "STALE-IF-ERROR");
+  assert.equal((await fastThrowRes.json()).seq, 4);
+
+  // Profile /p/ lookups preserve Base58 case in /v1/page-preview query string
+  calls.length = 0;
+  await handleWebRequest(new Request("https://poadomains.link/p/poa1CaseSensitiveAddr123456789012345678901234"), env, ctx, mockCache);
+  await Promise.all(pending.splice(0));
+  assert.ok(
+    calls.some((p) => p === "/v1/page-preview?kind=p&name=poa1CaseSensitiveAddr123456789012345678901234"),
+    "profile /p/ preview preserves Base58 case",
+  );
 });
