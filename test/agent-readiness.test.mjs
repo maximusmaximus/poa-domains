@@ -315,7 +315,8 @@ test("Node reference server serves all agent-readiness docs, dynamic sitemap, Li
     assert.equal((await fetch(srv.url + "/sitemap.xml", { method: "POST" })).status, 405);
 
     // 3. Browser Accept gets HTML with Link + Vary: Accept and NO wildcard CORS
-    for (const path of ["/", "/terms", "/d/alpha", "/p/owner"]) {
+    const validOwnerPath = "/p/poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8";
+    for (const path of ["/", "/terms", "/d/alpha", validOwnerPath]) {
       const htmlRes = await fetch(srv.url + path, {
         headers: { accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
       });
@@ -333,6 +334,15 @@ test("Node reference server serves all agent-readiness docs, dynamic sitemap, Li
       assert.equal(headHtml.status, 200, `HEAD HTML ${path}`);
       assert.equal(await headHtml.text(), "");
     }
+    // Nonexistent owner slug returns HTTP 404 + noindex (still serving the SPA HTML shell for browsers)
+    const missingOwnerRes = await fetch(srv.url + "/p/owner", {
+      headers: { accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
+    });
+    assert.equal(missingOwnerRes.status, 404);
+    const missingOwnerHtml = await missingOwnerRes.text();
+    assert.match(missingOwnerHtml, /<!doctype html>/i);
+    assert.match(missingOwnerHtml, /<meta name="robots" content="noindex, nofollow" \/>/);
+    assert.doesNotMatch(missingOwnerHtml, /property="og:|name="twitter:/);
 
     // 4. Agent Accept: text/markdown gets Markdown + x-markdown-tokens + Vary: Accept + Link + CORS
     const mdHome = await fetch(srv.url + "/", { headers: { accept: "text/markdown, text/html;q=0.9" } });
