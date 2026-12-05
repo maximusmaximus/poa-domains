@@ -26,6 +26,8 @@ export interface EdgeCacheRule {
   readonly staleMs: number;
   /** Additional grace window during which a cached 200 rescues a 5xx/throwing origin fetch. */
   readonly staleIfErrorMs?: number;
+  /** When a stale-if-error copy exists and origin exceeds this latency, rescue immediately and refresh in background. */
+  readonly staleIfSlowMs?: number;
   /** Client-facing Cache-Control header. */
   readonly clientCacheControl: string;
 }
@@ -135,9 +137,10 @@ const NETWORK_STATUS_RULE: EdgeCacheRule = Object.freeze({
 
 const PAGE_PREVIEW_RULE: EdgeCacheRule = Object.freeze({
   id: "page-preview",
-  freshMs: 10_000,
-  staleMs: 60_000,
-  staleIfErrorMs: 600_000,
+  freshMs: 60_000, // 1 min fresh (zero DO hops for crawler bursts)
+  staleMs: 600_000, // 10 min SWR window (instant <50ms edge reply + background refresh)
+  staleIfErrorMs: 3_600_000, // 1 hr stale-if-error / stale-if-slow grace
+  staleIfSlowMs: 2_500, // Rescue X/OG crawlers in <=2.5s when a DO tick stalls origin
   clientCacheControl: "no-cache",
 });
 
@@ -411,12 +414,37 @@ export async function fetchWithEdgeCache(
     return await fetchOrigin();
   }
 
+  const originPromise = fetchOriginOnce(cacheKey.url, rule, fetchOrigin, cache, nowMs, options.ctx);
   let origin: OriginPayload | null = null;
   let originError: unknown = null;
-  try {
-    origin = await fetchOriginOnce(cacheKey.url, rule, fetchOrigin, cache, nowMs, options.ctx);
-  } catch (err) {
-    originError = err;
+  if (staleFallback && rule.staleIfSlowMs && rule.staleIfSlowMs > 0) {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const slowRace = new Promise<"SLOW">((resolve) => {
+      timer = setTimeout(() => resolve("SLOW"), rule.staleIfSlowMs);
+    });
+    try {
+      const winner = await Promise.race([
+        originPromise.then((payload) => ({ kind: "ORIGIN" as const, payload })),
+        slowRace,
+      ]);
+      if (timer !== null) clearTimeout(timer);
+      if (winner === "SLOW") {
+        const bg = originPromise.catch(() => undefined);
+        if (options.ctx?.waitUntil) options.ctx.waitUntil(bg);
+        else void bg;
+      } else {
+        origin = winner.payload;
+      }
+    } catch (err) {
+      if (timer !== null) clearTimeout(timer);
+      originError = err;
+    }
+  } else {
+    try {
+      origin = await originPromise;
+    } catch (err) {
+      originError = err;
+    }
   }
 
   if (staleFallback && (!origin || origin.status >= 500)) {
