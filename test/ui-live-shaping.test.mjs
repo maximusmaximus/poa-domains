@@ -1516,4 +1516,26 @@ test("parseSubdomainLabelInput accepts leading-period .word queries and topAvail
   assert.equal(regOpts[0].offerId, "o1");
 });
 
+test("readViewQuery and viewPath round-trip every shareable core tab and subtab URL", async () => {
+  const { readViewQuery, viewPath } = await import("../reference-web/shared.js");
+  assert.deepEqual(readViewQuery("?tab=listings&listings=subdomains"), { query: "", tab: "market", marketTab: "subdomains" });
+  assert.deepEqual(readViewQuery("?listings=subdomains"), { query: "", tab: "market", marketTab: "subdomains" });
+  assert.deepEqual(readViewQuery("?tab=listings&listings=coupons"), { query: "", tab: "market", marketTab: "coupons" });
+  assert.deepEqual(readViewQuery("?tab=explore&explore=leaderboard"), { query: "", tab: "explore", exploreTab: "leaderboard" });
+  assert.deepEqual(readViewQuery("?tab=explore&explore=activity"), { query: "", tab: "explore", exploreTab: "actions" });
+  assert.deepEqual(readViewQuery("?tab=manage&manage=subdomains"), { query: "", tab: "escrow", manageTab: "subdomains" });
+  assert.deepEqual(readViewQuery("?tab=manage&manage=listed&listed=auction"), { query: "", tab: "escrow", manageTab: "listed", manageListedSubtab: "auction" });
+
+  assert.equal(viewPath("/", "", "market", { marketTab: "subdomains" }), "/?tab=listings&listings=subdomains");
+  assert.equal(viewPath("/", "", "market", { marketTab: "domains" }), "/?tab=listings");
+  assert.equal(viewPath("/", "", "market", { marketTab: "coupons" }), "/?tab=listings&listings=coupons");
+  assert.equal(viewPath("/", "", "explore", { exploreTab: "leaderboard" }), "/?tab=explore&explore=leaderboard");
+  assert.equal(viewPath("/", "", "explore", { exploreTab: "names" }), "/?tab=explore");
+  assert.equal(viewPath("/", "", "escrow", { manageTab: "all" }), "/?tab=manage");
+  assert.equal(viewPath("/", "", "escrow", { manageTab: "subdomains" }), "/?tab=manage&manage=subdomains");
+  assert.equal(viewPath("/", "", "escrow", { manageTab: "listed", manageListedSubtab: "sale" }), "/?tab=manage&manage=listed");
+  assert.equal(viewPath("/", "", "escrow", { manageTab: "listed", manageListedSubtab: "auction" }), "/?tab=manage&manage=listed&listed=auction");
+  assert.equal(viewPath("/", "", "auctions", "past"), "/?tab=auctions&auctions=past");
+});
+
 

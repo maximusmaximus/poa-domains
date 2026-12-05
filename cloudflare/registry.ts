@@ -102,7 +102,16 @@ export class PoaRegistry extends DurableObject<Env> {
   private principals!: Record<string, string>;
   private pendingProtocolBackups: Array<Pick<ProvisionedProtocolDomain, "packet" | "receipt">> = [];
   private cachedSitemapNames?: { sequence: number; body: Uint8Array };
-  private cachedSiteActiveCount?: { sequence: number; count: number };
+  private cachedSiteActiveCount?: {
+    sequence: number;
+    count: number;
+    rootCount?: number;
+    subCount?: number;
+    uniqueOwners?: number;
+    offersCount?: number;
+    auctionsCount?: number;
+    receiptsCount?: number;
+  };
   #clearReadCaches(): void {
     this.cachedSitemapNames = undefined;
     this.cachedSiteActiveCount = undefined;
@@ -1296,7 +1305,16 @@ export class PoaRegistry extends DurableObject<Env> {
     }
     const payload = publicPagePreview(this.engine, kind, segment, escrowData, this.cachedSiteActiveCount);
     if (kind === "site" && typeof payload.activeCount === "number") {
-      this.cachedSiteActiveCount = { sequence: this.engine.sequence, count: payload.activeCount };
+      this.cachedSiteActiveCount = {
+        sequence: this.engine.sequence,
+        count: payload.activeCount,
+        rootCount: typeof payload.rootCount === "number" ? payload.rootCount : undefined,
+        subCount: typeof payload.subCount === "number" ? payload.subCount : undefined,
+        uniqueOwners: typeof payload.uniqueOwners === "number" ? payload.uniqueOwners : undefined,
+        offersCount: typeof payload.offersCount === "number" ? payload.offersCount : undefined,
+        auctionsCount: typeof payload.auctionsCount === "number" ? payload.auctionsCount : undefined,
+        receiptsCount: typeof payload.receiptsCount === "number" ? payload.receiptsCount : undefined,
+      };
     }
     return { status: 200, jsonText: JSON.stringify(payload) };
   }

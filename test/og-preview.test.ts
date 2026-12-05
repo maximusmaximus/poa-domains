@@ -17,13 +17,17 @@ import { decodeGif } from "../src/og-gif.js";
 import { decodeJpeg } from "../src/og-jpeg.js";
 import {
   OG_SCHEMA_VERSION,
+  OG_TAB_VIEW_SLUGS,
   buildDomainOgPreview,
   buildOwnerOgPreview,
   buildSiteOgPreview,
+  buildSiteTabOgPreview,
   emojiShortName,
   formatPoaShort,
   injectOgMetaIntoHtml,
   notoEmojiPngUrl,
+  parseOgViewSlug,
+  parseSiteTabView,
 } from "../src/og-preview.js";
 import { fixtureConfig } from "../src/config.js";
 import { publicPrincipal } from "../src/auth.js";
@@ -727,7 +731,86 @@ test("Node reference server injects OG/X tags on /d/<name> and /p/<owner> and se
 
     assert.equal((await fetch(`${srv.url}/og/site.png`, { method: "POST" })).status, 405);
     assert.equal((await fetch(`${srv.url}/og/unknown/extra.png`)).status, 404);
+
+    // Tabbed-view URL OG/X injection & /og/view/<slug>.png rendering
+    const subPage = await fetch(`${srv.url}/?tab=listings&listings=subdomains`);
+    assert.equal(subPage.status, 200);
+    const subHtml = await subPage.text();
+    assert.match(subHtml, /<title>Subdomains · Listings · PoA domains<\/title>/);
+    assert.match(subHtml, /<meta property="og:url" content="https:\/\/poadomains\.link\/\?tab=listings&amp;listings=subdomains" \/>/);
+    assert.match(subHtml, /<meta property="og:image" content="https:\/\/poadomains\.link\/og\/view\/listings-subdomains\.png\?v=[0-9a-f]{10}" \/>/);
+    assert.match(subHtml, /<meta name="twitter:card" content="summary_large_image" \/>/);
+    assert.match(subHtml, /<meta name="twitter:image" content="https:\/\/poadomains\.link\/og\/view\/listings-subdomains\.png\?v=[0-9a-f]{10}" \/>/);
+
+    const lbPage = await fetch(`${srv.url}/?tab=explore&explore=leaderboard`);
+    assert.equal(lbPage.status, 200);
+    const lbHtml = await lbPage.text();
+    assert.match(lbHtml, /<meta property="og:image" content="https:\/\/poadomains\.link\/og\/view\/explore-leaderboard\.png\?v=[0-9a-f]{10}" \/>/);
+
+    const subOg = await fetch(`${srv.url}/og/view/listings-subdomains.png`);
+    assert.equal(subOg.status, 200);
+    assert.equal(subOg.headers.get("content-type"), "image/png");
+    const subBytes = new Uint8Array(await subOg.arrayBuffer());
+    const subView = new DataView(subBytes.buffer, subBytes.byteOffset, subBytes.byteLength);
+    assert.equal(subView.getUint32(16, false), OG_WIDTH);
+    assert.equal(subView.getUint32(20, false), OG_HEIGHT);
+    assert.equal((await fetch(`${srv.url}/og/view/not-a-tab.png`)).status, 404);
   } finally {
     await srv.close();
+  }
+});
+
+test("parseSiteTabView, parseOgViewSlug, and buildSiteTabOgPreview render unique 1200x630 X/OG cards for every tabbed view", () => {
+  assert.equal(parseSiteTabView(""), null);
+  assert.equal(parseSiteTabView("?tab=find"), null);
+  assert.equal(parseSiteTabView("?tab=listings&listings=subdomains"), "listings-subdomains");
+  assert.equal(parseSiteTabView("?listings=subdomains"), "listings-subdomains");
+  assert.equal(parseSiteTabView("?tab=market&sub=coupons"), "listings-coupons");
+  assert.equal(parseSiteTabView("?tab=auctions&auctions=upcoming"), "auctions-upcoming");
+  assert.equal(parseSiteTabView("?tab=explore&explore=activity"), "explore-actions");
+  assert.equal(parseSiteTabView("?explore=leaderboard"), "explore-leaderboard");
+  assert.equal(parseSiteTabView("?tab=manage&manage=subdomains"), "manage-subdomains");
+  assert.equal(parseSiteTabView("?tab=manage&manage=listed&listed=auction"), "manage-listed-auction");
+  assert.equal(parseSiteTabView("?tab=advanced"), "handoff");
+  assert.equal(parseOgViewSlug("invalid-slug"), null);
+
+  const sampleState = {
+    preview: true,
+    kind: "site",
+    activeCount: 420,
+    rootCount: 310,
+    subCount: 110,
+    uniqueOwners: 88,
+    offersCount: 12,
+    auctionsCount: 25,
+    receiptsCount: 950,
+    sequence: 1234,
+  };
+  const sampleEscrow = {
+    market: [
+      { name: "alpha", kind: "fixed", status: "OPEN", price: "250.000000" },
+      { name: "sub.alpha", kind: "fixed", status: "OPEN", price: "120.000000" },
+      { name: "1.coupon", kind: "fixed", status: "OPEN", price: "60.000000" },
+      { name: "beta", kind: "auction", status: "OPEN", price: "500.000000", high: { amount: "650.000000" } },
+      { name: "gamma", kind: "auction", status: "OPEN", price: "300.000000" },
+      { name: "delta", kind: "auction", status: "SETTLED", price: "400.000000", high: { amount: "900.000000" } },
+    ],
+    subnames: [{ parent: "alpha", status: "OPEN", price: "100.000000" }],
+  };
+
+  const seenPaths = new Set<string>();
+  for (const slug of OG_TAB_VIEW_SLUGS) {
+    assert.equal(parseOgViewSlug(slug), slug);
+    const spec = buildSiteTabOgPreview(slug, sampleState, sampleEscrow, "https://poadomains.link");
+    assert.equal(spec.kind, "site");
+    assert.ok(spec.imagePath.startsWith(`/og/view/${slug}.png?v=`), spec.imagePath);
+    assert.ok(spec.canonicalUrl.startsWith("https://poadomains.link/?tab="), spec.canonicalUrl);
+    assert.ok(!seenPaths.has(spec.imagePath), `duplicate imagePath ${spec.imagePath}`);
+    seenPaths.add(spec.imagePath);
+    const png = renderOgCardPng(spec.card);
+    const dv = new DataView(png.buffer, png.byteOffset, png.byteLength);
+    assert.equal(dv.getUint32(16, false), OG_WIDTH, slug);
+    assert.equal(dv.getUint32(20, false), OG_HEIGHT, slug);
+    assert.ok(decodePng(png) !== null, slug);
   }
 });

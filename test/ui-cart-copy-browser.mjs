@@ -5033,6 +5033,69 @@ try {
     }
   }
 
+  // Collapsible Explore Stats + More link to GH Pages Stats, and shareable tab URLs across Listings, Explore, and Manage
+  {
+    const ctxShare = await browser.newContext({ viewport: { width: 1280, height: 860 }, permissions: ["clipboard-read", "clipboard-write"] });
+    const pageShare = await ctxShare.newPage();
+    const errsShare = [];
+    pageShare.on("pageerror", (e) => errsShare.push(e.message));
+    await pageShare.route("https://**", (r) => r.abort());
+
+    // 1. Explore Stats starts open, shows Stats + More ↗ to GH Pages stats, minimizes cleanly and persists
+    await pageShare.goto(`${h.url}/?tab=explore`);
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await pageShare.locator("#termsAgreeBtn").click();
+    const statsDetails = pageShare.locator("#exploreStatsDetails");
+    await expect(statsDetails).toHaveAttribute("open", "");
+    await expect(pageShare.locator("#exploreStatsDetails > summary")).toContainText("Stats");
+    const moreLink = pageShare.locator("#exploreStatsMore");
+    await expect(moreLink).toHaveAttribute("href", "https://maximusmaximus.github.io/poa-domains/stats/");
+    await expect(moreLink).toContainText("More");
+    // Minimize stats via summary click and confirm persistence across reload
+    await pageShare.locator("#exploreStatsDetails > summary > span").click();
+    await pageShare.waitForFunction(() => !document.getElementById("exploreStatsDetails").open);
+    await pageShare.reload();
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    assert.equal(await pageShare.evaluate(() => document.getElementById("exploreStatsDetails").open), false);
+    // Re-expand stats
+    await pageShare.locator("#exploreStatsDetails > summary > span").click();
+    await pageShare.waitForFunction(() => document.getElementById("exploreStatsDetails").open === true);
+
+    // 2. Explore subtabs update URL and restore cleanly on navigation + Back/Forward
+    await pageShare.locator("#exploreTabLeaderboard").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=leaderboard");
+    await pageShare.locator("#exploreTabActions").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=actions");
+    await pageShare.goBack();
+    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=leaderboard");
+    await expect(pageShare.locator("#exploreTabLeaderboard")).toHaveAttribute("aria-selected", "true");
+
+    // 3. Listings -> Subdomains updates URL, supports direct deep-link, and copies via #marketCopyLink
+    await pageShare.locator("#tabMarket").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=listings");
+    await pageShare.locator("#marketTabSubdomains").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=listings&listings=subdomains");
+    await pageShare.locator("#marketCopyLink").click();
+    const copiedSubUrl = await pageShare.evaluate(() => navigator.clipboard.readText());
+    assert.equal(new URL(copiedSubUrl).search, "?tab=listings&listings=subdomains");
+
+    // Direct load of ?tab=listings&listings=subdomains lands straight on Subdomains tab
+    await pageShare.goto(`${h.url}/?tab=listings&listings=subdomains`);
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await expect(pageShare.locator("#marketTabSubdomains")).toHaveAttribute("aria-selected", "true");
+    await expect(pageShare.locator("#marketPanelSubdomains")).toBeVisible();
+
+    // Direct load of ?tab=manage&manage=subdomains activates Manage Sub Domains tab
+    await pageShare.goto(`${h.url}/?tab=manage&manage=subdomains`);
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    await expect(pageShare.locator("#manageTabSubdomains")).toHaveAttribute("aria-selected", "true");
+    await expect(pageShare.locator("#managePanelSubdomains")).toBeVisible();
+
+    await auditUiGeometry(pageShare, "desktop-1280:shareable-tabs-and-stats");
+    assert.deepEqual(errsShare, []);
+    await ctxShare.close();
+  }
+
   console.log("PASS Cart copy regression + full-site UI spacing & alignment audit across desktop (1280) and mobile (390)");
 } finally {
   await h.close();
