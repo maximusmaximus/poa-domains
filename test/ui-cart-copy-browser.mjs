@@ -5045,21 +5045,25 @@ try {
     await pageShare.goto(`${h.url}/?tab=explore`);
     await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await pageShare.locator("#termsAgreeBtn").click();
-    const statsDetails = pageShare.locator("#exploreStatsDetails");
-    await expect(statsDetails).toHaveAttribute("open", "");
-    await expect(pageShare.locator("#exploreStatsDetails > summary")).toContainText("Stats");
+    const statsToggle = pageShare.locator("#exploreStatsToggle");
+    await expect(statsToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(statsToggle).toContainText("Stats");
+    await expect(pageShare.locator("#stats")).toBeVisible();
     const moreLink = pageShare.locator("#exploreStatsMore");
     await expect(moreLink).toHaveAttribute("href", "https://maximusmaximus.github.io/poa-domains/stats/");
     await expect(moreLink).toContainText("More");
-    // Minimize stats via summary click and confirm persistence across reload
-    await pageShare.locator("#exploreStatsDetails > summary > span").click();
-    await pageShare.waitForFunction(() => !document.getElementById("exploreStatsDetails").open);
+    // Minimize stats via toggle button and confirm persistence across reload
+    await statsToggle.click();
+    await expect(statsToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(pageShare.locator("#stats")).toBeHidden();
     await pageShare.reload();
     await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
-    assert.equal(await pageShare.evaluate(() => document.getElementById("exploreStatsDetails").open), false);
+    await expect(pageShare.locator("#exploreStatsToggle")).toHaveAttribute("aria-expanded", "false");
+    await expect(pageShare.locator("#stats")).toBeHidden();
     // Re-expand stats
-    await pageShare.locator("#exploreStatsDetails > summary > span").click();
-    await pageShare.waitForFunction(() => document.getElementById("exploreStatsDetails").open === true);
+    await pageShare.locator("#exploreStatsToggle").click();
+    await expect(pageShare.locator("#exploreStatsToggle")).toHaveAttribute("aria-expanded", "true");
+    await expect(pageShare.locator("#stats")).toBeVisible();
 
     // 2. Explore subtabs update URL and restore cleanly on navigation + Back/Forward
     await pageShare.locator("#exploreTabLeaderboard").click();
