@@ -25,6 +25,9 @@ export const AGENT_LINK_HEADER = [
 ].join(", ");
 
 export const ROBOTS_TXT = [
+  "User-agent: Twitterbot",
+  "Allow: /",
+  "",
   "User-agent: *",
   "Content-Signal: search=yes, ai-input=yes, ai-train=no",
   "Allow: /",

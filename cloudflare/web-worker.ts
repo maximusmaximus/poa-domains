@@ -21,6 +21,11 @@ import {
 export { canonicalEdgeCacheKey, computeEdgeEtag, edgeCachePolicy, etagMatches, fetchWithEdgeCache, shouldBypassEdgeCache };
 import { correlationId, errorReply } from "../src/errors.js";
 import { Fault, need } from "../src/core.js";
+import { normalizeName } from "../src/names.js";
+
+const SOCIAL_CARD_BOT_RE = /\b(?:Twitterbot|facebookexternalhit|Facebot|Discordbot|Slackbot|TelegramBot|WhatsApp|LinkedInBot)\b/i;
+const PAGE_PREVIEW_HTML_TIMEOUT_MS = 3_200;
+const PAGE_PREVIEW_OG_TIMEOUT_MS = 5_000;
 
 export interface WebEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -116,13 +121,74 @@ export async function handleWebRequest(
       const data = (await readCachedRegistryJson("/v1/sitemap-names").catch(() => null)) as { names?: unknown } | null;
       return Array.isArray(data?.names) ? data.names.filter((n): n is string => typeof n === "string") : null;
     };
-    const readPagePreview = (kind: "site" | "d" | "p", segment?: string) => {
+    const readCachedOnlyJson = async (path: string) => {
+      const edgeCache =
+        cache !== undefined
+          ? cache
+          : (() => {
+              try {
+                return (globalThis as unknown as { caches?: { default?: EdgeCacheLike } }).caches?.default ?? null;
+              } catch {
+                return null;
+              }
+            })();
+      if (!edgeCache) return null;
+      try {
+        const hit = await edgeCache.match(canonicalEdgeCacheKey(new URL(path, u.origin)));
+        if (hit && hit.status === 200) return await hit.json();
+      } catch {}
+      return null;
+    };
+    const readCachedFallback = async () => {
+      const [state, mData, sData] = await Promise.all([
+        readCachedOnlyJson("/v1/state"),
+        readCachedOnlyJson("/v1/escrow/market"),
+        readCachedOnlyJson("/v1/escrow/subnames"),
+      ]);
+      if (!state || typeof state !== "object") return null;
+      const toItems = (data: any) => (Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []);
+      return {
+        state,
+        escrow: mData || sData ? { market: toItems(mData), subnames: toItems(sData) } : null,
+      };
+    };
+    const readPagePreview = async (kind: "site" | "d" | "p", segment?: string) => {
       const qs = new URLSearchParams({ kind });
       if (kind !== "site" && segment !== undefined) {
-        // Normalize domain case so /d/FUCK.AI and /d/fuck.ai share the exact same edge cache entry; keep /p/ Base58 case-sensitive.
-        qs.set("name", kind === "d" ? segment.trim().toLowerCase() : segment.trim());
+        let normalizedKey = segment.trim();
+        if (kind === "d") {
+          // Canonicalize domain case and emoji variation selectors (e.g. ❤ / ❤️ / FUCK.AI) onto one edge cache key.
+          try {
+            if (normalizedKey) normalizedKey = normalizeName(normalizedKey, "emoji17-full").canonical;
+          } catch {
+            normalizedKey = normalizedKey.toLowerCase();
+          }
+        }
+        qs.set("name", normalizedKey);
       }
-      return readCachedRegistryJson(`/v1/page-preview?${qs.toString()}`);
+      const path = `/v1/page-preview?${qs.toString()}`;
+      const targetUrl = new URL(path, u.origin);
+      const edgeReq = new Request(targetUrl.toString(), {
+        method: "GET",
+        headers: { accept: "application/json", "x-request-id": requestId },
+      });
+      const rule = edgeCachePolicy(targetUrl, edgeReq);
+      const originReq = () =>
+        fetchRegistry(
+          new Request(new URL(path, origin), {
+            method: "GET",
+            headers: { accept: "application/json", "x-request-id": requestId },
+          }),
+        );
+      try {
+        const res = rule
+          ? await fetchWithEdgeCache(edgeReq, targetUrl, rule, originReq, { ctx, cache })
+          : await originReq();
+        if (res.status >= 500) return { __previewError: true };
+        return res.status === 200 ? await res.json() : null;
+      } catch {
+        return { __previewError: true };
+      }
     };
     const readEscrowAll = async () => {
       const toItems = (data: any) => (Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []);
@@ -174,6 +240,8 @@ export async function handleWebRequest(
       readName,
       readEscrow: readEscrowAll,
       readPagePreview,
+      readCachedFallback,
+      previewTimeoutMs: PAGE_PREVIEW_OG_TIMEOUT_MS,
       readMediaByCid,
       readDomainAvatar,
       fetchEmoji: host === "localhost" || host === "127.0.0.1" ? null : fetch,
@@ -221,9 +289,14 @@ export async function handleWebRequest(
         readEscrowSnapshot(true, origin, segment, kind, fetchRegistry),
       readEscrowAll,
       readPagePreview,
+      readCachedFallback,
+      previewTimeoutMs: PAGE_PREVIEW_HTML_TIMEOUT_MS,
       publicOrigin: env.PUBLIC_EXPLORER_URL,
       onOgSpec: (spec) => {
-        if (ctx?.waitUntil) ctx.waitUntil(warmOgImage(spec, ogDeps));
+        // Pre-warm OG PNG on human visits so shared links hit warm edge cache; skip duplicate parallel decode on card bots
+        // that fetch og:image immediately after reading <head>.
+        const ua = request.headers.get("user-agent") ?? "";
+        if (ctx?.waitUntil && !SOCIAL_CARD_BOT_RE.test(ua)) ctx.waitUntil(warmOgImage(spec, ogDeps));
       },
     });
     return pageRes ?? (await env.ASSETS.fetch(request));
