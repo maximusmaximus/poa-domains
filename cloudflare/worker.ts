@@ -406,10 +406,19 @@ const gateway = {
           return fail(503,{code:"ESCROW_DISABLED",accepted:false});
         dispatched = true;
         const res = await envelopeResponse(await escrowHttp(request,env,()=>env.REGISTRY.getByName(SINGLETON)),requestId);
-        if (res.status >= 500) {
+        if (res.status >= 400) {
           let code: string | null = null;
-          try { const body = await res.clone().json() as { code?: unknown }; if (typeof body?.code === "string") code = body.code; } catch {}
-          console.error(JSON.stringify({ event: "escrow-http-error", part, status: res.status, code, requestId }));
+          let registryCode: string | null = null;
+          try {
+            const body = await res.clone().json() as { code?: unknown; registryCode?: unknown };
+            if (typeof body?.code === "string") code = body.code;
+            if (typeof body?.registryCode === "string") registryCode = body.registryCode;
+          } catch {}
+          if (res.status >= 500) {
+            console.error(JSON.stringify({ event: "escrow-http-error", part, status: res.status, code, requestId }));
+          } else {
+            console.warn(JSON.stringify({ event: "escrow-http-reject", part, status: res.status, code, ...(registryCode ? { registryCode } : {}), requestId }));
+          }
         }
         return res;
       }

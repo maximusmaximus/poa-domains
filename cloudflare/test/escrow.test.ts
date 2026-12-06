@@ -3636,3 +3636,110 @@ test("subnames: closeStaleSubListings runs while paused, skips when disabled/hal
   assert.equal(gated.state().subListings![listing]!.status,"CANCELLED");
  }
 });
+
+test("tick() scans large auction sets via O(1) peekState() instead of O(N) structuredClone, and SQLiteEscrowJournal.peek() stays isolated from load()",async()=>{
+ const m=mockSQLiteStorage();
+ const sj=new SQLiteEscrowJournal(m.storage,policy);
+ sj.append("seed-many",{},(s)=>{
+  s.paused=false;
+  for(let i=0;i<350;i++){
+   const id=`auc-${String(i).padStart(4,"0")}`;
+   s.auctions[id]={
+    id,name:`name${i}`,seller:who(2),reserve:"100000000",kind:"fixed",createdAt:100+i,
+    closes:0,quiet:3600000,high:null,status:"OPEN",history:[{event:"Listed",at:100+i}],
+   };
+  }
+ });
+ // Mutating a load() clone must never alter peek()'s cached state.
+ const cloned=sj.load();
+ cloned.auctions["auc-0000"]!.status="CANCELLED";
+ assert.equal(sj.peek().auctions["auc-0000"]!.status,"OPEN");
+ assert.strictEqual(sj.peek(),sj.peek(),"repeated peek() at same sequence returns cached reference with zero clone");
+
+ let loadCalls=0,peekCalls=0;
+ const origLoad=sj.load.bind(sj),origPeek=sj.peek.bind(sj);
+ sj.load=()=>{loadCalls++;return origLoad();};
+ sj.peek=()=>{peekCalls++;return origPeek();};
+ const net=new MockNetwork();
+ const titles={terms:()=>({reserve:"100000000",window:3600000,quiet:3600000}),validate:()=>{},commit:()=>{}};
+ const e=new Escrow(sj,net,signer(),titles,policy,()=>net.now,()=>true);
+ loadCalls=0;peekCalls=0;
+ await e.tick();
+ assert.equal(loadCalls,1,"tick() clones state only once for its return value");
+ assert.ok(peekCalls<=15,`tick() must stay O(1) in state peeks across 350 auctions (got ${peekCalls})`);
+});
+
+test("PoaHttpNetwork cools down paused /chain/.../api/explorer/* routes and never masks primary TimeoutError or index lag as 503 ESCROW_NODE_HTTP",async()=>{
+ const W=policy.wallet;
+ const body=signedV2(3,W,"10.000000","poadomains:exp-cool",1,CUTOFF_V2-50),id=txid(body);
+ let clockNow=NOW_V2;
+ let primaryMode:"timeout"|"404"|"503"|"200"="timeout";
+ let chainMode:"paused"|"200"|"readnode404"="paused";
+ let primaryTxCalls=0,chainTxCalls=0,chainAddrCalls=0;
+ const logs:string[]=[];
+ const origErr=console.error;
+ console.error=(...args:any[])=>{logs.push(args.map(String).join(" "));};
+ try{
+  const req=(async(input:any)=>{
+   const p=new URL(input).pathname;
+   if(p===`/api/receipt/${id}`||p===`/chain/${CHAIN}/api/receipt/${id}`)return Response.json(receiptV2(id));
+   if(p===`/api/explorer/tx/${id}`){
+    primaryTxCalls++;
+    if(primaryMode==="timeout")throw new DOMException("The operation was aborted due to timeout","TimeoutError");
+    if(primaryMode==="404")return Response.json({error:"not found"},{status:404});
+    if(primaryMode==="503")return Response.json({error:"origin busy"},{status:503});
+    return Response.json(explorerV2(body));
+   }
+   if(p===`/chain/${CHAIN}/api/explorer/tx/${id}`){
+    chainTxCalls++;
+    if(chainMode==="paused")return Response.json({error:"This endpoint is temporarily paused."},{status:503});
+    return Response.json(explorerV2(body));
+   }
+   if(p===`/api/explorer/address/${W}`)return Response.json({error:"origin busy"},{status:503});
+   if(p===`/chain/${CHAIN}/api/explorer/address/${W}`){
+    chainAddrCalls++;
+    return Response.json({error:"read-node v0.2 serves /api/explorer/address/:addr"},{status:404});
+   }
+   return new Response("not found",{status:404});
+  }) as typeof fetch;
+  const net=new PoaHttpNetwork(()=>false,req,{engine:root,params:root},()=>clockNow);
+
+  // 1) Primary TimeoutError + paused chain mirror 503 => arms 5m cooldown AND preserves TimeoutError (never fake ESCROW_NODE_HTTP).
+  await assert.rejects(net.lookup(id),(e:any)=>e?.name==="TimeoutError");
+  assert.equal(primaryTxCalls,1);
+  assert.equal(chainTxCalls,1);
+  assert.ok(logs.some(l=>l.includes("escrow-explorer-fallback-cooldown")&&l.includes("paused_503")));
+
+  // 2) During cooldown, primary 404 while receipt is included => skips paused chain mirror, fails closed with ESCROW_NETWORK_HELD (not null unseen, not 503 ESCROW_NODE_HTTP).
+  primaryMode="404";
+  await assert.rejects(net.lookup(id),/^Error: ESCROW_NETWORK_HELD$/);
+  assert.equal(chainTxCalls,1,"paused /chain explorer route must not be re-queried during cooldown");
+
+  // 3) During cooldown, primary 503 => skips paused chain mirror, logs the real /api/explorer/tx path, and throws ESCROW_NODE_HTTP.
+  logs.length=0;
+  primaryMode="503";
+  await assert.rejects(net.lookup(id),/^Error: ESCROW_NODE_HTTP$/);
+  assert.equal(chainTxCalls,1);
+  assert.ok(logs.some(l=>l.includes("escrow-node-http")&&l.includes(`"/api/explorer/tx/`)));
+
+  // 4) After 5m cooldown expires, /chain explorer fallback can recover when restored.
+  clockNow+=300_001;
+  primaryMode="404";
+  chainMode="200";
+  const recovered=await net.lookup(id);
+  assert.equal(recovered?.valid,true);
+  assert.equal(chainTxCalls,2);
+
+  // 5) Fresh network: read-node 404 on /chain/.../api/explorer/address arms cooldown and rethrows primary 503.
+  logs.length=0;
+  const net2=new PoaHttpNetwork(()=>false,req,{engine:root,params:root},()=>clockNow);
+  await assert.rejects(net2.incoming(W),/^Error: ESCROW_NODE_HTTP$/);
+  assert.equal(chainAddrCalls,1);
+  assert.ok(logs.some(l=>l.includes("escrow-explorer-fallback-cooldown")&&l.includes("read_node_404")));
+  assert.ok(logs.some(l=>l.includes("escrow-node-http")&&l.includes(`"/api/explorer/address/`)));
+  await assert.rejects(net2.incoming(W),/^Error: ESCROW_NODE_HTTP$/);
+  assert.equal(chainAddrCalls,1,"read-node 404 cooldown skips second /chain address call");
+ }finally{
+  console.error=origErr;
+ }
+});

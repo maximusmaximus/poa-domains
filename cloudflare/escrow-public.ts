@@ -219,9 +219,9 @@ export async function publicCommand(getEscrow:()=>Escrow,packetText:string,regis
   const expected:Record<string,string>={intent:"intent",withdraw:"withdraw",account:"view"};
   if(expected[endpoint])need(c.action===expected[endpoint],"ESCROW_ENDPOINT_ACTION");
   const escrow=getEscrow();
-  if(c.action==="view"){exact(c.params,[]);return {action:c.action,account:accountView(escrow.state(),c.actor,escrow.journal.archive)};}
+  if(c.action==="view"){exact(c.params,[]);return {action:c.action,account:accountView(escrow.peekState(),c.actor,escrow.journal.archive)};}
   need(operational,"ESCROW_OPERATOR_SETUP_HELD");
   if(c.action==="intent")need(micros(c.params.amount)<=micros(escrow.policy.perTx),"ESCROW_PAYOUT_LIMIT");
   const result=await escrow.command(c);
-  return {action:c.action,result,account:accountView(escrow.state(),c.actor,escrow.journal.archive)};
+  return {action:c.action,result,account:accountView(escrow.peekState(),c.actor,escrow.journal.archive)};
 }
