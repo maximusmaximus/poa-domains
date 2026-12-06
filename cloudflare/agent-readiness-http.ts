@@ -166,14 +166,16 @@ export async function handleNegotiablePage(
           try { return { ok: true, val: await p }; } catch { return { ok: false }; }
         }
         let timer: ReturnType<typeof setTimeout> | undefined;
+        const timedOut = Symbol("timedOut");
         try {
-          const val = await Promise.race([
-            p,
-            new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("TIMEOUT")), bound); }),
+          const settled = await Promise.race([
+            p.then(
+              (val) => ({ ok: true as const, val }),
+              () => ({ ok: false as const }),
+            ),
+            new Promise<typeof timedOut>((resolve) => { timer = setTimeout(() => resolve(timedOut), bound); }),
           ]);
-          return { ok: true, val };
-        } catch {
-          return { ok: false };
+          return settled === timedOut ? { ok: false } : settled;
         } finally {
           if (timer !== undefined) clearTimeout(timer);
         }

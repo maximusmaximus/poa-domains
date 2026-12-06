@@ -238,6 +238,8 @@ function hasPublicActiveDeed(statePayload: any, rawName: string): boolean {
   return Boolean(deed && !deed.retired);
 }
 
+const PREVIEW_TIMED_OUT = Symbol("previewTimedOut");
+
 async function fetchPagePreviewBounded(
   readPagePreview: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>,
   kind: "site" | "d" | "p",
@@ -247,15 +249,22 @@ async function fetchPagePreviewBounded(
   const bound = typeof timeoutMs === "number" && Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const task = readPagePreview(kind, segment);
-    const data = bound
+    const task = Promise.resolve().then(() => readPagePreview(kind, segment));
+    const settled = bound
       ? await Promise.race([
-          task,
-          new Promise<never>((_, reject) => {
-            timer = setTimeout(() => reject(new Error("PAGE_PREVIEW_TIMEOUT")), bound);
+          task.then(
+            (val) => ({ ok: true as const, val }),
+            () => ({ ok: false as const }),
+          ),
+          new Promise<typeof PREVIEW_TIMED_OUT>((resolve) => {
+            timer = setTimeout(() => resolve(PREVIEW_TIMED_OUT), bound);
           }),
         ])
-      : await task;
+      : { ok: true as const, val: await task };
+    if (settled === PREVIEW_TIMED_OUT || !settled.ok) {
+      return { data: null, failed: true };
+    }
+    const data = settled.val;
     if (data && typeof data === "object" && (data as { __previewError?: boolean }).__previewError === true) {
       return { data: null, failed: true };
     }
