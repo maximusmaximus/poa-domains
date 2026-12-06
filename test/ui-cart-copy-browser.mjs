@@ -2802,18 +2802,23 @@ try {
     await expect(pageGeom.locator("#domainListing a.owner-addr-link").first()).toHaveAttribute("href", "/p/peer");
     await expect(pageGeom.locator("#domainListing .self-bid-notice")).toBeVisible();
     await expect(pageGeom.locator("#escrowDomain .self-bid-notice")).toBeVisible();
-    // Footer credit puts line break after "Made with ❤️ in SANFRANCISCO" and pulls main domain (army) + avatar icon + Owner Profile link + POA copy icon
+    // Footer credit puts line break after "MADE WITH ❤️ in SANFRANCISCO" and pulls main domain (army) + avatar icon + Owner Profile link + POA copy icon
     await expect(pageGeom.locator(".footer-credit br")).toHaveCount(1);
     const creditBreakOk = await pageGeom.evaluate(() => {
-      const p = document.querySelector(".footer-credit");
+      const made = document.querySelector("#footerCreditMade");
+      const city = document.querySelector("#footerCreditCity");
       const owner = document.querySelector("#footerCreditOwner");
-      if (!p || !owner) return false;
-      const range = document.createRange();
-      range.setStart(p.firstChild, 0);
-      range.setEnd(p.firstChild, p.firstChild.textContent.length);
-      return owner.getBoundingClientRect().top >= range.getBoundingClientRect().bottom - 2;
+      if (!made || !city || !owner) return false;
+      const topBottom = Math.max(made.getBoundingClientRect().bottom, city.getBoundingClientRect().bottom);
+      return owner.getBoundingClientRect().top >= topBottom - 2;
     });
-    assert.equal(creditBreakOk, true, "Footer credit owner must appear on a new line below 'Made with ❤️ in SANFRANCISCO'");
+    assert.equal(creditBreakOk, true, "Footer credit owner must appear on a new line below 'MADE WITH ❤️ in SANFRANCISCO'");
+    await expect(pageGeom.locator("#footerCreditMade a")).toHaveAttribute("href", "/d/made");
+    assert.equal(await pageGeom.locator("#footerCreditMade a").innerText(), "MADE");
+    await expect(pageGeom.locator("#footerCreditWith a")).toHaveAttribute("href", "/d/with");
+    assert.equal(await pageGeom.locator("#footerCreditWith a").innerText(), "WITH");
+    await expect(pageGeom.locator("#footerCreditHeart a")).toHaveAttribute("href", "/d/%E2%9D%A4%EF%B8%8F");
+    assert.equal(await pageGeom.locator("#footerCreditHeart a").innerText(), "❤️");
     await expect(pageGeom.locator("#footerCreditCity a")).toHaveAttribute("href", "/d/sanfrancisco");
     assert.equal(await pageGeom.locator("#footerCreditCity a").innerText(), "SANFRANCISCO");
     await expect(pageGeom.locator("#footerCreditOwner a.owner-primary-link")).toHaveAttribute("href", "/d/army");
@@ -2828,7 +2833,7 @@ try {
     await expect(pageGeom.locator("#footerCreditDomain .domain-header-avatar-xs")).toHaveText("M");
     await expect(pageGeom.locator('.footer-credit a[href*="maxi.grok.me"]')).toHaveCount(0);
     // Never underline domains in footer credit — at rest OR on hover (while address links keep underline)
-    for (const sel of ["#footerCreditCity a", "#footerCreditOwner a.owner-primary-link", "#footerCreditDomain a.owner-primary-link"]) {
+    for (const sel of ["#footerCreditMade a", "#footerCreditWith a", "#footerCreditHeart a", "#footerCreditCity a", "#footerCreditOwner a.owner-primary-link", "#footerCreditDomain a.owner-primary-link"]) {
       const link = pageGeom.locator(sel);
       await link.hover();
       const dec = await link.evaluate((a) => ({
