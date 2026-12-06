@@ -7,7 +7,10 @@ import {
   buildOwnerOgPreview,
   buildSiteOgPreview,
   buildSiteTabOgPreview,
+  decodeOgHexSegment,
+  decodeUrlSegmentSafe,
   notoEmojiPngUrl,
+  ogEntityImagePath,
   parseOgViewSlug,
   type OgEscrowSnapshot,
   type OgPreviewSpec,
@@ -44,6 +47,10 @@ export interface OgDeps {
   readName: (encodedSegment: string) => Promise<{ status: number; body: any } | null>;
   readEscrow?: () => Promise<OgEscrowSnapshot | null>;
   readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>;
+  /** Zero-DO cache-only snapshot fallback used when /v1/page-preview transiently times out or fails with 5xx. */
+  readCachedFallback?: () => Promise<{ state: any; escrow: OgEscrowSnapshot | null } | null>;
+  /** Upper bound (ms) for /v1/page-preview before failing fast so social crawlers like Twitterbot never time out at ~6.8s. */
+  previewTimeoutMs?: number;
   readMediaByCid?: (cid: string) => Promise<{ contentType: string; bytes: Uint8Array } | null>;
   readDomainAvatar?: (encodedName: string) => Promise<{ contentType: string; bytes: Uint8Array } | null>;
   fetchEmoji?: typeof fetch | null;
@@ -231,21 +238,76 @@ function hasPublicActiveDeed(statePayload: any, rawName: string): boolean {
   return Boolean(deed && !deed.retired);
 }
 
-/** Resolves domain OG preview from compact /v1/page-preview when available, falling back to state + escrow + name. */
+const PREVIEW_TIMED_OUT = Symbol("previewTimedOut");
+
+async function fetchPagePreviewBounded(
+  readPagePreview: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>,
+  kind: "site" | "d" | "p",
+  segment: string | undefined,
+  timeoutMs?: number,
+): Promise<{ data: any | null; failed: boolean }> {
+  const bound = typeof timeoutMs === "number" && Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const task = Promise.resolve().then(() => readPagePreview(kind, segment));
+    const settled = bound
+      ? await Promise.race([
+          task.then(
+            (val) => ({ ok: true as const, val }),
+            () => ({ ok: false as const }),
+          ),
+          new Promise<typeof PREVIEW_TIMED_OUT>((resolve) => {
+            timer = setTimeout(() => resolve(PREVIEW_TIMED_OUT), bound);
+          }),
+        ])
+      : { ok: true as const, val: await task };
+    if (settled === PREVIEW_TIMED_OUT || !settled.ok) {
+      return { data: null, failed: true };
+    }
+    const data = settled.val;
+    if (data && typeof data === "object" && (data as { __previewError?: boolean }).__previewError === true) {
+      return { data: null, failed: true };
+    }
+    return { data, failed: false };
+  } catch {
+    return { data: null, failed: true };
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+/** Resolves domain OG preview from compact /v1/page-preview when available, avoiding DO overload amplification on 5xx/timeout. */
 export async function resolveDomainOgSpec(
   segment: string,
-  deps: Pick<OgDeps, "readState" | "readName" | "readEscrow" | "readPagePreview" | "publicOrigin">,
+  deps: Pick<
+    OgDeps,
+    "readState" | "readName" | "readEscrow" | "readPagePreview" | "readCachedFallback" | "previewTimeoutMs" | "publicOrigin"
+  >,
 ): Promise<OgPreviewSpec> {
+  const origin = deps.publicOrigin || API_ORIGIN;
   if (deps.readPagePreview) {
-    const preview = await deps.readPagePreview("d", segment).catch(() => null);
+    const { data: preview, failed } = await fetchPagePreviewBounded(
+      deps.readPagePreview,
+      "d",
+      segment,
+      deps.previewTimeoutMs,
+    );
     if (preview && preview.preview === true) {
       return buildDomainOgPreview(
         segment,
         preview,
         preview.nameLookup ?? null,
         preview.escrow ?? null,
-        deps.publicOrigin || API_ORIGIN,
+        origin,
       );
+    }
+    if (failed) {
+      // Never amplify an overloaded/timed-out DO preview into 4 fresh uncached DO calls (/v1/state + escrow + /v1/names).
+      const cached = deps.readCachedFallback ? await deps.readCachedFallback().catch(() => null) : null;
+      if (cached?.state) {
+        return buildDomainOgPreview(segment, cached.state, null, cached.escrow ?? null, origin);
+      }
+      return buildDomainOgPreview(segment, null, null, null, origin, { lookupFailed: true });
     }
   }
   const [statePayload, escrow] = await Promise.all([
@@ -266,25 +328,41 @@ export async function resolveDomainOgSpec(
     statePayload,
     nameLookup,
     escrow,
-    deps.publicOrigin || API_ORIGIN,
+    origin,
     lookupFailed ? { lookupFailed: true } : undefined,
   );
 }
 
 export async function resolveOwnerOgSpec(
   segment: string,
-  deps: Pick<OgDeps, "readState" | "readName" | "readEscrow" | "readPagePreview" | "publicOrigin">,
+  deps: Pick<
+    OgDeps,
+    "readState" | "readName" | "readEscrow" | "readPagePreview" | "readCachedFallback" | "previewTimeoutMs" | "publicOrigin"
+  >,
 ): Promise<OgPreviewSpec> {
+  const origin = deps.publicOrigin || API_ORIGIN;
   if (deps.readPagePreview) {
-    const preview = await deps.readPagePreview("p", segment).catch(() => null);
+    const { data: preview, failed } = await fetchPagePreviewBounded(
+      deps.readPagePreview,
+      "p",
+      segment,
+      deps.previewTimeoutMs,
+    );
     if (preview && preview.preview === true) {
       return buildOwnerOgPreview(
         segment,
         preview,
         preview.nameLookup ?? null,
         preview.escrow ?? null,
-        deps.publicOrigin || API_ORIGIN,
+        origin,
       );
+    }
+    if (failed) {
+      const cached = deps.readCachedFallback ? await deps.readCachedFallback().catch(() => null) : null;
+      if (cached?.state) {
+        return buildOwnerOgPreview(segment, cached.state, null, cached.escrow ?? null, origin);
+      }
+      return buildOwnerOgPreview(segment, null, null, null, origin, { lookupFailed: true });
     }
   }
   const [statePayload, escrow] = await Promise.all([
@@ -379,17 +457,46 @@ export async function handleOgImageRequest(
 
   const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
   const viewMatch = /^\/og\/view\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
+  const hexMatch = /^\/og\/(d|p)x\/([0-9a-f]+?)(?:\.png)?$/i.exec(u.pathname);
   const entityMatch = /^\/og\/(d|p)\/([^/]+?)(?:\.png)?$/.exec(u.pathname);
   const tabSlug = viewMatch ? parseOgViewSlug(viewMatch[1]!) : null;
-  if (!siteMatch && !tabSlug && !entityMatch) {
+  if (!siteMatch && !tabSlug && !hexMatch && !entityMatch) {
     return deps.fail(404, { code: "NOT_FOUND" });
+  }
+
+  let entityKind: "d" | "p" | null = null;
+  let entitySegment = "";
+  let canonicalCachePath = u.pathname;
+  if (hexMatch) {
+    entityKind = hexMatch[1] as "d" | "p";
+    const decoded = decodeOgHexSegment(hexMatch[2]!);
+    if (!decoded) return deps.fail(404, { code: "NOT_FOUND" });
+    entitySegment = decoded;
+  } else if (entityMatch) {
+    entityKind = entityMatch[1] as "d" | "p";
+    entitySegment = decodeUrlSegmentSafe(entityMatch[2]!);
+  }
+  if (entityKind === "d") {
+    let norm = entitySegment.trim();
+    try {
+      if (norm) norm = normalizeName(norm, "emoji17-full").canonical;
+    } catch {
+      norm = norm.toLowerCase();
+    }
+    canonicalCachePath = ogEntityImagePath("d", norm);
+  } else if (entityKind === "p") {
+    canonicalCachePath = ogEntityImagePath("p", entitySegment.trim());
+  } else if (siteMatch) {
+    canonicalCachePath = "/og/site.png";
+  } else if (tabSlug) {
+    canonicalCachePath = `/og/view/${tabSlug}.png`;
   }
 
   const origin = deps.publicOrigin || API_ORIGIN;
   const cache = defaultEdgeCache(deps.cache);
   const rawV = u.searchParams.get("v");
   const versionParam = rawV && VERSION_PARAM_RE.test(rawV) ? rawV : null;
-  const cacheKey = ogCacheKey(origin, u.pathname, versionParam);
+  const cacheKey = ogCacheKey(origin, canonicalCachePath, versionParam);
   const bypass = request.headers.get("x-poa-fresh") === "1";
 
   if (cache && !bypass) {
@@ -426,15 +533,10 @@ export async function handleOgImageRequest(
     const statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
     spec = buildSiteTabOgPreview(tabSlug, statePayload, escrow, origin);
   } else {
-    const kind = entityMatch![1] as "d" | "p";
-    let segment = entityMatch![2]!;
-    try {
-      segment = decodeURIComponent(segment);
-    } catch {}
     spec =
-      kind === "d"
-        ? await resolveDomainOgSpec(segment, deps)
-        : await resolveOwnerOgSpec(segment, deps);
+      entityKind === "d"
+        ? await resolveDomainOgSpec(entitySegment, deps)
+        : await resolveOwnerOgSpec(entitySegment, deps);
   }
 
   if (spec.notFound) {

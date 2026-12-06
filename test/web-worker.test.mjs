@@ -1292,3 +1292,150 @@ test("nonexistent domains return 404 with no OG/X tags, IPFS avatars take zero-D
   );
   assert.equal(badTabOg.status, 404);
 });
+
+test("emoji deep links emit pure-ASCII /og/dx/ cards, unify cache keys across encodings, set UTF-8 charset, and survive DO overload without amplification", async () => {
+  const owner = "poa1AE4vpyNh7yu1hmzStd8qAeAwLkvCVqxTjakgRcgRh25d";
+  const heartDeed = {
+    id: "d-heart",
+    name: "❤️",
+    owner,
+    retired: false,
+    metadata: [{ cid: "bafyheart", document: { schema: "poa-domains.profile.v1", version: 1, description: "❤️ Pure love 💦" } }],
+  };
+  const heartPreview = {
+    preview: true,
+    kind: "d",
+    withheld: false,
+    parentExists: true,
+    state: { names: { "❤️": { activeId: "d-heart" } }, deeds: { "d-heart": heartDeed } },
+    nameLookup: null,
+    escrow: { market: [], subnames: [] },
+  };
+  const store = new Map();
+  const mockCache = {
+    async match(req) {
+      const hit = store.get(req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, res) {
+      store.set(req.url, res.clone());
+    },
+  };
+  const pending = [];
+  const ctx = { waitUntil: (p) => pending.push(p) };
+  const calls = [];
+  let previewOverloaded = false;
+
+  const { env } = makeEnv({
+    ASSETS: {
+      async fetch() {
+        // Deliberately omit charset like Cloudflare Workers Static Assets to verify explicit utf-8 injection
+        return new Response(
+          "<!doctype html><html><head><title>PoA domains</title></head><body>ok</body></html>",
+          { status: 200, headers: { "content-type": "text/html" } },
+        );
+      },
+    },
+    REGISTRY_API: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        calls.push(u.pathname + u.search);
+        if (u.pathname === "/v1/page-preview") {
+          if (previewOverloaded) return Response.json({ code: "DO_OVERLOADED" }, { status: 503 });
+          return Response.json(heartPreview);
+        }
+        if (u.pathname === "/v1/state") {
+          return Response.json({ state: heartPreview.state, stateHash: "a".repeat(64) });
+        }
+        return Response.json({ code: "NOT_FOUND" }, { status: 404 });
+      },
+    },
+  });
+
+  // 1. Human visit to /d/%E2%9D%A4%EF%B8%8F returns text/html; charset=utf-8, pure-ASCII /og/dx/ image, and pre-warms edge cache
+  const r1 = await handleWebRequest(new Request("https://poadomains.link/d/%E2%9D%A4%EF%B8%8F"), env, ctx, mockCache);
+  assert.equal(r1.status, 200);
+  assert.equal(r1.headers.get("content-type"), "text/html; charset=utf-8");
+  const html1 = await r1.text();
+  const imgM = /property="og:image" content="https:\/\/poadomains\.link(\/og\/dx\/e29da4efb88f\.png\?v=[0-9a-f]{10})"/.exec(html1);
+  assert.ok(imgM, `expected pure-ASCII /og/dx/ image in ${html1}`);
+  assert.equal(pending.length > 0, true, "human visit queues warmOgImage");
+  await Promise.all(pending.splice(0));
+
+  // 2. Stripped FE0F (/d/%E2%9D%A4), lowercase (/d/%e2%9d%a4%ef%b8%8f), and double-encoded (/d/%25E2%259D%25A4%25EF%25B8%258F) all share ONE page-preview cache entry
+  const previewCallsBefore = calls.filter((c) => c.startsWith("/v1/page-preview")).length;
+  assert.equal(previewCallsBefore, 1);
+  for (const variant of ["/d/%E2%9D%A4", "/d/%e2%9d%a4%ef%b8%8f", "/d/%25E2%259D%25A4%25EF%25B8%258F"]) {
+    const rv = await handleWebRequest(new Request(`https://poadomains.link${variant}`, { headers: { "user-agent": "Twitterbot/1.0" } }), env, ctx, mockCache);
+    assert.equal(rv.status, 200, variant);
+    assert.equal(rv.headers.get("content-type"), "text/html; charset=utf-8");
+    const hv = await rv.text();
+    assert.ok(hv.includes(imgM[1]), `variant ${variant} should emit identical /og/dx/ URL`);
+  }
+  assert.equal(calls.filter((c) => c.startsWith("/v1/page-preview")).length, 1, "all encoding variants share 1 cached page-preview");
+
+  // 3. Canonical OG PNG cache key unifies /og/dx/e29da4efb88f.png, /og/d/%E2%9D%A4%EF%B8%8F.png, lowercase, stripped FE0F, and double-encoded
+  const vParam = imgM[1].split("?")[1];
+  for (const imgPath of [
+    `/og/dx/e29da4efb88f.png?${vParam}`,
+    `/og/d/%E2%9D%A4%EF%B8%8F.png?${vParam}`,
+    `/og/d/%e2%9d%a4%ef%b8%8f.png?${vParam}`,
+    `/og/d/%E2%9D%A4.png?${vParam}`,
+    `/og/d/%25E2%259D%25A4%25EF%25B8%258F.png?${vParam}`,
+  ]) {
+    const ir = await handleWebRequest(new Request(`https://poadomains.link${imgPath}`, { headers: { "user-agent": "Twitterbot/1.0" } }), env, ctx, mockCache);
+    assert.equal(ir.status, 200, imgPath);
+    assert.equal(ir.headers.get("x-edge-cache"), "HIT", `expected shared HIT for ${imgPath}`);
+  }
+
+  // 4. Twitterbot visit on cold OG PNG does NOT enqueue redundant parallel warmOgImage
+  store.clear();
+  pending.length = 0;
+  const botRes = await handleWebRequest(
+    new Request("https://poadomains.link/d/%E2%9D%A4%EF%B8%8F", { headers: { "user-agent": "Twitterbot/1.0" } }),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(botRes.status, 200);
+  await Promise.all(pending.splice(0));
+  assert.equal([...store.keys()].some((k) => k.includes("/og/dx/")), false, "Twitterbot HTML visit avoids duplicate parallel PNG decode");
+
+  // 5. DO overload (503 on /v1/page-preview) NEVER amplifies into /v1/state, /v1/escrow/*, or /v1/names/*
+  store.clear();
+  calls.length = 0;
+  previewOverloaded = true;
+  const coldFailPage = await handleWebRequest(
+    new Request("https://poadomains.link/d/%E2%9D%A4%EF%B8%8F", { headers: { "user-agent": "Twitterbot/1.0" } }),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(coldFailPage.status, 200);
+  const coldFailHtml = await coldFailPage.text();
+  assert.match(coldFailHtml, /<title>❤️ \(red heart\) · PoA domains<\/title>/);
+  assert.match(coldFailHtml, /property="og:image" content="https:\/\/poadomains\.link\/og\/dx\/e29da4efb88f\.png"/);
+  assert.equal(calls.some((c) => c.startsWith("/v1/state") || c.startsWith("/v1/escrow/") || c.startsWith("/v1/names/")), false, "must not amplify DO overload into fallback origin calls");
+  const coldFailImg = await handleWebRequest(new Request("https://poadomains.link/og/dx/e29da4efb88f.png"), env, ctx, mockCache);
+  assert.equal(coldFailImg.status, 503);
+  assert.equal(coldFailImg.headers.get("retry-after"), "5");
+
+  // 6. When /v1/state IS already warm in edge cache during a DO overload, serves full real domain bio with zero extra origin calls
+  await handleWebRequest(new Request("https://poadomains.link/v1/state"), env, ctx, mockCache);
+  await Promise.all(pending.splice(0));
+  calls.length = 0;
+  const warmRescue = await handleWebRequest(
+    new Request("https://poadomains.link/d/%E2%9D%A4%EF%B8%8F", { headers: { "user-agent": "Twitterbot/1.0" } }),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(warmRescue.status, 200);
+  const warmHtml = await warmRescue.text();
+  assert.match(warmHtml, /Pure love 💦/);
+  assert.equal(calls.some((c) => c.startsWith("/v1/state")), false, "rescued strictly from edge cache with zero /v1/state DO hop");
+
+  // 7. robots.txt explicitly allows Twitterbot
+  const robots = await (await handleWebRequest(new Request("https://poadomains.link/robots.txt"), env, ctx, mockCache)).text();
+  assert.match(robots, /^User-agent: Twitterbot\nAllow: \/$/m);
+});

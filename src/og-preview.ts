@@ -78,12 +78,79 @@ function unwrapState(statePayload: any): any {
   return statePayload.state && typeof statePayload.state === "object" ? statePayload.state : statePayload;
 }
 
+const SAFE_ASCII_OG_SEGMENT_RE = /^[a-z0-9._-]+$/i;
+const OG_HEX_SEGMENT_RE = /^(?:[0-9a-f]{2}){1,256}$/i;
+const UTF8_ENCODER = new TextEncoder();
+const UTF8_DECODER_STRICT = new TextDecoder("utf-8", { fatal: true });
+
+/** Safely decodes a URL path segment (handles accidental double-encoding like %25E2%259D%25A4%25EF%25B8%258F -> ❤️). */
+export function decodeUrlSegmentSafe(raw: string): string {
+  let out = String(raw ?? "");
+  for (let pass = 0; pass < 2; pass++) {
+    if (!/%[0-9a-f]{2}/i.test(out)) break;
+    try {
+      const next = decodeURIComponent(out);
+      if (next === out) break;
+      out = next;
+    } catch {
+      break;
+    }
+  }
+  return out;
+}
+
+/** Encodes a UTF-8 string into lowercase ASCII hex for crawler-safe /og/dx/ and /og/px/ image URLs (zero % escapes). */
+export function encodeOgHexSegment(value: string): string {
+  const bytes = UTF8_ENCODER.encode(value);
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) {
+    out += bytes[i]!.toString(16).padStart(2, "0");
+  }
+  return out;
+}
+
+/** Decodes a lowercase/uppercase UTF-8 hex segment back to text, returning null on invalid hex or invalid UTF-8. */
+export function decodeOgHexSegment(hex: string): string | null {
+  const clean = String(hex ?? "").trim();
+  if (!OG_HEX_SEGMENT_RE.test(clean)) return null;
+  const bytes = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  try {
+    return UTF8_DECODER_STRICT.decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Builds a pure-ASCII OG/X image path. Plain ASCII names keep `/og/d/<name>.png`; non-ASCII / emoji names
+ * use `/og/dx/<utf8-hex>.png` (and `/og/px/<utf8-hex>.png`) so X/Twitterbot and media proxies never choke on
+ * or double-encode percent-escaped multi-byte UTF-8 / variation-selector (`%EF%B8%8F`) filenames.
+ */
+export function ogEntityImagePath(kind: "d" | "p", value: string, version?: string | null): string {
+  const clean = value || (kind === "d" ? "domain" : "owner");
+  const qs = version ? `?v=${version}` : "";
+  if (SAFE_ASCII_OG_SEGMENT_RE.test(clean)) {
+    return `/og/${kind}/${clean}.png${qs}`;
+  }
+  const hex = encodeOgHexSegment(clean);
+  if (hex.length > 0 && hex.length <= 512) {
+    return `/og/${kind}x/${hex}.png${qs}`;
+  }
+  return `/og/${kind}/${encodeURIComponent(clean)}.png${qs}`;
+}
+
 function cleanText(raw: unknown, maxLen = 200): string {
-  return String(raw ?? "")
+  const normalized = String(raw ?? "")
     .replace(/[\u0000-\u001f\u007f]+/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, maxLen);
+    .trim();
+  // Slice by Unicode code points (never splitting a UTF-16 surrogate pair mid-emoji) and strip unpaired surrogates.
+  const cps = Array.from(normalized);
+  const clipped = cps.length > maxLen ? cps.slice(0, maxLen).join("") : normalized;
+  return clipped.replace(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "");
 }
 
 export function formatPoaShort(raw: unknown): string {
@@ -993,7 +1060,7 @@ export function buildDomainOgPreview(
       footerRight: "PUBLIC RECORD WITHHELD",
     };
     const version = computeVersionHash({ withheld: true, encoded });
-    const imagePath = `/og/d/${encoded}.png?v=${version}`;
+    const imagePath = ogEntityImagePath("d", displayName, version);
     return {
       kind: "domain",
       title,
@@ -1038,6 +1105,27 @@ export function buildDomainOgPreview(
   // Never synthesize a fake UNREGISTERED/AVAILABLE card when all upstream registry lookups transiently failed.
   if (options?.lookupFailed && !activeMarket && !rawDeed && !stateDeed) {
     const siteFallback = buildSiteOgPreview("home", null, baseOrigin);
+    if (normalized) {
+      const fbHero = buildHeroFromNormalized(displayName, normalized.labels);
+      const fbLabel = fbHero.singleEmojiCaption ? `${displayName} (${fbHero.singleEmojiCaption})` : displayName;
+      const fbTitle = `${fbLabel} · PoA domains`;
+      const fbDesc = `Explore ${displayName} on PoA domains — permanent domains, emoji names, auctions, and subdomains in POA.`;
+      const fbImgPath = ogEntityImagePath("d", displayName);
+      return {
+        ...siteFallback,
+        kind: "domain",
+        lookupFailed: true,
+        title: fbTitle,
+        description: fbDesc,
+        canonicalUrl,
+        imagePath: fbImgPath,
+        imageUrl: `${baseOrigin}${fbImgPath}`,
+        imageAlt: fbTitle,
+        emojiGraphemes: fbHero.emojis,
+        avatarDomain: null,
+        avatarImageUri: null,
+      };
+    }
     return {
       ...siteFallback,
       kind: "domain",
@@ -1253,7 +1341,7 @@ export function buildDomainOgPreview(
     subtitle,
     avatarMarker,
   });
-  const imagePath = `/og/d/${encoded}.png?v=${version}`;
+  const imagePath = ogEntityImagePath("d", displayName, version);
   return {
     kind: "domain",
     ...(notFound ? { notFound: true } : {}),
@@ -1299,7 +1387,7 @@ export function buildOwnerOgPreview(
       footerRight: "PUBLIC RECORD WITHHELD",
     };
     const version = computeVersionHash({ kind: "owner", withheld: true, encodedQuery });
-    const imagePath = `/og/p/${encodedQuery}.png?v=${version}`;
+    const imagePath = ogEntityImagePath("p", safeQuery || "owner", version);
     return {
       kind: "owner",
       title,
@@ -1440,8 +1528,7 @@ export function buildOwnerOgPreview(
     footerRight: "OWNER PORTFOLIO",
   };
   const version = computeVersionHash({ kind: "owner", owner, primary, heldCount, activeListings, subOffers, avatarMarker });
-  const encodedOwner = encodeURIComponent(owner || safeQuery || "owner");
-  const imagePath = `/og/p/${encodedOwner}.png?v=${version}`;
+  const imagePath = ogEntityImagePath("p", owner || safeQuery || "owner", version);
   return {
     kind: "owner",
     title,

@@ -351,7 +351,10 @@ const gateway = {
           return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
         };
         const readPagePreview = async (kind: "site" | "d" | "p", segment?: string) => {
-          const reply = await env.REGISTRY.getByName(SINGLETON).pagePreview(kind, segment ?? "");
+          const stub = env.REGISTRY.getByName(SINGLETON);
+          if (typeof (stub as { pagePreview?: unknown }).pagePreview !== "function") return null;
+          const reply = await stub.pagePreview(kind, segment ?? "");
+          if (reply.status >= 500) return { __previewError: true };
           return reply.status === 200 ? JSON.parse(reply.jsonText) : null;
         };
         const ogDeps = {

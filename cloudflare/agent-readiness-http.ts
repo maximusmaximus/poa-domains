@@ -15,6 +15,7 @@ import { API_ORIGIN } from "../src/api-contract.js";
 import {
   buildSiteOgPreview,
   buildSiteTabOgPreview,
+  decodeUrlSegmentSafe,
   injectOgMetaIntoHtml,
   parseSiteTabView,
   type OgEscrowSnapshot,
@@ -37,6 +38,8 @@ export interface NegotiablePageDeps {
   readEscrow?: (segment: string, kind: "d" | "p") => Promise<{ market?: any[]; subnames?: any[] } | null>;
   readEscrowAll?: () => Promise<OgEscrowSnapshot | null>;
   readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>;
+  readCachedFallback?: () => Promise<{ state: any; escrow: OgEscrowSnapshot | null } | null>;
+  previewTimeoutMs?: number;
   publicOrigin?: string;
   onOgSpec?: (spec: OgPreviewSpec) => void;
 }
@@ -134,6 +137,7 @@ export async function handleNegotiablePage(
     }
     const assetRes = await deps.fetchAsset(request);
     const headers = new Headers(assetRes.headers);
+    headers.set("content-type", "text/html; charset=utf-8");
     headers.set("link", AGENT_LINK_HEADER);
     headers.set("vary", "Accept");
     headers.set("cache-control", "no-cache, no-store, must-revalidate");
@@ -156,12 +160,43 @@ export async function handleNegotiablePage(
     let escrowSnapshot: OgEscrowSnapshot | null = null;
     const tabSlug = u.pathname === "/" ? parseSiteTabView(u.searchParams) : null;
     if (u.pathname === "/") {
-      const [preview, escrow] = await Promise.all([
-        deps.readPagePreview ? deps.readPagePreview("site").catch(() => null) : Promise.resolve(null),
-        tabSlug && deps.readEscrowAll ? deps.readEscrowAll().catch(() => null) : Promise.resolve(null),
+      const bound = typeof deps.previewTimeoutMs === "number" && deps.previewTimeoutMs > 0 ? deps.previewTimeoutMs : 0;
+      const timed = async <T,>(p: Promise<T>): Promise<{ ok: true; val: T } | { ok: false }> => {
+        if (!bound) {
+          try { return { ok: true, val: await p }; } catch { return { ok: false }; }
+        }
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const timedOut = Symbol("timedOut");
+        try {
+          const settled = await Promise.race([
+            p.then(
+              (val) => ({ ok: true as const, val }),
+              () => ({ ok: false as const }),
+            ),
+            new Promise<typeof timedOut>((resolve) => { timer = setTimeout(() => resolve(timedOut), bound); }),
+          ]);
+          return settled === timedOut ? { ok: false } : settled;
+        } finally {
+          if (timer !== undefined) clearTimeout(timer);
+        }
+      };
+      const [previewRes, escrowRes] = await Promise.all([
+        deps.readPagePreview ? timed(deps.readPagePreview("site")) : Promise.resolve({ ok: true as const, val: null }),
+        tabSlug && deps.readEscrowAll ? timed(deps.readEscrowAll()) : Promise.resolve({ ok: true as const, val: null }),
       ]);
-      statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
-      escrowSnapshot = escrow;
+      const preview = previewRes.ok ? previewRes.val : null;
+      const previewFailed =
+        !previewRes.ok || Boolean(preview && typeof preview === "object" && (preview as { __previewError?: boolean }).__previewError === true);
+      if (preview && preview.preview === true) {
+        statePayload = preview;
+      } else if (previewFailed) {
+        const cached = deps.readCachedFallback ? await deps.readCachedFallback().catch(() => null) : null;
+        statePayload = cached?.state ?? null;
+        if (!escrowRes.ok && cached?.escrow) escrowSnapshot = cached.escrow;
+      } else {
+        statePayload = await deps.readState().catch(() => null);
+      }
+      if (escrowRes.ok && escrowRes.val) escrowSnapshot = escrowRes.val;
     }
     const spec =
       u.pathname === "/terms"
@@ -180,12 +215,7 @@ export async function handleNegotiablePage(
   const deepMatch = /^\/(d|p)\/([^/]+)\/?$/.exec(u.pathname);
   if (!deepMatch) return null;
   const kind = deepMatch[1] as "d" | "p";
-  let segment = deepMatch[2]!;
-  try {
-    segment = decodeURIComponent(segment);
-  } catch {
-    /* Preserve raw segment when malformed percent-encoding is sent. */
-  }
+  const segment = decodeUrlSegmentSafe(deepMatch[2]!);
   if (wantMarkdown) {
     let statePayload: any = null;
     let nameLookup: { status?: number; body?: any } | null = null;
@@ -213,6 +243,7 @@ export async function handleNegotiablePage(
     if (loc) shell = await deps.fetchAsset(new Request(new URL(loc, u.origin), { method: "GET" }));
   }
   const headers = new Headers(shell.headers);
+  headers.set("content-type", "text/html; charset=utf-8");
   headers.set("cache-control", "no-cache, no-store, must-revalidate");
   headers.set("link", AGENT_LINK_HEADER);
   headers.set("vary", "Accept");
@@ -223,6 +254,8 @@ export async function handleNegotiablePage(
       deps.readEscrowAll ??
       (deps.readEscrow ? () => deps.readEscrow!(segment, kind) : undefined),
     readPagePreview: deps.readPagePreview,
+    readCachedFallback: deps.readCachedFallback,
+    previewTimeoutMs: deps.previewTimeoutMs,
     publicOrigin: deps.publicOrigin || API_ORIGIN,
   };
   if (request.method === "HEAD") {
