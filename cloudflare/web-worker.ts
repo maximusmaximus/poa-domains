@@ -230,8 +230,8 @@ export async function handleWebRequest(
       if (!/^image\/(?:png|jpe?g|gif|webp)\b/i.test(contentType)) return null;
       return { contentType, bytes: new Uint8Array(await res.arrayBuffer()) };
     };
-    const readMediaByCid = (cid: string) => readCachedMedia("/v1/media/" + encodeURIComponent(cid));
-    const readDomainAvatar = (encoded: string) => readCachedMedia("/v1/media/domain/" + encoded);
+    const readMediaByCid = (cid: string) => readCachedMedia("/v1/media/" + encodeURIComponent(cid) + "?w=512");
+    const readDomainAvatar = (encoded: string) => readCachedMedia("/v1/media/domain/" + encoded + "?w=512");
     const ogDeps = {
       security: SECURITY,
       fail,

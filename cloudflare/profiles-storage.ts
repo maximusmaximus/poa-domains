@@ -3,6 +3,7 @@ import { canonical, Fault, need } from "../src/core.js";
 import { correlationId, errorEnvelope } from "../src/errors.js";
 import { validCid } from "../src/metadata.js";
 import { parseMcpJSON } from "../src/mcp-json.js";
+import { createAvatarThumbnailPng } from "../src/og-png.js";
 import {
   ALLOWED_IMAGE_TYPES,
   cidForBytes,
@@ -11,6 +12,70 @@ import {
   PROFILE_SCHEMA_V1,
   sniffImageFormat,
 } from "../src/profile.js";
+
+export interface MediaExecutionContext {
+  waitUntil?(promise: Promise<unknown>): void;
+}
+
+/** Strict single allowed thumbnail width for OG/avatar ?w=512 variant caching in R2. */
+export const MEDIA_THUMB_WIDTH = 512;
+
+export function mediaThumbKeyForCid(cid: string): string {
+  return `v1/media/thumb/${MEDIA_THUMB_WIDTH}/${cid}.png`;
+}
+
+function mediaThumbKeyForExtHash(urlHash: string): string {
+  return `v1/media/thumb/${MEDIA_THUMB_WIDTH}/ext/${urlHash}.png`;
+}
+
+function parseMediaVariant(request: Request): "original" | "thumb-512" | "invalid" {
+  const { search } = new URL(request.url);
+  if (search === "") return "original";
+  if (search === `?w=${MEDIA_THUMB_WIDTH}`) return "thumb-512";
+  return "invalid";
+}
+
+function toResponseBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(bytes.byteLength);
+  out.set(bytes);
+  return out;
+}
+
+async function readR2Bytes(obj: R2ObjectBody): Promise<Uint8Array> {
+  if (typeof obj.arrayBuffer === "function") return new Uint8Array(await obj.arrayBuffer());
+  const raw = obj.body as unknown;
+  if (raw instanceof Uint8Array) return new Uint8Array(raw);
+  return new Uint8Array(await new Response(obj.body).arrayBuffer());
+}
+
+function persistMediaThumb(
+  bucket: R2Bucket | undefined,
+  thumbKey: string,
+  thumbBytes: Uint8Array,
+  meta: Record<string, string>,
+  ctx?: MediaExecutionContext,
+): Promise<void> {
+  if (!bucket) return Promise.resolve();
+  const task = bucket
+    .put(thumbKey, thumbBytes, {
+      httpMetadata: { contentType: "image/png" },
+      customMetadata: {
+        ...meta,
+        widthLimit: String(MEDIA_THUMB_WIDTH),
+        bytes: String(thumbBytes.byteLength),
+        createdAt: new Date().toISOString(),
+      },
+    })
+    .then(
+      () => undefined,
+      () => undefined,
+    );
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(task);
+    return Promise.resolve();
+  }
+  return task;
+}
 
 export interface ProfileStorageEnv {
   PROFILES?: R2Bucket;
@@ -192,6 +257,7 @@ export async function handleMediaUpload(
   env: ProfileStorageEnv,
   fetchImpl: typeof fetch = fetch,
   now: () => number = Date.now,
+  ctx?: MediaExecutionContext,
 ): Promise<Response> {
   const requestId = correlationId(request.headers.get("x-request-id"));
   const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -293,6 +359,17 @@ export async function handleMediaUpload(
     } catch {
       return fail(503, "MEDIA_UPLOAD_FAILED");
     }
+    // Best-effort pre-warm of the 512px PNG thumbnail in R2 so first-ever OG card renders stay fast.
+    const thumbKey = mediaThumbKeyForCid(cid);
+    const warmThumb = (async () => {
+      try {
+        if (await env.PROFILES!.head(thumbKey)) return;
+        const thumb = createAvatarThumbnailPng(bytes, detected, MEDIA_THUMB_WIDTH);
+        if (thumb) await persistMediaThumb(env.PROFILES, thumbKey, thumb, { cid, sourceType: detected });
+      } catch {}
+    })();
+    if (ctx?.waitUntil) ctx.waitUntil(warmThumb);
+    else await warmThumb;
     const pin = await pinBytesToPinata(bytes, `poadomains-media-${cid}`, detected, env, fetchImpl);
     return Response.json(
       {
@@ -316,7 +393,12 @@ export async function handleMediaUpload(
   }
 }
 
-export async function handleMediaGet(request: Request, env: ProfileStorageEnv, rawCid: string): Promise<Response> {
+export async function handleMediaGet(
+  request: Request,
+  env: ProfileStorageEnv,
+  rawCid: string,
+  ctx?: MediaExecutionContext,
+): Promise<Response> {
   const requestId = correlationId(request.headers.get("x-request-id"));
   const fail = (status: number, code: string) =>
     Response.json(errorEnvelope(code, requestId), {
@@ -324,6 +406,8 @@ export async function handleMediaGet(request: Request, env: ProfileStorageEnv, r
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
     });
   if (request.method !== "GET" && request.method !== "HEAD") return fail(405, "METHOD_NOT_ALLOWED");
+  const variant = parseMediaVariant(request);
+  if (variant === "invalid") return fail(400, "QUERY_NOT_ALLOWED");
   let cid: string;
   try {
     cid = validCid(rawCid);
@@ -332,32 +416,65 @@ export async function handleMediaGet(request: Request, env: ProfileStorageEnv, r
   }
   if (!env.PROFILES) return fail(404, "RESOURCE_NOT_FOUND");
   const key = `v1/media/${cid}`;
+  const thumbKey = mediaThumbKeyForCid(cid);
+  const mediaHeaders = (ct: string, len?: number, variantTag?: string): Record<string, string> => ({
+    "content-type": ct,
+    ...(len !== undefined ? { "content-length": String(len) } : {}),
+    "cache-control": "public, max-age=31536000, immutable",
+    "content-disposition": "inline",
+    ...(variantTag ? { "x-poa-media-variant": variantTag } : {}),
+  });
   if (request.method === "HEAD") {
+    if (variant === "thumb-512") {
+      try {
+        const thumbHead = await env.PROFILES.head(thumbKey);
+        if (thumbHead && thumbHead.httpMetadata?.contentType === "image/png") {
+          return new Response(null, { status: 200, headers: mediaHeaders("image/png", thumbHead.size, "thumb-512") });
+        }
+      } catch {}
+    }
     const head = await env.PROFILES.head(key);
     if (!head) return fail(404, "RESOURCE_NOT_FOUND");
     const ct = head.httpMetadata?.contentType ?? "";
     if (!ALLOWED_MIME_SET.has(ct)) return fail(404, "RESOURCE_NOT_FOUND");
     return new Response(null, {
       status: 200,
-      headers: {
-        "content-type": ct,
-        "content-length": String(head.size),
-        "cache-control": "public, max-age=31536000, immutable",
-        "content-disposition": "inline",
-      },
+      headers: mediaHeaders(ct, head.size, variant === "thumb-512" ? "original" : undefined),
     });
+  }
+  if (variant === "thumb-512") {
+    try {
+      const thumbObj = await env.PROFILES.get(thumbKey);
+      if (thumbObj && thumbObj.httpMetadata?.contentType === "image/png") {
+        return new Response(thumbObj.body, {
+          status: 200,
+          headers: mediaHeaders("image/png", thumbObj.size, "thumb-512"),
+        });
+      }
+    } catch {}
   }
   const obj = await env.PROFILES.get(key);
   if (!obj) return fail(404, "RESOURCE_NOT_FOUND");
   const ct = obj.httpMetadata?.contentType ?? "";
   if (!ALLOWED_MIME_SET.has(ct)) return fail(404, "RESOURCE_NOT_FOUND");
+  if (variant === "thumb-512" && obj.size <= MAX_PROFILE_IMAGE_BYTES) {
+    const bytes = await readR2Bytes(obj);
+    const thumb = createAvatarThumbnailPng(bytes, ct, MEDIA_THUMB_WIDTH);
+    if (thumb) {
+      await persistMediaThumb(env.PROFILES, thumbKey, thumb, { cid, sourceType: ct }, ctx);
+      return new Response(toResponseBytes(thumb), {
+        status: 200,
+        headers: mediaHeaders("image/png", thumb.byteLength, "thumb-512-generated"),
+      });
+    }
+    return new Response(toResponseBytes(bytes), {
+      status: 200,
+      headers: mediaHeaders(ct, bytes.byteLength, "original"),
+    });
+  }
   return new Response(obj.body, {
     status: 200,
-    headers: {
-      "content-type": ct,
-      "cache-control": "public, max-age=31536000, immutable",
-      "content-disposition": "inline",
-    },
+    headers: mediaHeaders(ct, undefined, variant === "thumb-512" ? "original" : undefined),
   });
 }
 
@@ -427,6 +544,7 @@ export async function handleDomainAvatarGet(
   rawName: string,
   lookupDeed: (rawName: string, requestId: string) => Promise<DomainAvatarLookupResult>,
   fetchImpl: typeof fetch = fetch,
+  ctx?: MediaExecutionContext,
 ): Promise<Response> {
   const requestId = correlationId(request.headers.get("x-request-id"));
   const fail = (status: number, code: string) =>
@@ -435,6 +553,8 @@ export async function handleDomainAvatarGet(
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
     });
   if (request.method !== "GET" && request.method !== "HEAD") return fail(405, "METHOD_NOT_ALLOWED");
+  const variant = parseMediaVariant(request);
+  if (variant === "invalid") return fail(400, "QUERY_NOT_ALLOWED");
   if (!rawName || rawName.includes("/")) return fail(400, "NAME");
   const lookup = await lookupDeed(rawName, requestId);
   if (lookup.status >= 400) return fail(lookup.status, lookup.code ?? "RESOURCE_NOT_FOUND");
@@ -444,31 +564,70 @@ export async function handleDomainAvatarGet(
   const image = extracted && !extracted.isDefault ? extracted.profile?.image : null;
   if (typeof image !== "string" || !image) return fail(404, "RESOURCE_NOT_FOUND");
   if (image.startsWith("ipfs://")) {
-    return handleMediaGet(request, env, image.slice(7));
+    return handleMediaGet(request, env, image.slice(7), ctx);
   }
   const safeUrl = validateSafePublicImageUrl(image);
   if (!safeUrl || isSelfHost(safeUrl.hostname, env)) return fail(404, "RESOURCE_NOT_FOUND");
   const urlHash = await sha256Hex("poa-domains:ext-avatar:" + safeUrl.href);
   const cacheKey = `v1/media/ext/${urlHash}`;
-  const imageHeaders = (ct: string, len?: number): Record<string, string> => ({
+  const thumbKey = mediaThumbKeyForExtHash(urlHash);
+  const imageHeaders = (ct: string, len?: number, variantTag?: string): Record<string, string> => ({
     "content-type": ct,
     ...(len !== undefined ? { "content-length": String(len) } : {}),
     "cache-control": "public, max-age=600",
     "content-disposition": "inline",
+    ...(variantTag ? { "x-poa-media-variant": variantTag } : {}),
   });
   if (env.PROFILES) {
     try {
+      if (variant === "thumb-512") {
+        if (request.method === "HEAD") {
+          const thumbHead = await env.PROFILES.head(thumbKey);
+          if (thumbHead && thumbHead.httpMetadata?.contentType === "image/png") {
+            return new Response(null, { status: 200, headers: imageHeaders("image/png", thumbHead.size, "thumb-512") });
+          }
+        } else {
+          const thumbCached = await env.PROFILES.get(thumbKey);
+          if (thumbCached && thumbCached.httpMetadata?.contentType === "image/png") {
+            return new Response(thumbCached.body, {
+              status: 200,
+              headers: imageHeaders("image/png", thumbCached.size, "thumb-512"),
+            });
+          }
+        }
+      }
       if (request.method === "HEAD") {
         const head = await env.PROFILES.head(cacheKey);
         const ct = head?.httpMetadata?.contentType ?? "";
         if (head && ALLOWED_MIME_SET.has(ct)) {
-          return new Response(null, { status: 200, headers: imageHeaders(ct, head.size) });
+          return new Response(null, {
+            status: 200,
+            headers: imageHeaders(ct, head.size, variant === "thumb-512" ? "original" : undefined),
+          });
         }
       } else {
         const cached = await env.PROFILES.get(cacheKey);
         const ct = cached?.httpMetadata?.contentType ?? "";
         if (cached && ALLOWED_MIME_SET.has(ct)) {
-          return new Response(cached.body, { status: 200, headers: imageHeaders(ct, cached.size) });
+          if (variant === "thumb-512" && cached.size <= MAX_PROFILE_IMAGE_BYTES) {
+            const bytes = await readR2Bytes(cached);
+            const thumb = createAvatarThumbnailPng(bytes, ct, MEDIA_THUMB_WIDTH);
+            if (thumb) {
+              await persistMediaThumb(env.PROFILES, thumbKey, thumb, { urlHash, sourceType: ct }, ctx);
+              return new Response(toResponseBytes(thumb), {
+                status: 200,
+                headers: imageHeaders("image/png", thumb.byteLength, "thumb-512-generated"),
+              });
+            }
+            return new Response(toResponseBytes(bytes), {
+              status: 200,
+              headers: imageHeaders(ct, bytes.byteLength, "original"),
+            });
+          }
+          return new Response(cached.body, {
+            status: 200,
+            headers: imageHeaders(ct, cached.size, variant === "thumb-512" ? "original" : undefined),
+          });
         }
       }
     } catch {}
@@ -512,11 +671,19 @@ export async function handleDomainAvatarGet(
       });
     } catch {}
   }
-  const out = new Uint8Array(bytes.byteLength);
-  out.set(bytes);
-  return new Response(request.method === "HEAD" ? null : out, {
+  if (variant === "thumb-512" && request.method === "GET") {
+    const thumb = createAvatarThumbnailPng(bytes, detected, MEDIA_THUMB_WIDTH);
+    if (thumb) {
+      await persistMediaThumb(env.PROFILES, thumbKey, thumb, { urlHash, sourceType: detected }, ctx);
+      return new Response(toResponseBytes(thumb), {
+        status: 200,
+        headers: imageHeaders("image/png", thumb.byteLength, "thumb-512-generated"),
+      });
+    }
+  }
+  return new Response(request.method === "HEAD" ? null : toResponseBytes(bytes), {
     status: 200,
-    headers: imageHeaders(detected, bytes.byteLength),
+    headers: imageHeaders(detected, bytes.byteLength, variant === "thumb-512" ? "original" : undefined),
   });
 }
 

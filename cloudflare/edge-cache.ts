@@ -203,8 +203,8 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return ACTIVITY_RULE;
     default:
       if (/^\/v1\/names\/[^/]+\/subdomains$/.test(url.pathname)) return SUBDOMAINS_RULE;
-      if (url.search === "" && /^\/v1\/media\/bafkrei[a-z2-7]{52}$/.test(url.pathname)) return MEDIA_CID_RULE;
-      if (url.search === "" && /^\/v1\/media\/domain\/[^/]+$/.test(url.pathname)) return MEDIA_DOMAIN_RULE;
+      if ((url.search === "" || url.search === "?w=512") && /^\/v1\/media\/bafkrei[a-z2-7]{52}$/.test(url.pathname)) return MEDIA_CID_RULE;
+      if ((url.search === "" || url.search === "?w=512") && /^\/v1\/media\/domain\/[^/]+$/.test(url.pathname)) return MEDIA_DOMAIN_RULE;
       return null;
   }
 }
