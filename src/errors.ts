@@ -546,8 +546,8 @@ export function parseEscrowFault(error:unknown):{code:string;registryCode:string
  const sep=raw.indexOf(':');
  if(sep>0){
   const outer=raw.slice(0,sep),inner=raw.slice(sep+1);
-  if(outer.startsWith('ESCROW_')&&Object.hasOwn(ERROR_CATALOGUE,outer)&&Object.hasOwn(ERROR_CATALOGUE,inner))
-   return {code:outer,registryCode:inner};
+  if(outer.startsWith('ESCROW_')&&Object.hasOwn(ERROR_CATALOGUE,outer)&&/^[A-Z0-9_]+$/.test(inner))
+   return {code:outer,registryCode:Object.hasOwn(ERROR_CATALOGUE,inner)?inner:null};
   return null;
  }
  return /^ESCROW_[A-Z_]+$/.test(raw)||Object.hasOwn(ERROR_CATALOGUE,raw)?{code:raw,registryCode:null}:null;

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sign } from 'node:crypto';
 import { canonical } from '../../src/core.js';
+import { parseEscrowFault } from '../../src/errors.js';
 import { base58 } from '../../src/native-crypto.js';
 import { Escrow, invariant } from '../escrow.js';
 import { publicCommand, accountView, marketView, subnameView, waitTimeTelemetry } from '../escrow-public.js';
@@ -359,4 +360,38 @@ test('financial fresh() failure immediately invalidates optimistic readiness cac
  Object.assign(e.net,{displayStatus:async()=>{probes++;return await e.net.status();}});
  const next=await e.escrow.readiness();
  assert.equal(next.held,true,'late optimistic probe did not poison publicFresh after fresh() failed');
+});
+
+test('escrowHttp maps read-only GET RPC overload to ESCROW_UNAVAILABLE (503, accepted:false) while keeping POST as ESCROW_HELD (accepted:unknown)',async()=>{
+ const env={POA_ESCROW_ENABLED:'true',PUBLIC_EXPLORER_URL:'https://poadomains.link'};
+ for(const path of ['capabilities','market','subnames','domain?name=ai']){
+  const r=await escrowHttp(new Request(`https://poadomains.link/v1/escrow/${path}`),env,()=>({
+   escrowRead:async()=>{throw new Error('Durable Object is overloaded. Requests queued for too long.');},
+   escrowCommand:async()=>{throw new Error('unused');},
+  }));
+  assert.equal(r.status,503,path);
+  const b=await r.json() as any;
+  assert.equal(b.code,'ESCROW_UNAVAILABLE',path);
+  assert.equal(b.accepted,false,path);
+  assert.match(b.message,/Escrow read is temporarily unavailable/);
+ }
+ const post=await escrowHttp(new Request('https://poadomains.link/v1/escrow/command',{
+  method:'POST',
+  headers:{'content-type':'application/json'},
+  body:packet(3,'intent',{amount:'1.000000'},'overload-post-1'),
+ }),env,()=>({
+  escrowRead:async()=>{throw new Error('unused');},
+  escrowCommand:async()=>{throw new Error('Durable Object is overloaded. Requests queued for too long.');},
+ }));
+ assert.equal(post.status,503);
+ const pb=await post.json() as any;
+ assert.equal(pb.code,'ESCROW_HELD');
+ assert.equal(pb.accepted,'unknown');
+});
+
+test('parseEscrowFault preserves valid outer ESCROW_* code when inner code is an uncatalogued uppercase token, while rejecting arbitrary prose',()=>{
+ assert.deepEqual(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY:NAME_TAKEN')),{code:'ESCROW_SUB_NOT_READY',registryCode:'NAME_TAKEN'});
+ assert.deepEqual(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY:FUTURE_UNCATALOGUED_CODE')),{code:'ESCROW_SUB_NOT_READY',registryCode:null});
+ assert.equal(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY: storage failure with spaces')),null);
+ assert.equal(parseEscrowFault(new Error('UNKNOWN_OUTER:NAME_TAKEN')),null);
 });

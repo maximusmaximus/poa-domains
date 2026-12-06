@@ -10,6 +10,8 @@ export const PILOT_DAILY = "1000000.000000";
 /** K=5 peer attestations: the same threshold Escrow.final() requires for open-window money. */
 const PEER_FINAL_ATTESTATIONS = 5;
 const PRIMARY_SLOW_TTL_MS = 300_000;
+/** Cooldown before re-probing /chain/<id>/api/explorer/* once the origin reports it paused (503) or unsupported by read-node (404). */
+const CHAIN_EXPLORER_PAUSED_TTL_MS = 300_000;
 /** Bounded cooldown when primary failed and fallback /api/status is stale, so recovery after warming takes <=45s instead of 5m. */
 const STALE_FALLBACK_COOLDOWN_MS = 45_000;
 /** minepoa.com caches immutable-per-epoch network-facts with public, max-age=14400 on CDN; content is still verified by pins + open_epoch. */
@@ -33,7 +35,7 @@ function isTimeoutError(e: unknown): boolean {
   return e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
 }
 function isTransientCutError(e: unknown): boolean {
-  return isTimeoutError(e) || (e instanceof Error && e.message === "ESCROW_NODE_HTTP");
+  return isTimeoutError(e) || (e instanceof Error && (e.message === "ESCROW_NODE_HTTP" || Boolean((e as { transientCut?: boolean }).transientCut)));
 }
 export class PoaHttpNetwork implements Network {
   private lastHeight?: number;
@@ -42,6 +44,7 @@ export class PoaHttpNetwork implements Network {
   private primaryStatusSlowUntil = 0;
   private primaryFactsSlowUntil = 0;
   private primaryReceiptSlowUntil = 0;
+  private chainExplorerPausedUntil = 0;
   private openWindowHeight?: number;
   private readonly openWindowAtHeight = new Set<string>();
   private readonly coveredMem = new Map<string, number>();
@@ -90,10 +93,31 @@ export class PoaHttpNetwork implements Network {
     const r=await this.request(`https://minepoa.com${path}`,{signal:signal ?? AbortSignal.timeout(12000),redirect:"manual",headers:this.headers({Accept:"application/json"})});
     // workerd supports manual, not error. Never follow a redirected node URL.
     if(r.status>=300&&r.status<400){await r.body?.cancel();throw new Error("ESCROW_NODE_REDIRECT");}
-    if(r.status===404)return null;
+    if(r.status===404){
+      if(path.startsWith(`/chain/${CHAIN}/api/explorer/`)&&r.body){
+        const reader=r.body.getReader();let sz=0;const parts:Uint8Array[]=[];
+        try{
+          while(sz<=1024){
+            const {done,value}=await reader.read();if(done)break;
+            sz+=value.byteLength;
+            if(sz<=1024)parts.push(value);else{await reader.cancel();break;}
+          }
+          if(sz>0&&sz<=1024){
+            const buf=new Uint8Array(sz);let off=0;for(const part of parts){buf.set(part,off);off+=part.length;}
+            const parsed=JSON.parse(new TextDecoder("utf-8").decode(buf)) as {error?:unknown};
+            if(parsed&&typeof parsed==="object"&&typeof parsed.error==="string"&&/^read-node\b/i.test(parsed.error)){
+              this.chainExplorerPausedUntil=this.clock()+CHAIN_EXPLORER_PAUSED_TTL_MS;
+              console.error(JSON.stringify({event:"escrow-explorer-fallback-cooldown",reason:"read_node_404",ttlMs:CHAIN_EXPLORER_PAUSED_TTL_MS}));
+            }
+          }
+        }catch{ /* Bounded diagnostic peek only; never leak upstream text. */ }
+        finally{reader.releaseLock();}
+      }
+      return null;
+    }
     if(r.status===401||r.status===403){await r.body?.cancel();throw new Error("ESCROW_NODE_AUTH");}
     if(!r.ok){
-      let warming=false;let retryAfterSeconds:number|undefined;
+      let warming=false;let paused=false;let retryAfterSeconds:number|undefined;
       const ra=r.headers.get("retry-after");
       if(ra!==null&&/^\d+$/.test(ra)){const n=Number(ra);if(n>=1&&n<=3600)retryAfterSeconds=n;}
       if(r.status===503&&r.body){
@@ -107,10 +131,14 @@ export class PoaHttpNetwork implements Network {
           if(sz>0&&sz<=2048){
             const buf=new Uint8Array(sz);let off=0;for(const part of parts){buf.set(part,off);off+=part.length;}
             const parsed=JSON.parse(new TextDecoder("utf-8").decode(buf)) as {error?:unknown;retry_after_seconds?:unknown};
-            if(parsed&&typeof parsed==="object"&&parsed.error==="warming"){
-              warming=true;
-              if(typeof parsed.retry_after_seconds==="number"&&Number.isInteger(parsed.retry_after_seconds)&&parsed.retry_after_seconds>=1&&parsed.retry_after_seconds<=3600){
-                retryAfterSeconds=parsed.retry_after_seconds;
+            if(parsed&&typeof parsed==="object"){
+              if(parsed.error==="warming"){
+                warming=true;
+                if(typeof parsed.retry_after_seconds==="number"&&Number.isInteger(parsed.retry_after_seconds)&&parsed.retry_after_seconds>=1&&parsed.retry_after_seconds<=3600){
+                  retryAfterSeconds=parsed.retry_after_seconds;
+                }
+              }else if(typeof parsed.error==="string"&&/\bpaused\b/i.test(parsed.error)){
+                paused=true;
               }
             }
           }
@@ -120,7 +148,7 @@ export class PoaHttpNetwork implements Network {
         await r.body?.cancel();
       }
       if(!suppressHttpLog)console.error(JSON.stringify({event:"escrow-node-http",path:path.slice(0,64),status:r.status}));
-      throw Object.assign(new Error("ESCROW_NODE_HTTP"),{httpStatus:r.status,warming,retryAfterSeconds});
+      throw Object.assign(new Error("ESCROW_NODE_HTTP"),{httpStatus:r.status,warming,paused,retryAfterSeconds});
     }
     const age=r.headers.get("age");
     if(age!==null&&(!/^\d+$/.test(age)||Number(age)>maxAgeSec)){
@@ -137,6 +165,54 @@ export class PoaHttpNetwork implements Network {
   }
   private async getFirst(paths:string[], limit=2000000, displaySignal?:AbortSignal):Promise<any> {
     return (await this.getFirstTracked(paths,limit,displaySignal)).value;
+  }
+  /** Read a minepoa.com explorer endpoint (/api/explorer/*), falling back to /chain/<id>/api/explorer/*
+   * only while that legacy alias is not in cooldown for reporting paused (503) or unsupported (read-node 404).
+   * Prevents paused fallbacks from doubling load or masking primary timeouts/auth/HTTP errors. */
+  private async getExplorer(suffix:string, limit=2000000):Promise<{value:any;fallbackSkipped:boolean}> {
+    const primaryPath=`/api/explorer/${suffix}`;
+    const fallbackPath=`/chain/${CHAIN}/api/explorer/${suffix}`;
+    if(this.clock()<this.chainExplorerPausedUntil){
+      return {value:await this.get(primaryPath,limit),fallbackSkipped:true};
+    }
+    let primaryErr:unknown;
+    try{
+      const v=await this.get(primaryPath,limit,undefined,true);
+      if(v!==null)return {value:v,fallbackSkipped:false};
+    }catch(e){
+      if((e instanceof Error&&(e.message==="ESCROW_NODE_AUTH"||e.message==="ESCROW_NODE_HTTP"))||isTimeoutError(e)){
+        primaryErr=e;
+      }else{
+        throw e;
+      }
+    }
+    try{
+      const fv=await this.get(fallbackPath,limit,undefined,true);
+      if(fv!==null)return {value:fv,fallbackSkipped:false};
+      if(primaryErr!==undefined){
+        if(primaryErr instanceof Error&&primaryErr.message==="ESCROW_NODE_HTTP"){
+          console.error(JSON.stringify({event:"escrow-node-http",path:primaryPath.slice(0,64),status:(primaryErr as {httpStatus?:number}).httpStatus??0}));
+        }
+        throw primaryErr;
+      }
+      return {value:null,fallbackSkipped:this.clock()<this.chainExplorerPausedUntil};
+    }catch(fallbackErr){
+      const fbPaused=fallbackErr instanceof Error&&fallbackErr.message==="ESCROW_NODE_HTTP"&&Boolean((fallbackErr as {paused?:boolean}).paused);
+      if(fbPaused){
+        this.chainExplorerPausedUntil=this.clock()+CHAIN_EXPLORER_PAUSED_TTL_MS;
+        console.error(JSON.stringify({event:"escrow-explorer-fallback-cooldown",reason:"paused_503",ttlMs:CHAIN_EXPLORER_PAUSED_TTL_MS}));
+        if(primaryErr!==undefined){
+          if(primaryErr instanceof Error&&primaryErr.message==="ESCROW_NODE_HTTP"){
+            console.error(JSON.stringify({event:"escrow-node-http",path:primaryPath.slice(0,64),status:(primaryErr as {httpStatus?:number}).httpStatus??0}));
+          }
+          throw primaryErr;
+        }
+      }
+      if(fallbackErr instanceof Error&&fallbackErr.message==="ESCROW_NODE_HTTP"){
+        console.error(JSON.stringify({event:"escrow-node-http",path:fallbackPath.slice(0,64),status:(fallbackErr as {httpStatus?:number}).httpStatus??0}));
+      }
+      throw fallbackErr;
+    }
   }
   /** Receipt reads cap a hung /chain/.../api/receipt route at RECEIPT_PRIMARY_TIMEOUT_MS,
    * then fall back to /api/receipt within the 12s financial budget and cool down the hung primary.
@@ -452,13 +528,22 @@ export class PoaHttpNetwork implements Network {
       return null;
     }
     let t:any;
+    let fallbackSkipped=false;
     try{
-      t=await this.getFirst([`/api/explorer/tx/${id}`,`/chain/${CHAIN}/api/explorer/tx/${id}`]);
+      const res=await this.getExplorer(`tx/${id}`);
+      t=res.value;
+      fallbackSkipped=res.fallbackSkipped;
     }catch(error){
-      console.error(JSON.stringify({event:"escrow-explorer-miss",txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null}));
+      console.error(JSON.stringify({event:"escrow-explorer-miss",txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null,...(isTimeoutError(error)?{reason:"timeout"}:{})}));
       throw error;
     }
-    if(!t)return null;
+    if(!t){
+      if(fallbackSkipped){
+        console.error(JSON.stringify({event:"escrow-explorer-miss",txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null,reason:"index_lag"}));
+        throw Object.assign(new Error("ESCROW_NETWORK_HELD"),{transientCut:true});
+      }
+      return null;
+    }
     need(typeof t==="object"&&typeof r==="object","ESCROW_TX_BINDING");
     need(t.id===id&&r.txid===id,"ESCROW_TX_BINDING");verifyTransfer(t.body);
     if(r.height!==undefined)integer(r.height);
@@ -488,7 +573,7 @@ export class PoaHttpNetwork implements Network {
   }
   async incoming(wallet:string):Promise<string[]> {
     address(wallet);
-    const b=await this.getFirst([`/api/explorer/address/${wallet}`,`/chain/${CHAIN}/api/explorer/address/${wallet}`]);
+    const b=(await this.getExplorer(`address/${wallet}`)).value;
     if(!b||b.address!==wallet||!Array.isArray(b.txs))return [];
     const seen=new Set<string>();
     for(const t of b.txs){
@@ -507,7 +592,7 @@ export class PoaHttpNetwork implements Network {
   }
   async cut(wallet:string,ids:string[],status:Status):Promise<Cut> {
     address(wallet);
-    const b=await this.retryTransient(()=>this.getFirst([`/api/explorer/address/${wallet}`,`/chain/${CHAIN}/api/explorer/address/${wallet}`]));
+    const b=await this.retryTransient(async()=>(await this.getExplorer(`address/${wallet}`)).value);
     need(b?.address===wallet&&b.balance_as_of?.checkpoint_height===status.height,"ESCROW_UNALIGNED_CUT");
     let cutoff=status.cutoff!==undefined?integer(status.cutoff):(this.lastCutoffHeight===status.height?this.lastCutoff:undefined);
     let cutoffTried=cutoff!==undefined;
@@ -618,7 +703,7 @@ export class PoaHttpNetwork implements Network {
         this.lastCutoff=cutoff;this.lastCutoffHeight=s.height;
       }
     }
-    const own=await this.getFirst([`/api/explorer/address/${wallet}`,`/chain/${CHAIN}/api/explorer/address/${wallet}`]);
+    const own=(await this.getExplorer(`address/${wallet}`)).value;
     need(own?.address===wallet&&Array.isArray(own.txs),"ESCROW_NONCE_CONTEXT");
     // "Most recent outgoing tx" is only meaningful on a newest-first listing; anything else holds.
     for(let i=1;i<own.txs.length;i++)need(Number.isSafeInteger(own.txs[i]?.ts)&&Number.isSafeInteger(own.txs[i-1]?.ts)&&own.txs[i].ts<=own.txs[i-1].ts,"ESCROW_NONCE_CONTEXT");
@@ -644,7 +729,7 @@ export class PoaHttpNetwork implements Network {
       );
       nextNonce=1;
     }
-    const list=await this.getFirst(["/api/explorer/txs",`/chain/${CHAIN}/api/explorer/txs`]);
+    const list=(await this.getExplorer("txs")).value;
     need(Array.isArray(list),"ESCROW_PARENTS");const parents:string[]=[];
     for(const t of list.slice(0,8)){
       if(!t||typeof t!=="object"||typeof t.id!=="string"||!/^[0-9a-f]{64}$/.test(t.id)||parents.includes(t.id))continue;
@@ -708,7 +793,7 @@ export class PoaHttpNetwork implements Network {
       truncatedFallback=true;
     }
     const [t,r]=await Promise.all([
-      this.getFirst([`/api/explorer/tx/${id}`,`/chain/${CHAIN}/api/explorer/tx/${id}`]),
+      this.getExplorer(`tx/${id}`).then(x=>x.value),
       this.getReceipt(id),
     ]);
     need(t&&typeof t==="object"&&r&&typeof r==="object","ESCROW_NONCE_CONTEXT");

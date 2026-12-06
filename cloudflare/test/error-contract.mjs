@@ -29,6 +29,8 @@ for(const enabled of ['true','false']){
   else {
    for(const [fault,expectedCode,status,accepted,retryable]of [
     ['ESCROW_PAUSED','ESCROW_PAUSED',409,false,true],
+    ['ESCROW_SUB_NOT_READY:METADATA_BINDING','ESCROW_SUB_NOT_READY',409,false,false],
+    ['ESCROW_SUB_NOT_READY:FUTURE_UNCATALOGUED_CODE','ESCROW_SUB_NOT_READY',409,false,false],
     ['ESCROW_COMMAND_EXPIRED','ESCROW_COMMAND_EXPIRED',400,false,false],
     ['ESCROW_COMMAND_SCHEMA','ESCROW_COMMAND_SCHEMA',400,false,false],
     ['ESCROW_SIGNATURE','ESCROW_SIGNATURE',400,false,false],
@@ -39,6 +41,10 @@ for(const enabled of ['true','false']){
     ['Durable Object reset during RPC','ESCROW_HELD',503,'unknown',true],
    ]){
     const r=await call(mf,'/v1/escrow/command',{method:'POST',headers:{'content-type':'application/json','x-fixture-fault':fault},body:'{"command":{},"signature":"local"}'}),b=JSON.parse(r.text);assert.equal(r.status,status,fault);assert.equal(b.code,expectedCode,fault);assert.equal(b.accepted,accepted,fault);assert.equal(b.retryable,retryable,fault);schema(b);
+   }
+   for(const readPath of ['/v1/escrow/capabilities','/v1/escrow/market','/v1/escrow/subnames']){
+    const r=await call(mf,readPath,{headers:{'x-fixture-fault':'Durable Object is overloaded. Requests queued for too long.'}}),b=JSON.parse(r.text);
+    assert.equal(r.status,503,readPath);assert.equal(b.code,'ESCROW_UNAVAILABLE',readPath);assert.equal(b.accepted,false,readPath);assert.equal(b.retryable,true,readPath);schema(b);
    }
    const bad=await call(mf,'/v1/escrow/command',{method:'POST',headers:{'content-type':'text/plain'},body:'{}'});assert.equal(bad.status,400);schema(JSON.parse(bad.text));
    const admin=await call(mf,'/v1/admin/escrow',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{"action":"status"}'});assert.equal(admin.status,200);assert.deepEqual(JSON.parse(admin.text),{paused:false,address:wallet,packet:'{"action":"status"}'});assertions++;

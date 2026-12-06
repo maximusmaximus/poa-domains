@@ -619,7 +619,7 @@ export class PoaRegistry extends DurableObject<Env> {
       };
     }
     const escrow = this.escrow();
-    const freshness = await escrow.readiness(), s = escrow.state(), capacity = escrow.capacity();
+    const freshness = await escrow.readiness(), s = escrow.peekState(), capacity = escrow.capacity();
     const configured = String(this.env.POA_ESCROW_NETWORK_WRITES) === "approved-v1" && !!this.env.POA_ESCROW_KEY && (this.env.ESCROW_ADMIN_TOKEN?.length ?? 0) >= 32;
     const held = s.paused || !!s.halt || freshness.held || !configured || !capacity.admissionOpen;
     const holdReason = s.halt ?? (s.paused ? "POA payments paused" : !configured ? "POA payments held for operator setup" : !capacity.admissionOpen ? "POA checkout temporarily at capacity; withdrawals remain open" : freshness.reason);
@@ -663,7 +663,7 @@ export class PoaRegistry extends DurableObject<Env> {
     const escrow=this.escrow();
     if(path==="intent")return escrow.depositView(query.id!,query.txid);
     if(path==="market"||path==="domain"){
-      const es=escrow.state();
+      const es=escrow.peekState();
       const base={items:marketView(es,path==="domain"?query.name:undefined,escrow.instantSettlement(),STANDARD_POA_AUCTION_MS),serverTime:Date.now()};
       if(path==="market"){
         const snap=this.engine.peekState();
@@ -671,7 +671,7 @@ export class PoaRegistry extends DurableObject<Env> {
       }
       return base;
     }
-    if(path==="subnames")return {items:subnameView(escrow.state(),query.parent,(l)=>escrow.isSubListingLive(l)),serverTime:Date.now()};
+    if(path==="subnames")return {items:subnameView(escrow.peekState(),query.parent,(l)=>escrow.isSubListingLive(l)),serverTime:Date.now()};
     need(false,"ESCROW_ROUTE");
   }
   /** Live POA price quote shared by REST GET /v1/quote and MCP quote_domain.
@@ -695,7 +695,7 @@ export class PoaRegistry extends DurableObject<Env> {
       let subnameOffers: LiveQuoteSubnameOffer[] = [];
       if (String(this.env.POA_ESCROW_ENABLED) === "true") {
         const esc = this.escrow();
-        const es = esc.state();
+        const es = esc.peekState();
         const autoSettle = esc.instantSettlement();
         const conflict = e.ownershipConflict(target.name);
         const namesToInspect = conflict ? [target.name, conflict] : [target.name];
@@ -742,20 +742,25 @@ export class PoaRegistry extends DurableObject<Env> {
       this.ctx.abort("Escrow public command storage failure");throw new Error("ESCROW_UNAVAILABLE");}
   }
   private escrowTitleLocked(packet?: unknown): boolean {
-    const sql = this.ctx.storage.sql;
-    if (!sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='escrow_journal'").toArray().length) return false;
-    let row = sql.exec<{record:string}>("SELECT record FROM escrow_journal ORDER BY sequence DESC LIMIT 1").toArray()[0];
-    if (!row && sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='escrow_checkpoint'").toArray().length) {
-      row = sql.exec<{record:string}>("SELECT record FROM escrow_checkpoint WHERE id=1").toArray()[0];
+    let state: Readonly<import("./escrow.js").State>;
+    if (this.escrowService) {
+      state = this.escrowService.peekState();
+    } else {
+      const sql = this.ctx.storage.sql;
+      if (!sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='escrow_journal'").toArray().length) return false;
+      let row = sql.exec<{record:string}>("SELECT record FROM escrow_journal ORDER BY sequence DESC LIMIT 1").toArray()[0];
+      if (!row && sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='escrow_checkpoint'").toArray().length) {
+        row = sql.exec<{record:string}>("SELECT record FROM escrow_checkpoint WHERE id=1").toArray()[0];
+      }
+      if (!row) return false;
+      state = JSON.parse(row.record).state as import("./escrow.js").State;
     }
-    if (!row) return false;
-    const state = JSON.parse(row.record).state as import("./escrow.js").State;
     if (packet === undefined) return Object.values(state.auctions).some(a => a.status === "OPEN" || a.status === "SETTLING");
     return escrowPacketBlocked(state, this.engine, packet);
   }
   private async autoSettleTreasuryAuctions(): Promise<void> {
     if (String(this.env.POA_ESCROW_ENABLED) !== "true" || String(this.env.POA_ESCROW_NETWORK_WRITES) !== "approved-v1") return;
-    const escrow = this.escrow(), es = escrow.state();
+    const escrow = this.escrow(), es = escrow.peekState();
     if (es.paused || es.halt) return;
     const savedRow = this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM bootstrap WHERE id=1").toArray()[0];
     if (!savedRow) return;
@@ -793,7 +798,7 @@ export class PoaRegistry extends DurableObject<Env> {
       if (closed.length > 0) {
         console.log(JSON.stringify({ event: "escrow-stale-sub-cleanup", source: "alarm", closedCount: closed.length }));
       } else if (escLocal.hasStaleSubListings()) {
-        const reason = escLocal.state().halt ? "ESCROW_HALTED" : "ESCROW_JOURNAL_CAPACITY";
+        const reason = escLocal.peekState().halt ? "ESCROW_HALTED" : "ESCROW_JOURNAL_CAPACITY";
         console.error(JSON.stringify({ event: "escrow-stale-sub-cleanup-skipped", source: "alarm", code: reason }));
       }
     } catch (error) {
@@ -819,7 +824,7 @@ export class PoaRegistry extends DurableObject<Env> {
     const esc = this.escrow();
     let delayMs = esc.hasActiveWork(this.engine.config.treasury) ? 15000 : 60000;
     if (delayMs > 15000) {
-      const nowMs = Date.now(), s = esc.state();
+      const nowMs = Date.now(), s = esc.peekState();
       if (!s.paused && !s.halt) {
         for (const a of Object.values(s.auctions)) {
           if (a.status === "OPEN" && a.high !== null && a.closes > nowMs) {

@@ -9,6 +9,7 @@ const headers={"cache-control":"no-store","content-type":"application/json; char
 const reply=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers});
 export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc):Promise<Response>{
   let dispatched=false;
+  let readingRpc=false;
   try{
     const u=new URL(request.url),part=u.pathname.slice("/v1/escrow/".length);
     need(u.pathname.startsWith("/v1/escrow/")&&["capabilities","market","domain","subnames","intent","withdraw","command","account"].includes(part),"ESCROW_ROUTE");
@@ -21,7 +22,7 @@ export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc
       const query=Object.fromEntries(u.searchParams);if(part==="domain")need(typeof query.name==="string"&&query.name.length>0&&query.name.length<=256,"ESCROW_NAME");
       if(part==="subnames"&&query.parent!==undefined)need(query.parent.length>0&&query.parent.length<=256,"ESCROW_NAME");
       if(part==="intent"){need(/^[0-9a-f]{64}$/.test(query.id??""),"ESCROW_DEPOSIT_INTENT");if(query.txid)need(/^[0-9a-f]{64}$/.test(query.txid),"ESCROW_TXID");}
-      return reply(200,await rpc().escrowRead(part,query));
+      readingRpc=true;return reply(200,await rpc().escrowRead(part,query));
     }
     need(request.method==="POST"&&["intent","withdraw","command","account"].includes(part),"METHOD_NOT_ALLOWED");need(!u.search,"QUERY_NOT_ALLOWED");
     need(!request.headers.has("authorization"),"ESCROW_NO_ADMIN_CREDENTIAL");
@@ -36,10 +37,15 @@ export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc
     dispatched=true;return reply(200,await rpc().escrowCommand(text,part));
   }catch(e){
     const parsed=parseEscrowFault(e);
-    const code=parsed?.code??"ESCROW_HELD";
+    const code=parsed?.code??(readingRpc?"ESCROW_UNAVAILABLE":"ESCROW_HELD");
     const registryCode=parsed?.registryCode??null;
     const unknown=dispatched&&(!parsed||UNKNOWN_CODES.has(code));
-    const status=unknown?503:code==="BODY_TOO_LARGE"?413:(BAD_REQUEST_CODES.has(code)||!code.startsWith("ESCROW_"))?400:409;
-    const message=unknown?"Keep the exact signed request. Query your signed account; do not create a new request key or payment.":escrowPreflightMessage(code,registryCode);
+    const readUnavailable=readingRpc&&(!parsed||UNKNOWN_CODES.has(code));
+    const status=(unknown||readUnavailable)?503:code==="BODY_TOO_LARGE"?413:(BAD_REQUEST_CODES.has(code)||!code.startsWith("ESCROW_"))?400:409;
+    const message=unknown
+      ?"Keep the exact signed request. Query your signed account; do not create a new request key or payment."
+      :readUnavailable
+        ?"Escrow read is temporarily unavailable. Retry this read shortly."
+        :escrowPreflightMessage(code,registryCode);
     return reply(status,{code,accepted:unknown?"unknown":false,...(registryCode?{registryCode}:{}),...(message?{message}:{})});}
 }

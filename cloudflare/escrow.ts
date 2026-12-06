@@ -172,6 +172,8 @@ export interface EscrowCapacity extends JournalCapacityMeta {
 }
 export interface Journal {
   load(): State;
+  /** Optional read-only state reference for internal callers that never mutate the returned object. */
+  peek?(): Readonly<State>;
   append(event: string, payload: unknown, change: (s: State) => void, onCommit?: () => void): State;
   capacityInfo?(): JournalCapacityMeta;
   compact?(): boolean;
@@ -561,12 +563,16 @@ export class SQLiteEscrowJournal implements Journal {
     return { state: s, checksum: previous };
   }
   rows(): Entry[] { return this.storage.sql.exec<{record:string}>("SELECT record FROM escrow_journal ORDER BY sequence").toArray().map(r=>JSON.parse(r.record) as Entry); }
-  load(): State {
+  /** Return the cached verified state without cloning. Callers MUST NOT mutate the returned object. */
+  peek(): Readonly<State> {
     const seq = this.latestSeq();
-    if(this.cached && this.cached.sequence === seq) return structuredClone(this.cached.state);
+    if(this.cached && this.cached.sequence === seq) return this.cached.state;
     const { state, checksum } = this.loadLatest(false);
-    this.cached = { sequence: state.sequence, checksum, state: structuredClone(state) };
+    this.cached = { sequence: state.sequence, checksum, state };
     return state;
+  }
+  load(): State {
+    return structuredClone(this.peek()) as State;
   }
   append(event:string,payload:unknown,change:(s:State)=>void,onCommit?:()=>void): State {
     try {
@@ -574,7 +580,8 @@ export class SQLiteEscrowJournal implements Journal {
         const seq = this.latestSeq();
         let s: State, prev: string;
         if(this.cached && this.cached.sequence === seq) {
-          s = structuredClone(this.cached.state);
+          // nextEntry() clones `s` before invoking change(next), so no second pre-clone is needed here.
+          s = this.cached.state;
           prev = this.cached.checksum;
         } else {
           const loaded = this.loadLatest(true);
@@ -603,7 +610,7 @@ export class Escrow {
     private titles: TitleStore, readonly policy: Policy, private now=()=>Date.now(), private enabled=()=>false,
     private crash: (point:string)=>void=()=>{}, private newNames: ()=>boolean=()=>false, private subnames: ()=>boolean=()=>false,
     private surplusStore?: SurplusStore, private commandQueueWaitMs = COMMAND_QUEUE_WAIT_MS) {
-    need(journal.load().policy===digest(policy) && signer.address===policy.wallet,"ESCROW_POLICY_CHANGED");
+    need(this.peekState().policy===digest(policy) && signer.address===policy.wallet,"ESCROW_POLICY_CHANGED");
   }
   private readSurplus(): SurplusWatermark | null {
     if (this.surplusStore) return this.surplusStore.read(this.policy.wallet);
@@ -695,7 +702,7 @@ export class Escrow {
   }
   /** True iff any OPEN subname listing is stale (root moved or ownerVersion changed). */
   hasStaleSubListings(parent?: string): boolean {
-    const s0 = this.state();
+    const s0 = this.peekState();
     return Object.values(s0.subListings ?? {}).some(
       (l) => l.status === "OPEN" && (parent === undefined || l.parent === parent) && !this.isSubListingLive(l),
     );
@@ -704,7 +711,7 @@ export class Escrow {
    * Allowed while paused (matching local cancel-sub), skipped while disabled, halted, or at/above admissionLimit. */
   closeStaleSubListings(parent?: string): string[] {
     if (!this.enabled()) return [];
-    const s0 = this.state();
+    const s0 = this.peekState();
     if (s0.halt) return [];
     const w0 = this.journalWindow(s0);
     if (w0.retained >= w0.admissionLimit || BigInt(w0.retained + 1) + recoveryReserve(s0, this.policy) > BigInt(w0.hardLimit)) {
@@ -725,7 +732,9 @@ export class Escrow {
     return closed;
   }
   state(): State { return this.journal.load(); }
-  private journalWindow(s: State): { checkpointSequence: number; retained: number; admissionLimit: number; hardLimit: number; compacting: boolean } {
+  /** Read-only cached state snapshot without full structuredClone. Callers MUST NOT mutate the returned object. */
+  peekState(): Readonly<State> { return this.journal.peek ? this.journal.peek() : this.journal.load(); }
+  private journalWindow(s: Readonly<State>): { checkpointSequence: number; retained: number; admissionLimit: number; hardLimit: number; compacting: boolean } {
     const info = this.journal.capacityInfo?.();
     if (info) {
       return {
@@ -745,7 +754,7 @@ export class Escrow {
     };
   }
   capacity(): EscrowCapacity {
-    const s = this.state();
+    const s = this.peekState();
     const w = this.journalWindow(s);
     const reserve = Number(recoveryReserve(s, this.policy));
     const remainingForAdmission = Math.max(0, Math.min(w.admissionLimit - w.retained, w.hardLimit - w.retained - reserve));
@@ -773,9 +782,9 @@ export class Escrow {
   private hasArchivedRequest(rk: string): boolean {
     return Boolean(this.journal.archive?.getRequest(rk));
   }
-  titleLocked(): boolean { return Object.values(this.state().auctions).some(a=>a.status==="OPEN"||a.status==="SETTLING"); }
+  titleLocked(): boolean { return Object.values(this.peekState().auctions).some(a=>a.status==="OPEN"||a.status==="SETTLING"); }
   hasActiveWork(treasury: string): boolean {
-    const s=this.state();
+    const s=this.peekState();
     if(s.paused||s.halt)return false;
     const nowMs=this.now(), auto=this.canAutoSettle();
     return Object.values(s.payments).some(p=>p.status!=="FINAL")||
@@ -796,7 +805,7 @@ export class Escrow {
     address(seller);
     need(seller !== this.policy.wallet, "ESCROW_SELF_DEPOSIT");
     const tag = text(seedTag, 64);
-    const s0 = this.state();
+    const s0 = this.peekState();
     if (s0.halt) return [];
     const eligible: { id: string; name: string; reserveMicros: string; window: number; quiet: number; deedId?: string; ownerVersion?: number }[] = [];
     const seenNames = new Set<string>();
@@ -851,19 +860,19 @@ export class Escrow {
     });
     return opened;
   }
-  private gate(): void { need(this.enabled(),"ESCROW_DISABLED"); const s=this.state(); need(!s.paused&&!pendingPauses.has(this.journal),"ESCROW_PAUSED"); need(!s.halt,"ESCROW_HALTED"); }
+  private gate(): void { need(this.enabled(),"ESCROW_DISABLED"); const s=this.peekState(); need(!s.paused&&!pendingPauses.has(this.journal),"ESCROW_PAUSED"); need(!s.halt,"ESCROW_HALTED"); }
   pause(paused:boolean): Promise<void> {
     need(this.enabled(),"ESCROW_DISABLED"); need(typeof paused==="boolean","ESCROW_PAUSE");
     const prior=pendingPauses.get(this.journal),token=Symbol();
     if(paused)pendingPauses.set(this.journal,token);
     return this.serial(async()=>{
       need(this.enabled(),"ESCROW_DISABLED");
-      if(this.state().paused!==paused)this.journal.append("pause",{paused},s=>{s.paused=paused;});
+      if(this.peekState().paused!==paused)this.journal.append("pause",{paused},s=>{s.paused=paused;});
       // Never clear a newer pause request (including across Escrow instances).
       if(pendingPauses.get(this.journal)===(paused?token:prior))pendingPauses.delete(this.journal);
     });
   }
-  private halt(code:string): void { if(this.state().halt!==code)this.journal.append("halt",{code},s=>{s.halt=code;}); }
+  private halt(code:string): void { if(this.peekState().halt!==code)this.journal.append("halt",{code},s=>{s.halt=code;}); }
   private publicFresh?: { until: number; value: DisplayReadiness };
   private publicInflight?: Promise<DisplayReadiness>;
   private readinessEpoch = 0;
@@ -908,7 +917,7 @@ export class Escrow {
   /** Read-only receipt preview: never credits funds or signs/sends a transaction. */
   async depositView(id: string, candidate?: string): Promise<unknown> {
     need(/^[0-9a-f]{64}$/.test(id),"ESCROW_DEPOSIT_INTENT");
-    const s=this.state(),d=s.deposits[id];
+    const s=this.peekState(),d=s.deposits[id];
     if(!d){
       const archived=this.journal.archive?.getDeposit(id);
       need(archived,"ESCROW_DEPOSIT_INTENT");
@@ -973,7 +982,7 @@ export class Escrow {
    * so background sweeps never starve interactive commands inside serial(). */
   private async sweepPendingDeposits(payerFilter?: string): Promise<void> {
     if(!this.network.incoming)return;
-    const s0=this.state();
+    const s0=this.peekState();
     if(!this.enabled()||s0.paused||pendingPauses.has(this.journal)||s0.halt)return;
     const open=Object.entries(s0.deposits).filter(([,d])=>!d.tx&&(!payerFilter||d.payer===payerFilter));
     if(!open.length)return;
@@ -995,7 +1004,7 @@ export class Escrow {
     const started=this.now();
     for(let i=0;i<candidates.length;i+=SWEEP_BATCH_SIZE) {
       if(i>0&&this.now()-started>=MAX_SWEEP_MS)break;
-      const curPre=this.state();
+      const curPre=this.peekState();
       if(!this.enabled()||curPre.paused||pendingPauses.has(this.journal)||curPre.halt)return;
       const batch=candidates.slice(i,i+SWEEP_BATCH_SIZE);
       const settled=await Promise.all(batch.map(async id=>{
@@ -1003,7 +1012,7 @@ export class Escrow {
         catch { return {id,o:null}; }
       }));
       for(const {id,o} of settled) {
-        const cur=this.state();
+        const cur=this.peekState();
         if(!this.enabled()||cur.paused||pendingPauses.has(this.journal)||cur.halt)return;
         if(!o||cur.credited[id]||cur.uncredited?.[id])continue;
         try { this.final(o,id); } catch { continue; }
@@ -1053,16 +1062,18 @@ export class Escrow {
   private async reconcileAt(status:Status, sweepMode: "all" | "none" | { payer: string } = "all"): Promise<void> {
     if(sweepMode==="all") await this.sweepPendingDeposits();
     else if(sweepMode!=="none") await this.sweepPendingDeposits(sweepMode.payer);
-    const s=this.state();
+    const s=this.peekState();
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),...this.activePaymentTxids(s,status)];
     const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status));
     need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
     if(s.folded)need(cut.height>=s.folded.height,"ESCROW_UNALIGNED_CUT");
-    need(new Set(cut.covered).size===cut.covered.length && cut.covered.every(id=>ids.includes(id)),"ESCROW_CUT");
+    const idSet=new Set(ids);
+    const coveredSet=new Set(cut.covered);
+    need(coveredSet.size===cut.covered.length && cut.covered.every(id=>idSet.has(id)),"ESCROW_CUT");
     let expected=s.folded?BigInt(s.folded.netMicros):0n;
-    for(const [id,b] of Object.entries(s.credited)) if(cut.covered.includes(id)) expected+=micros(b.amount);
-    for(const [id,b] of Object.entries(s.uncredited??{})) if(cut.covered.includes(id)) expected+=micros(b.amount);
-    for(const p of Object.values(s.payments)) if(p.txid && cut.covered.includes(p.txid)) expected-=BigInt(p.amount);
+    for(const [id,b] of Object.entries(s.credited)) if(coveredSet.has(id)) expected+=micros(b.amount);
+    for(const [id,b] of Object.entries(s.uncredited??{})) if(coveredSet.has(id)) expected+=micros(b.amount);
+    for(const p of Object.values(s.payments)) if(p.txid && coveredSet.has(p.txid)) expected-=BigInt(p.amount);
     const observed=micros(cut.balance), unexplained=observed-expected;
     const prev=this.readSurplus(), prevFloor=prev?BigInt(prev.unexplainedMicros):0n;
     // Halt strictly on deficit OR any unexplained drop in previously observed surplus (prevents surplus masking theft/outflow).
@@ -1089,7 +1100,7 @@ export class Escrow {
   private foldCoveredHistory(cut: Cut, force = false): boolean {
     const archive = this.journal.archive;
     if (!archive) return false;
-    const s0 = this.state();
+    const s0 = this.peekState();
     if (s0.paused || s0.halt) return false;
     const coveredSet = new Set(cut.covered);
     const today = new Date(this.now()).toISOString().slice(0, 10);
@@ -1258,7 +1269,7 @@ export class Escrow {
       const status = await this.fresh();
       this.gate();
       await this.reconcileAt(status);
-      const s = this.state();
+      const s = this.peekState();
       const ids = [...Object.keys(s.credited), ...Object.keys(s.uncredited ?? {}), ...this.activePaymentTxids(s, status)];
       const cut = await this.networkRead(() => this.network.cut(this.policy.wallet, ids, status));
       need(cut.chain === CHAIN && cut.height === status.height && cut.root === status.root, "ESCROW_UNALIGNED_CUT");
@@ -1280,11 +1291,11 @@ export class Escrow {
       need(!!dep && dep.payer===r.from && dep.amount===r.amount && !dep.tx,"ESCROW_REVIEW_INTENT");
       need(!s.credited[r.txid] && !s.uncredited?.[r.txid],"ESCROW_DEPOSIT_DUPLICATE");
     };
-    check(this.state());
+    check(this.peekState());
     const status=await this.fresh();
     const o=await this.networkRead(()=>this.network.lookup(r.txid)); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,r.txid);
     need(o.body.to===this.policy.wallet && o.body.from===r.from && o.body.amount===r.amount && o.body.memo===`poadomains:${r.intent}`,"ESCROW_DEPOSIT_BINDING");
-    const s=this.state(); check(s);
+    const s=this.peekState(); check(s);
     const allIn=[...Object.values(s.credited),...Object.values(s.uncredited??{})];
     need(!allIn.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)&&!Object.values(s.credited).some(b=>b.memo===o.body.memo)&&!this.hasArchivedDepositConflict(r.txid,o.body,true),"ESCROW_DEPOSIT_DUPLICATE");
     // Reconcile as if this one deposit were credited. Anything else unexplained keeps the halt.
@@ -1320,7 +1331,7 @@ export class Escrow {
       need(s.halt===null || s.halt==="ASSET_LIABILITY_MISMATCH","ESCROW_HALTED");
       need(!s.credited[tx] && !s.uncredited?.[tx],"ESCROW_DEPOSIT_DUPLICATE");
     };
-    checkState(this.state());
+    checkState(this.peekState());
     const status=await this.fresh();
     const o=await this.networkRead(()=>this.network.lookup(tx)); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,tx);
     need(o.body.to===this.policy.wallet,"ESCROW_DEPOSIT_BINDING");
@@ -1339,7 +1350,7 @@ export class Escrow {
         need(!s.payments[pid],"ESCROW_REFUND_DUPLICATE");
       }
     };
-    const s=this.state(); checkWithBody(s);
+    const s=this.peekState(); checkWithBody(s);
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),tx,...this.activePaymentTxids(s,status)];
     const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status));
     need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
@@ -1377,7 +1388,7 @@ export class Escrow {
   /** Read-only operator inspection of recent incoming wallet transfers not yet booked in s.credited or s.uncredited. */
   async uncreditedIncoming(): Promise<unknown> {
     need(this.enabled(),"ESCROW_DISABLED");
-    const s=this.state();
+    const s=this.peekState();
     let txids:string[]=[];
     if(this.network.incoming){
       try{ txids=await this.network.incoming(this.policy.wallet); }
@@ -1457,7 +1468,7 @@ export class Escrow {
   command(c:Command): Promise<unknown> { return this.serialBounded(async()=>{
     need(this.enabled(),"ESCROW_DISABLED");
     need(address(c.actor)!==this.policy.wallet,"ESCROW_SELF_DEPOSIT");
-    const rk=c.actor+":"+c.key, fingerprint=digest(c), old=this.state().requests[rk]??this.journal.archive?.getRequest(rk);
+    const rk=c.actor+":"+c.key, fingerprint=digest(c), old=this.peekState().requests[rk]??this.journal.archive?.getRequest(rk);
     if(old) {need(old.fingerprint===fingerprint,"ESCROW_IDEMPOTENCY_CONFLICT"); return structuredClone(old.result);}
     this.validateCommand(c);
     // Cancel/expiry only reclassify obligations; no money leaves during pause/holds.
@@ -1467,7 +1478,7 @@ export class Escrow {
     const p=c.params; let result:unknown={ok:true};
     if(c.action==="detect") {
       exact(p,["intent","txid"]); const id=text(p.txid,64); need(/^[0-9a-f]{64}$/.test(id),"ESCROW_TXID");
-      const s=this.state(),dep=s.deposits[text(p.intent,80)]; need(dep && dep.payer===c.actor,"ESCROW_DEPOSIT_INTENT");
+      const s=this.peekState(),dep=s.deposits[text(p.intent,80)]; need(dep && dep.payer===c.actor,"ESCROW_DEPOSIT_INTENT");
       if(dep.tx===id && dep.auto===true && s.credited[id]) return {ok:true,alreadyCredited:true};
       need(!dep.tx && !s.credited[id] && !s.uncredited?.[id],"ESCROW_DEPOSIT_DUPLICATE");
       const o=await this.networkRead(()=>this.network.lookup(id)); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,id);
@@ -1707,10 +1718,21 @@ export class Escrow {
   /** One sender lane. Automatic UNKNOWN recovery is lookup-only; explicit rebroadcast retains exact bytes. */
   tick(): Promise<State> { return this.serial(async()=>{
     this.gate();const status=await this.fresh();this.gate();
-    for(const a of Object.values(this.state().auctions)){
-      const s0=this.state();
+    let s0=this.peekState();
+    let busySellers:Set<string>|null=null;
+    const legacyBusySellers=():Set<string>=>{
+      const busy=new Set<string>();
+      for(const other of Object.values(s0.auctions)){
+        if(other.status==="SETTLING"&&!s0.settlements[other.id]?.auto)busy.add(other.seller);
+      }
+      return busy;
+    };
+    const autoSettleEnabled=this.canAutoSettle();
+    for(const a of Object.values(s0.auctions)){
+      if(a.status!=="OPEN"||a.closes<=0)continue;
+      const nowMs=this.now();
       // Zero-handover automatic settlement for any closed funded auction (or legacy bought fixed listing).
-      if(a.status==="OPEN"&&a.high!==null&&a.closes>0&&this.now()>=a.closes&&this.canAutoSettle()){
+      if(a.high!==null&&nowMs>=a.closes&&autoSettleEnabled){
         let canSettle=false;
         try{
           this.titles.validateAutoSettle!(a.name,a.seller,a.high.payer,a.id,a.high.amount,a.deedId,a.ownerVersion);
@@ -1733,23 +1755,29 @@ export class Escrow {
             cur.history=cur.history.slice(-100);
             s.settlements[cur.id]={auction:cur.id,packet:null,auto:true,payments,status:"PAYING"};
           });
+          s0=this.peekState();busySellers=null;
           continue;
         }
       }
       // Never auto-expire a seller's closed won auction while escrow itself blocks them via another legacy SETTLING handover.
-      const sellerBusy=a.high!==null&&Object.values(s0.auctions).some(other=>other.status==="SETTLING"&&other.seller===a.seller&&!s0.settlements[other.id]?.auto);
       const handoverDeadline=a.handoverUntil??(a.closes+a.quiet);
-      if(a.status==="OPEN"&&a.closes>0&&((a.high===null&&a.kind!=="fixed"&&this.now()>=a.closes)||(a.high!==null&&!sellerBusy&&this.now()>=handoverDeadline))){
-        this.journal.append("auto-expire",{auction:a.id},s=>{
-          need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
-          const cur=s.auctions[a.id];if(!cur||cur.status!=="OPEN")return;
-          if(cur.high&&Object.values(s.auctions).some(other=>other.status==="SETTLING"&&other.seller===cur.seller&&!s.settlements[other.id]?.auto))return;
-          if(cur.high)this.refund(s,`cancel-${cur.id}`,cur.high.payer,cur.high.amount);
-          cur.status="CANCELLED";(cur.history??=[]).push({event:"Expired; original payer refund due",at:this.now()});
-        });
+      const expireNoBid=a.high===null&&a.kind!=="fixed"&&nowMs>=a.closes;
+      const expireWon=a.high!==null&&nowMs>=handoverDeadline;
+      if(!expireNoBid&&!expireWon)continue;
+      if(expireWon){
+        if(busySellers===null)busySellers=legacyBusySellers();
+        if(busySellers.has(a.seller))continue;
       }
+      this.journal.append("auto-expire",{auction:a.id},s=>{
+        need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
+        const cur=s.auctions[a.id];if(!cur||cur.status!=="OPEN")return;
+        if(cur.high&&Object.values(s.auctions).some(other=>other.status==="SETTLING"&&other.seller===cur.seller&&!s.settlements[other.id]?.auto))return;
+        if(cur.high)this.refund(s,`cancel-${cur.id}`,cur.high.payer,cur.high.amount);
+        cur.status="CANCELLED";(cur.history??=[]).push({event:"Expired; original payer refund due",at:this.now()});
+      });
+      s0=this.peekState();busySellers=null;
     }
-    for(const p of Object.values(this.state().payments).filter(p=>p.status==="SIGNED"||p.status==="UNKNOWN")){
+    for(const p of Object.values(this.peekState().payments).filter(p=>p.status==="SIGNED"||p.status==="UNKNOWN")){
       let o:Observation|null;
       try{o=await this.network.lookup(p.txid!);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
       if(!o) {
@@ -1783,11 +1811,13 @@ export class Escrow {
     await this.reconcileAt(status);await this.fresh();this.gate();
     // Local title commit + settlement journal are one SQLite transaction in the production adapter.
     // Only transition PAYING -> TITLE_PENDING once; never spam journal records or block READY payments.
-    for(const st of Object.values(this.state().settlements)) if(st.status==="PAYING"&&st.payments.every(id=>this.state().payments[id]!.status==="FINAL")){
-      const a=this.state().auctions[st.auction]!;this.crash("before-title");
+    let settleState=this.peekState();
+    for(const st of Object.values(settleState.settlements)){
+      if(st.status!=="PAYING"||!st.payments.every(id=>settleState.payments[id]!.status==="FINAL"))continue;
+      const a=settleState.auctions[st.auction]!;this.crash("before-title");
       let valid=false;
       try {
-        if(st.auto&&this.canAutoSettle()){
+        if(st.auto&&autoSettleEnabled){
           this.titles.validateAutoSettle!(a.name,a.seller,a.high!.payer,a.id,a.high!.amount,a.deedId,a.ownerVersion);
         } else {
           need(st.packet!==null,"ESCROW_TITLE_NOT_READY");
@@ -1800,11 +1830,12 @@ export class Escrow {
           need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
           s.settlements[a.id]!.status="TITLE_PENDING";
         });
+        settleState=this.peekState();
       }
       if(valid){
         this.journal.append("title-complete",{auction:a.id},s=>{
           need(this.enabled(),"ESCROW_DISABLED");need(!s.paused,"ESCROW_PAUSED");need(!s.halt,"ESCROW_HALTED");
-          if(st.auto&&this.canAutoSettle()){
+          if(st.auto&&autoSettleEnabled){
             this.titles.commitAutoSettle!(a.name,a.seller,a.high!.payer,a.id,a.high!.amount,a.deedId,a.ownerVersion);
           } else {
             this.titles.commit(st.packet!);
@@ -1813,13 +1844,14 @@ export class Escrow {
           s.auctions[a.id]!.history=s.auctions[a.id]!.history!.slice(-100);
           this.extendBlockedHandovers(s,a.seller);
         });
+        settleState=this.peekState();
       }
     }
-    if(Object.values(this.state().payments).some(p=>p.status==="SIGNED"||p.status==="UNKNOWN"))return this.state();
+    const curState=this.peekState();
+    if(Object.values(curState.payments).some(p=>p.status==="SIGNED"||p.status==="UNKNOWN"))return this.state();
     // Drain active SETTLING settlements one domain at a time (fewest remaining legs first, then oldest closes),
     // ahead of already-delivered issue/subname payouts and refunds so each domain completes its seller+fee pair
     // and commits title promptly instead of stranding dozens of half-paid domains during bursts.
-    const curState=this.state();
     const settlingMeta=new Map<string,{remaining:number;closes:number;auction:string}>();
     for(const st of Object.values(curState.settlements)){
       if(st.status!=="PAYING")continue;
@@ -1840,10 +1872,10 @@ export class Escrow {
     const p=Object.values(curState.payments).filter(x=>x.status==="READY").sort(compareReady)[0];
     if(!p)return this.state();
     const day=new Date(this.now()).toISOString().slice(0,10);
-    const lastOut=Object.values(this.state().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
+    const lastOut=Object.values(curState.payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
     const ctx=await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));this.gate();await this.fresh();this.gate();
     integer(ctx.nextNonce,1);integer(ctx.cutoff);need(ctx.parents.length===2 && new Set(ctx.parents).size===2,"ESCROW_PARENTS");
-    const state=this.state();need(state.nonce===null||state.nonce===ctx.nextNonce,"ESCROW_NONCE_GAP");
+    const state=this.peekState();need(state.nonce===null||state.nonce===ctx.nextNonce,"ESCROW_NONCE_GAP");
     // All unresolved payments, even reserved on an earlier day, count against today's cap (plus any folded same-day payouts).
     const foldedUsed=state.folded?.day===day?BigInt(state.folded.dayUsedMicros??"0"):0n;
     const used=foldedUsed+Object.values(state.payments).filter(x=>x.day!==null&&(x.day===day||x.status!=="FINAL")).reduce((n,x)=>n+BigInt(x.amount),0n);
@@ -1885,12 +1917,12 @@ export class Escrow {
     const oldBody=p.body,oldTxid=p.txid;
     need(p.status==="UNKNOWN"&&oldBody!==null&&oldTxid!==null&&oldTxid===txid(oldBody),"ESCROW_OUTBOX_STATE");
     need(status.cutoff!==undefined&&oldBody.ts<status.cutoff,"ESCROW_OUTBOX_STATE");
-    const lastOut=Object.values(this.state().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
+    const lastOut=Object.values(this.peekState().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
     const ctx=preloadedCtx??await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));
     this.gate();const freshStatus=await this.fresh();this.gate();
     integer(ctx.nextNonce,1);integer(ctx.cutoff);need(ctx.parents.length===2&&new Set(ctx.parents).size===2,"ESCROW_PARENTS");
     need(ctx.nextNonce===oldBody.nonce,"ESCROW_NONCE_GAP");
-    need(this.state().nonce===oldBody.nonce+1,"ESCROW_NONCE_GAP");
+    need(this.peekState().nonce===oldBody.nonce+1,"ESCROW_NONCE_GAP");
     need(oldBody.ts<ctx.cutoff&&(freshStatus.cutoff===undefined||oldBody.ts<freshStatus.cutoff),"ESCROW_OUTBOX_STATE");
     let recheck:Observation|null;
     try{recheck=await this.network.lookup(oldTxid);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
@@ -1919,7 +1951,7 @@ export class Escrow {
    * or re-signs the exact same `(to, amount, memo, nonce)` if a finalized checkpoint cutoff has passed `body.ts`. */
   rebroadcast(): Promise<State> { return this.serial(async()=>{
     this.gate();const status=await this.fresh();this.gate();
-    const p=Object.values(this.state().payments).find(x=>x.status==="SIGNED"||x.status==="UNKNOWN");
+    const p=Object.values(this.peekState().payments).find(x=>x.status==="SIGNED"||x.status==="UNKNOWN");
     if(!p||!p.body||!p.txid)return this.state();
     let o:Observation|null;
     try{o=await this.network.lookup(p.txid);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
@@ -1927,7 +1959,7 @@ export class Escrow {
     if(p.status==="UNKNOWN"&&status.cutoff!==undefined&&p.body.ts<status.cutoff){
       return await this.recoverPreCutoffUnknown(p,status);
     }
-    const lastOut=Object.values(this.state().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
+    const lastOut=Object.values(this.peekState().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
     const ctx=await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));this.gate();await this.fresh();this.gate();
     need(ctx.nextNonce===p.body.nonce,"ESCROW_NONCE_GAP");
     if(p.status==="UNKNOWN"&&p.body.ts<ctx.cutoff){
