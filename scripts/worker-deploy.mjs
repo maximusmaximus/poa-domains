@@ -184,6 +184,11 @@ export function checkoutPlan(expected, liveBindings) {
 // The only params field changes are two new keys release_on_att_from_ts=1796500800 and att_loose_off_from_epoch=167.
 // Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged. Release current is v0.155-w1205.
 // Engine remains in this allowlist.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (546780 bytes, Last-Modified 2026-12-06T00:49:26Z) hashed on the box on Dec 5 2026 while
+// network-facts advertised engine ed114788… / params e9b57077… (unchanged); /api/release current is v0.156-ed11 and agrees.
+// Structural diff against the 6531b985 surface snapshot: 0 breaking, 0 review, 10 informational (new exports _loadSlotWinnersSeam, _swStatsGet,
+// _txwStatsGet, joinVerdict; new tx type join-agent with body.ticket; checkpoint.covered_epochs; params.join_max_attempts, params.open_grades_from_epoch;
+// checkpointStateFor opts gain openGrades). Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -206,6 +211,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "9758e4afea7d486a1ddb8a235c5d15b1917505fce9acab016be681d99d5d1629": true,
   "205dd1753bc4983ed07bd3c1c7b040616c7cc1103ff7cbb8253aece09e2acae3": true,
   "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96": true,
+  "ed1147885e2ccb93395057d8624e12a62b55974f6a05a161903078805f30fe6e": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;

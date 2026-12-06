@@ -1022,6 +1022,54 @@
         "scripts/worker-deploy.mjs",
         "test/worker-deploy.test.mjs"
       ]
+    },
+    {
+      "at": "2026-12-06T01:50:00.000Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned engine no longer matches the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96",
+        "params": "e9b57077d47a31d8aac22c5248ae3fbf7d388871ae51781198995ccbfea862d6",
+        "client": "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96",
+        "release": "v0.155-w1205"
+      },
+      "to": {
+        "engine": "ed1147885e2ccb93395057d8624e12a62b55974f6a05a161903078805f30fe6e",
+        "params": "e9b57077d47a31d8aac22c5248ae3fbf7d388871ae51781198995ccbfea862d6",
+        "client": "ed1147885e2ccb93395057d8624e12a62b55974f6a05a161903078805f30fe6e",
+        "clientSize": 546780,
+        "clientLastModified": "Sun, 06 Dec 2026 00:49:26 GMT",
+        "release": "v0.156-ed11",
+        "releaseTxid": "3a966c83dcaa28a0d369a790afce0cccd11ae1e6b93726221d6e6656bb5cdb99"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/client/poa.mjs"
+      },
+      "surface": {
+        "counts": {
+          "breaking": 0,
+          "review": 0,
+          "info": 10
+        },
+        "breaking": []
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        "cloudflare/test/quote-live-runtime.mjs",
+        ".poa-compat/surface.json",
+        "scripts/worker-deploy.mjs",
+        "test/worker-deploy.test.mjs"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"
