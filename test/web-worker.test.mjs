@@ -1094,7 +1094,7 @@ test("nonexistent domains return 404 with no OG/X tags, IPFS avatars take zero-D
   const imgMatch = /<meta property="og:image" content="https:\/\/poadomains\.link(\/og\/d\/fuck\.ai\.png\?v=[0-9a-f]{10})" \/>/.exec(okHtml);
   assert.ok(imgMatch, "real domain emits versioned og:image");
   await Promise.all(pending.splice(0));
-  assert.equal(calls.some((p) => p === `/v1/media/${sampleCid}`), true, "IPFS avatar fetched via direct /v1/media/:cid");
+  assert.equal(calls.some((p) => p === `/v1/media/${sampleCid}?w=512`), true, "IPFS avatar fetched via direct /v1/media/:cid?w=512 thumbnail fast path");
   assert.equal(calls.some((p) => p.startsWith("/v1/media/domain/")), false, "zero /v1/media/domain/ DO hops for IPFS CID");
   const hitOg = await handleWebRequest(new Request(`https://poadomains.link${imgMatch[1]}`), env, ctx, mockCache);
   assert.equal(hitOg.status, 200);
@@ -1109,9 +1109,17 @@ test("nonexistent domains return 404 with no OG/X tags, IPFS avatars take zero-D
   await Promise.all(pending.splice(0));
   assert.equal([...store.keys()].some((k) => k.includes("/og/d/fuck.ai")), false, "transient media 503 must not poison edge cache");
 
-  // 4. Edge cache policy covers /v1/media/<cid> and /v1/media/domain/:name
+  // 4. Edge cache policy covers /v1/media/<cid> and /v1/media/domain/:name (full-res and ?w=512 only)
   assert.equal(edgeCachePolicy(new URL(`https://poadomains.link/v1/media/${sampleCid}`), new Request(`https://poadomains.link/v1/media/${sampleCid}`))?.id, "media");
+  assert.equal(edgeCachePolicy(new URL(`https://poadomains.link/v1/media/${sampleCid}?w=512`), new Request(`https://poadomains.link/v1/media/${sampleCid}?w=512`))?.id, "media");
+  assert.equal(edgeCachePolicy(new URL(`https://poadomains.link/v1/media/${sampleCid}?w=999`), new Request(`https://poadomains.link/v1/media/${sampleCid}?w=999`)), null);
   assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/media/domain/maxi"), new Request("https://poadomains.link/v1/media/domain/maxi"))?.id, "media-domain");
+  assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/media/domain/maxi?w=512"), new Request("https://poadomains.link/v1/media/domain/maxi?w=512"))?.id, "media-domain");
+  assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/media/domain/maxi?w=256"), new Request("https://poadomains.link/v1/media/domain/maxi?w=256")), null);
+  assert.notEqual(
+    canonicalEdgeCacheKey(new URL(`https://poadomains.link/v1/media/${sampleCid}`)).url,
+    canonicalEdgeCacheKey(new URL(`https://poadomains.link/v1/media/${sampleCid}?w=512`)).url,
+  );
   assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/media/upload"), new Request("https://poadomains.link/v1/media/upload", { method: "POST" })), null);
 
   // 5. Total registry read outage never synthesizes UNREGISTERED/AVAILABLE cards and returns 503 on /og/d/*

@@ -5,11 +5,14 @@ import { generateKeyPairSync } from "node:crypto";
 import {
   OG_HEIGHT,
   OG_WIDTH,
+  createAvatarThumbnailPng,
   decodeImage,
   decodePng,
   encodePngRgb,
+  encodePngRgba,
   measureTextWidth,
   renderOgCardPng,
+  resizeRgbaMaxDim,
   truncateTextToWidth,
   type RgbaImage,
 } from "../src/og-png.js";
@@ -895,4 +898,81 @@ test("emoji OG/X URLs use pure-ASCII hex /og/dx/ paths, decode double-encoding, 
   } finally {
     await srv.close();
   }
+});
+
+test("createAvatarThumbnailPng, encodePngRgba, decodePng(maxOutputDim), and resizeRgbaMaxDim preserve quality and alpha", () => {
+  // 1. Large opaque RGB PNG (1024x512) -> downsampled to 512x256 opaque RGB PNG (colorType 2)
+  const bigRgb = new Uint8Array(1024 * 512 * 3);
+  for (let i = 0; i < bigRgb.length; i += 3) {
+    bigRgb[i] = 220;
+    bigRgb[i + 1] = 40;
+    bigRgb[i + 2] = 60;
+  }
+  const bigPng = encodePngRgb(1024, 512, bigRgb);
+  const thumbRgb = createAvatarThumbnailPng(bigPng, "image/png", 512);
+  assert.ok(thumbRgb);
+  assert.equal(thumbRgb[25], 2, "opaque thumbnail encodes as RGB (colorType 2)");
+  const decThumbRgb = decodePng(thumbRgb);
+  assert.ok(decThumbRgb);
+  assert.equal(decThumbRgb.width, 512);
+  assert.equal(decThumbRgb.height, 256);
+  assert.deepEqual([...decThumbRgb.rgba.subarray(0, 4)], [220, 40, 60, 255]);
+
+  // 2. Large RGBA PNG with transparent left half -> downsampled with premultiplied alpha, no black fringe (colorType 6)
+  const bigRgba = new Uint8Array(64 * 64 * 4);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const i = (y * 64 + x) * 4;
+      if (x % 2 === 0) {
+        bigRgba[i] = 200;
+        bigRgba[i + 1] = 100;
+        bigRgba[i + 2] = 50;
+        bigRgba[i + 3] = 255;
+      } else {
+        bigRgba[i] = 0;
+        bigRgba[i + 1] = 0;
+        bigRgba[i + 2] = 0;
+        bigRgba[i + 3] = 0;
+      }
+    }
+  }
+  const bigAlphaPng = encodePngRgba(64, 64, bigRgba);
+  const thumbAlpha = createAvatarThumbnailPng(bigAlphaPng, "image/png", 32);
+  assert.ok(thumbAlpha);
+  assert.equal(thumbAlpha[25], 6, "transparent thumbnail preserves RGBA (colorType 6)");
+  const decAlpha = decodePng(thumbAlpha);
+  assert.ok(decAlpha);
+  assert.equal(decAlpha.width, 32);
+  assert.equal(decAlpha.height, 32);
+  assert.deepEqual([...decAlpha.rgba.subarray(0, 4)], [200, 100, 50, 128]);
+
+  // 3. Grayscale PNG downsampling exercises non-RGB/RGBA streaming writePixel path
+  const gRaw = new Uint8Array((40 + 1) * 40);
+  for (let y = 0; y < 40; y++) {
+    gRaw[y * 41] = 0;
+    for (let x = 0; x < 40; x++) gRaw[y * 41 + 1 + x] = 180;
+  }
+  const gPng = buildCustomPng({ width: 40, height: 40, bitDepth: 8, colorType: 0, rawScanlines: gRaw });
+  const decGray = decodePng(gPng, 20);
+  assert.ok(decGray);
+  assert.equal(decGray.width, 20);
+  assert.equal(decGray.height, 20);
+  assert.deepEqual([...decGray.rgba.subarray(0, 4)], [180, 180, 180, 255]);
+
+  // 4. resizeRgbaMaxDim handles already-small passthrough and premultiplied downsampling
+  const smallImg: RgbaImage = { width: 16, height: 16, rgba: new Uint8Array(16 * 16 * 4) };
+  assert.equal(resizeRgbaMaxDim(smallImg, 32), smallImg);
+  const resAlpha = resizeRgbaMaxDim({ width: 64, height: 64, rgba: bigRgba }, 32);
+  assert.equal(resAlpha.width, 32);
+  assert.equal(resAlpha.height, 32);
+  assert.deepEqual([...resAlpha.rgba.subarray(0, 4)], [200, 100, 50, 128]);
+
+  // 5. Compact already-<=512px PNG, WebP, GIF header, invalid maxDim, and corrupt bytes return null
+  const smallPng = encodePngRgb(32, 32, new Uint8Array(32 * 32 * 3));
+  assert.equal(createAvatarThumbnailPng(smallPng, "image/png", 512), null);
+  assert.equal(createAvatarThumbnailPng(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]), "image/webp", 512), null);
+  assert.equal(createAvatarThumbnailPng(bigPng, "image/png", 8), null);
+  assert.equal(createAvatarThumbnailPng(new Uint8Array([1, 2, 3]), "image/png", 512), null);
+  const tinyGifHeader = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x10, 0x00, 0x10, 0x00]);
+  assert.equal(createAvatarThumbnailPng(tinyGifHeader, "image/gif", 512), null);
 });

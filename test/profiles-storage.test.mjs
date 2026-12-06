@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { buildProfileWitness } from "../dist/src/profile.js";
 import { nativeAddress } from "../dist/src/native-crypto.js";
+import { decodePng, encodePngRgb } from "../dist/src/og-png.js";
 import {
   handleMediaUpload,
   handleMediaGet,
@@ -11,6 +12,8 @@ import {
   backupCommittedProfile,
   pinBytesToPinata,
   checkHourlyUploadCaps,
+  mediaThumbKeyForCid,
+  MEDIA_THUMB_WIDTH,
   MEDIA_UPLOAD_HOURLY_PER_CLIENT,
   MEDIA_UPLOAD_HOURLY_GLOBAL,
 } from "../dist/profiles-storage.mjs";
@@ -489,4 +492,167 @@ test("handleDomainAvatarGet serves committed https:// and ipfs:// avatars same-o
   assert.equal((await handleDomainAvatarGet(new Request("https://poadomains.link/v1/media/domain/other"), env, "other", async () => ({ status: 200, deed: uncachedDeed }), async () => new Response("<svg xmlns='http://www.w3.org/2000/svg'/>", { status: 200, headers: { "content-type": "image/png" } }))).status, 400);
   assert.equal((await handleDomainAvatarGet(new Request("https://poadomains.link/v1/media/domain/other"), env, "other", async () => ({ status: 200, deed: uncachedDeed }), async () => new Response(SAMPLE_PNG, { status: 200, headers: { "content-length": String(6 * 1024 * 1024) } }))).status, 413);
   assert.equal((await handleDomainAvatarGet(new Request("https://poadomains.link/v1/media/domain/other"), env, "other", async () => ({ status: 200, deed: uncachedDeed }), async () => new Response(new Uint8Array(5 * 1024 * 1024 + 10), { status: 200 }))).status, 413);
+});
+
+test("R2 512px avatar thumbnail caching pre-warms uploads, backfills legacy CIDs and external avatars, and rejects arbitrary widths", async () => {
+  const r2 = mockR2();
+  const owner = nativeAddress(randomBytes(32));
+  const env = {
+    PROFILES: r2,
+    BACKEND_HOST: "poadomains.link",
+    PUBLIC_EXPLORER_URL: "https://poadomains.link",
+    MEDIA_UPLOAD_LIMITER: { limit: async () => ({ success: true }) },
+  };
+  const largeRgb = new Uint8Array(1024 * 640 * 3);
+  for (let i = 0; i < largeRgb.length; i += 3) {
+    largeRgb[i] = 180;
+    largeRgb[i + 1] = 32;
+    largeRgb[i + 2] = 64;
+  }
+  const largePng = encodePngRgb(1024, 640, largeRgb);
+  const smallPng = encodePngRgb(64, 64, new Uint8Array(64 * 64 * 3));
+
+  // 1. Upload with ctx.waitUntil eagerly pre-warms v1/media/thumb/512/<cid>.png in R2
+  const pending = [];
+  const ctx = { waitUntil: (p) => pending.push(p) };
+  const upRes = await handleMediaUpload(
+    new Request("https://poadomains.link/v1/media/upload", {
+      method: "POST",
+      headers: { "content-type": "image/png" },
+      body: largePng,
+    }),
+    env,
+    undefined,
+    undefined,
+    ctx,
+  );
+  assert.equal(upRes.status, 200);
+  const { cid } = await upRes.json();
+  await Promise.all(pending.splice(0));
+  const thumbKey = mediaThumbKeyForCid(cid);
+  assert.ok(r2.store.has(thumbKey), "large upload pre-warms 512px thumbnail in R2");
+
+  // Full-res GET returns exact unmodified original bytes
+  const fullRes = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${cid}`), env, cid);
+  assert.equal(fullRes.status, 200);
+  assert.deepEqual(new Uint8Array(await fullRes.arrayBuffer()), largePng);
+
+  // ?w=512 GET and HEAD serve cached R2 512x320 thumbnail
+  const cachedThumb = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${cid}?w=${MEDIA_THUMB_WIDTH}`), env, cid);
+  assert.equal(cachedThumb.status, 200);
+  assert.equal(cachedThumb.headers.get("content-type"), "image/png");
+  assert.equal(cachedThumb.headers.get("x-poa-media-variant"), "thumb-512");
+  const decThumb = decodePng(new Uint8Array(await cachedThumb.arrayBuffer()));
+  assert.equal(decThumb.width, 512);
+  assert.equal(decThumb.height, 320);
+
+  const headThumb = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${cid}?w=512`, { method: "HEAD" }), env, cid);
+  assert.equal(headThumb.status, 200);
+  assert.equal(headThumb.headers.get("x-poa-media-variant"), "thumb-512");
+
+  // 2. Legacy pre-existing original without thumbnail: HEAD skips decode, first GET generates & caches, second GET hits R2
+  r2.store.delete(thumbKey);
+  const coldHead = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${cid}?w=512`, { method: "HEAD" }), env, cid);
+  assert.equal(coldHead.status, 200);
+  assert.equal(coldHead.headers.get("x-poa-media-variant"), "original");
+  assert.equal(r2.store.has(thumbKey), false, "HEAD never decodes or writes thumbnail");
+
+  const genGet = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${cid}?w=512`), env, cid, ctx);
+  assert.equal(genGet.status, 200);
+  assert.equal(genGet.headers.get("x-poa-media-variant"), "thumb-512-generated");
+  const genDec = decodePng(new Uint8Array(await genGet.arrayBuffer()));
+  assert.equal(genDec.width, 512);
+  assert.equal(genDec.height, 320);
+  await Promise.all(pending.splice(0));
+  assert.ok(r2.store.has(thumbKey), "lazy GET persisted 512px thumbnail to R2");
+
+  const warmGet = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${cid}?w=512`), env, cid);
+  assert.equal(warmGet.status, 200);
+  assert.equal(warmGet.headers.get("x-poa-media-variant"), "thumb-512");
+
+  // 3. Compact <=512px upload does NOT duplicate in R2 and returns original cleanly
+  const smallUp = await handleMediaUpload(
+    new Request("https://poadomains.link/v1/media/upload", {
+      method: "POST",
+      headers: { "content-type": "image/png" },
+      body: smallPng,
+    }),
+    env,
+  );
+  const { cid: smallCid } = await smallUp.json();
+  assert.equal(r2.store.has(mediaThumbKeyForCid(smallCid)), false);
+  const smallThumbGet = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${smallCid}?w=512`), env, smallCid);
+  assert.equal(smallThumbGet.status, 200);
+  assert.equal(smallThumbGet.headers.get("x-poa-media-variant"), "original");
+  assert.deepEqual(new Uint8Array(await smallThumbGet.arrayBuffer()), smallPng);
+
+  // 4. External committed https:// avatar with ?w=512 caches both original and 512px thumbnail in R2
+  const extUrl = "https://cdn.example.com/big-heart.png";
+  const meta = buildProfileWitness({ name: "heart", rightsHash: "a".repeat(64), poa: owner, description: "hi", image: extUrl });
+  const extDeed = { id: "d".repeat(64), name: "heart", owner, rightsHash: "a".repeat(64), retired: false, metadata: [meta] };
+  let extFetches = 0;
+  const extFetch = async () => {
+    extFetches++;
+    return new Response(largePng, { status: 200, headers: { "content-type": "image/png" } });
+  };
+  const extGen = await handleDomainAvatarGet(
+    new Request("https://poadomains.link/v1/media/domain/heart?w=512"),
+    env,
+    "heart",
+    async () => ({ status: 200, deed: extDeed }),
+    extFetch,
+  );
+  assert.equal(extGen.status, 200);
+  assert.equal(extGen.headers.get("x-poa-media-variant"), "thumb-512-generated");
+  assert.equal(decodePng(new Uint8Array(await extGen.arrayBuffer())).width, 512);
+  assert.equal(extFetches, 1);
+
+  const extHit = await handleDomainAvatarGet(
+    new Request("https://poadomains.link/v1/media/domain/heart?w=512"),
+    env,
+    "heart",
+    async () => ({ status: 200, deed: extDeed }),
+    extFetch,
+  );
+  assert.equal(extHit.status, 200);
+  assert.equal(extHit.headers.get("x-poa-media-variant"), "thumb-512");
+  assert.equal(extFetches, 1);
+
+  const extHead = await handleDomainAvatarGet(
+    new Request("https://poadomains.link/v1/media/domain/heart?w=512", { method: "HEAD" }),
+    env,
+    "heart",
+    async () => ({ status: 200, deed: extDeed }),
+    extFetch,
+  );
+  assert.equal(extHead.status, 200);
+  assert.equal(extHead.headers.get("x-poa-media-variant"), "thumb-512");
+
+  // Delete external thumb only -> re-generates from cached original with zero upstream fetches
+  for (const k of [...r2.store.keys()]) if (k.startsWith("v1/media/thumb/512/ext/")) r2.store.delete(k);
+  const extBackfill = await handleDomainAvatarGet(
+    new Request("https://poadomains.link/v1/media/domain/heart?w=512"),
+    env,
+    "heart",
+    async () => ({ status: 200, deed: extDeed }),
+    extFetch,
+  );
+  assert.equal(extBackfill.status, 200);
+  assert.equal(extBackfill.headers.get("x-poa-media-variant"), "thumb-512-generated");
+  assert.equal(extFetches, 1);
+
+  // 5. Strict query allowlist rejects arbitrary widths / extra params with 400 QUERY_NOT_ALLOWED
+  for (const qs of ["?w=256", "?w=1024", "?w=512&w=512", "?foo=1"]) {
+    const badCidRes = await handleMediaGet(new Request(`https://poadomains.link/v1/media/${cid}${qs}`), env, cid);
+    assert.equal(badCidRes.status, 400, qs);
+    assert.equal((await badCidRes.json()).code, "QUERY_NOT_ALLOWED");
+    const badDomRes = await handleDomainAvatarGet(
+      new Request(`https://poadomains.link/v1/media/domain/heart${qs}`),
+      env,
+      "heart",
+      async () => ({ status: 200, deed: extDeed }),
+    );
+    assert.equal(badDomRes.status, 400, qs);
+    assert.equal((await badDomRes.json()).code, "QUERY_NOT_ALLOWED");
+  }
 });

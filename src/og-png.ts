@@ -795,16 +795,16 @@ function makeChunk(type: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
-export function encodePngRgb(width: number, height: number, rgb: Uint8Array): Uint8Array {
-  const stride = width * 3;
+function encodePngRaw(width: number, height: number, pixels: Uint8Array, channels: 3 | 4, colorType: 2 | 6): Uint8Array {
+  const stride = width * channels;
   const raw = new Uint8Array((stride + 1) * height);
   for (let y = 0; y < height; y++) {
     const srcOff = y * stride;
     const dstOff = y * (stride + 1);
     raw[dstOff] = 1; // PNG Sub filter for efficient smooth gradient compression
     for (let i = 0; i < stride; i++) {
-      const cur = rgb[srcOff + i]!;
-      const left = i >= 3 ? rgb[srcOff + i - 3]! : 0;
+      const cur = pixels[srcOff + i]!;
+      const left = i >= channels ? pixels[srcOff + i - channels]! : 0;
       raw[dstOff + 1 + i] = (cur - left) & 0xff;
     }
   }
@@ -814,7 +814,7 @@ export function encodePngRgb(width: number, height: number, rgb: Uint8Array): Ui
   ihdrView.setUint32(0, width, false);
   ihdrView.setUint32(4, height, false);
   ihdr[8] = 8; // bit depth
-  ihdr[9] = 2; // RGB
+  ihdr[9] = colorType;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -828,6 +828,14 @@ export function encodePngRgb(width: number, height: number, rgb: Uint8Array): Ui
     off += c.length;
   }
   return out;
+}
+
+export function encodePngRgb(width: number, height: number, rgb: Uint8Array): Uint8Array {
+  return encodePngRaw(width, height, rgb, 3, 2);
+}
+
+export function encodePngRgba(width: number, height: number, rgba: Uint8Array): Uint8Array {
+  return encodePngRaw(width, height, rgba, 4, 6);
 }
 
 /* ---------- Pure-TypeScript PNG Decoder (for Noto 128px Emojis & Uploaded PNG Avatars) ---------- */
@@ -871,7 +879,7 @@ function unfilterPngRow(
   return true;
 }
 
-export function decodePng(bytes: Uint8Array): RgbaImage | null {
+export function decodePng(bytes: Uint8Array, maxOutputDim?: number): RgbaImage | null {
   if (bytes.length < 33) return null;
   for (let i = 0; i < 8; i++) if (bytes[i] !== PNG_SIG[i]) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -1043,9 +1051,14 @@ export function decodePng(bytes: Uint8Array): RgbaImage | null {
   const rowBytes = Math.ceil((width * bitsPerPixel) / 8);
   if (inflated.length < (rowBytes + 1) * height) return null;
 
-  // Rolling 2-row scanline reconstruction; downsample directly when >1024px to keep Worker RAM minimal.
-  const downsample = width > 1024 || height > 1024;
-  const scale = downsample ? MAX_AVATAR_OUTPUT_DIM / Math.max(width, height) : 1;
+  // Rolling 2-row scanline reconstruction; area-average directly when downsampling to keep Worker RAM minimal.
+  const explicitMax =
+    typeof maxOutputDim === "number" && Number.isFinite(maxOutputDim) && maxOutputDim >= 1
+      ? Math.floor(maxOutputDim)
+      : 0;
+  const targetMax = explicitMax || MAX_AVATAR_OUTPUT_DIM;
+  const downsample = explicitMax ? width > explicitMax || height > explicitMax : width > 1024 || height > 1024;
+  const scale = downsample ? targetMax / Math.max(width, height) : 1;
   const outW = downsample ? Math.max(1, Math.round(width * scale)) : width;
   const outH = downsample ? Math.max(1, Math.round(height * scale)) : height;
   const rgba = new Uint8Array(outW * outH * 4);
@@ -1068,32 +1081,228 @@ export function decodePng(bytes: Uint8Array): RgbaImage | null {
     return { width, height, rgba };
   }
 
-  const srcXs = new Int32Array(outW);
-  for (let ox = 0; ox < outW; ox++) {
-    srcXs[ox] = Math.min(width - 1, Math.floor(((ox + 0.5) * width) / outW));
+  const dstXs = new Uint16Array(width);
+  for (let x = 0; x < width; x++) {
+    dstXs[x] = Math.min(outW - 1, Math.floor((x * outW) / width));
   }
-  let nextOutY = 0;
-  let targetSrcY = Math.min(height - 1, Math.floor((0.5 * height) / outH));
+  const accR = new Float64Array(outW);
+  const accG = new Float64Array(outW);
+  const accB = new Float64Array(outW);
+  const accA = new Float64Array(outW);
+  const accN = new Uint32Array(outW);
+  const px = new Uint8Array(4);
+  const flushRow = (oy: number): void => {
+    const rowBase = oy * outW * 4;
+    for (let ox = 0; ox < outW; ox++) {
+      const n = accN[ox]!;
+      const di = rowBase + ox * 4;
+      if (n > 0) {
+        const aSum = accA[ox]!;
+        if (aSum > 0) {
+          rgba[di] = Math.round(accR[ox]! / aSum);
+          rgba[di + 1] = Math.round(accG[ox]! / aSum);
+          rgba[di + 2] = Math.round(accB[ox]! / aSum);
+          rgba[di + 3] = Math.round(aSum / n);
+        }
+        accR[ox] = 0;
+        accG[ox] = 0;
+        accB[ox] = 0;
+        accA[ox] = 0;
+        accN[ox] = 0;
+      }
+    }
+  };
+  let curOy = 0;
+  const fastRgb8 = colorType === 2 && bitDepth === 8 && !trns;
+  const fastRgba8 = colorType === 6 && bitDepth === 8;
   for (let y = 0; y < height; y++) {
     const inOff = y * (rowBytes + 1);
     if (!unfilterPngRow(inflated[inOff]!, inflated, inOff + 1, currRow, y > 0 ? prevRow : null, rowBytes, bpp)) {
       return null;
     }
-    while (nextOutY < outH && y === targetSrcY) {
-      const rowBase = nextOutY * outW;
-      for (let ox = 0; ox < outW; ox++) {
-        writePixel(currRow, srcXs[ox]!, rgba, (rowBase + ox) * 4);
+    const oy = Math.min(outH - 1, Math.floor((y * outH) / height));
+    if (oy !== curOy) {
+      flushRow(curOy);
+      curOy = oy;
+    }
+    if (fastRgb8) {
+      for (let x = 0; x < width; x++) {
+        const ox = dstXs[x]!;
+        const si = x * 3;
+        accR[ox] = accR[ox]! + currRow[si]! * 255;
+        accG[ox] = accG[ox]! + currRow[si + 1]! * 255;
+        accB[ox] = accB[ox]! + currRow[si + 2]! * 255;
+        accA[ox] = accA[ox]! + 255;
+        accN[ox] = accN[ox]! + 1;
       }
-      nextOutY++;
-      if (nextOutY < outH) {
-        targetSrcY = Math.min(height - 1, Math.floor(((nextOutY + 0.5) * height) / outH));
+    } else if (fastRgba8) {
+      for (let x = 0; x < width; x++) {
+        const ox = dstXs[x]!;
+        const si = x * 4;
+        const a = currRow[si + 3]!;
+        if (a > 0) {
+          accR[ox] = accR[ox]! + currRow[si]! * a;
+          accG[ox] = accG[ox]! + currRow[si + 1]! * a;
+          accB[ox] = accB[ox]! + currRow[si + 2]! * a;
+          accA[ox] = accA[ox]! + a;
+        }
+        accN[ox] = accN[ox]! + 1;
+      }
+    } else {
+      for (let x = 0; x < width; x++) {
+        writePixel(currRow, x, px, 0);
+        const ox = dstXs[x]!;
+        const a = px[3]!;
+        if (a > 0) {
+          accR[ox] = accR[ox]! + px[0]! * a;
+          accG[ox] = accG[ox]! + px[1]! * a;
+          accB[ox] = accB[ox]! + px[2]! * a;
+          accA[ox] = accA[ox]! + a;
+        }
+        accN[ox] = accN[ox]! + 1;
       }
     }
     const tmp = prevRow;
     prevRow = currRow;
     currRow = tmp;
   }
+  flushRow(curOy);
   return { width: outW, height: outH, rgba };
+}
+
+/** Downsamples an RGBA image to fit within maxDim x maxDim using premultiplied-alpha area averaging. */
+export function resizeRgbaMaxDim(img: RgbaImage, maxDim: number): RgbaImage {
+  const limit = Math.max(1, Math.floor(maxDim));
+  if (img.width <= limit && img.height <= limit) return img;
+  const scale = limit / Math.max(img.width, img.height);
+  const outW = Math.max(1, Math.round(img.width * scale));
+  const outH = Math.max(1, Math.round(img.height * scale));
+  const out = new Uint8Array(outW * outH * 4);
+  const src = img.rgba;
+  for (let oy = 0; oy < outH; oy++) {
+    const y0 = Math.floor((oy * img.height) / outH);
+    const y1 = Math.max(y0 + 1, Math.min(img.height, Math.floor(((oy + 1) * img.height) / outH)));
+    for (let ox = 0; ox < outW; ox++) {
+      const x0 = Math.floor((ox * img.width) / outW);
+      const x1 = Math.max(x0 + 1, Math.min(img.width, Math.floor(((ox + 1) * img.width) / outW)));
+      let rSum = 0;
+      let gSum = 0;
+      let bSum = 0;
+      let aSum = 0;
+      let count = 0;
+      for (let sy = y0; sy < y1; sy++) {
+        const row = sy * img.width;
+        for (let sx = x0; sx < x1; sx++) {
+          const si = (row + sx) * 4;
+          const a = src[si + 3]!;
+          if (a > 0) {
+            rSum += src[si]! * a;
+            gSum += src[si + 1]! * a;
+            bSum += src[si + 2]! * a;
+            aSum += a;
+          }
+          count++;
+        }
+      }
+      if (aSum > 0 && count > 0) {
+        const di = (oy * outW + ox) * 4;
+        out[di] = Math.round(rSum / aSum);
+        out[di + 1] = Math.round(gSum / aSum);
+        out[di + 2] = Math.round(bSum / aSum);
+        out[di + 3] = Math.round(aSum / count);
+      }
+    }
+  }
+  return { width: outW, height: outH, rgba: out };
+}
+
+const THUMB_PASSTHROUGH_MAX_BYTES = 256 * 1024;
+const THUMB_MAX_INPUT_BYTES = 5 * 1024 * 1024;
+
+function sniffPngOrGifDims(bytes: Uint8Array): { width: number; height: number; isPng: boolean } | null {
+  if (
+    bytes.length >= 24 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a &&
+    bytes[12] === 0x49 &&
+    bytes[13] === 0x48 &&
+    bytes[14] === 0x44 &&
+    bytes[15] === 0x52
+  ) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return { width: view.getUint32(16, false), height: view.getUint32(20, false), isPng: true };
+  }
+  if (
+    bytes.length >= 10 &&
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38 &&
+    (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+    bytes[5] === 0x61
+  ) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return { width: view.getUint16(6, true), height: view.getUint16(8, true), isPng: false };
+  }
+  return null;
+}
+
+function encodeRgbaImageSmart(img: RgbaImage): Uint8Array {
+  const { width, height, rgba } = img;
+  let hasAlpha = false;
+  for (let i = 3; i < rgba.length; i += 4) {
+    if (rgba[i] !== 255) {
+      hasAlpha = true;
+      break;
+    }
+  }
+  if (hasAlpha) return encodePngRgba(width, height, rgba);
+  const rgb = new Uint8Array(width * height * 3);
+  for (let s = 0, d = 0; s < rgba.length; s += 4, d += 3) {
+    rgb[d] = rgba[s]!;
+    rgb[d + 1] = rgba[s + 1]!;
+    rgb[d + 2] = rgba[s + 2]!;
+  }
+  return encodePngRgb(width, height, rgb);
+}
+
+/**
+ * Generates a compact PNG thumbnail fitting within maxDim x maxDim for large avatars.
+ * Returns null when the input is already compact (<= maxDim and <= 256 KiB) or undecodable (e.g. WebP).
+ */
+export function createAvatarThumbnailPng(
+  bytes: Uint8Array,
+  contentType?: string,
+  maxDim = 512,
+): Uint8Array | null {
+  const limit = Math.floor(maxDim);
+  if (limit < 16 || bytes.byteLength < 8 || bytes.byteLength > THUMB_MAX_INPUT_BYTES) return null;
+  if (contentType && /^image\/webp\b/i.test(contentType)) return null;
+  try {
+    const header = sniffPngOrGifDims(bytes);
+    if (header && header.width > 0 && header.height > 0 && header.width <= limit && header.height <= limit) {
+      if (bytes.byteLength <= THUMB_PASSTHROUGH_MAX_BYTES) return null;
+    }
+    const decoded = header?.isPng ? decodePng(bytes, limit) : decodeImage(bytes, contentType);
+    if (!decoded || decoded.width <= 0 || decoded.height <= 0) return null;
+    const origW = header?.isPng ? header.width : decoded.width;
+    const origH = header?.isPng ? header.height : decoded.height;
+    const exceededDims = origW > limit || origH > limit;
+    if (!exceededDims && bytes.byteLength <= THUMB_PASSTHROUGH_MAX_BYTES) return null;
+    const resized = decoded.width > limit || decoded.height > limit ? resizeRgbaMaxDim(decoded, limit) : decoded;
+    const encoded = encodeRgbaImageSmart(resized);
+    if (encoded.byteLength > THUMB_MAX_INPUT_BYTES) return null;
+    if (!exceededDims && encoded.byteLength >= bytes.byteLength) return null;
+    return encoded;
+  } catch {
+    return null;
+  }
 }
 
 /** Decodes PNG, JPEG, or GIF image bytes (auto-detected by magic bytes or content-type). */

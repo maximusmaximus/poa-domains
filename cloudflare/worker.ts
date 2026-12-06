@@ -185,7 +185,7 @@ const gateway = {
       });
       if (agentStatic) return agentStatic;
       if(u.pathname === "/v1/search-log") return searchLog(request,env);
-      if(u.pathname === "/v1/media/upload") return handleMediaUpload(request,env);
+      if(u.pathname === "/v1/media/upload") return handleMediaUpload(request,env,undefined,undefined,ctx);
       // GET/HEAD /v1/media/domain/:name
       if(u.pathname.startsWith("/v1/media/domain/")) {
         const rawName = u.pathname.slice("/v1/media/domain/".length);
@@ -197,10 +197,10 @@ const gateway = {
               : await stub.handle({ method: "GET", path: "/v1/names/" + nameSeg, query: {}, requestId: reqId });
           const parsed = JSON.parse(reply.jsonText);
           return reply.status >= 400 ? { status: reply.status, code: parsed?.code } : { status: 200, deed: parsed?.deed };
-        });
+        }, undefined, ctx);
       }
       // GET/HEAD /v1/media/:cid
-      if(u.pathname.startsWith("/v1/media/")) return handleMediaGet(request,env,u.pathname.slice("/v1/media/".length));
+      if(u.pathname.startsWith("/v1/media/")) return handleMediaGet(request,env,u.pathname.slice("/v1/media/".length),ctx);
       if(u.pathname === "/v1/treasury") {
         const stub = env.REGISTRY.getByName(SINGLETON);
         const cacheKey = `${String(env.POA_ESCROW_ENABLED) === "true"}|${env.POA_ESCROW_ADDRESS ?? ""}`;
@@ -319,9 +319,10 @@ const gateway = {
         };
         const readMediaByCid = async (cid: string) => {
           const res = await handleMediaGet(
-            new Request(new URL("/v1/media/" + encodeURIComponent(cid), u.origin), { method: "GET" }),
+            new Request(new URL("/v1/media/" + encodeURIComponent(cid) + "?w=512", u.origin), { method: "GET" }),
             env,
             cid,
+            ctx,
           );
           if (res.status >= 500) throw new Error(`MEDIA_HTTP_${res.status}`);
           if (res.status !== 200) return null;
@@ -332,7 +333,7 @@ const gateway = {
         const readDomainAvatar = async (encoded: string) => {
           const stub = env.REGISTRY.getByName(SINGLETON);
           const res = await handleDomainAvatarGet(
-            new Request(new URL("/v1/media/domain/" + encoded, u.origin), { method: "GET" }),
+            new Request(new URL("/v1/media/domain/" + encoded + "?w=512", u.origin), { method: "GET" }),
             env,
             encoded,
             async (nameSeg, reqId) => {
@@ -343,6 +344,8 @@ const gateway = {
               const parsed = JSON.parse(reply.jsonText);
               return reply.status >= 400 ? { status: reply.status, code: parsed?.code } : { status: 200, deed: parsed?.deed };
             },
+            undefined,
+            ctx,
           );
           if (res.status >= 500) throw new Error(`MEDIA_HTTP_${res.status}`);
           if (res.status !== 200) return null;
