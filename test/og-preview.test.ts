@@ -22,7 +22,11 @@ import {
   buildOwnerOgPreview,
   buildSiteOgPreview,
   buildSiteTabOgPreview,
+  decodeOgHexSegment,
+  decodeUrlSegmentSafe,
   emojiShortName,
+  encodeOgHexSegment,
+  ogEntityImagePath,
   formatPoaShort,
   injectOgMetaIntoHtml,
   notoEmojiPngUrl,
@@ -812,5 +816,83 @@ test("parseSiteTabView, parseOgViewSlug, and buildSiteTabOgPreview render unique
     assert.equal(dv.getUint32(16, false), OG_WIDTH, slug);
     assert.equal(dv.getUint32(20, false), OG_HEIGHT, slug);
     assert.ok(decodePng(png) !== null, slug);
+  }
+});
+
+test("emoji OG/X URLs use pure-ASCII hex /og/dx/ paths, decode double-encoding, preserve well-formed UTF-8, and keep honest lookupFailed fallback", async () => {
+  assert.equal(decodeUrlSegmentSafe("%E2%9D%A4%EF%B8%8F"), "❤️");
+  assert.equal(decodeUrlSegmentSafe("%25E2%259D%25A4%25EF%25B8%258F"), "❤️");
+  assert.equal(decodeUrlSegmentSafe("%e2%9d%a4"), "❤");
+  assert.equal(decodeUrlSegmentSafe("%E2%9D%A4%EF%B8"), "%E2%9D%A4%EF%B8");
+
+  const heartHex = encodeOgHexSegment("❤️");
+  assert.equal(heartHex, "e29da4efb88f");
+  assert.equal(decodeOgHexSegment(heartHex), "❤️");
+  assert.equal(decodeOgHexSegment(heartHex.toUpperCase()), "❤️");
+  assert.equal(decodeOgHexSegment("zz"), null);
+  assert.equal(decodeOgHexSegment("abc"), null);
+  assert.equal(decodeOgHexSegment("fffe"), null);
+
+  assert.equal(ogEntityImagePath("d", "coupon", "0123456789"), "/og/d/coupon.png?v=0123456789");
+  assert.equal(ogEntityImagePath("d", "❤️", "0123456789"), "/og/dx/e29da4efb88f.png?v=0123456789");
+  assert.equal(ogEntityImagePath("p", "poa1abc123", "0123456789"), "/og/p/poa1abc123.png?v=0123456789");
+  assert.equal(ogEntityImagePath("p", "❤️", "0123456789"), "/og/px/e29da4efb88f.png?v=0123456789");
+
+  // Long emoji-heavy bio truncation never creates lone UTF-16 surrogates
+  const emojiBio = "❤️".repeat(40) + "💦🦱💘".repeat(80);
+  const heartSpec = buildDomainOgPreview(
+    "❤️",
+    {
+      state: {
+        names: { "❤️": { activeId: "d-heart" } },
+        deeds: {
+          "d-heart": {
+            id: "d-heart",
+            name: "❤️",
+            owner: "poa1AE4vpyNh7yu1hmzStd8qAeAwLkvCVqxTjakgRcgRh25d",
+            retired: false,
+            metadata: [{ cid: "bafyheart", document: { schema: "poa-domains.profile.v1", version: 1, description: emojiBio } }],
+          },
+        },
+      },
+    },
+    null,
+    null,
+    "https://poadomains.link",
+  );
+  assert.equal(heartSpec.imagePath.startsWith("/og/dx/e29da4efb88f.png?v="), true, heartSpec.imagePath);
+  assert.equal(heartSpec.imageUrl.includes("%"), false, "emoji og:image URL must be pure ASCII with zero % escapes");
+  assert.equal(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(heartSpec.description), false, "emoji bio truncation must remain well-formed UTF-16/UTF-8");
+  assert.ok(heartSpec.description.includes("💦"), "valid surrogate-pair emoji must be preserved");
+
+  // Transient lookup failure for a valid emoji root returns an honest, domain-specific neutral card (never false Available)
+  const failedHeart = buildDomainOgPreview("❤️", null, null, null, "https://poadomains.link", { lookupFailed: true });
+  assert.equal(failedHeart.lookupFailed, true);
+  assert.equal(failedHeart.title, "❤️ (red heart) · PoA domains");
+  assert.equal(failedHeart.imagePath, "/og/dx/e29da4efb88f.png");
+  assert.doesNotMatch(failedHeart.title, /Available/i);
+  assert.doesNotMatch(failedHeart.description, /available to register/i);
+
+  // Node reference server handles /d/%E2%9D%A4%EF%B8%8F, double-encoded /d/%25E2%259D%25A4%25EF%25B8%258F, and /og/dx/e29da4efb88f.png
+  const key = generateKeyPairSync("ed25519").privateKey;
+  const issuer = publicPrincipal(key);
+  const engine = contractEngine(fixtureConfig(issuer, "ed25519:" + "3".repeat(64), []));
+  const srv = await startReferenceServer(engine, 0, { host: "127.0.0.1", routes: CONTRACT_OPTIONS });
+  try {
+    for (const path of ["/d/%E2%9D%A4%EF%B8%8F", "/d/%25E2%259D%25A4%25EF%25B8%258F", "/d/%E2%9D%A4"]) {
+      const r = await fetch(`${srv.url}${path}`);
+      assert.equal(r.status, 200, path);
+      const html = await r.text();
+      assert.match(html, /property="og:image" content="https:\/\/poadomains\.link\/og\/dx\/e29da4efb88f\.png\?v=[0-9a-f]{10}"/);
+    }
+    for (const imgPath of ["/og/dx/e29da4efb88f.png", "/og/d/%E2%9D%A4%EF%B8%8F.png", "/og/d/%25E2%259D%25A4%25EF%25B8%258F.png"]) {
+      const ir = await fetch(`${srv.url}${imgPath}`);
+      assert.equal(ir.status, 200, imgPath);
+      assert.equal(ir.headers.get("content-type"), "image/png");
+    }
+    assert.equal((await fetch(`${srv.url}/og/dx/nothex.png`)).status, 404);
+    assert.equal((await fetch(`${srv.url}/og/dx/fffe.png`)).status, 404);
+  } finally {
+    await srv.close();
   }
 });

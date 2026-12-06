@@ -23,7 +23,7 @@ import { buildTermsInfo, TERMS_HASH, TERMS_VERSION, verifyTermsAgreement } from 
 import { buildActivityFeed, parseActivityQuery } from "./activity.js";
 import { parseMcpJSON } from "./mcp-json.js";
 import { API_ORIGIN } from "./api-contract.js";
-import { buildDomainOgPreview, buildOwnerOgPreview, buildSiteOgPreview, buildSiteTabOgPreview, injectOgMetaIntoHtml, parseOgViewSlug, parseSiteTabView } from "./og-preview.js";
+import { buildDomainOgPreview, buildOwnerOgPreview, buildSiteOgPreview, buildSiteTabOgPreview, decodeOgHexSegment, decodeUrlSegmentSafe, injectOgMetaIntoHtml, parseOgViewSlug, parseSiteTabView } from "./og-preview.js";
 import { renderOgCardPng } from "./og-png.js";
 const files: Record<string, [string, string]> = {
   "/icon.svg": ["icon.svg", "image/svg+xml"],
@@ -181,9 +181,10 @@ export async function startReferenceServer(
         if (req.method !== "GET" && req.method !== "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
         const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
         const viewMatch = /^\/og\/view\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
+        const hexMatch = /^\/og\/(d|p)x\/([0-9a-f]+?)(?:\.png)?$/i.exec(u.pathname);
         const entityMatch = /^\/og\/(d|p)\/([^/]+?)(?:\.png)?$/.exec(u.pathname);
         const tabSlug = viewMatch ? parseOgViewSlug(viewMatch[1]!) : null;
-        if (!siteMatch && !tabSlug && !entityMatch) return send(404, { code: "NOT_FOUND" });
+        if (!siteMatch && !tabSlug && !hexMatch && !entityMatch) return send(404, { code: "NOT_FOUND" });
         const publicOrigin = options.publicUrl || API_ORIGIN;
         let statePayload: any = null;
         try {
@@ -196,14 +197,15 @@ export async function startReferenceServer(
         } else if (tabSlug) {
           spec = buildSiteTabOgPreview(tabSlug, statePayload, null, publicOrigin);
         } else {
-          let segment = entityMatch![2]!;
-          try { segment = decodeURIComponent(segment); } catch {}
+          const kind = (hexMatch ? hexMatch[1] : entityMatch![1]) as "d" | "p";
+          const segment = hexMatch ? decodeOgHexSegment(hexMatch[2]!) : decodeUrlSegmentSafe(entityMatch![2]!);
+          if (!segment) return send(404, { code: "NOT_FOUND" });
           let nameLookup: { status?: number; body?: any } | null = null;
           try {
             const nameReply = registryRoute(engine, { method: "GET", path: "/v1/names/" + encodeURIComponent(segment), query: {}, requestId }, options.routes);
             nameLookup = { status: nameReply.status, body: JSON.parse(nameReply.jsonText) };
           } catch {}
-          spec = entityMatch![1] === "d"
+          spec = kind === "d"
             ? buildDomainOgPreview(segment, statePayload, nameLookup, null, publicOrigin)
             : buildOwnerOgPreview(segment, statePayload, nameLookup, null, publicOrigin);
         }
@@ -239,8 +241,7 @@ export async function startReferenceServer(
           if (u.pathname === "/") md = renderHomeMarkdown();
           else if (u.pathname === "/terms") md = renderTermsMarkdown();
           else {
-            let segment = deepMatch![2]!;
-            try { segment = decodeURIComponent(segment); } catch {}
+            const segment = decodeUrlSegmentSafe(deepMatch![2]!);
             const { statePayload, nameLookup } = readStateAndName(segment);
             md = deepMatch![1] === "d"
               ? buildDomainMarkdownFromState(segment, statePayload, nameLookup)
@@ -287,8 +288,7 @@ export async function startReferenceServer(
                     ? buildSiteTabOgPreview(tabSlug, statePayload, null, publicOrigin)
                     : buildSiteOgPreview("home", statePayload, publicOrigin);
             } else {
-              let segment = deepMatch![2]!;
-              try { segment = decodeURIComponent(segment); } catch {}
+              const segment = decodeUrlSegmentSafe(deepMatch![2]!);
               const { statePayload, nameLookup } = readStateAndName(segment);
               spec = deepMatch![1] === "d"
                 ? buildDomainOgPreview(segment, statePayload, nameLookup, null, publicOrigin)
