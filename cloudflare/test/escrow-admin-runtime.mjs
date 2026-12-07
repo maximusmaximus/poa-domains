@@ -5,7 +5,7 @@ import { Miniflare, convertV4MiniflareOptions, Log, LogLevel } from "miniflare";
 import { resolve } from "node:path";
 const root=resolve(import.meta.dirname,"../.."),token="local-test-admin-".padEnd(32,"x");
 const wallet="poa1"+"1".repeat(32),cutoff=Math.floor(Date.now()/1000)-60;
-const engine="ed1147885e2ccb93395057d8624e12a62b55974f6a05a161903078805f30fe6e",params="e9b57077d47a31d8aac22c5248ae3fbf7d388871ae51781198995ccbfea862d6";
+const engine="72a0c8a73e48562807646cfa6c0db72c1638fb12c13ef37b741fbb57d7242ec2",params="e9b57077d47a31d8aac22c5248ae3fbf7d388871ae51781198995ccbfea862d6";
 const bundle=await build({entryPoints:[resolve(root,"cloudflare/worker.ts")],bundle:true,write:false,format:"esm",platform:"node",target:"es2022",external:["cloudflare:workers","node:*"],alias:{"#poa-unicode-data":resolve(root,"cloudflare/unicode-data.ts")},loader:{".txt":"text"}});
 let passed=0,mockReads=0,denied=0,redirect=false,stale=false;
 async function outbound(req){
