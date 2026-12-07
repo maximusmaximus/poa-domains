@@ -1,10 +1,10 @@
 {
-  "activeCid": "bafkreiaiavy7yaquv2ft5w3yerrmhxtl5n7czgxpkxfp64m7qefa7qy7lu",
-  "capturedAt": "2026-12-06T20:24:29.826Z",
+  "activeCid": "bafkreiaj6tiu7uistnwukzu6b3ob5jyrvien4cty6q4m4iernjvv5arehi",
+  "capturedAt": "2026-12-07T07:56:40.844Z",
   "currentProfile": {
     "btc": null,
-    "cid": "bafkreiaiavy7yaquv2ft5w3yerrmhxtl5n7czgxpkxfp64m7qefa7qy7lu",
-    "description": "--- title: \"fuck.ai\" --- | <Callout>Two sides, one answer. You decide.</Callout> | ## Why you should | > \"Man is a machine.\" - Julien Offray de La Mettrie, 1748 | > \"We are all cyborgs now.\" - Donna Haraway | > \"The machine does not isolate man from the great problems of nature, it plunges him more deeply into them.\" - Antoine de Saint-Exupery | > \"The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.\" - Carl Jung | > \"Sex without love is an empty experience, but as empty experiences go, it is one of the best.\" - Woody Allen | ## Why you shouldn't | > \"The cyborg would not recognize the Garden of Eden; it is not made of mud and cannot dream of returning to dust.\" - Donna Haraway | > \"We shape our tools, and thereafter our tools shape us.\" - Marshall McLuhan | > \"Technology is a way of organizing the universe so that man does not have to experience it.\" - Max Frisch | > \"The real problem is not whether machines think but whether men do.\" - B. F. Skinner | > \"Once a new technology rolls over you, if you are not part of the steamroller, you are part of the road.\" - Stewart Brand | <Divider /> | *Say it out loud: fuck dot a i.*",
+    "cid": "bafkreiaj6tiu7uistnwukzu6b3ob5jyrvien4cty6q4m4iernjvv5arehi",
+    "description": "---\ntitle: \"fuck.ai\"\ntagline: \"Two syllables. One answer.\"\n---\n<Callout type=\"warning\">\n**fuck.ai** — six characters. Open like a door, land like a stamp.\n</Callout>\n\nThe shortest possible AI address that is also a sentence. Type it once, the room remembers it.\n## Why you should\n\n<Grid cols=\"2\">\n<Card title=\"It's already a machine\">\n\"Man is a machine.\" — **Julien Offray de La Mettrie, 1748**\n\"We are all cyborgs now.\" — **Donna Haraway**\n\"The machine does not isolate man from the great problems of nature, it plunges him more deeply into them.\" — **Antoine de Saint-Exupery**\n</Card>\n<Card title=\"Say it plainly\">\n\"The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.\" — **Carl Jung**\n\"Sex without love is an empty experience, but as empty experiences go, it is one of the best.\" — **Woody Allen**\n</Card>\n</Grid>\n## Why you shouldn't\n\n<Grid cols=\"2\">\n<Card title=\"No way back to Eden\">\n\"The cyborg would not recognize the Garden of Eden; it is not made of mud and cannot dream of returning to dust.\" — **Donna Haraway**\n\"We shape our tools, and thereafter our tools shape us.\" — **Marshall McLuhan**\n\"Technology is a way of organizing the universe so that man does not have to experience it.\" — **Max Frisch**\n</Card>\n<Card title=\"Machines think, do we?\">\n\"The real problem is not whether machines think but whether men do.\" — **B. F. Skinner**\n\"Once a new technology rolls over you, if you are not part of the steamroller, you are part of the road.\" — **Stewart Brand**\n</Card>\n</Grid>\n\n<Divider />\nMost AI names describe a function. This one has a pulse.\n\n*Say it out loud: fuck dot a i.*",
     "eth": null,
     "extra": null,
     "image": "ipfs://bafkreicewj4xohtpuslipwa7phegilex4juhilv4p7qo4fgu5pbkx7lj5q",
@@ -19,9 +19,9 @@
   "generation": 1,
   "isPrimary": true,
   "kind": "subdomain",
-  "latestCid": "bafkreiaiavy7yaquv2ft5w3yerrmhxtl5n7czgxpkxfp64m7qefa7qy7lu",
+  "latestCid": "bafkreiaj6tiu7uistnwukzu6b3ob5jyrvien4cty6q4m4iernjvv5arehi",
   "lock": null,
-  "metadataCount": 3,
+  "metadataCount": 4,
   "metadataHistory": [
     {
       "archived": true,
@@ -65,6 +65,22 @@
         "version": 1
       },
       "version": 3
+    },
+    {
+      "archived": false,
+      "cid": "bafkreiaj6tiu7uistnwukzu6b3ob5jyrvien4cty6q4m4iernjvv5arehi",
+      "document": {
+        "btc": null,
+        "description": "---\ntitle: \"fuck.ai\"\ntagline: \"Two syllables. One answer.\"\n---\n<Callout type=\"warning\">\n**fuck.ai** — six characters. Open like a door, land like a stamp.\n</Callout>\n\nThe shortest possible AI address that is also a sentence. Type it once, the room remembers it.\n## Why you should\n\n<Grid cols=\"2\">\n<Card title=\"It's already a machine\">\n\"Man is a machine.\" — **Julien Offray de La Mettrie, 1748**\n\"We are all cyborgs now.\" — **Donna Haraway**\n\"The machine does not isolate man from the great problems of nature, it plunges him more deeply into them.\" — **Antoine de Saint-Exupery**\n</Card>\n<Card title=\"Say it plainly\">\n\"The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.\" — **Carl Jung**\n\"Sex without love is an empty experience, but as empty experiences go, it is one of the best.\" — **Woody Allen**\n</Card>\n</Grid>\n## Why you shouldn't\n\n<Grid cols=\"2\">\n<Card title=\"No way back to Eden\">\n\"The cyborg would not recognize the Garden of Eden; it is not made of mud and cannot dream of returning to dust.\" — **Donna Haraway**\n\"We shape our tools, and thereafter our tools shape us.\" — **Marshall McLuhan**\n\"Technology is a way of organizing the universe so that man does not have to experience it.\" — **Max Frisch**\n</Card>\n<Card title=\"Machines think, do we?\">\n\"The real problem is not whether machines think but whether men do.\" — **B. F. Skinner**\n\"Once a new technology rolls over you, if you are not part of the steamroller, you are part of the road.\" — **Stewart Brand**\n</Card>\n</Grid>\n\n<Divider />\nMost AI names describe a function. This one has a pulse.\n\n*Say it out loud: fuck dot a i.*",
+        "eth": null,
+        "image": "ipfs://bafkreicewj4xohtpuslipwa7phegilex4juhilv4p7qo4fgu5pbkx7lj5q",
+        "name": "fuck.ai",
+        "poa": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+        "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 4
     }
   ],
   "name": "fuck.ai",
@@ -83,7 +99,7 @@
   },
   "rightsHash": "cb5e820e484151bda3311a44739dab97fb7ee9668bee09de5eabfdfa95f5537f",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 8397,
-  "stateHash": "120debe26a98fd63250655fdff61341030fc1e8d77375e19c91ffef2fc0352e1",
-  "version": 4
+  "sequence": 8531,
+  "stateHash": "9af758f6cd80b2b50be6f3eb10a2e590d649fb88ae8e966ddd92f32880769ffa",
+  "version": 5
 }

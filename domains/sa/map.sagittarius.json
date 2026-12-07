@@ -1,6 +1,6 @@
 {
   "activeCid": "bafkreidijkgb626xk655ej2e7x2srxq7gx2bixhjmu7na4j7loe6lg2n4m",
-  "capturedAt": "2026-12-06T20:24:29.826Z",
+  "capturedAt": "2026-12-07T07:56:40.844Z",
   "currentProfile": {
     "btc": null,
     "cid": "bafkreidijkgb626xk655ej2e7x2srxq7gx2bixhjmu7na4j7loe6lg2n4m",
@@ -51,7 +51,7 @@
   },
   "rightsHash": "bc780b8af1d0bdbec498f8b797211f9125a1479f4a520bac2f49f2052ce60058",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 8397,
-  "stateHash": "120debe26a98fd63250655fdff61341030fc1e8d77375e19c91ffef2fc0352e1",
+  "sequence": 8531,
+  "stateHash": "9af758f6cd80b2b50be6f3eb10a2e590d649fb88ae8e966ddd92f32880769ffa",
   "version": 1
 }

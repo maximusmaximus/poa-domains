@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-07T07:56:40.844Z",
+  "currentProfile": null,
+  "deedId": "87923125fd6556d9fbea50bb87542b33672afbec418f669d63312bd4bb1247a8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/pulse.model.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreifi67a6at52vlzbmke3ikru7sd37cpjzik3nvumzsj3a4t7yopluy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreifi67a6at52vlzbmke3ikru7sd37cpjzik3nvumzsj3a4t7yopluy",
+      "document": {
+        "description": "PoA Domains metadata for pulse.model",
+        "name": "pulse.model",
+        "rightsHash": "ffca819184881cd5ac33208a1e2c00e2bca2e50e1baf711b8a37f0379783565d",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pulse.model",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 2,
+  "parent": "model",
+  "parentId": "11138707e2dd136aaec5a03ef165ede44758201af17d73d92e16b5d60c4e61bb",
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "ffca819184881cd5ac33208a1e2c00e2bca2e50e1baf711b8a37f0379783565d",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8531,
+  "stateHash": "9af758f6cd80b2b50be6f3eb10a2e590d649fb88ae8e966ddd92f32880769ffa",
+  "version": 2
+}
