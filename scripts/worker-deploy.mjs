@@ -194,6 +194,11 @@ export function checkoutPlan(expected, liveBindings) {
 // Structural diff against the ed114788 surface snapshot: 0 breaking, 1 review (swapV2PaysOffer gains optional trailing param `payer`), 1 informational (new export _joinRcTime).
 // Function table: bodyHash changes on epochClose, solDecodeTransfer, swapV2PaysOffer; new helper _joinVoidByDeadline. All new walk rules are gated on params keys
 // absent from the live params (swap_v2_payer_bind_from_ts, v1_fill_receipt_from_ts, join_void_after_s, close_open_lists_from_epoch), so replay is unchanged today.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (551466 bytes, Last-Modified 2026-12-08T12:49:17Z) hashed on the box on Dec 8 2026 while
+// network-facts advertised engine 6992ffac… / params e9b57077… (unchanged); /api/release current is v0.157.1-bfix ("engine 6992ffac batch-refs cache fix") and agrees.
+// Structural diff against the 72a0c8a7 bundle: 0 breaking, 0 review, 0 informational. The only code change moves the attestation-cache invalidation
+// in loadLedger's lazy2 batch-add path ahead of the batch-refs early return, so a cached attestation list is dropped whenever a batch record is added.
+// Exports, tx types, body/receipt/checkpoint shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 // Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
@@ -219,6 +224,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "6531b9850238bad2776530b95ebb7f6a6b73ba457b69b210fc71d5cfb213ac96": true,
   "ed1147885e2ccb93395057d8624e12a62b55974f6a05a161903078805f30fe6e": true,
   "72a0c8a73e48562807646cfa6c0db72c1638fb12c13ef37b741fbb57d7242ec2": true,
+  "6992fface6e69968c645f79f27ee5e3ff8e39c6a93b6d0820b22ebe83d4f4895": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
