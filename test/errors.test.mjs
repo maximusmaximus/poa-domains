@@ -25,6 +25,8 @@ test('every literal need/Fault/error code has catalogue status and retryability;
  assert.deepEqual(parseEscrowFault(new Error('ESCROW_ISSUE_NOT_READY:NAME_TAKEN')),{code:'ESCROW_ISSUE_NOT_READY',registryCode:'NAME_TAKEN'});
  assert.deepEqual(parseEscrowFault(new Error('ESCROW_TITLE')),{code:'ESCROW_TITLE',registryCode:null});
  assert.deepEqual(parseEscrowFault(new Fault('NONCE')),{code:'NONCE',registryCode:null});
+ assert.deepEqual(parseEscrowFault(new Fault('INVALID_INPUT')),{code:'INVALID_REQUEST',registryCode:null});
+ assert.deepEqual(parseEscrowFault(new Error('INVALID_INPUT')),{code:'INVALID_REQUEST',registryCode:null});
  assert.deepEqual(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY:BOGUS_CODE')),{code:'ESCROW_SUB_NOT_READY',registryCode:null});
  assert.equal(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY: storage failure with spaces')),null);
  assert.equal(parseEscrowFault(new Error('NOT_ESCROW:METADATA_BINDING')),null);

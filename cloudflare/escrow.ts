@@ -1,4 +1,5 @@
 import { DisplayReadError, FreshnessError, displayCode, displayReason, type DisplayReadiness, type ReadTiming } from "./display-freshness.js";
+import { sanitizeErrorForLog } from "./escrow-http.js";
 import { Fault, canonical, exact, integer, need, obj, text } from "../src/core.js";
 import { Packet, authenticate } from "../src/auth.js";
 import { CHAIN, Command, Signer, Transfer, address, decimal, digest, micros, txid, verifyTransfer } from "./escrow-codec.js";
@@ -944,16 +945,25 @@ export class Escrow {
   private async fresh(): Promise<Status> {
     let status:Status;
     try { status=await this.network.status(); }
-    catch { this.clearOptimisticReadiness(); throw new Error("ESCROW_NETWORK_HELD"); }
+    catch (error) {
+      this.clearOptimisticReadiness();
+      console.error(JSON.stringify({
+        event:"escrow-fresh-held",
+        ...sanitizeErrorForLog(error),
+        ...(error instanceof FreshnessError && error.detail ? { detail: error.detail } : {}),
+      }));
+      throw new Error("ESCROW_NETWORK_HELD");
+    }
     try { return this.verifyFresh(status); }
     catch (error) { this.clearOptimisticReadiness(); throw error; }
   }
   /** Classify raw transport/subrequest/parse errors from external node reads as retryable network holds
    * instead of unclassified storage failures that would abort the Durable Object. */
-  private async networkRead<T>(fn: () => Promise<T>): Promise<T> {
+  private async networkRead<T>(fn: () => Promise<T>, phase = "read"): Promise<T> {
     try { return await fn(); }
     catch (error) {
       if (error instanceof Fault || (error instanceof Error && /^ESCROW_[A-Z_]+$/.test(error.message))) throw error;
+      console.error(JSON.stringify({ event:"escrow-network-read-held", phase, ...sanitizeErrorForLog(error) }));
       throw new Error("ESCROW_NETWORK_HELD");
     }
   }
@@ -1064,7 +1074,7 @@ export class Escrow {
     else if(sweepMode!=="none") await this.sweepPendingDeposits(sweepMode.payer);
     const s=this.peekState();
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),...this.activePaymentTxids(s,status)];
-    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status));
+    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status),"cut");
     need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
     if(s.folded)need(cut.height>=s.folded.height,"ESCROW_UNALIGNED_CUT");
     const idSet=new Set(ids);
@@ -1271,7 +1281,7 @@ export class Escrow {
       await this.reconcileAt(status);
       const s = this.peekState();
       const ids = [...Object.keys(s.credited), ...Object.keys(s.uncredited ?? {}), ...this.activePaymentTxids(s, status)];
-      const cut = await this.networkRead(() => this.network.cut(this.policy.wallet, ids, status));
+      const cut = await this.networkRead(() => this.network.cut(this.policy.wallet, ids, status), "cut-compact");
       need(cut.chain === CHAIN && cut.height === status.height && cut.root === status.root, "ESCROW_UNALIGNED_CUT");
       return this.foldCoveredHistory(cut, true);
     });
@@ -1293,14 +1303,14 @@ export class Escrow {
     };
     check(this.peekState());
     const status=await this.fresh();
-    const o=await this.networkRead(()=>this.network.lookup(r.txid)); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,r.txid);
+    const o=await this.networkRead(()=>this.network.lookup(r.txid),"lookup-credit"); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,r.txid);
     need(o.body.to===this.policy.wallet && o.body.from===r.from && o.body.amount===r.amount && o.body.memo===`poadomains:${r.intent}`,"ESCROW_DEPOSIT_BINDING");
     const s=this.peekState(); check(s);
     const allIn=[...Object.values(s.credited),...Object.values(s.uncredited??{})];
     need(!allIn.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)&&!Object.values(s.credited).some(b=>b.memo===o.body.memo)&&!this.hasArchivedDepositConflict(r.txid,o.body,true),"ESCROW_DEPOSIT_DUPLICATE");
     // Reconcile as if this one deposit were credited. Anything else unexplained keeps the halt.
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),r.txid,...Object.values(s.payments).flatMap(p=>p.txid?[p.txid]:[])];
-    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status));
+    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status),"cut");
     need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
     if(s.folded)need(cut.height>=s.folded.height,"ESCROW_UNALIGNED_CUT");
     need(new Set(cut.covered).size===cut.covered.length && cut.covered.every(id=>ids.includes(id)) && cut.covered.includes(r.txid),"ESCROW_CUT");
@@ -1333,7 +1343,7 @@ export class Escrow {
     };
     checkState(this.peekState());
     const status=await this.fresh();
-    const o=await this.networkRead(()=>this.network.lookup(tx)); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,tx);
+    const o=await this.networkRead(()=>this.network.lookup(tx),"lookup-refund"); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,tx);
     need(o.body.to===this.policy.wallet,"ESCROW_DEPOSIT_BINDING");
     need(o.body.from!==this.policy.wallet,"ESCROW_SELF_DEPOSIT");
     const total=micros(o.body.amount), cap=micros(this.policy.perTx);
@@ -1352,7 +1362,7 @@ export class Escrow {
     };
     const s=this.peekState(); checkWithBody(s);
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),tx,...this.activePaymentTxids(s,status)];
-    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status));
+    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status),"cut");
     need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
     if(s.folded)need(cut.height>=s.folded.height,"ESCROW_UNALIGNED_CUT");
     need(new Set(cut.covered).size===cut.covered.length && cut.covered.every(x=>ids.includes(x)),"ESCROW_CUT");
@@ -1481,7 +1491,7 @@ export class Escrow {
       const s=this.peekState(),dep=s.deposits[text(p.intent,80)]; need(dep && dep.payer===c.actor,"ESCROW_DEPOSIT_INTENT");
       if(dep.tx===id && dep.auto===true && s.credited[id]) return {ok:true,alreadyCredited:true};
       need(!dep.tx && !s.credited[id] && !s.uncredited?.[id],"ESCROW_DEPOSIT_DUPLICATE");
-      const o=await this.networkRead(()=>this.network.lookup(id)); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,id);
+      const o=await this.networkRead(()=>this.network.lookup(id),"lookup-detect"); need(o,"ESCROW_UNKNOWN_DEPOSIT"); this.final(o,id);
       need(o.body.to===this.policy.wallet && o.body.from===dep.payer && o.body.amount===dep.amount && o.body.memo===`poadomains:${p.intent}`,"ESCROW_DEPOSIT_BINDING");
       const allS=[...Object.values(s.credited),...Object.values(s.uncredited??{})];
       need(!allS.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)&&!Object.values(s.credited).some(b=>b.memo===o.body.memo)&&!this.hasArchivedDepositConflict(id,o.body,true),"ESCROW_DEPOSIT_DUPLICATE");
@@ -1779,7 +1789,10 @@ export class Escrow {
     }
     for(const p of Object.values(this.peekState().payments).filter(p=>p.status==="SIGNED"||p.status==="UNKNOWN")){
       let o:Observation|null;
-      try{o=await this.network.lookup(p.txid!);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
+      try{o=await this.network.lookup(p.txid!);}catch(error){
+        console.error(JSON.stringify({event:"escrow-lookup-held",phase:"tick",paymentIdPrefix:p.id.slice(0,16),txPrefix:p.txid!.slice(0,12),nonce:p.body?.nonce??null,...sanitizeErrorForLog(error)}));
+        throw new Error("ESCROW_LOOKUP_HELD");
+      }
       if(!o) {
         if(p.status==="SIGNED") {
           // SIGNED is provably pre-I/O: UNKNOWN is durably committed before the first submit.
@@ -1873,7 +1886,7 @@ export class Escrow {
     if(!p)return this.state();
     const day=new Date(this.now()).toISOString().slice(0,10);
     const lastOut=Object.values(curState.payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
-    const ctx=await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));this.gate();await this.fresh();this.gate();
+    const ctx=await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut),"context-tick");this.gate();await this.fresh();this.gate();
     integer(ctx.nextNonce,1);integer(ctx.cutoff);need(ctx.parents.length===2 && new Set(ctx.parents).size===2,"ESCROW_PARENTS");
     const state=this.peekState();need(state.nonce===null||state.nonce===ctx.nextNonce,"ESCROW_NONCE_GAP");
     // All unresolved payments, even reserved on an earlier day, count against today's cap (plus any folded same-day payouts).
@@ -1918,14 +1931,17 @@ export class Escrow {
     need(p.status==="UNKNOWN"&&oldBody!==null&&oldTxid!==null&&oldTxid===txid(oldBody),"ESCROW_OUTBOX_STATE");
     need(status.cutoff!==undefined&&oldBody.ts<status.cutoff,"ESCROW_OUTBOX_STATE");
     const lastOut=Object.values(this.peekState().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
-    const ctx=preloadedCtx??await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));
+    const ctx=preloadedCtx??await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut),"context-recover");
     this.gate();const freshStatus=await this.fresh();this.gate();
     integer(ctx.nextNonce,1);integer(ctx.cutoff);need(ctx.parents.length===2&&new Set(ctx.parents).size===2,"ESCROW_PARENTS");
     need(ctx.nextNonce===oldBody.nonce,"ESCROW_NONCE_GAP");
     need(this.peekState().nonce===oldBody.nonce+1,"ESCROW_NONCE_GAP");
     need(oldBody.ts<ctx.cutoff&&(freshStatus.cutoff===undefined||oldBody.ts<freshStatus.cutoff),"ESCROW_OUTBOX_STATE");
     let recheck:Observation|null;
-    try{recheck=await this.network.lookup(oldTxid);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
+    try{recheck=await this.network.lookup(oldTxid);}catch(error){
+      console.error(JSON.stringify({event:"escrow-lookup-held",phase:"recover-pre-cutoff",paymentIdPrefix:p.id.slice(0,16),txPrefix:oldTxid.slice(0,12),nonce:oldBody.nonce,...sanitizeErrorForLog(error)}));
+      throw new Error("ESCROW_LOOKUP_HELD");
+    }
     if(recheck)return this.state();
     await this.reconcileAt(freshStatus);await this.fresh();this.gate();
     const unsigned:Transfer={type:"transfer",cid:CHAIN,from:this.policy.wallet,to:p.to,amount:decimal(BigInt(p.amount)),memo:oldBody.memo,
@@ -1954,13 +1970,16 @@ export class Escrow {
     const p=Object.values(this.peekState().payments).find(x=>x.status==="SIGNED"||x.status==="UNKNOWN");
     if(!p||!p.body||!p.txid)return this.state();
     let o:Observation|null;
-    try{o=await this.network.lookup(p.txid);}catch{throw new Error("ESCROW_LOOKUP_HELD");}
+    try{o=await this.network.lookup(p.txid);}catch(error){
+      console.error(JSON.stringify({event:"escrow-lookup-held",phase:"rebroadcast",paymentIdPrefix:p.id.slice(0,16),txPrefix:p.txid.slice(0,12),nonce:p.body.nonce,...sanitizeErrorForLog(error)}));
+      throw new Error("ESCROW_LOOKUP_HELD");
+    }
     if(o)return this.state();
     if(p.status==="UNKNOWN"&&status.cutoff!==undefined&&p.body.ts<status.cutoff){
       return await this.recoverPreCutoffUnknown(p,status);
     }
     const lastOut=Object.values(this.peekState().payments).filter(x=>x.status==="FINAL"&&x.txid&&x.body).sort((a,b)=>b.body!.nonce-a.body!.nonce)[0]?.txid??undefined;
-    const ctx=await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut));this.gate();await this.fresh();this.gate();
+    const ctx=await this.networkRead(()=>this.network.context(this.policy.wallet,lastOut),"context-rebroadcast");this.gate();await this.fresh();this.gate();
     need(ctx.nextNonce===p.body.nonce,"ESCROW_NONCE_GAP");
     if(p.status==="UNKNOWN"&&p.body.ts<ctx.cutoff){
       return await this.recoverPreCutoffUnknown(p,{...status,cutoff:ctx.cutoff},ctx);
@@ -1975,34 +1994,215 @@ export class Escrow {
   }); }
 }
 
+export const ALARM_ACTIVE_BASE_MS = 15_000;
+export const ALARM_IDLE_BASE_MS = 60_000;
+export const ALARM_MAX_HOLD_BACKOFF_MS = 120_000;
+export const TRANSIENT_ALARM_HOLD_CODES: ReadonlySet<string> = new Set([
+  "ESCROW_NETWORK_HELD",
+  "ESCROW_LOOKUP_HELD",
+  "ESCROW_NODE_HTTP",
+  "ESCROW_STALE",
+  "ESCROW_UNALIGNED_CUT",
+  "ESCROW_CHECKPOINT_DETAILS_REQUIRED",
+]);
+/** Compute the next DO alarm delay with bounded exponential backoff (15s -> 30s -> 60s -> 120s) on consecutive transient tick holds. */
+export function nextEscrowAlarmDelayMs(hasActiveWork: boolean, holdStreak: number, earliestCloseInMs?: number): number {
+  const streak = Number.isInteger(holdStreak) && holdStreak > 0 ? Math.min(holdStreak, 3) : 0;
+  const baseMs = hasActiveWork ? ALARM_ACTIVE_BASE_MS : ALARM_IDLE_BASE_MS;
+  if (streak > 0) {
+    return Math.min(ALARM_MAX_HOLD_BACKOFF_MS, Math.max(baseMs, ALARM_ACTIVE_BASE_MS * (2 ** streak)));
+  }
+  if (!hasActiveWork && earliestCloseInMs !== undefined && Number.isFinite(earliestCloseInMs)) {
+    return Math.min(baseMs, Math.max(1000, Math.floor(earliestCloseInMs)));
+  }
+  return baseMs;
+}
+
 export interface EscrowArchive {
   policy: Policy;
   checkpoint?: EscrowCheckpoint;
   rows: Entry[];
   archived?: EscrowArchivedData;
 }
-/** Financial rows go inside the encrypted backup envelope, not the public registry journal. */
-export function exportEscrow(storage: DurableObjectStorage): EscrowArchive | undefined {
-  const sql=storage.sql;
-  if(!sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='escrow_policy'").toArray().length)return undefined;
-  const saved=sql.exec<{value:string}>("SELECT value FROM escrow_policy WHERE id=1").toArray()[0];if(!saved)return undefined;
-  const policy=JSON.parse(saved.value) as Policy;
-  const j=new SQLiteEscrowJournal(storage,policy);
-  // Compact before export so backups never materialize thousands of redundant full-state rows in Worker RAM.
-  j.compact();
-  const checkpoint=j.readCheckpoint()??undefined;
-  const rows=j.rows();
-  replay(rows,policy,checkpoint);
-  const archivedAll=j.archive.exportAll();
-  const hasArchived=archivedAll.requests.length>0||archivedAll.txs.length>0||archivedAll.deposits.length>0||archivedAll.refunds.length>0;
-  const archive:EscrowArchive={
-    policy,
-    ...(checkpoint?{checkpoint}:{}),
-    rows,
-    ...(hasArchived?{archived:archivedAll}:{}),
+const ESCROW_SECRET_LEAK_RE = /PRIVATE KEY|POA_ESCROW_KEY/;
+/** Guard emitted JSON chunks against accidental secret leakage (including across chunk boundaries) without materializing one giant string. */
+function makeSecretGuardedEmitter(emit: (chunk: string) => void): (chunk: string) => void {
+  let overlap = "";
+  return (chunk: string) => {
+    if (!chunk.length) return;
+    need(!ESCROW_SECRET_LEAK_RE.test(overlap + chunk.slice(0, 24)) && !ESCROW_SECRET_LEAK_RE.test(chunk), "ESCROW_SECRET_LEAK");
+    overlap = chunk.length >= 24 ? chunk.slice(-24) : (overlap + chunk).slice(-24);
+    emit(chunk);
   };
-  need(!/PRIVATE KEY|POA_ESCROW_KEY/.test(canonical(archive)),"ESCROW_SECRET_LEAK");
-  return archive;
+}
+/** Stream a verified EscrowArchive JSON object row-by-row with O(1) parsed-state RAM.
+ * When `compactToTip` is true, every retained journal row is still hash-chain and invariant-verified,
+ * and the verified tip is emitted as `checkpoint` with `rows: []` (avoiding 32+ redundant full-State snapshots
+ * inside encrypted R2 backups without mutating the DO's live hot tail). */
+export function streamEscrowArchiveJson(
+  storage: DurableObjectStorage,
+  emit: (chunk: string) => void,
+  options: { compactToTip?: boolean } = {},
+): boolean {
+  const sql = storage.sql;
+  if (!sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='escrow_policy'").toArray().length) return false;
+  const saved = sql.exec<{ value: string }>("SELECT value FROM escrow_policy WHERE id=1").toArray()[0];
+  if (!saved) return false;
+  const policyRaw = String(saved.value);
+  const policy = JSON.parse(policyRaw) as Policy;
+  const policyHash = digest(policy);
+  const j = new SQLiteEscrowJournal(storage, policy);
+  j.compact();
+
+  const safeEmit = makeSecretGuardedEmitter(emit);
+  const cpRow = sql.exec<{ sequence: number; record: string }>("SELECT sequence, record FROM escrow_checkpoint WHERE id=1").toArray()[0];
+  let cpRaw: string | null = null;
+  let prevSeq = 0;
+  let prevHash = digest(["escrow-genesis/v1", policyHash]);
+  if (cpRow) {
+    cpRaw = String(cpRow.record);
+    need(!ESCROW_SECRET_LEAK_RE.test(cpRaw), "ESCROW_SECRET_LEAK");
+    const cp = verifyCheckpointEntry(JSON.parse(cpRaw) as EscrowCheckpoint, policyHash);
+    need(cp.sequence === Number(cpRow.sequence), "ESCROW_JOURNAL_CORRUPT");
+    prevSeq = cp.sequence;
+    prevHash = cp.checksum;
+  }
+
+  let tipRaw: string | null = cpRaw;
+  let cursorSeq = prevSeq;
+  const compactToTip = options.compactToTip === true;
+  if (!compactToTip) {
+    safeEmit(`{"policy":${policyRaw}`);
+    if (cpRaw !== null) safeEmit(`,"checkpoint":${cpRaw}`);
+    safeEmit(`,"rows":[`);
+  }
+  let emittedRows = 0;
+  while (true) {
+    let pageCount = 0;
+    for (const raw of sql.exec<{ sequence: number; record: string }>(
+      "SELECT sequence, record FROM escrow_journal WHERE sequence > ? ORDER BY sequence LIMIT ?",
+      cursorSeq,
+      ESCROW_REPLAY_PAGE_SIZE,
+    )) {
+      pageCount++;
+      cursorSeq = Number(raw.sequence);
+      const rec = String(raw.record);
+      need(!ESCROW_SECRET_LEAK_RE.test(rec), "ESCROW_SECRET_LEAK");
+      const entry = JSON.parse(rec) as Entry;
+      const { checksum, ...v } = entry;
+      need(
+        entry.sequence === prevSeq + 1 &&
+        entry.previous === prevHash &&
+        checksum === digest(v) &&
+        entry.state.policy === policyHash,
+        "ESCROW_JOURNAL_CORRUPT",
+      );
+      invariant(entry.state);
+      prevSeq = entry.sequence;
+      prevHash = checksum;
+      tipRaw = rec;
+      if (!compactToTip) {
+        if (emittedRows > 0) safeEmit(",");
+        safeEmit(rec);
+        emittedRows++;
+      }
+    }
+    if (pageCount < ESCROW_REPLAY_PAGE_SIZE) break;
+  }
+  const latestRow = sql.exec<{ seq: number | null }>("SELECT MAX(sequence) AS seq FROM escrow_journal").one();
+  const expectedSeq = Math.max(latestRow.seq === null ? 0 : Number(latestRow.seq), cpRow ? Number(cpRow.sequence) : 0);
+  need(prevSeq === expectedSeq, "ESCROW_JOURNAL_CORRUPT");
+  const headRow = sql.exec<{ policy: string; sequence: number; checksum: string }>(
+    "SELECT policy, sequence, checksum FROM escrow_verified_head WHERE id=1",
+  ).toArray()[0];
+  if (headRow && String(headRow.policy) === policyHash && Number(headRow.sequence) === prevSeq) {
+    need(String(headRow.checksum) === prevHash, "ESCROW_JOURNAL_CORRUPT");
+  }
+  if (compactToTip) {
+    safeEmit(`{"policy":${policyRaw}`);
+    if (tipRaw !== null) safeEmit(`,"checkpoint":${tipRaw}`);
+    safeEmit(`,"rows":[]`);
+  } else {
+    safeEmit("]");
+  }
+
+  let archiveOpened = false;
+  const openArchive = (prefix: string) => {
+    if (!archiveOpened) {
+      archiveOpened = true;
+      safeEmit(`,"archived":{${prefix}`);
+    }
+  };
+  let reqCount = 0;
+  for (const r of sql.exec<{ rk: string; fingerprint: string; result: string }>(
+    "SELECT rk, fingerprint, result FROM escrow_request_archive ORDER BY rk ASC",
+  )) {
+    openArchive(`"requests":[`);
+    if (reqCount > 0) safeEmit(",");
+    safeEmit(`{"rk":${JSON.stringify(String(r.rk))},"fingerprint":${JSON.stringify(String(r.fingerprint))},"result":${String(r.result)}}`);
+    reqCount++;
+  }
+  if (archiveOpened) safeEmit(`],"txs":[`);
+  let txCount = 0;
+  for (const r of sql.exec<{ txid: string; kind: string; sender_nonce: string | null; memo: string | null; amount: string; height: number }>(
+    "SELECT txid, kind, sender_nonce, memo, amount, height FROM escrow_archived_txs ORDER BY txid ASC",
+  )) {
+    if (!archiveOpened) openArchive(`"requests":[],"txs":[`);
+    if (txCount > 0) safeEmit(",");
+    safeEmit(JSON.stringify({
+      txid: String(r.txid),
+      kind: String(r.kind),
+      senderNonce: r.sender_nonce === null ? null : String(r.sender_nonce),
+      memo: r.memo === null ? null : String(r.memo),
+      amount: String(r.amount),
+      height: Number(r.height),
+    }));
+    txCount++;
+  }
+  if (archiveOpened) safeEmit(`],"deposits":[`);
+  let depCount = 0;
+  for (const r of sql.exec<{ intent: string; payer: string; amount: string; tx: string; created_at: number | null; final_at: number | null }>(
+    "SELECT intent, payer, amount, tx, created_at, final_at FROM escrow_archived_deposits ORDER BY intent ASC",
+  )) {
+    if (!archiveOpened) openArchive(`"requests":[],"txs":[],"deposits":[`);
+    if (depCount > 0) safeEmit(",");
+    safeEmit(JSON.stringify({
+      intent: String(r.intent),
+      payer: String(r.payer),
+      amount: String(r.amount),
+      tx: String(r.tx),
+      createdAt: r.created_at === null ? null : Number(r.created_at),
+      finalAt: r.final_at === null ? null : Number(r.final_at),
+    }));
+    depCount++;
+  }
+  if (archiveOpened) safeEmit(`],"refunds":[`);
+  let refCount = 0;
+  for (const r of sql.exec<{ id: string; payer: string; amount: string; status: string; txid: string | null; day: string | null; seq: number }>(
+    "SELECT id, payer, amount, status, txid, day, seq FROM escrow_archived_refunds ORDER BY seq ASC, id ASC",
+  )) {
+    if (!archiveOpened) openArchive(`"requests":[],"txs":[],"deposits":[],"refunds":[`);
+    if (refCount > 0) safeEmit(",");
+    safeEmit(JSON.stringify({
+      id: String(r.id),
+      payer: String(r.payer),
+      amount: String(r.amount),
+      status: String(r.status),
+      txid: r.txid === null ? null : String(r.txid),
+      day: r.day === null ? null : String(r.day),
+      seq: Number(r.seq),
+    }));
+    refCount++;
+  }
+  if (archiveOpened) safeEmit("]}");
+  safeEmit("}");
+  return true;
+}
+/** Financial rows go inside the encrypted backup envelope, not the public registry journal. */
+export function exportEscrow(storage: DurableObjectStorage, options: { compactToTip?: boolean } = {}): EscrowArchive | undefined {
+  const chunks: string[] = [];
+  if (!streamEscrowArchiveJson(storage, (chunk) => chunks.push(chunk), options)) return undefined;
+  return JSON.parse(chunks.join("")) as EscrowArchive;
 }
 /** Caller must restrict this to an isolated local restore target. No key is present in this archive. */
 export function restoreEscrow(storage: DurableObjectStorage, archive?: EscrowArchive): void {

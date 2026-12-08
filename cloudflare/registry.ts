@@ -20,13 +20,14 @@ import {
   type LiveQuoteSubnameOffer,
   parseLiveQuoteTarget,
 } from "../src/registry-reads.js";
+import { sanitizeErrorForLog } from "./escrow-http.js";
 import { marketView, publicCommand, subnameView, waitTimeTelemetry } from "./escrow-public.js";
 import { escrowPacketBlocked, registryTitles, STANDARD_POA_AUCTION_MS } from "./escrow-titles.js";
 import { backupCommittedProfile } from "./profiles-storage.js";
 import { validPoaAddr } from "./treasury.js";
 import { DurableObject } from "cloudflare:workers";
 import { createPrivateKey, generateKeyPairSync, KeyObject } from "node:crypto";
-import { Escrow, Policy, SQLiteEscrowJournal, EscrowArchive, exportEscrow, restoreEscrow, reviewedCredit, replay as replayEscrow, type SurplusStore, type SurplusWatermark } from "./escrow.js";
+import { Escrow, Policy, SQLiteEscrowJournal, EscrowArchive, TRANSIENT_ALARM_HOLD_CODES, nextEscrowAlarmDelayMs, restoreEscrow, reviewedCredit, replay as replayEscrow, streamEscrowArchiveJson, type SurplusStore, type SurplusWatermark } from "./escrow.js";
 import { CHAIN, WorkerSecretSigner, verifyCommand, digest } from "./escrow-codec.js";
 import { PoaHttpNetwork, MAINNET_ENGINE_SHA256, MAINNET_PARAMS_SHA256, PILOT_PER_TX, PILOT_DAILY, type CoveredTxCache } from "./escrow-network.js";
 import { nativePrincipal } from "../src/auth.js";
@@ -62,13 +63,34 @@ import { PUBLIC_PROTOCOL_DOMAIN_NAMES, provisionProtocolDomains, type Provisione
 import { buildTreasuryAutoHandover, provisionTreasuryAuctionDomains, treasuryAuctionReservePoa, TREASURY_CRYPTO_AI_AUCTION_NAMES } from "../src/treasury-auctions.js";
 import { BootableSystemClock, seedRegistry } from "../src/seed.js";
 import { clearSQLiteSnapshot, SQLiteJournal } from "./sqlite-journal.js";
-import { BackupKind, JournalRow, buildBackup, encryptSecrets, journalHeadOf, secretAad, verifyBackup } from "./backup-codec.js";
+import {
+  BACKUP_FORMAT,
+  BackupKind,
+  JournalRow,
+  RETENTION_DAYS,
+  StreamingBackupMeta,
+  backupCanonicalFooter,
+  backupCanonicalHeader,
+  backupObjectKey,
+  computeStreamingBackupDigest,
+  emitBackupCanonicalMiddle,
+  formatCanonicalJournalRow,
+  journalHeadOf,
+  journalRecordChecksum,
+  prepareSecretCipher,
+  secretAad,
+  verifyBackup,
+} from "./backup-codec.js";
 import type { FeedbackChallengeRow, FeedbackConsumeInput, FeedbackConsumeResult } from "./feedback.js";
 import type { TermsAgreementRecord } from "./terms.js";
 
 export interface BackupExport { bodyText: string; sha256: string; size: number; sequence: number; stateHash: string; createdAt: string; }
+export interface BackupWriteResult { key: string; size: number; sha256: string; sequence: number; stateHash: string; createdAt: string; kind: BackupKind; created: boolean; }
 export type EscrowExport = EscrowArchive;
 export interface RestoreResult { escrowSourceHead?: string; sequence: number; stateHash: string; journalHead: string | null; principals: Record<string, string>; }
+
+const BACKUP_JOURNAL_PAGE_SIZE = 128;
+const BACKUP_STREAM_FLUSH_BYTES = 65_536;
 
 export const DURABILITY = "durable-object-sqlite";
 export const SINGLETON = "poa-mainnet-registry-v1"; // Never include a build/version id here.
@@ -99,6 +121,7 @@ const UTF8_ENC = new TextEncoder();
 export class PoaRegistry extends DurableObject<Env> {
   private engine!: CloudflareEngine;
   private escrowService?: Escrow;
+  private alarmHoldStreak = 0;
   private principals!: Record<string, string>;
   private pendingProtocolBackups: Array<Pick<ProvisionedProtocolDomain, "packet" | "receipt">> = [];
   private cachedSitemapNames?: { sequence: number; body: Uint8Array };
@@ -455,23 +478,203 @@ export class PoaRegistry extends DurableObject<Env> {
     console.log(JSON.stringify({ event: "registry-ready", sequence: this.engine.sequence,
       durability: DURABILITY, livePoA: false, principals: this.principals }));
   }
-  // Backup export. Registry rows are read synchronously (one consistent point in time);
-  // role keys leave this object only inside an envelope encrypted to BACKUP_PUBLIC_KEY_SPKI.
-  async exportBackup(kind: BackupKind): Promise<BackupExport> {
+  /** Capture one consistent backup snapshot + encrypted secret envelope without loading full journal or redundant escrow rows in RAM. */
+  async #prepareStreamingBackup(kind: BackupKind): Promise<{
+    meta: StreamingBackupMeta;
+    digest: { journalSha256: string; contentSha256: string; sha256: string; size: number };
+    sequence: number;
+    stateHash: string;
+    createdAt: string;
+  }> {
+    // Wrap the fresh AES-256-GCM DEK asynchronously BEFORE capturing storage state so sealing is
+    // strictly synchronous with zero awaits between head capture and escrow encryption.
+    const cipherPrep = await prepareSecretCipher(this.env.BACKUP_PUBLIC_KEY_SPKI ?? "");
     const sql = this.ctx.storage.sql;
-    const saved = JSON.parse(sql.exec<{ value: string }>("SELECT value FROM bootstrap WHERE id=1").one().value) as Bootstrap;
-    const journal: JournalRow[] = sql.exec<{ sequence: number; record: string }>("SELECT sequence, record FROM journal ORDER BY sequence ASC")
-      .toArray().map((r) => ({ sequence: Number(r.sequence), record: String(r.record) }));
-    const sequence = this.engine.sequence, stateHash = this.engine.stateHash();
-    need(journal.length === sequence, "BACKUP_SEQUENCE_MISMATCH");
-    const head = { sequence, stateHash, journalHead: journalHeadOf(journal) };
-    const createdAt = new Date().toISOString();
-    // Escrow financial records belong inside the encrypted envelope, never the public journal.
-    const escrow = exportEscrow(this.ctx.storage);
-    const secrets = await encryptSecrets({ keys: saved.keys, ...(escrow ? { escrow } : {}) }, this.env.BACKUP_PUBLIC_KEY_SPKI ?? "", secretAad(saved.policyHash, head));
-    const { bodyText, sha256, size } = await buildBackup({ createdAt, kind, head, journal, secrets,
-      registry: { singleton: SINGLETON, bootstrapFormat: saved.format, config: saved.config, policyHash: saved.policyHash, principals: saved.principals } });
-    return { bodyText, sha256, size, sequence, stateHash, createdAt };
+    let meta: StreamingBackupMeta;
+    let sequence: number;
+    let stateHash: string;
+    let createdAt: string;
+    try {
+      const saved = JSON.parse(sql.exec<{ value: string }>("SELECT value FROM bootstrap WHERE id=1").one().value) as Bootstrap;
+      sequence = this.engine.sequence;
+      stateHash = this.engine.stateHash();
+      const rowCount = Number(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM journal").one().n);
+      need(rowCount === sequence, "BACKUP_SEQUENCE_MISMATCH");
+      const lastRow = sequence > 0
+        ? sql.exec<{ record: string }>("SELECT record FROM journal WHERE sequence = ?", sequence).toArray()[0]
+        : undefined;
+      if (sequence > 0) need(Boolean(lastRow), "BACKUP_SEQUENCE_MISMATCH");
+      const head = { sequence, stateHash, journalHead: lastRow ? journalRecordChecksum(String(lastRow.record)) : null };
+      createdAt = new Date().toISOString();
+      const aad = secretAad(saved.policyHash, head);
+      // Escrow financial records belong inside the encrypted envelope, never the public journal.
+      // Compact to verified tip checkpoint inside the backup archive so we never duplicate 32+ full State snapshots.
+      const secrets = cipherPrep.seal(aad, (emit) => {
+        emit(`{"keys":${JSON.stringify(saved.keys)}`);
+        let wroteEscrowPrefix = false;
+        streamEscrowArchiveJson(
+          this.ctx.storage,
+          (chunk) => {
+            if (!wroteEscrowPrefix) {
+              wroteEscrowPrefix = true;
+              emit(',"escrow":');
+            }
+            emit(chunk);
+          },
+          { compactToTip: true },
+        );
+        emit("}");
+      });
+      meta = {
+        createdAt,
+        kind,
+        head,
+        secrets,
+        registry: { singleton: SINGLETON, bootstrapFormat: saved.format, config: saved.config, policyHash: saved.policyHash, principals: saved.principals },
+      };
+    } catch (error) {
+      cipherPrep.dispose();
+      throw error;
+    }
+    // Registry journal rows 1..sequence are strictly append-only and immutable once committed.
+    const iterateJournal = function* (): Iterable<JournalRow> {
+      let cursor = 0;
+      while (cursor < sequence) {
+        let count = 0;
+        for (const r of sql.exec<{ sequence: number; record: string }>(
+          "SELECT sequence, record FROM journal WHERE sequence > ? AND sequence <= ? ORDER BY sequence ASC LIMIT ?",
+          cursor,
+          sequence,
+          BACKUP_JOURNAL_PAGE_SIZE,
+        )) {
+          const seq = Number(r.sequence);
+          cursor = seq;
+          count++;
+          yield { sequence: seq, record: String(r.record) };
+        }
+        if (count < BACKUP_JOURNAL_PAGE_SIZE) break;
+      }
+    };
+    const digest = computeStreamingBackupDigest(meta, iterateJournal);
+    return { meta, digest, sequence, stateHash, createdAt };
+  }
+  /** Export and stream one immutable, checksummed backup straight to R2 without crossing the JSRPC clone limit. */
+  async writeBackupToR2(kind: BackupKind): Promise<BackupWriteResult> {
+    const { meta, digest, sequence, stateHash, createdAt } = await this.#prepareStreamingBackup(kind);
+    const key = backupObjectKey(kind, createdAt, sequence, digest.sha256);
+    const existing = await this.env.BACKUPS.head(key);
+    if (!existing) {
+      const sql = this.ctx.storage.sql;
+      const stream = new FixedLengthStream(digest.size);
+      const writer = stream.writable.getWriter();
+      const pump = async () => {
+        const pending: Uint8Array[] = [];
+        let pendingBytes = 0;
+        const flush = async () => {
+          if (pendingBytes === 0) return;
+          if (pending.length === 1) {
+            const single = pending.pop()!;
+            pendingBytes = 0;
+            await writer.write(single);
+            return;
+          }
+          const combined = new Uint8Array(pendingBytes);
+          let off = 0;
+          for (const part of pending) {
+            combined.set(part, off);
+            off += part.byteLength;
+          }
+          pending.length = 0;
+          pendingBytes = 0;
+          await writer.write(combined);
+        };
+        const pushStr = async (chunk: string) => {
+          if (!chunk.length) return;
+          const bytes = UTF8_ENC.encode(chunk);
+          pending.push(bytes);
+          pendingBytes += bytes.byteLength;
+          if (pendingBytes >= BACKUP_STREAM_FLUSH_BYTES) await flush();
+        };
+        try {
+          await pushStr(backupCanonicalHeader(meta));
+          let cursor = 0;
+          let emitted = 0;
+          while (cursor < sequence) {
+            // Materialize one small page at a time so no SQLite statement remains open across await writer.write().
+            const page = sql.exec<{ sequence: number; record: string }>(
+              "SELECT sequence, record FROM journal WHERE sequence > ? AND sequence <= ? ORDER BY sequence ASC LIMIT ?",
+              cursor,
+              sequence,
+              BACKUP_JOURNAL_PAGE_SIZE,
+            ).toArray();
+            if (page.length === 0) break;
+            for (const r of page) {
+              const seq = Number(r.sequence);
+              need(seq === emitted + 1, "BACKUP_SEQUENCE_MISMATCH");
+              if (emitted > 0) await pushStr(",");
+              await pushStr(formatCanonicalJournalRow({ sequence: seq, record: String(r.record) }));
+              cursor = seq;
+              emitted++;
+            }
+          }
+          need(emitted === sequence, "BACKUP_SEQUENCE_MISMATCH");
+          const middleParts: string[] = [];
+          emitBackupCanonicalMiddle(meta, digest.journalSha256, (c) => middleParts.push(c));
+          for (const part of middleParts) await pushStr(part);
+          await pushStr(backupCanonicalFooter(digest.contentSha256));
+          await flush();
+          await writer.close();
+        } catch (error) {
+          try { await writer.abort(error); } catch {}
+          throw error;
+        }
+      };
+      const putPromise = this.env.BACKUPS.put(key, stream.readable, {
+        sha256: digest.sha256,
+        httpMetadata: { contentType: "application/json" },
+        customMetadata: {
+          format: BACKUP_FORMAT,
+          kind,
+          sha256: digest.sha256,
+          sequence: String(sequence),
+          stateHash,
+          createdAt,
+          retentionDays: String(RETENTION_DAYS[kind]),
+        },
+      });
+      await Promise.all([pump(), putPromise]);
+    }
+    return { key, size: digest.size, sha256: digest.sha256, sequence, stateHash, createdAt, kind, created: !existing };
+  }
+  // Backup export returning JSON text (retained for compatibility/tests; runBackup uses writeBackupToR2).
+  // Role keys leave this object only inside an envelope encrypted to BACKUP_PUBLIC_KEY_SPKI.
+  async exportBackup(kind: BackupKind): Promise<BackupExport> {
+    const { meta, digest, sequence, stateHash, createdAt } = await this.#prepareStreamingBackup(kind);
+    const sql = this.ctx.storage.sql;
+    const parts: string[] = [backupCanonicalHeader(meta)];
+    let cursor = 0;
+    let emitted = 0;
+    while (cursor < sequence) {
+      let count = 0;
+      for (const r of sql.exec<{ sequence: number; record: string }>(
+        "SELECT sequence, record FROM journal WHERE sequence > ? AND sequence <= ? ORDER BY sequence ASC LIMIT ?",
+        cursor,
+        sequence,
+        BACKUP_JOURNAL_PAGE_SIZE,
+      )) {
+        const seq = Number(r.sequence);
+        if (emitted > 0) parts.push(",");
+        parts.push(formatCanonicalJournalRow({ sequence: seq, record: String(r.record) }));
+        cursor = seq;
+        emitted++;
+        count++;
+      }
+      if (count < BACKUP_JOURNAL_PAGE_SIZE) break;
+    }
+    need(emitted === sequence, "BACKUP_SEQUENCE_MISMATCH");
+    emitBackupCanonicalMiddle(meta, digest.journalSha256, (c) => parts.push(c));
+    parts.push(backupCanonicalFooter(digest.contentSha256));
+    return { bodyText: parts.join(""), sha256: digest.sha256, size: digest.size, sequence, stateHash, createdAt };
   }
   // Restore into THIS object. Only allowed in local dev (BACKUP_RESTORE_ENABLED=local-only)
   // and never into the production singleton. Full signature/hash-chain replay validates it.
@@ -731,6 +934,7 @@ export class PoaRegistry extends DurableObject<Env> {
     try{
       const result=await publicCommand(()=>this.escrow(),packet,this.engine.registryId,endpoint,Date.now(),String(this.env.POA_ESCROW_NETWORK_WRITES)==="approved-v1"&&!!this.env.POA_ESCROW_KEY&&(this.env.ESCROW_ADMIN_TOKEN?.length??0)>=32);
       if(result.action!=="view"&&String(this.env.POA_ESCROW_NETWORK_WRITES)==="approved-v1"){
+        this.alarmHoldStreak=0;
         if(this.escrow().hasActiveWork(this.engine.config.treasury))await this.ctx.storage.setAlarm(Date.now()+1000);
         else{
           const existingAlarm=await this.ctx.storage.getAlarm();
@@ -738,7 +942,15 @@ export class PoaRegistry extends DurableObject<Env> {
         }
       }
       return result;
-    }catch(e){if(e instanceof Fault||parseEscrowFault(e))throw e;
+    }catch(e){
+      const parsed=parseEscrowFault(e);
+      if(e instanceof Fault||parsed){
+        if(!parsed){
+          console.error(JSON.stringify({event:"escrow-command-error",endpoint,willAbort:false,...sanitizeErrorForLog(e)}));
+        }
+        throw e;
+      }
+      console.error(JSON.stringify({event:"escrow-command-error",endpoint,willAbort:true,...sanitizeErrorForLog(e)}));
       this.ctx.abort("Escrow public command storage failure");throw new Error("ESCROW_UNAVAILABLE");}
   }
   private escrowTitleLocked(packet?: unknown): boolean {
@@ -806,32 +1018,52 @@ export class PoaRegistry extends DurableObject<Env> {
       console.error(JSON.stringify({ event: "escrow-stale-sub-cleanup-skipped", source: "alarm", code }));
     }
     if (String(this.env.POA_ESCROW_NETWORK_WRITES) !== "approved-v1") return;
-    const runStep = async (step: string, fn: () => Promise<unknown>) => {
-      try { await fn(); }
-      catch (error) {
-        if (parseEscrowFault(error)) {
-          console.error(JSON.stringify({ event: "escrow-alarm-held", step, code: (error as Error).message }));
-          return;
+    const runStep = async (fn: () => Promise<unknown>): Promise<string | null> => {
+      try {
+        await fn();
+        return null;
+      } catch (error) {
+        const parsed = parseEscrowFault(error);
+        if (parsed) {
+          return parsed.code;
         }
         this.ctx.abort("Escrow recovery failure; restart and reconcile");
         throw error;
       }
     };
-    await runStep("tick", () => this.escrow().tick());
-    await runStep("auto-settle-fallback", () => this.autoSettleTreasuryAuctions());
+    const tickHeldCode = await runStep(() => this.escrow().tick());
+    if (tickHeldCode === null) {
+      this.alarmHoldStreak = 0;
+    } else if (TRANSIENT_ALARM_HOLD_CODES.has(tickHeldCode)) {
+      this.alarmHoldStreak = Math.min(this.alarmHoldStreak + 1, 3);
+    } else {
+      this.alarmHoldStreak = 0;
+    }
+    const autoSettleHeldCode = await runStep(() => this.autoSettleTreasuryAuctions());
     try { await this.#maybeAutoSyncCoupons(); } catch {}
-    // Drain active payouts/settlements every 15s; wake promptly if a funded auction closes sooner; else 60s.
+    // Drain active payouts/settlements every 15s (backing off 30s -> 60s -> 120s on consecutive transient
+    // upstream holds so sluggish minepoa.com reads do not trigger 429 storms); wake promptly if a funded
+    // auction closes sooner while healthy; else 60s.
     const esc = this.escrow();
-    let delayMs = esc.hasActiveWork(this.engine.config.treasury) ? 15000 : 60000;
-    if (delayMs > 15000) {
+    const hasActiveWork = esc.hasActiveWork(this.engine.config.treasury);
+    let earliestCloseInMs: number | undefined;
+    if (!hasActiveWork && this.alarmHoldStreak === 0) {
       const nowMs = Date.now(), s = esc.peekState();
       if (!s.paused && !s.halt) {
         for (const a of Object.values(s.auctions)) {
           if (a.status === "OPEN" && a.high !== null && a.closes > nowMs) {
-            delayMs = Math.min(delayMs, Math.max(1000, a.closes - nowMs + 500));
+            const candidate = Math.max(1000, a.closes - nowMs + 500);
+            earliestCloseInMs = earliestCloseInMs === undefined ? candidate : Math.min(earliestCloseInMs, candidate);
           }
         }
       }
+    }
+    const delayMs = nextEscrowAlarmDelayMs(hasActiveWork, this.alarmHoldStreak, earliestCloseInMs);
+    if (tickHeldCode !== null) {
+      console.error(JSON.stringify({ event: "escrow-alarm-held", step: "tick", code: tickHeldCode, streak: this.alarmHoldStreak, nextAlarmDelayMs: delayMs }));
+    }
+    if (autoSettleHeldCode !== null) {
+      console.error(JSON.stringify({ event: "escrow-alarm-held", step: "auto-settle-fallback", code: autoSettleHeldCode }));
     }
     await this.ctx.storage.setAlarm(Date.now() + delayMs);
   }
@@ -844,10 +1076,10 @@ export class PoaRegistry extends DurableObject<Env> {
       switch (v.action) {
         case "status": exact(value, ["action"]); return { status: 200, jsonText: JSON.stringify(escrow.state()) };
         case "uncredited": exact(value, ["action"]); return { status: 200, jsonText: JSON.stringify(await escrow.uncreditedIncoming()) };
-        case "pause": exact(value, ["action", "paused"]); await escrow.pause(v.paused); break;
+        case "pause": exact(value, ["action", "paused"]); this.alarmHoldStreak = 0; await escrow.pause(v.paused); break;
         case "reconcile": exact(value, ["action"]); await escrow.reconcile(); break;
-        case "tick": exact(value, ["action"]); await escrow.tick(); break;
-        case "rebroadcast": exact(value, ["action"]); await escrow.rebroadcast(); break;
+        case "tick": exact(value, ["action"]); await escrow.tick(); this.alarmHoldStreak = 0; break;
+        case "rebroadcast": exact(value, ["action"]); this.alarmHoldStreak = 0; await escrow.rebroadcast(); break;
         case "credit-reviewed": exact(value, ["action", "review"]); await escrow.creditReviewed(reviewedCredit(v.review)); break;
         case "refund-uncredited": exact(value, ["action", "txid"]); await escrow.refundUncredited(v.txid); if (String(this.env.POA_ESCROW_NETWORK_WRITES) === "approved-v1" && escrow.hasActiveWork(this.engine.config.treasury)) await this.ctx.storage.setAlarm(Date.now() + 1000); break;
         case "command": exact(value, ["action", "packet"]); await escrow.command(verifyCommand(v.packet, this.engine.registryId, Math.floor(Date.now()/1000))); break;

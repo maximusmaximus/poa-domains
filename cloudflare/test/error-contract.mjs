@@ -36,6 +36,7 @@ for(const enabled of ['true','false']){
     ['ESCROW_SIGNATURE','ESCROW_SIGNATURE',400,false,false],
     ['SCHEMA','SCHEMA',400,false,false],
     ['INTEGER','INTEGER',400,false,false],
+    ['INVALID_INPUT','INVALID_REQUEST',400,false,false],
     ['ESCROW_UNAVAILABLE','ESCROW_UNAVAILABLE',503,'unknown',true],
     ['ESCROW_HELD','ESCROW_HELD',503,'unknown',true],
     ['Durable Object reset during RPC','ESCROW_HELD',503,'unknown',true],

@@ -198,9 +198,10 @@ export class PoaHttpNetwork implements Network {
       return {value:null,fallbackSkipped:this.clock()<this.chainExplorerPausedUntil};
     }catch(fallbackErr){
       const fbPaused=fallbackErr instanceof Error&&fallbackErr.message==="ESCROW_NODE_HTTP"&&Boolean((fallbackErr as {paused?:boolean}).paused);
-      if(fbPaused){
+      const fbTimeout=isTimeoutError(fallbackErr);
+      if(fbPaused||fbTimeout){
         this.chainExplorerPausedUntil=this.clock()+CHAIN_EXPLORER_PAUSED_TTL_MS;
-        console.error(JSON.stringify({event:"escrow-explorer-fallback-cooldown",reason:"paused_503",ttlMs:CHAIN_EXPLORER_PAUSED_TTL_MS}));
+        console.error(JSON.stringify({event:"escrow-explorer-fallback-cooldown",reason:fbPaused?"paused_503":"timeout",ttlMs:CHAIN_EXPLORER_PAUSED_TTL_MS}));
         if(primaryErr!==undefined){
           if(primaryErr instanceof Error&&primaryErr.message==="ESCROW_NODE_HTTP"){
             console.error(JSON.stringify({event:"escrow-node-http",path:primaryPath.slice(0,64),status:(primaryErr as {httpStatus?:number}).httpStatus??0}));
