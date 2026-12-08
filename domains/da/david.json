@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihkeku4i7hlknczfz6buudxduc2p7qirphlmz7b5ialict3ag4rya",
+  "capturedAt": "2026-12-08T18:09:57.879Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihkeku4i7hlknczfz6buudxduc2p7qirphlmz7b5ialict3ag4rya",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c5170999e7007a5c14c241c209a45ab926c33e7e23c3d9eb154cc9dd2de96291",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/david.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihkeku4i7hlknczfz6buudxduc2p7qirphlmz7b5ialict3ag4rya",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihkeku4i7hlknczfz6buudxduc2p7qirphlmz7b5ialict3ag4rya",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "david",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "david",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8705,
+  "stateHash": "86abcbe9caadaf94d2151d854b37986c24923953c71430c37c9aabf91fd615f2",
+  "version": 1
+}

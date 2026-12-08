@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie7ktsrfhkj6cpsgmaa5leg6rxeqvouecd6qswhjqdrnvka5ajjrm",
+  "capturedAt": "2026-12-08T18:09:57.879Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie7ktsrfhkj6cpsgmaa5leg6rxeqvouecd6qswhjqdrnvka5ajjrm",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a0f711e23ff83ba572f4c81d9c7055b321724106c79149722e09d458f23b3f0c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/neuron.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreie7ktsrfhkj6cpsgmaa5leg6rxeqvouecd6qswhjqdrnvka5ajjrm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie7ktsrfhkj6cpsgmaa5leg6rxeqvouecd6qswhjqdrnvka5ajjrm",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "neuron.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "neuron.coupon",
+  "owner": "poa1ETEkqy8hxETdVhNFXLvGVJ3gEG3CLxhtRijT9R2TwmtF",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8705,
+  "stateHash": "86abcbe9caadaf94d2151d854b37986c24923953c71430c37c9aabf91fd615f2",
+  "version": 1
+}

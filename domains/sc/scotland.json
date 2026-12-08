@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie7zyntlqcik5kclhst23mbjie54ikzy6hzgi5ofp74mqmdhskfl4",
+  "capturedAt": "2026-12-08T18:09:57.879Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie7zyntlqcik5kclhst23mbjie54ikzy6hzgi5ofp74mqmdhskfl4",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "612a9f58bae692206b7f92f17af23fe369ae7fde3bd7b40abcdd0b0eb4af5f86",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sc/scotland.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie7zyntlqcik5kclhst23mbjie54ikzy6hzgi5ofp74mqmdhskfl4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie7zyntlqcik5kclhst23mbjie54ikzy6hzgi5ofp74mqmdhskfl4",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "scotland",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "scotland",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8705,
+  "stateHash": "86abcbe9caadaf94d2151d854b37986c24923953c71430c37c9aabf91fd615f2",
+  "version": 1
+}
