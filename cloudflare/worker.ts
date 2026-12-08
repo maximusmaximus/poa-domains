@@ -10,7 +10,7 @@ import { handleAgentReadinessStatic, handleNegotiablePage, readEscrowSnapshot } 
 import { handleOgImageRequest, warmOgImage } from "./og-http.js";
 import {mcpHttp} from "./mcp-http.js";
 import { correlationId, errorReply, envelopeResponse } from '../src/errors.js';
-import { escrowHttp } from "./escrow-http.js";
+import { escrowHttp, type EscrowHttpErrorInfo } from "./escrow-http.js";
 import { Fault, need, parseJSON } from "../src/core.js";
 import { parseRestoreInput, RESTORE_INPUT_LIMIT } from "./restore-input.js";
 import { SINGLETON } from "./registry.js";
@@ -72,18 +72,25 @@ async function tokenMatches(given: string, expected: string): Promise<boolean> {
 export interface BackupResult { key: string; size: number; sha256: string; sequence: number; stateHash: string; createdAt: string; kind: BackupKind; created: boolean; }
 /** Export the live registry and write one immutable, checksummed object to the private R2 bucket. */
 export async function runBackup(env: Env, kind: BackupKind): Promise<BackupResult> {
-  const exp = await env.REGISTRY.getByName(SINGLETON).exportBackup(kind);
-  const key = backupObjectKey(kind, exp.createdAt, exp.sequence, exp.sha256);
-  const existing = await env.BACKUPS.head(key);
-  if (!existing) {
-    await env.BACKUPS.put(key, exp.bodyText, {
-      sha256: exp.sha256,
-      httpMetadata: { contentType: "application/json" },
-      customMetadata: { format: "poadomains-registry-backup/v1", kind, sha256: exp.sha256, sequence: String(exp.sequence),
-        stateHash: exp.stateHash, createdAt: exp.createdAt, retentionDays: String(RETENTION_DAYS[kind]) },
-    });
+  const stub = env.REGISTRY.getByName(SINGLETON);
+  let result: BackupResult;
+  if (typeof (stub as { writeBackupToR2?: unknown }).writeBackupToR2 === "function") {
+    // Stream directly from PoaRegistry to R2 so multi-MB backup JSON never crosses JSRPC structured clone.
+    result = await stub.writeBackupToR2(kind);
+  } else {
+    const exp = await stub.exportBackup(kind);
+    const key = backupObjectKey(kind, exp.createdAt, exp.sequence, exp.sha256);
+    const existing = await env.BACKUPS.head(key);
+    if (!existing) {
+      await env.BACKUPS.put(key, exp.bodyText, {
+        sha256: exp.sha256,
+        httpMetadata: { contentType: "application/json" },
+        customMetadata: { format: "poadomains-registry-backup/v1", kind, sha256: exp.sha256, sequence: String(exp.sequence),
+          stateHash: exp.stateHash, createdAt: exp.createdAt, retentionDays: String(RETENTION_DAYS[kind]) },
+      });
+    }
+    result = { key, size: exp.size, sha256: exp.sha256, sequence: exp.sequence, stateHash: exp.stateHash, createdAt: exp.createdAt, kind, created: !existing };
   }
-  const result: BackupResult = { key, size: exp.size, sha256: exp.sha256, sequence: exp.sequence, stateHash: exp.stateHash, createdAt: exp.createdAt, kind, created: !existing };
   // Small pointer for operators (metadata only, no registry contents or secrets).
   await env.BACKUPS.put(`v1/latest-${kind}.json`, JSON.stringify(result), { httpMetadata: { contentType: "application/json" } });
   console.log(JSON.stringify({ event: "registry-backup", ...result }));
@@ -405,7 +412,11 @@ const gateway = {
         if(String(env.POA_ESCROW_ENABLED)!=="true"&&["capabilities","market","domain","subnames","intent","withdraw","command","account"].includes(part)&&!(part==="capabilities"&&request.method==="GET"))
           return fail(503,{code:"ESCROW_DISABLED",accepted:false});
         dispatched = true;
-        const res = await envelopeResponse(await escrowHttp(request,env,()=>env.REGISTRY.getByName(SINGLETON)),requestId);
+        let lastError: EscrowHttpErrorInfo | null = null;
+        const res = await envelopeResponse(
+          await escrowHttp(request, env, () => env.REGISTRY.getByName(SINGLETON), (info) => { lastError = info; }),
+          requestId,
+        );
         if (res.status >= 400) {
           let code: string | null = null;
           let registryCode: string | null = null;
@@ -415,7 +426,23 @@ const gateway = {
             if (typeof body?.registryCode === "string") registryCode = body.registryCode;
           } catch {}
           if (res.status >= 500) {
-            console.error(JSON.stringify({ event: "escrow-http-error", part, status: res.status, code, requestId }));
+            const diag = lastError as EscrowHttpErrorInfo | null;
+            console.error(JSON.stringify({
+              event: "escrow-http-error",
+              part,
+              status: res.status,
+              code,
+              requestId,
+              ...(diag ? {
+                dispatched: diag.dispatched,
+                readingRpc: diag.readingRpc,
+                parsed: diag.parsed,
+                errorName: diag.errorName,
+                ...(diag.errorCode ? { errorCode: diag.errorCode } : {}),
+                ...(diag.errorMessage ? { errorMessage: diag.errorMessage } : {}),
+                ...(diag.httpStatus !== undefined ? { httpStatus: diag.httpStatus } : {}),
+              } : {}),
+            }));
           } else {
             console.warn(JSON.stringify({ event: "escrow-http-reject", part, status: res.status, code, ...(registryCode ? { registryCode } : {}), requestId }));
           }

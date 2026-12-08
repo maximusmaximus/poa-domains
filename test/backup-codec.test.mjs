@@ -68,3 +68,65 @@ test("object keys are sortable, immutable and kind-scoped; cron mapping", () => 
   assert.throws(() => c.kindForCron(c.HOURLY_CRON), /CRON_DISABLED/);
   assert.deepEqual(c.RETENTION_DAYS, { hourly: 2, daily: 14, manual: 90 });
 });
+
+test("streaming SHA-256, chunked AES-256-GCM cipher, and canonical backup stream match verifyBackup/decryptSecrets byte-for-byte", async () => {
+  const nested = { z: [1, true, null, "❤️", { b: "x", a: 2, skip: undefined }], a: "ok" };
+  assert.equal(
+    c.stableSha256Hex(nested),
+    createHash("sha256").update(c.stableStringify(nested), "utf8").digest("hex"),
+  );
+
+  // Span > 150 KiB (multiple 48 KiB 3-byte-aligned base64 chunks) including non-ASCII UTF-8 bytes.
+  const largePad = "alpha-❤️-".repeat(20_000);
+  const keys = { issuer: pem, treasury: pem, alice: pem, bob: pem, carol: pem };
+  const aad = c.secretAad(policyHash, head);
+  const prep = await c.prepareSecretCipher(spki);
+  const chunked = prep.seal(aad, (emit) => {
+    emit('{"keys":');
+    emit(JSON.stringify(keys));
+    emit(',"note":');
+    emit(JSON.stringify(largePad));
+    emit("}");
+  });
+  assert.ok(chunked.ciphertextChunks.length >= 4, "expected multiple base64 chunks");
+  for (let i = 0; i < chunked.ciphertextChunks.length - 1; i++) {
+    assert.ok(!chunked.ciphertextChunks[i].includes("="), "intermediate base64 chunks must have zero padding");
+  }
+  assert.throws(() => prep.seal(aad, (emit) => emit("{}")), /BACKUP_SECRET_ENVELOPE/);
+
+  const registry = {
+    singleton: "poa-mainnet-registry-v1",
+    bootstrapFormat: "poa-do-sqlite-v1",
+    config: { chainId: "poa-mainnet-1", label: "❤️" },
+    policyHash,
+    principals: { issuer: "poa1i", treasury: "poa1t", alice: "a", bob: "b", carol: "c" },
+  };
+  const meta = { createdAt: "2026-12-08T08:47:00.000Z", kind: "daily", head, registry, secrets: chunked };
+  const digest = c.computeStreamingBackupDigest(meta, () => journal);
+  const parts = [c.backupCanonicalHeader(meta)];
+  journal.forEach((row, i) => {
+    if (i > 0) parts.push(",");
+    parts.push(c.formatCanonicalJournalRow(row));
+  });
+  c.emitBackupCanonicalMiddle(meta, digest.journalSha256, (chunk) => parts.push(chunk));
+  parts.push(c.backupCanonicalFooter(digest.contentSha256));
+  const bodyText = parts.join("");
+
+  assert.equal(digest.size, Buffer.byteLength(bodyText, "utf8"));
+  assert.equal(digest.sha256, createHash("sha256").update(bodyText, "utf8").digest("hex"));
+  assert.ok(!bodyText.includes(tag) && !bodyText.includes("FAKEFAKE"));
+
+  const verified = await c.verifyBackup(JSON.parse(bodyText));
+  const decrypted = await c.decryptSecrets(verified.secrets, pkcs8, aad);
+  assert.equal(decrypted.keys.treasury, pem);
+  assert.equal(decrypted.note, largePad);
+
+  // Reject gaps, wrong head, sequence mismatch, and plaintext keys in streaming digest.
+  assert.throws(() => c.computeStreamingBackupDigest(meta, () => [journal[0], journal[2]]), /BACKUP_JOURNAL_GAP/);
+  assert.throws(() => c.computeStreamingBackupDigest({ ...meta, head: { ...head, sequence: 2 } }, () => journal), /BACKUP_SEQUENCE_MISMATCH/);
+  assert.throws(() => c.computeStreamingBackupDigest({ ...meta, head: { ...head, journalHead: "c2" } }, () => journal), /BACKUP_HEAD_CHECKSUM/);
+  assert.throws(
+    () => c.computeStreamingBackupDigest(meta, () => [journal[0], { sequence: 2, record: JSON.stringify({ leak: pem, checksum: "c2" }) }, journal[2]]),
+    /BACKUP_PLAINTEXT_SECRET/,
+  );
+});

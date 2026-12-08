@@ -2,12 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sign } from 'node:crypto';
-import { canonical } from '../../src/core.js';
+import { Fault, canonical } from '../../src/core.js';
 import { parseEscrowFault } from '../../src/errors.js';
 import { base58 } from '../../src/native-crypto.js';
 import { Escrow, invariant } from '../escrow.js';
 import { publicCommand, accountView, marketView, subnameView, waitTimeTelemetry } from '../escrow-public.js';
-import { escrowHttp } from '../escrow-http.js';
+import { escrowHttp, sanitizeErrorForLog, type EscrowHttpErrorInfo } from '../escrow-http.js';
+import { parseRestoreInput } from '../restore-input.js';
 import { MemoryJournal, MockNetwork, policy, signer, who, key, command, depositBody } from './escrow-fixture.js';
 const packet=(actor:number,action:string,params:Record<string,unknown>,id='public-1',changes={})=>{const c={...command(who(actor),id,action,params),expires:1800001800,...changes};return JSON.stringify({command:c,signature:base58(sign(null,Buffer.from(canonical(c)),key(actor)))});};
 function fixture(){const net=new MockNetwork(),journal=new MemoryJournal(policy),titles={terms:()=>({reserve:'1.000000',window:86400000,quiet:86400000}),validate:()=>{},commit:()=>{}};return {net,journal,escrow:new Escrow(journal,net,signer(),titles,policy,()=>net.now,()=>true)};}
@@ -392,6 +393,75 @@ test('escrowHttp maps read-only GET RPC overload to ESCROW_UNAVAILABLE (503, acc
 test('parseEscrowFault preserves valid outer ESCROW_* code when inner code is an uncatalogued uppercase token, while rejecting arbitrary prose',()=>{
  assert.deepEqual(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY:NAME_TAKEN')),{code:'ESCROW_SUB_NOT_READY',registryCode:'NAME_TAKEN'});
  assert.deepEqual(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY:FUTURE_UNCATALOGUED_CODE')),{code:'ESCROW_SUB_NOT_READY',registryCode:null});
+ assert.deepEqual(parseEscrowFault(new Fault('INVALID_INPUT')),{code:'INVALID_REQUEST',registryCode:null});
+ assert.deepEqual(parseEscrowFault(new Error('INVALID_INPUT')),{code:'INVALID_REQUEST',registryCode:null});
  assert.equal(parseEscrowFault(new Error('ESCROW_SUB_NOT_READY: storage failure with spaces')),null);
  assert.equal(parseEscrowFault(new Error('UNKNOWN_OUTER:NAME_TAKEN')),null);
+});
+
+test('escrowHttp maps INVALID_INPUT to 400 INVALID_REQUEST and emits sanitized diagnostics via onError without leaking secrets or breaking envelopes',async()=>{
+ const env={POA_ESCROW_ENABLED:'true',PUBLIC_EXPLORER_URL:'https://poadomains.link'};
+ for(const err of [new Fault('INVALID_INPUT'),new Error('INVALID_INPUT')]){
+  const r=await escrowHttp(new Request('https://poadomains.link/v1/escrow/command',{
+   method:'POST',
+   headers:{'content-type':'application/json'},
+   body:packet(3,'intent',{amount:'1.000000'},'invalid-input-1'),
+  }),env,()=>({
+   escrowRead:async()=>{throw new Error('unused');},
+   escrowCommand:async()=>{throw err;},
+  }));
+  assert.equal(r.status,400);
+  const b=await r.json() as any;
+  assert.equal(b.code,'INVALID_REQUEST');
+  assert.equal(b.accepted,false);
+ }
+
+ const pemTag=['PRIVATE','KEY'].join(' ');
+ const syntheticSecret='Bearer tok_synthetic_1234567890abcdef';
+ const longHex='ab'.repeat(32);
+ const sanitized=sanitizeErrorForLog(Object.assign(
+  new TypeError(`Failed for ${who(3)} with ${syntheticSecret} tx=${longHex} -----BEGIN ${pemTag}-----`),
+  {httpStatus:503},
+ ));
+ assert.equal(sanitized.errorName,'TypeError');
+ assert.equal(sanitized.httpStatus,503);
+ assert.ok(sanitized.errorMessage && sanitized.errorMessage.length<=120);
+ assert.ok(!sanitized.errorMessage.includes(who(3)));
+ assert.ok(!sanitized.errorMessage.includes('tok_synthetic'));
+ assert.ok(!sanitized.errorMessage.includes(longHex));
+ assert.ok(!sanitized.errorMessage.includes(pemTag));
+
+ const seen:EscrowHttpErrorInfo[]=[];
+ const held=await escrowHttp(new Request('https://poadomains.link/v1/escrow/command',{
+  method:'POST',
+  headers:{'content-type':'application/json'},
+  body:packet(3,'intent',{amount:'1.000000'},'diag-post-1'),
+ }),env,()=>({
+  escrowRead:async()=>{throw new Error('unused');},
+  escrowCommand:async()=>{throw new DOMException(`DataCloneError for ${who(3)}`,'DataCloneError');},
+ }),info=>{
+  seen.push(info);
+  throw new Error('logger failure must never break response');
+ });
+ assert.equal(held.status,503);
+ const hb=await held.json() as any;
+ assert.equal(hb.code,'ESCROW_HELD');
+ assert.equal(hb.accepted,'unknown');
+ assert.equal(seen.length,1);
+ assert.equal(seen[0]!.part,'command');
+ assert.equal(seen[0]!.dispatched,true);
+ assert.equal(seen[0]!.readingRpc,false);
+ assert.equal(seen[0]!.parsed,false);
+ assert.equal(seen[0]!.errorName,'DataCloneError');
+ assert.ok(seen[0]!.errorMessage?.includes('[ADDR]') && !seen[0]!.errorMessage.includes(who(3)));
+});
+
+test('parseRestoreInput accepts optional checkpoint and archived on escrow while rejecting unknown keys',()=>{
+ const pemTag=['PRIVATE','KEY'].join(' ');
+ const fakePem=`-----BEGIN ${pemTag}-----\nQUJDREVGRw==\n-----END ${pemTag}-----\n`;
+ const keys={issuer:fakePem,treasury:fakePem,alice:fakePem,bob:fakePem,carol:fakePem};
+ const base={backup:'{"format":"poadomains-registry-backup/v1"}',keys,escrow:{policy:{feeBps:250},rows:[],checkpoint:{sequence:3},archived:{requests:[],txs:[],deposits:[],refunds:[]}}};
+ const parsed=parseRestoreInput(JSON.stringify(base));
+ assert.equal((parsed.escrow as any).checkpoint.sequence,3);
+ assert.throws(()=>parseRestoreInput(JSON.stringify({...base,escrow:{...base.escrow,extra:1}})),/SCHEMA/);
 });

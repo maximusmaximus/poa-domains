@@ -53,6 +53,6 @@ export function parseRestoreInput(source: string): RestoreInput {
   const keys=exact(body.keys,ROLES);
   for(const v of Object.values(keys))need(typeof v==="string"&&v.length<=16384&&
     /^-----BEGIN PRIVATE KEY-----\r?\n[A-Za-z0-9+/=\r\n]+\r?\n-----END PRIVATE KEY-----\r?\n?$/.test(v),"RESTORE_KEY_FORMAT");
-  if(body.escrow!==undefined){const a=exact(body.escrow,["policy","rows"]);obj(a.policy);need(Array.isArray(a.rows),"ESCROW_JOURNAL_CORRUPT");}
+  if(body.escrow!==undefined){const a=exact(body.escrow,["policy","rows"],["checkpoint","archived"]);obj(a.policy);need(Array.isArray(a.rows),"ESCROW_JOURNAL_CORRUPT");}
   return body as RestoreInput;
 }

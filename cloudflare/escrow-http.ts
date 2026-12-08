@@ -5,13 +5,64 @@ const UNKNOWN_CODES=new Set(["ESCROW_UNAVAILABLE","ESCROW_HELD","DURABILITY_UNKN
 const BAD_REQUEST_CODES=new Set(["ESCROW_COMMAND_EXPIRED","ESCROW_COMMAND_SCHEMA","ESCROW_SIGNATURE","ESCROW_ADDRESS","ESCROW_DOMAIN","ESCROW_IDEMPOTENCY_KEY"]);
 interface PublicEnv { POA_ESCROW_ENABLED?:string;POA_ESCROW_PER_TX?:string;POA_ESCROW_DAILY?:string;PUBLIC_EXPLORER_URL:string; }
 export interface PublicRpc { escrowRead(path:string,query:Record<string,string>):Promise<unknown>;escrowCommand(packet:string,endpoint:string):Promise<unknown>; }
+export interface SanitizedErrorLog {
+  errorName: string;
+  errorCode: string | null;
+  errorMessage: string | null;
+  httpStatus?: number;
+}
+export interface EscrowHttpErrorInfo extends SanitizedErrorLog {
+  part: string;
+  status: number;
+  code: string;
+  registryCode: string | null;
+  dispatched: boolean;
+  readingRpc: boolean;
+  parsed: boolean;
+}
+/** Redact keys, bearer tokens, poa1 addresses, and long hex/base58/base64 blobs before structured logging. */
+export function sanitizeErrorForLog(error: unknown): SanitizedErrorLog {
+  const errorName = error instanceof Error && error.name
+    ? error.name.replace(/[^\w.-]/g, "").slice(0, 48) || "Error"
+    : error === null ? "null" : typeof error;
+  const rawCode = error instanceof Fault
+    ? error.code
+    : (error && typeof error === "object" && typeof (error as { code?: unknown }).code === "string"
+      ? (error as { code: string }).code
+      : null);
+  const msg = error instanceof Error && typeof error.message === "string" ? error.message : "";
+  const errorCode = rawCode && /^[A-Z0-9_:-]{1,80}$/.test(rawCode)
+    ? rawCode
+    : (/^[A-Z][A-Z0-9_:-]{1,79}$/.test(msg) ? msg : null);
+  const rawHttp = error && typeof error === "object" ? (error as { httpStatus?: unknown }).httpStatus : undefined;
+  const httpStatus = typeof rawHttp === "number" && Number.isInteger(rawHttp) && rawHttp >= 100 && rawHttp <= 599
+    ? rawHttp
+    : undefined;
+  const cleaned = msg
+    .replace(/-----BEGIN[\s\S]*?-----/g, "[REDACTED_KEY]")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [REDACTED]")
+    .replace(/\bpoa1[1-9A-HJ-NP-Za-km-z]{16,}\b/g, "[ADDR]")
+    .replace(/\b[A-Za-z0-9+/_-]{32,}={0,2}\b/g, "[TOKEN]")
+    .replace(/[^\x20-\x7e]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+  return {
+    errorName,
+    errorCode,
+    errorMessage: cleaned && cleaned !== errorCode ? cleaned : null,
+    ...(httpStatus !== undefined ? { httpStatus } : {}),
+  };
+}
 const headers={"cache-control":"no-store","content-type":"application/json; charset=utf-8","x-content-type-options":"nosniff","referrer-policy":"no-referrer"};
 const reply=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers});
-export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc):Promise<Response>{
+export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc,onError?:(info:EscrowHttpErrorInfo)=>void):Promise<Response>{
   let dispatched=false;
   let readingRpc=false;
+  let part="unknown";
   try{
-    const u=new URL(request.url),part=u.pathname.slice("/v1/escrow/".length);
+    const u=new URL(request.url);
+    part=u.pathname.startsWith("/v1/escrow/")?u.pathname.slice("/v1/escrow/".length).slice(0,48):"unknown";
     need(u.pathname.startsWith("/v1/escrow/")&&["capabilities","market","domain","subnames","intent","withdraw","command","account"].includes(part),"ESCROW_ROUTE");
     const keys=[...u.searchParams.keys()];need(new Set(keys).size===keys.length,"DUPLICATE_QUERY");
     if(env.POA_ESCROW_ENABLED!=="true")return part==="capabilities"&&request.method==="GET"?reply(200,{enabled:false,paused:true,held:true,holdReason:"POA payments not open",address:null,limits:{perTransaction:env.POA_ESCROW_PER_TX??"250000.000000",daily:env.POA_ESCROW_DAILY??"1000000.000000"}}):reply(404,{code:"NOT_FOUND"});
@@ -42,6 +93,11 @@ export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc
     const unknown=dispatched&&(!parsed||UNKNOWN_CODES.has(code));
     const readUnavailable=readingRpc&&(!parsed||UNKNOWN_CODES.has(code));
     const status=(unknown||readUnavailable)?503:code==="BODY_TOO_LARGE"?413:(BAD_REQUEST_CODES.has(code)||!code.startsWith("ESCROW_"))?400:409;
+    if(onError){
+      try{
+        onError({part,status,code,registryCode,dispatched,readingRpc,parsed:Boolean(parsed),...sanitizeErrorForLog(e)});
+      }catch{ /* Diagnostic callback must never alter the HTTP error envelope. */ }
+    }
     const message=unknown
       ?"Keep the exact signed request. Query your signed account; do not create a new request key or payment."
       :readUnavailable

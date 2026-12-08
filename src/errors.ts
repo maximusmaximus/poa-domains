@@ -543,6 +543,9 @@ export async function envelopeResponse(response:Response,id:string):Promise<Resp
 export function parseEscrowFault(error:unknown):{code:string;registryCode:string|null}|null {
  const raw=error instanceof Fault?error.code:error instanceof Error?error.message:null;
  if(!raw)return null;
+ // need(ok) defaults to INVALID_INPUT (used by obj()/flag()); classify it as a 400 client error
+ // instead of letting uncatalogued input faults fall through to 503 ESCROW_HELD (accepted: "unknown").
+ if(raw==='INVALID_INPUT')return {code:'INVALID_REQUEST',registryCode:null};
  const sep=raw.indexOf(':');
  if(sep>0){
   const outer=raw.slice(0,sep),inner=raw.slice(sep+1);

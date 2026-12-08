@@ -5,7 +5,7 @@ import { base58 } from "../../src/native-crypto.js";
 import { canonical } from "../../src/core.js";
 import { DOMAIN } from "../../src/auth.js";
 import { clearSQLiteSnapshot, SNAPSHOT_INTERVAL, SQLiteJournal } from "../sqlite-journal.js";
-import { COMPACTED_ADMISSION_LIMIT, COMPACTED_JOURNAL_LIMIT, COMPACT_KEEP_TAIL, COMPACT_TRIGGER_ROWS, Escrow, PILOT_ADMISSION_LIMIT, PILOT_JOURNAL_LIMIT, REVIEWED_CREDITS, SQLiteEscrowJournal, exportEscrow, invariant, nextEntry, recoveryReserve, replay, restoreEscrow, reviewedCredit } from "../escrow.js";
+import { COMPACTED_ADMISSION_LIMIT, COMPACTED_JOURNAL_LIMIT, COMPACT_KEEP_TAIL, COMPACT_TRIGGER_ROWS, Escrow, PILOT_ADMISSION_LIMIT, PILOT_JOURNAL_LIMIT, REVIEWED_CREDITS, SQLiteEscrowJournal, exportEscrow, invariant, nextEntry, nextEscrowAlarmDelayMs, recoveryReserve, replay, restoreEscrow, reviewedCredit, streamEscrowArchiveJson } from "../escrow.js";
 import { accountView, subnameView } from "../escrow-public.js";
 import { CHAIN, WorkerSecretSigner, digest, micros, decimal, txid, verifyCommand, verifyTransfer } from "../escrow-codec.js";
 import { PoaHttpNetwork, MAINNET_ENGINE_SHA256, MAINNET_PARAMS_SHA256, PILOT_PER_TX, PILOT_DAILY, type CoveredTxCache } from "../escrow-network.js";
@@ -3742,4 +3742,146 @@ test("PoaHttpNetwork cools down paused /chain/.../api/explorer/* routes and neve
  }finally{
   console.error=origErr;
  }
+});
+
+test("getExplorer cools down /chain explorer fallback on TimeoutError while staying fail-closed",async()=>{
+ const W=policy.wallet;
+ const body=depositBody(3,W,"1.000000","b".repeat(64),102);
+ const id=txid(body);
+ let clockNow=1_800_000_000_000;
+ let primaryCalls=0,chainCalls=0;
+ const logs:string[]=[];
+ const origErr=console.error;
+ console.error=(...args:any[])=>{logs.push(args.map(String).join(" "));};
+ try{
+  const req=(async(input:string|URL)=>{
+   const p=new URL(String(input)).pathname;
+   if(p===`/api/receipt/${id}`||p===`/chain/${CHAIN}/api/receipt/${id}`){
+    return Response.json({txid:id,ts:body.ts,status:"included",height:10});
+   }
+   if(p===`/api/explorer/tx/${id}`){
+    primaryCalls++;
+    return Response.json({error:"not found"},{status:404});
+   }
+   if(p===`/chain/${CHAIN}/api/explorer/tx/${id}`){
+    chainCalls++;
+    throw new DOMException("The operation was aborted due to timeout","TimeoutError");
+   }
+   return new Response("not found",{status:404});
+  }) as typeof fetch;
+  const net=new PoaHttpNetwork(()=>false,req,{engine:root,params:root},()=>clockNow);
+  await assert.rejects(net.lookup(id),(e:any)=>e?.name==="TimeoutError");
+  assert.equal(primaryCalls,1);
+  assert.equal(chainCalls,1);
+  assert.ok(logs.some(l=>l.includes("escrow-explorer-fallback-cooldown")&&l.includes('"reason":"timeout"')));
+  // Subsequent lookup during cooldown skips the hanging /chain mirror and fails closed with ESCROW_NETWORK_HELD.
+  await assert.rejects(net.lookup(id),/^Error: ESCROW_NETWORK_HELD$/);
+  assert.equal(primaryCalls,2);
+  assert.equal(chainCalls,1,"timed-out /chain explorer route must not be re-queried during cooldown");
+ }finally{
+  console.error=origErr;
+ }
+});
+
+test("streamEscrowArchiveJson(compactToTip) verifies every tail row, compacts backup to tip checkpoint, blocks secret leaks, and round-trips",()=>{
+ const m=mockSQLiteStorage();
+ const j=new SQLiteEscrowJournal(m.storage,policy);
+ for(let i=1;i<=10;i++){
+  j.append("intent",{i},s=>{s.deposits[`${i}`.padStart(64,"0")]={payer:who(3),amount:"1.000000",tx:null,createdAt:1_800_000_000_000+i};});
+ }
+ j.archive.writeBatch({
+  requests:[{rk:`${who(3)}:r1`,fingerprint:"f".repeat(64),result:{ok:true}}],
+  txs:[{txid:"a".repeat(64),kind:"credited",senderNonce:`${who(3)}:1`,memo:"poadomains:1",amount:"1.000000",height:10}],
+  deposits:[{intent:"1".padStart(64,"0"),payer:who(3),amount:"1.000000",tx:"a".repeat(64),createdAt:100,finalAt:200}],
+  refunds:[{id:"ref-1",payer:who(3),amount:"1000000",status:"FINAL",txid:"b".repeat(64),day:"2026-12-08",seq:1}],
+ });
+ const chunks:string[]=[];
+ assert.equal(streamEscrowArchiveJson(m.storage,c=>chunks.push(c),{compactToTip:true}),true);
+ const compact=JSON.parse(chunks.join(""));
+ assert.equal(compact.checkpoint.sequence,10);
+ assert.deepEqual(compact.rows,[]);
+ assert.equal(compact.archived.requests.length,1);
+ assert.equal(compact.archived.txs.length,1);
+ assert.equal(compact.archived.deposits.length,1);
+ assert.equal(compact.archived.refunds.length,1);
+ assert.equal(m.metrics.fullScans,0,"compact export uses paged reads, never fullScans");
+
+ // Round-trip restore produces exact state + read-only halt and keeps all 4 archive tables.
+ const m2=mockSQLiteStorage();
+ restoreEscrow(m2.storage,compact);
+ const j2=new SQLiteEscrowJournal(m2.storage,policy);
+ const restored=j2.load();
+ assert.equal(restored.sequence,11);
+ assert.equal(restored.paused,true);
+ assert.equal(restored.halt,"RESTORED_ARCHIVE_READ_ONLY");
+ assert.equal(Object.keys(restored.deposits).length,10);
+ assert.equal(j2.archive.hasTxId?.("a".repeat(64)),true);
+
+ // Secret marker inside an archived row fails closed.
+ const leakTag=["PRIVATE","KEY"].join(" ");
+ const mLeak=mockSQLiteStorage();
+ const jLeak=new SQLiteEscrowJournal(mLeak.storage,policy);
+ jLeak.append("intent",{i:1},s=>{s.deposits["c".repeat(64)]={payer:who(3),amount:"1.000000",tx:null};});
+ jLeak.archive.writeBatch({requests:[{rk:"k",fingerprint:"f",result:{note:`bad ${leakTag} value`}}]});
+ assert.throws(()=>streamEscrowArchiveJson(mLeak.storage,()=>{},{compactToTip:true}),/ESCROW_SECRET_LEAK/);
+
+ // Tampering with an intermediate tail row fails closed even when compactToTip omits rows in output.
+ const row5=m.storage.sql.exec<{record:string}>("SELECT record FROM escrow_journal WHERE sequence = ?",5).one().record;
+ const tampered=JSON.parse(row5);
+ tampered.payload.i=999;
+ m.storage.sql.exec("INSERT INTO escrow_journal(sequence,record) VALUES (?,?)",5,JSON.stringify(tampered));
+ assert.throws(()=>streamEscrowArchiveJson(m.storage,()=>{},{compactToTip:true}),/ESCROW_JOURNAL_CORRUPT/);
+});
+
+test("fresh(), networkRead(), and tick() emit sanitized hold diagnostics and nextEscrowAlarmDelayMs backs off 15s->30s->60s->120s",async()=>{
+ const f=fixture();
+ const r:any=await f.e.command(command(who(3),"i-log","intent",{amount:"2.000000"}));
+ const tx=f.net.add(depositBody(3,policy.wallet,"2.000000",r.intent),5,true);
+ await f.e.command(command(who(3),"d-log","detect",{intent:r.intent,txid:tx}));
+ await f.e.command(command(who(3),"w-log","withdraw",{amount:"1.000000"}));
+ const origSubmit=f.net.submit.bind(f.net);
+ f.net.submit=async()=>{throw new Error("timeout");};
+ await f.e.tick();
+ f.net.submit=origSubmit;
+
+ const logs:any[]=[];
+ const origErr=console.error;
+ console.error=(...args:any[])=>{try{logs.push(JSON.parse(String(args[0])));}catch{}};
+ try{
+  const origLookup=f.net.lookup.bind(f.net);
+  f.net.lookup=async()=>{throw Object.assign(new Error(`ESCROW_NODE_HTTP Bearer tok_secret_xyz ${who(3)}`),{httpStatus:429});};
+  await assert.rejects(f.e.tick(),/^Error: ESCROW_LOOKUP_HELD$/);
+  const lookupLog=logs.find(x=>x.event==="escrow-lookup-held");
+  assert.ok(lookupLog);
+  assert.equal(lookupLog.phase,"tick");
+  assert.equal(lookupLog.httpStatus,429);
+  assert.equal(typeof lookupLog.txPrefix,"string");
+  assert.equal(lookupLog.txPrefix.length,12);
+  assert.equal(typeof lookupLog.nonce,"number");
+  assert.ok(!JSON.stringify(lookupLog).includes("tok_secret_xyz"));
+  assert.ok(!JSON.stringify(lookupLog).includes(who(3)));
+  f.net.lookup=origLookup;
+
+  const origStatus=f.net.status.bind(f.net);
+  f.net.status=async()=>{throw Object.assign(new Error("ESCROW_NODE_HTTP"),{httpStatus:503});};
+  await assert.rejects(f.e.tick(),/^Error: ESCROW_NETWORK_HELD$/);
+  const freshLog=logs.find(x=>x.event==="escrow-fresh-held");
+  assert.ok(freshLog);
+  assert.equal(freshLog.errorCode,"ESCROW_NODE_HTTP");
+  assert.equal(freshLog.httpStatus,503);
+  f.net.status=origStatus;
+ }finally{
+  console.error=origErr;
+ }
+
+ assert.equal(nextEscrowAlarmDelayMs(true,0),15_000);
+ assert.equal(nextEscrowAlarmDelayMs(true,1),30_000);
+ assert.equal(nextEscrowAlarmDelayMs(true,2),60_000);
+ assert.equal(nextEscrowAlarmDelayMs(true,3),120_000);
+ assert.equal(nextEscrowAlarmDelayMs(true,9),120_000);
+ assert.equal(nextEscrowAlarmDelayMs(false,0),60_000);
+ assert.equal(nextEscrowAlarmDelayMs(false,0,4200),4200);
+ assert.equal(nextEscrowAlarmDelayMs(false,0,200),1000);
+ assert.equal(nextEscrowAlarmDelayMs(false,1,4200),60_000);
+ assert.equal(nextEscrowAlarmDelayMs(false,3,4200),120_000);
 });
