@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibwiv2qbuwy5nmezsi4nlp4bp5ypryktmml6sm3367f6f2ccj7pzq",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibwiv2qbuwy5nmezsi4nlp4bp5ypryktmml6sm3367f6f2ccj7pzq",
+    "description": "PoA Domains metadata for tea",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "03b6bed58c0a58cd5f578abacf7e0c524da2023528545c3f58be257b74178de7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/te/tea.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibwiv2qbuwy5nmezsi4nlp4bp5ypryktmml6sm3367f6f2ccj7pzq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibwiv2qbuwy5nmezsi4nlp4bp5ypryktmml6sm3367f6f2ccj7pzq",
+      "document": {
+        "description": "PoA Domains metadata for tea",
+        "name": "tea",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tea",
+  "owner": "poa1HjVWLvE2jVuDZcSUakLHeEV6rQ47hNJcqXp1DMWpD1Zn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}

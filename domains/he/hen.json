@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifbqg5mcbhlj4ipagrvh7pc4jgrzd3mguhaobhpwasp6jsufffuda",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifbqg5mcbhlj4ipagrvh7pc4jgrzd3mguhaobhpwasp6jsufffuda",
+    "description": "PoA Domains metadata for hen",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "455abc929f406e82154eae96d8119e7dd15bc07e5e2a006d4eb0d6397d3d5f2b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/he/hen.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifbqg5mcbhlj4ipagrvh7pc4jgrzd3mguhaobhpwasp6jsufffuda",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifbqg5mcbhlj4ipagrvh7pc4jgrzd3mguhaobhpwasp6jsufffuda",
+      "document": {
+        "description": "PoA Domains metadata for hen",
+        "name": "hen",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hen",
+  "owner": "poa17AjfELASFNimbAGNPBBDCx64bcEcJfLmKc8eCGZboKRe",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}

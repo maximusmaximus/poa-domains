@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigx6fuptj5ya3gr6z54c6wlbrzerhf45j5n56msmh6dfgeilmft6u",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigx6fuptj5ya3gr6z54c6wlbrzerhf45j5n56msmh6dfgeilmft6u",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d526fd355f1c87166dfb8f73173083cb2af1863f2a56e5df70fc69c582188262",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cinnamon.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreigx6fuptj5ya3gr6z54c6wlbrzerhf45j5n56msmh6dfgeilmft6u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigx6fuptj5ya3gr6z54c6wlbrzerhf45j5n56msmh6dfgeilmft6u",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "cinnamon.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cinnamon.coupon",
+  "owner": "poa15Gb8pGaNQ9o5J1miSija4etvPoXxdwMDNreJK7jyPNov",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihforirq3biufizuw2whnfvfwlh4ouilhoomybq56zp6t3vsvktt4",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihforirq3biufizuw2whnfvfwlh4ouilhoomybq56zp6t3vsvktt4",
+    "description": "PoA Domains metadata for pup",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "863576a5756d3417a132122b6e7b3fdc4690227acc672e8130b841c3c7b59015",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pu/pup.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihforirq3biufizuw2whnfvfwlh4ouilhoomybq56zp6t3vsvktt4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihforirq3biufizuw2whnfvfwlh4ouilhoomybq56zp6t3vsvktt4",
+      "document": {
+        "description": "PoA Domains metadata for pup",
+        "name": "pup",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pup",
+  "owner": "poa19gZzFtKBMW1bSTwRzbB9sRVzWpque5k46uuQYbxWzbNi",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}

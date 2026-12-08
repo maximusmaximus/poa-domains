@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiazzmv3uz4wqquuwokg43ogt5ehhlgiy2xamqyu5gfpb5owlqvmna",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiazzmv3uz4wqquuwokg43ogt5ehhlgiy2xamqyu5gfpb5owlqvmna",
+    "description": "PoA Domains metadata for rap",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8e83d4fe705d99b246318783ccceb80005da0fcf1acfd1f9a4bf74489b5e7de5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/rap.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiazzmv3uz4wqquuwokg43ogt5ehhlgiy2xamqyu5gfpb5owlqvmna",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiazzmv3uz4wqquuwokg43ogt5ehhlgiy2xamqyu5gfpb5owlqvmna",
+      "document": {
+        "description": "PoA Domains metadata for rap",
+        "name": "rap",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rap",
+  "owner": "poa18P1YpFViiiEsxa88d2u86ScXvUpMtzGDfH8i6Q2kuvtT",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}

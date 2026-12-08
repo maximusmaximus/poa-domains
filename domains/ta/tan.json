@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib3ut2vz44wdwt6xhc5sjeg3xvwxhsuao7oh66anl4wdli4zowz2m",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib3ut2vz44wdwt6xhc5sjeg3xvwxhsuao7oh66anl4wdli4zowz2m",
+    "description": "PoA Domains metadata for tan",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dd030f655053f798d9f1aed457bf45f479e5a4bcd24ba60ab8a9c0972c8abf8d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ta/tan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib3ut2vz44wdwt6xhc5sjeg3xvwxhsuao7oh66anl4wdli4zowz2m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib3ut2vz44wdwt6xhc5sjeg3xvwxhsuao7oh66anl4wdli4zowz2m",
+      "document": {
+        "description": "PoA Domains metadata for tan",
+        "name": "tan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tan",
+  "owner": "poa1J6igxdYdYiK6cvKWeouUb8JHNCcgM1PQLZSrTnZ3jycZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}

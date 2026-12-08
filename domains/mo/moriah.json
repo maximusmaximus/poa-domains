@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreift77fptgw5er2s2rklno4fo4wzyxju2bno5gjqmuorxj3imgzyae",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreift77fptgw5er2s2rklno4fo4wzyxju2bno5gjqmuorxj3imgzyae",
+    "description": "PoA Domains metadata for moriah",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5b8b8073dc6d52ba1cfdfb2e2036328d302f0e9b6cce287ce2005307b4a630d8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/moriah.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreift77fptgw5er2s2rklno4fo4wzyxju2bno5gjqmuorxj3imgzyae",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreift77fptgw5er2s2rklno4fo4wzyxju2bno5gjqmuorxj3imgzyae",
+      "document": {
+        "description": "PoA Domains metadata for moriah",
+        "name": "moriah",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "moriah",
+  "owner": "poa18FH1XHm9sLeL1VtSYsoYdcHtcXqLVR7bJGr5r2vi48Fn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}

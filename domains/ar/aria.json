@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia2avqqzlfrks3t66rcly5eyaoa3jkklaozmqfzoak57dssn5dccm",
+  "capturedAt": "2026-12-08T01:53:26.229Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia2avqqzlfrks3t66rcly5eyaoa3jkklaozmqfzoak57dssn5dccm",
+    "description": "PoA Domains metadata for aria",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d8d93d87fbee918da544d7acf6bf716431cd95b21a4e8c7c4ab2a35b1ef26d16",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ar/aria.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia2avqqzlfrks3t66rcly5eyaoa3jkklaozmqfzoak57dssn5dccm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia2avqqzlfrks3t66rcly5eyaoa3jkklaozmqfzoak57dssn5dccm",
+      "document": {
+        "description": "PoA Domains metadata for aria",
+        "name": "aria",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "aria",
+  "owner": "poa1CvkNGinAxsgUPcjF1seSenZcaHR6qNyHfQ4jHbMcRjdU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 8671,
+  "stateHash": "5e511f5420de62e4d8af8e35cd02333503ef162f3944d37eeddfd4c83ec735f5",
+  "version": 1
+}
