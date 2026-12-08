@@ -199,6 +199,11 @@ export function checkoutPlan(expected, liveBindings) {
 // Structural diff against the 72a0c8a7 bundle: 0 breaking, 0 review, 0 informational. The only code change moves the attestation-cache invalidation
 // in loadLedger's lazy2 batch-add path ahead of the batch-refs early return, so a cached attestation list is dropped whenever a batch record is added.
 // Exports, tx types, body/receipt/checkpoint shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// /api/params pretty-printed (indent 2 + trailing newline) hashed on the box on Dec 8 2026 to 21c8f475… while
+// network-facts advertised engine 6992ffac… (unchanged) / params 21c8f475…. K 5 and decimals 6 unchanged.
+// The only params field changes are two new keys open_grades_from_epoch=179 and close_open_lists_from_epoch=179.
+// Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged. Release current is v0.157.1-bfix.
+// Engine remains in this allowlist.
 // Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
