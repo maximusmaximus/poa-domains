@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiem5lts43pfcu7q25bureg4b7hek7r4xlh2bb5lo5reznrxnv3dxe",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiem5lts43pfcu7q25bureg4b7hek7r4xlh2bb5lo5reznrxnv3dxe",
+    "description": "PoA Domains: mossremedy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2529fe4673a97694c33362df3cffa0dfe8ad48d6bec122ca74a29e6f6839a91c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/mossremedy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiem5lts43pfcu7q25bureg4b7hek7r4xlh2bb5lo5reznrxnv3dxe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiem5lts43pfcu7q25bureg4b7hek7r4xlh2bb5lo5reznrxnv3dxe",
+      "document": {
+        "description": "PoA Domains: mossremedy",
+        "name": "mossremedy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mossremedy",
+  "owner": "poa1AAW24qNLkVyhmkFHvE4DJAmjAQ8wyrVMwv2BtmoDj7iH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

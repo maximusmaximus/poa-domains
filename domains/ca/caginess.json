@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid4huvj5k2weya3yba33akwotupqmyh5usx4ixxlgkjkh7l5uea6q",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid4huvj5k2weya3yba33akwotupqmyh5usx4ixxlgkjkh7l5uea6q",
+    "description": "PoA Domains: caginess",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b8c9edcf1304987e4ca4acb34a4faa7a649c686fb7cf376fc23e6867a0ae6921",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/caginess.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid4huvj5k2weya3yba33akwotupqmyh5usx4ixxlgkjkh7l5uea6q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid4huvj5k2weya3yba33akwotupqmyh5usx4ixxlgkjkh7l5uea6q",
+      "document": {
+        "description": "PoA Domains: caginess",
+        "name": "caginess",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "caginess",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

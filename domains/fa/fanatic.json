@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiawambgxqc3n2a5jzktb6pphdyem3hlx3vynfsvaddoj5dylwu3ay",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiawambgxqc3n2a5jzktb6pphdyem3hlx3vynfsvaddoj5dylwu3ay",
+    "description": "PoA Domains: fanatic",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9af38fd499dc3e0e57b71fab55af6ccce8945055a7472310ab77da9c90f267bc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fa/fanatic.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiawambgxqc3n2a5jzktb6pphdyem3hlx3vynfsvaddoj5dylwu3ay",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiawambgxqc3n2a5jzktb6pphdyem3hlx3vynfsvaddoj5dylwu3ay",
+      "document": {
+        "description": "PoA Domains: fanatic",
+        "name": "fanatic",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fanatic",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibw7tacpbecsi4nok3cmlxbx3b7gz2ezowyw3nxlkrlskunefjwji",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibw7tacpbecsi4nok3cmlxbx3b7gz2ezowyw3nxlkrlskunefjwji",
+    "description": "PoA Domains: gaiter",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6db9348f42553beda66126af45d31618a166de7a213264c5bb65fc5952b6c866",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ga/gaiter.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibw7tacpbecsi4nok3cmlxbx3b7gz2ezowyw3nxlkrlskunefjwji",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibw7tacpbecsi4nok3cmlxbx3b7gz2ezowyw3nxlkrlskunefjwji",
+      "document": {
+        "description": "PoA Domains: gaiter",
+        "name": "gaiter",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gaiter",
+  "owner": "poa14C1SavqC1YkzJycwe8ZnNw2i3w1KMrHXopMknXdbLNzZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

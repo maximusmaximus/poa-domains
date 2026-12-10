@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifhh2z3zc2eyldrs7sl2vtq7bq7yw7cb475c7f2vyjaqkom5ovf5a",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifhh2z3zc2eyldrs7sl2vtq7bq7yw7cb475c7f2vyjaqkom5ovf5a",
+    "description": "PoA Domains: deliria",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d1a221dc23b5698cf409c9efa09bc92cb842e2e92450e70cc9a4e0cba67b7683",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/de/deliria.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifhh2z3zc2eyldrs7sl2vtq7bq7yw7cb475c7f2vyjaqkom5ovf5a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifhh2z3zc2eyldrs7sl2vtq7bq7yw7cb475c7f2vyjaqkom5ovf5a",
+      "document": {
+        "description": "PoA Domains: deliria",
+        "name": "deliria",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "deliria",
+  "owner": "poa18sdQ38vv8cThfrmgpK8sXHBmNMVpfTR622DWchEaVMjv",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

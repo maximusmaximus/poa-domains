@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicza5rmuf7sln5wbm3izhc7tojegii3dlztyqyppcob2sezg25vsi",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicza5rmuf7sln5wbm3izhc7tojegii3dlztyqyppcob2sezg25vsi",
+    "description": "PoA Domains: rustictall",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9bb57760f8a10c7037bc0e9fc1e3d22e6f6a18a36a443c89ee99e7053210e4d4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/rustictall.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicza5rmuf7sln5wbm3izhc7tojegii3dlztyqyppcob2sezg25vsi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicza5rmuf7sln5wbm3izhc7tojegii3dlztyqyppcob2sezg25vsi",
+      "document": {
+        "description": "PoA Domains: rustictall",
+        "name": "rustictall",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rustictall",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

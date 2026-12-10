@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig3oz4wxe5b4jjdiddcnnm7k2whi5rw2r5om3wb6ulikr4dszbpta",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig3oz4wxe5b4jjdiddcnnm7k2whi5rw2r5om3wb6ulikr4dszbpta",
+    "description": "PoA Domains: flintysloop",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dc82265e145c37aa4d53077e06b7011c171f658b7c5eca52b1b61d326008d82c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/flintysloop.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig3oz4wxe5b4jjdiddcnnm7k2whi5rw2r5om3wb6ulikr4dszbpta",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig3oz4wxe5b4jjdiddcnnm7k2whi5rw2r5om3wb6ulikr4dszbpta",
+      "document": {
+        "description": "PoA Domains: flintysloop",
+        "name": "flintysloop",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "flintysloop",
+  "owner": "poa14r4rZomnZk1snyzopcg26Gnes62iLAG9sox3Hm5qF3g2",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

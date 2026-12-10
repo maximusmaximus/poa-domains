@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigcyp3ixrz44eai5e2hxr6dacwkekzkrbm7gqgsib4ke7dvz3ee6u",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigcyp3ixrz44eai5e2hxr6dacwkekzkrbm7gqgsib4ke7dvz3ee6u",
+    "description": "PoA Domains: junkies",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "760bc234373638f0cf90d95307ccfb5e0034c448292ad227498cd6b6e17658e4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ju/junkies.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigcyp3ixrz44eai5e2hxr6dacwkekzkrbm7gqgsib4ke7dvz3ee6u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigcyp3ixrz44eai5e2hxr6dacwkekzkrbm7gqgsib4ke7dvz3ee6u",
+      "document": {
+        "description": "PoA Domains: junkies",
+        "name": "junkies",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "junkies",
+  "owner": "poa19LSFprj2MPy4typPDeLLEtRdEKEkWMe3iHsZCdAGfbKG",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia7zrw6rfprls7o5rasitz4qtyfae34hs435gsy5nijyuiowo77b4",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia7zrw6rfprls7o5rasitz4qtyfae34hs435gsy5nijyuiowo77b4",
+    "description": "PoA Domains: coltish",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0cc4cf306b8e00c6b45739243c4302664bea2271af825c30ee690f85d2c533a6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/coltish.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia7zrw6rfprls7o5rasitz4qtyfae34hs435gsy5nijyuiowo77b4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia7zrw6rfprls7o5rasitz4qtyfae34hs435gsy5nijyuiowo77b4",
+      "document": {
+        "description": "PoA Domains: coltish",
+        "name": "coltish",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "coltish",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

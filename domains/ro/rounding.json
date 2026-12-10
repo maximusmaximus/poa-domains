@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibkrxou5wild6i5aro5c6jjjn7iu4diyghhwx65ozlfvcn4m5owiq",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibkrxou5wild6i5aro5c6jjjn7iu4diyghhwx65ozlfvcn4m5owiq",
+    "description": "PoA Domains: rounding",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d0fe4477e7354aa38f408f2caabbed240989b5a64afa00d243fc6c47aa4264bd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/rounding.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibkrxou5wild6i5aro5c6jjjn7iu4diyghhwx65ozlfvcn4m5owiq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibkrxou5wild6i5aro5c6jjjn7iu4diyghhwx65ozlfvcn4m5owiq",
+      "document": {
+        "description": "PoA Domains: rounding",
+        "name": "rounding",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rounding",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

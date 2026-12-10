@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigokpkbtrvrk4nirhruzmq2paxnx57ojmzqznioro3tyols2bl6jy",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigokpkbtrvrk4nirhruzmq2paxnx57ojmzqznioro3tyols2bl6jy",
+    "description": "PoA Domains: opalpain",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "88d7b84b6da4c8d13f4841df1d462b92019bdd6799ace7cb17f26f4b1eded183",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/op/opalpain.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigokpkbtrvrk4nirhruzmq2paxnx57ojmzqznioro3tyols2bl6jy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigokpkbtrvrk4nirhruzmq2paxnx57ojmzqznioro3tyols2bl6jy",
+      "document": {
+        "description": "PoA Domains: opalpain",
+        "name": "opalpain",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "opalpain",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifneter6cl5brf6jueybqfjapoe2ku6a5ukuxcon5s7tivuaqzbli",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifneter6cl5brf6jueybqfjapoe2ku6a5ukuxcon5s7tivuaqzbli",
+    "description": "PoA Domains: tropicpump",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ea7fd9291f7e0712cf048a4585caa928baf9cc1fb5d3421744efca0fba67d381",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tr/tropicpump.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifneter6cl5brf6jueybqfjapoe2ku6a5ukuxcon5s7tivuaqzbli",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifneter6cl5brf6jueybqfjapoe2ku6a5ukuxcon5s7tivuaqzbli",
+      "document": {
+        "description": "PoA Domains: tropicpump",
+        "name": "tropicpump",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tropicpump",
+  "owner": "poa1AxbT9J1gK4M74xwBBjJy9bBuA4yt88MRcD3HyuyW2RqD",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

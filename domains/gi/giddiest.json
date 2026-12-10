@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicog26shi6pcwb73424cdyybw6jnxa2gf3d5ukawtpb5u4wmlmwsa",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicog26shi6pcwb73424cdyybw6jnxa2gf3d5ukawtpb5u4wmlmwsa",
+    "description": "PoA Domains: giddiest",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "639b262d3c1acbffce9c2117e8a36f9ea0bd82c69eb38f05ce3033468643bce0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gi/giddiest.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicog26shi6pcwb73424cdyybw6jnxa2gf3d5ukawtpb5u4wmlmwsa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicog26shi6pcwb73424cdyybw6jnxa2gf3d5ukawtpb5u4wmlmwsa",
+      "document": {
+        "description": "PoA Domains: giddiest",
+        "name": "giddiest",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "giddiest",
+  "owner": "poa1EQZ6tmn3rdj6rYUm1cMZvo5AmnPizm2TNV5oRCHR4mFb",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

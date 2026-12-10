@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifxaorscel3tqmszq2i4m7prgnfvf5fmx5dejzzskdroeslf64bzy",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifxaorscel3tqmszq2i4m7prgnfvf5fmx5dejzzskdroeslf64bzy",
+    "description": "PoA Domains: lacytable",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "85d7998cc42afc5d7f6589c47085967f45dd4f832c7585309732546ac2b785cb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lacytable.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifxaorscel3tqmszq2i4m7prgnfvf5fmx5dejzzskdroeslf64bzy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifxaorscel3tqmszq2i4m7prgnfvf5fmx5dejzzskdroeslf64bzy",
+      "document": {
+        "description": "PoA Domains: lacytable",
+        "name": "lacytable",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lacytable",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

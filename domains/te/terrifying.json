@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih27izh7a7zjui62jthjllfvemyn6i5utgwawyfj2kjbv7c3br3ca",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih27izh7a7zjui62jthjllfvemyn6i5utgwawyfj2kjbv7c3br3ca",
+    "description": "PoA Domains: terrifying",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7644cb43ecb50ca85bc1b9fa496f84d5919cdc186a18e77dbc7a80af0fa9c51c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/te/terrifying.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih27izh7a7zjui62jthjllfvemyn6i5utgwawyfj2kjbv7c3br3ca",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih27izh7a7zjui62jthjllfvemyn6i5utgwawyfj2kjbv7c3br3ca",
+      "document": {
+        "description": "PoA Domains: terrifying",
+        "name": "terrifying",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "terrifying",
+  "owner": "poa17h84nm2QAevHNw5H9TPWmaKoeeBdNq7r1Qp55wPZkWUh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

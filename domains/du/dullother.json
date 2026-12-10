@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibqrvtutol3atdwknvohl57qvnjgmc3qna5hdyxkkguuein6qbv2m",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibqrvtutol3atdwknvohl57qvnjgmc3qna5hdyxkkguuein6qbv2m",
+    "description": "PoA Domains: dullother",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "72928adb9586e391bf2552fe87badd8c09a2416b44e89409f2a24f2ba6a2468e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/du/dullother.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibqrvtutol3atdwknvohl57qvnjgmc3qna5hdyxkkguuein6qbv2m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibqrvtutol3atdwknvohl57qvnjgmc3qna5hdyxkkguuein6qbv2m",
+      "document": {
+        "description": "PoA Domains: dullother",
+        "name": "dullother",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dullother",
+  "owner": "poa1AWki71UbBrf36Jg2ArzTrvzvXpBK6igoBBNx3FQeCJB2",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibvlvlvkdbo3emj56k5222ke3qqrrsphbkp5nmfnq4kwr2cr6gvfm",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibvlvlvkdbo3emj56k5222ke3qqrrsphbkp5nmfnq4kwr2cr6gvfm",
+    "description": "PoA Domains: wheatproof",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4295130e26a97b33bd507f23b2a6a8d51dd994d505ad5371ddba25cdd3ef6792",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wh/wheatproof.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibvlvlvkdbo3emj56k5222ke3qqrrsphbkp5nmfnq4kwr2cr6gvfm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibvlvlvkdbo3emj56k5222ke3qqrrsphbkp5nmfnq4kwr2cr6gvfm",
+      "document": {
+        "description": "PoA Domains: wheatproof",
+        "name": "wheatproof",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wheatproof",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

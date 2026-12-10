@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifk7nkjb65lp3elgmzh2fjxda6ukahzvcwvhdsy5j6m5g6qjlkej4",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifk7nkjb65lp3elgmzh2fjxda6ukahzvcwvhdsy5j6m5g6qjlkej4",
+    "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f428c84055d9d35b6a7f7750e8cf69fcbe402c792755a5bdf6a6a756793d0bce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/zoning.coupon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "subdomain",
+  "latestCid": "bafkreifk7nkjb65lp3elgmzh2fjxda6ukahzvcwvhdsy5j6m5g6qjlkej4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifk7nkjb65lp3elgmzh2fjxda6ukahzvcwvhdsy5j6m5g6qjlkej4",
+      "document": {
+        "description": "PoA Domains coupon: redeem for 1 free Standard root domain.",
+        "name": "zoning.coupon",
+        "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zoning.coupon",
+  "owner": "poa16D3MrmKgNA5CuFVRkUohXD2ggigDKpXj9iE8RXPgkvQU",
+  "ownerVersion": 1,
+  "parent": "coupon",
+  "parentId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "9ca324e9b14b8fb2c06af279b1e0beafc7a7c5c22b9fcff35f9ac495079d6176",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

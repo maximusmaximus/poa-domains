@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifzyir6bn2dh6wtpihz5ml6cz5lilnljqfsd26lpzc6gmag4i3duq",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifzyir6bn2dh6wtpihz5ml6cz5lilnljqfsd26lpzc6gmag4i3duq",
+    "description": "PoA Domains: goldenrash",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e9cfd9e101d8ac9f2c9599fa98c1e4562cefcd2daccca87e2906ad0796cd6fc4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/go/goldenrash.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifzyir6bn2dh6wtpihz5ml6cz5lilnljqfsd26lpzc6gmag4i3duq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifzyir6bn2dh6wtpihz5ml6cz5lilnljqfsd26lpzc6gmag4i3duq",
+      "document": {
+        "description": "PoA Domains: goldenrash",
+        "name": "goldenrash",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "goldenrash",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib4xy6pswgqtcdi6biyj3lvztya3gpqjxewmfibsw4inrrzbzeknu",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib4xy6pswgqtcdi6biyj3lvztya3gpqjxewmfibsw4inrrzbzeknu",
+    "description": "PoA Domains: garrotes",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0fffd8e131d5c52a5a162d15e6c5775a53d5a9879518c3133df6394b60be3239",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ga/garrotes.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib4xy6pswgqtcdi6biyj3lvztya3gpqjxewmfibsw4inrrzbzeknu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib4xy6pswgqtcdi6biyj3lvztya3gpqjxewmfibsw4inrrzbzeknu",
+      "document": {
+        "description": "PoA Domains: garrotes",
+        "name": "garrotes",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "garrotes",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicfgfpmcfpt2o5qkzuvzmcu26sx2jgw77czhok3yvqj36m4itmeki",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicfgfpmcfpt2o5qkzuvzmcu26sx2jgw77czhok3yvqj36m4itmeki",
+    "description": "PoA Domains: tranquilcalf",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3b9b39b9436616556a86c5dc573344e8ccae1cac4b7c25ef06cdf0bcab79aa00",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tr/tranquilcalf.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicfgfpmcfpt2o5qkzuvzmcu26sx2jgw77czhok3yvqj36m4itmeki",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicfgfpmcfpt2o5qkzuvzmcu26sx2jgw77czhok3yvqj36m4itmeki",
+      "document": {
+        "description": "PoA Domains: tranquilcalf",
+        "name": "tranquilcalf",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tranquilcalf",
+  "owner": "poa1FGk7ggicpF7oHTovLQMnpuxN4oxW4hcAFZxPfi4fnmgm",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

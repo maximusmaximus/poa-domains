@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig24hq5nz3tykbca7rmhahpdl7dminydmqeiqn5b67fb5uusdtqoi",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig24hq5nz3tykbca7rmhahpdl7dminydmqeiqn5b67fb5uusdtqoi",
+    "description": "PoA Domains: hoggish",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "72a0c801e5a7d1f999f6db5d5258f40d85d52679deeacfb375eece2d52098df3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ho/hoggish.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig24hq5nz3tykbca7rmhahpdl7dminydmqeiqn5b67fb5uusdtqoi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig24hq5nz3tykbca7rmhahpdl7dminydmqeiqn5b67fb5uusdtqoi",
+      "document": {
+        "description": "PoA Domains: hoggish",
+        "name": "hoggish",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hoggish",
+  "owner": "poa1vG3gDfogxQC7vZ8UPz2hVJk7a7WAkStxb54GYiwBM2B",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

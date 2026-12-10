@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifuxcxdkzq5dov67uenrnztemzcmqjw5gjfanm7hcswghyq2nbaha",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifuxcxdkzq5dov67uenrnztemzcmqjw5gjfanm7hcswghyq2nbaha",
+    "description": "PoA Domains: rowdier",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d141210c761b021870cdb7f3f744b671bbbbe66fb619cea2bfaf860bf1d88f5b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/rowdier.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifuxcxdkzq5dov67uenrnztemzcmqjw5gjfanm7hcswghyq2nbaha",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifuxcxdkzq5dov67uenrnztemzcmqjw5gjfanm7hcswghyq2nbaha",
+      "document": {
+        "description": "PoA Domains: rowdier",
+        "name": "rowdier",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rowdier",
+  "owner": "poa1A1jExiBKS7Dro6dNe8wpVyUuZukXTkVdwznhrUGPDEfc",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

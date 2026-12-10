@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiheg4fm326vb2atyu7harnhapa6xzynk67rm232ztjtuhevk7ps5q",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiheg4fm326vb2atyu7harnhapa6xzynk67rm232ztjtuhevk7ps5q",
+    "description": "PoA Domains: luckyguard",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a3eec44369c77229989c469b0d86f5c7713c2c93cfb30cdcd574cb7ef49ea2bd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lu/luckyguard.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiheg4fm326vb2atyu7harnhapa6xzynk67rm232ztjtuhevk7ps5q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiheg4fm326vb2atyu7harnhapa6xzynk67rm232ztjtuhevk7ps5q",
+      "document": {
+        "description": "PoA Domains: luckyguard",
+        "name": "luckyguard",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "luckyguard",
+  "owner": "poa122BNVfiUZTm4PipRQtiu9EEdRHpo9hn8xsMH9tLJo8P1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidh2nhaxob7wcjnqfr6q3uwydhxacj3npvrof247csk5l4spw3rzu",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidh2nhaxob7wcjnqfr6q3uwydhxacj3npvrof247csk5l4spw3rzu",
+    "description": "PoA Domains: snowverge",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fdb777b81d01b0a1f6249ea4101b584efcd372871fa052460162b185f4e4ff39",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sn/snowverge.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidh2nhaxob7wcjnqfr6q3uwydhxacj3npvrof247csk5l4spw3rzu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidh2nhaxob7wcjnqfr6q3uwydhxacj3npvrof247csk5l4spw3rzu",
+      "document": {
+        "description": "PoA Domains: snowverge",
+        "name": "snowverge",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "snowverge",
+  "owner": "poa1A1jExiBKS7Dro6dNe8wpVyUuZukXTkVdwznhrUGPDEfc",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

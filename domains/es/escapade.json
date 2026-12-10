@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiczksjgzlmnne2ny7f6sqgqxofaiwfvlz52s5w7oclkb36m7vwcwi",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiczksjgzlmnne2ny7f6sqgqxofaiwfvlz52s5w7oclkb36m7vwcwi",
+    "description": "PoA Domains: escapade",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "34ba1ad7413824504149dc3fd2e10813b2994fba968fb59c1785d04f6a01a099",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/es/escapade.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiczksjgzlmnne2ny7f6sqgqxofaiwfvlz52s5w7oclkb36m7vwcwi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiczksjgzlmnne2ny7f6sqgqxofaiwfvlz52s5w7oclkb36m7vwcwi",
+      "document": {
+        "description": "PoA Domains: escapade",
+        "name": "escapade",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "escapade",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

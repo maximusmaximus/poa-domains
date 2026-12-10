@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigm7eessiyfziyi4vylozhwdzgqj3psu2cyz2ogabpxlh52eh47ba",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigm7eessiyfziyi4vylozhwdzgqj3psu2cyz2ogabpxlh52eh47ba",
+    "description": "PoA Domains: indigosunset",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7c13cab1632e3e263326ed677ab9df359ff39fcb3616709c0c66d2f3aaf55595",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/in/indigosunset.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigm7eessiyfziyi4vylozhwdzgqj3psu2cyz2ogabpxlh52eh47ba",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigm7eessiyfziyi4vylozhwdzgqj3psu2cyz2ogabpxlh52eh47ba",
+      "document": {
+        "description": "PoA Domains: indigosunset",
+        "name": "indigosunset",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "indigosunset",
+  "owner": "poa1EAiyfDLdLTjjjvvEPCSUsRht2s1FWBp81XQKLfa4RJAF",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

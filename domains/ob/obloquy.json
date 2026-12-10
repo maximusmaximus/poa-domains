@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidnho2sfgzmjh6tzproolhjgxv4vpvlxr3v5chdnwlwyr4x5t7ndu",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidnho2sfgzmjh6tzproolhjgxv4vpvlxr3v5chdnwlwyr4x5t7ndu",
+    "description": "PoA Domains: obloquy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bbb44ca56d4d283b6f1e7cc01df2d187b4e2ff7bb25d42863113d19050ce1a4a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ob/obloquy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidnho2sfgzmjh6tzproolhjgxv4vpvlxr3v5chdnwlwyr4x5t7ndu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidnho2sfgzmjh6tzproolhjgxv4vpvlxr3v5chdnwlwyr4x5t7ndu",
+      "document": {
+        "description": "PoA Domains: obloquy",
+        "name": "obloquy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "obloquy",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

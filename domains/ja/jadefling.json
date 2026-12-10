@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreideyzwqujba6hiw5orptn2ptnte7txltccvr6m643qfpvtaurl52a",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreideyzwqujba6hiw5orptn2ptnte7txltccvr6m643qfpvtaurl52a",
+    "description": "PoA Domains: jadefling",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5a1966cb54aabca330bb759c0c7aa6b86458aa518c14cdc17c5c94ca0fb93ebf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ja/jadefling.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreideyzwqujba6hiw5orptn2ptnte7txltccvr6m643qfpvtaurl52a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreideyzwqujba6hiw5orptn2ptnte7txltccvr6m643qfpvtaurl52a",
+      "document": {
+        "description": "PoA Domains: jadefling",
+        "name": "jadefling",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jadefling",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

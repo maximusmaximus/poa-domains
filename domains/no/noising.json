@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie7dhd6uuvmh2shaba3r6wftgyhb3x5selfuohb2x4w6pyqckdaee",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie7dhd6uuvmh2shaba3r6wftgyhb3x5selfuohb2x4w6pyqckdaee",
+    "description": "PoA Domains: noising",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1e8057314e04593e9552722d2b3a61b315ac5069079b65d36cb0d02202a9203c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/no/noising.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie7dhd6uuvmh2shaba3r6wftgyhb3x5selfuohb2x4w6pyqckdaee",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie7dhd6uuvmh2shaba3r6wftgyhb3x5selfuohb2x4w6pyqckdaee",
+      "document": {
+        "description": "PoA Domains: noising",
+        "name": "noising",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "noising",
+  "owner": "poa1A1jExiBKS7Dro6dNe8wpVyUuZukXTkVdwznhrUGPDEfc",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

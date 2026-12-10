@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihsatnvfklctes3pu35wn5nf2jdoyjqlguvclyfcje225sse2ehji",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihsatnvfklctes3pu35wn5nf2jdoyjqlguvclyfcje225sse2ehji",
+    "description": "PoA Domains: starkglen",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "655b11a7de40dc8d8e3accb34478e56cca1d4a5dd8126c7e22d217dd093e6cfb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/starkglen.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihsatnvfklctes3pu35wn5nf2jdoyjqlguvclyfcje225sse2ehji",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihsatnvfklctes3pu35wn5nf2jdoyjqlguvclyfcje225sse2ehji",
+      "document": {
+        "description": "PoA Domains: starkglen",
+        "name": "starkglen",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "starkglen",
+  "owner": "poa19dH1cXxkKioHaodtxJmx813Bfh7CTs1wNZhgKgT5AjZD",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

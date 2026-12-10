@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibdj3mncv26ikgiqoejdkfk6hehfpip52e6mihc74ywok55a7jh6a",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibdj3mncv26ikgiqoejdkfk6hehfpip52e6mihc74ywok55a7jh6a",
+    "description": "PoA Domains: lakerose",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "887300e6cf5a5167026e5773086bf40bc69698d4d7293c286c8788dba1733954",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lakerose.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibdj3mncv26ikgiqoejdkfk6hehfpip52e6mihc74ywok55a7jh6a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibdj3mncv26ikgiqoejdkfk6hehfpip52e6mihc74ywok55a7jh6a",
+      "document": {
+        "description": "PoA Domains: lakerose",
+        "name": "lakerose",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lakerose",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

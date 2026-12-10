@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih3myu6ucb6qktxlhadpkrfbdmpetnqk4ziwo3dwthwm2dapzqzaa",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih3myu6ucb6qktxlhadpkrfbdmpetnqk4ziwo3dwthwm2dapzqzaa",
+    "description": "PoA Domains: opalfade",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "08057f41bdb1eecde03c94061c35926912f73ab98888ce0f33473542265f3d1f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/op/opalfade.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih3myu6ucb6qktxlhadpkrfbdmpetnqk4ziwo3dwthwm2dapzqzaa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih3myu6ucb6qktxlhadpkrfbdmpetnqk4ziwo3dwthwm2dapzqzaa",
+      "document": {
+        "description": "PoA Domains: opalfade",
+        "name": "opalfade",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "opalfade",
+  "owner": "poa14rantJFjv3hHCqSxx5GnCNm4euRyX162aEn5FjTd9bAZ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

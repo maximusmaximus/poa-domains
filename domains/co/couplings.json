@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicjyk7hkfl7fvc4slluae4m3r5sresobqxuicozsfb5rd6vgkllyq",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicjyk7hkfl7fvc4slluae4m3r5sresobqxuicozsfb5rd6vgkllyq",
+    "description": "PoA Domains: couplings",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0ca6eb4c0fbdb3e69d653b4fad5f2b9abeabec23d0eba869014dea8491915166",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/couplings.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicjyk7hkfl7fvc4slluae4m3r5sresobqxuicozsfb5rd6vgkllyq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicjyk7hkfl7fvc4slluae4m3r5sresobqxuicozsfb5rd6vgkllyq",
+      "document": {
+        "description": "PoA Domains: couplings",
+        "name": "couplings",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "couplings",
+  "owner": "poa15VfZ8YkCxa1hq4za9r91piiBSmV2hb2xqqE8YP6GUYoz",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

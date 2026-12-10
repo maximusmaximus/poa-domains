@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicahcnooyit23f7v7isp4fjal352nayaoiy3xzw4kta2o3ozy6lfm",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicahcnooyit23f7v7isp4fjal352nayaoiy3xzw4kta2o3ozy6lfm",
+    "description": "PoA Domains: landfall",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cfe5eff3afc64d3d110cf46080f1329e233c10d562aa21bca48a597768943044",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/landfall.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicahcnooyit23f7v7isp4fjal352nayaoiy3xzw4kta2o3ozy6lfm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicahcnooyit23f7v7isp4fjal352nayaoiy3xzw4kta2o3ozy6lfm",
+      "document": {
+        "description": "PoA Domains: landfall",
+        "name": "landfall",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "landfall",
+  "owner": "poa1FGk7ggicpF7oHTovLQMnpuxN4oxW4hcAFZxPfi4fnmgm",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

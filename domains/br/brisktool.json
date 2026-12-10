@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic2lrxug6trv5zzalxflxfeij7bvwxtafzde6yr26sapt7i2nk4fy",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic2lrxug6trv5zzalxflxfeij7bvwxtafzde6yr26sapt7i2nk4fy",
+    "description": "PoA Domains: brisktool",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "15890e14a9c50ee47bce665894cdcbc0eea2a07f6aa60bf9844b185b1c0e38a5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/br/brisktool.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic2lrxug6trv5zzalxflxfeij7bvwxtafzde6yr26sapt7i2nk4fy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic2lrxug6trv5zzalxflxfeij7bvwxtafzde6yr26sapt7i2nk4fy",
+      "document": {
+        "description": "PoA Domains: brisktool",
+        "name": "brisktool",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "brisktool",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

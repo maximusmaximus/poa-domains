@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicyjaa4rsek5ymqyh4vd5kay6vii7w6qqlxf7eggdt3mihgvemmje",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicyjaa4rsek5ymqyh4vd5kay6vii7w6qqlxf7eggdt3mihgvemmje",
+    "description": "PoA Domains: whitefief",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d3dc0409003a5bf6814a8f1c4e24ff4fb94b33306d3776a1f5de73de2d376488",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wh/whitefief.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicyjaa4rsek5ymqyh4vd5kay6vii7w6qqlxf7eggdt3mihgvemmje",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicyjaa4rsek5ymqyh4vd5kay6vii7w6qqlxf7eggdt3mihgvemmje",
+      "document": {
+        "description": "PoA Domains: whitefief",
+        "name": "whitefief",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "whitefief",
+  "owner": "poa1X5WQYczmdf5VAUTHD3MF4P97Zvm6xA1jxR7mgXRFCKw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

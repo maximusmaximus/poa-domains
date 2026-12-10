@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihdvslicsky5jjozcaokmjoo352qzhswi5rallfw67f7zko64zmue",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihdvslicsky5jjozcaokmjoo352qzhswi5rallfw67f7zko64zmue",
+    "description": "PoA Domains: shadysuds",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "98759143b290f207df9a7182c79b62053dc6fec362793012ec6321e1681299b9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sh/shadysuds.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihdvslicsky5jjozcaokmjoo352qzhswi5rallfw67f7zko64zmue",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihdvslicsky5jjozcaokmjoo352qzhswi5rallfw67f7zko64zmue",
+      "document": {
+        "description": "PoA Domains: shadysuds",
+        "name": "shadysuds",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "shadysuds",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

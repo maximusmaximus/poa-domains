@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiampvebiknlx7wkm7ks44zfbkwhqtkxhhnlbz7arzjmuyz7fddc7a",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiampvebiknlx7wkm7ks44zfbkwhqtkxhhnlbz7arzjmuyz7fddc7a",
+    "description": "PoA Domains: silksmell",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d6465efe07ad211aeba2f506dd0aa5d24ccec6226560abf8ec2cd1a08abb3494",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/silksmell.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiampvebiknlx7wkm7ks44zfbkwhqtkxhhnlbz7arzjmuyz7fddc7a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiampvebiknlx7wkm7ks44zfbkwhqtkxhhnlbz7arzjmuyz7fddc7a",
+      "document": {
+        "description": "PoA Domains: silksmell",
+        "name": "silksmell",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "silksmell",
+  "owner": "poa18bxDCoK2cX7De4rsuHM4kxQ2WCtu4BhE19c3HmHp4e9r",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

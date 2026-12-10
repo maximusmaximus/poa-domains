@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreignyafdu5yc27k7x3of6vfcq5lgcxqvmwahh2pso7izbjss2p7uyu",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreignyafdu5yc27k7x3of6vfcq5lgcxqvmwahh2pso7izbjss2p7uyu",
+    "description": "PoA Domains: ashenstrain",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5f65399f61bc645260d096b3865987fd09d9ecfe5b0645ba84838a84632a1de2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/as/ashenstrain.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreignyafdu5yc27k7x3of6vfcq5lgcxqvmwahh2pso7izbjss2p7uyu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreignyafdu5yc27k7x3of6vfcq5lgcxqvmwahh2pso7izbjss2p7uyu",
+      "document": {
+        "description": "PoA Domains: ashenstrain",
+        "name": "ashenstrain",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ashenstrain",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

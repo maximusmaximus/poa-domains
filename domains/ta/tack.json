@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreien4yfoqty4lbuntsiv7cu2ebu64ltg3h2zjpy3y54tnxqyutz7g4",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreien4yfoqty4lbuntsiv7cu2ebu64ltg3h2zjpy3y54tnxqyutz7g4",
+    "description": "PoA Domains: tack",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "30a717e41640158c4aa6b16590bb50417959be5a5bd5a4b9252f5ace13f7b21c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ta/tack.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreien4yfoqty4lbuntsiv7cu2ebu64ltg3h2zjpy3y54tnxqyutz7g4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreien4yfoqty4lbuntsiv7cu2ebu64ltg3h2zjpy3y54tnxqyutz7g4",
+      "document": {
+        "description": "PoA Domains: tack",
+        "name": "tack",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tack",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

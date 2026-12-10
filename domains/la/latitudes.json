@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigzz3djv2weitnebkt4m5rb6vbwkiddfpfzxwup4wwcmszhco5lga",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigzz3djv2weitnebkt4m5rb6vbwkiddfpfzxwup4wwcmszhco5lga",
+    "description": "PoA Domains: latitudes",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fa5129d6e2bc8fea5500f080f2200e8cb5cec0437bcf997d875c3fda214095aa",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/latitudes.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigzz3djv2weitnebkt4m5rb6vbwkiddfpfzxwup4wwcmszhco5lga",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigzz3djv2weitnebkt4m5rb6vbwkiddfpfzxwup4wwcmszhco5lga",
+      "document": {
+        "description": "PoA Domains: latitudes",
+        "name": "latitudes",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "latitudes",
+  "owner": "poa1GUvrQYU46xgWmoFRQnaHmDqENdGWW4uKj3UfUWRDyPdj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

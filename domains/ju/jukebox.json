@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihqqe2zuyj72oi6e42h2wl5xvypzwjvdmsq23r2uzebux2sx3agxy",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihqqe2zuyj72oi6e42h2wl5xvypzwjvdmsq23r2uzebux2sx3agxy",
+    "description": "PoA Domains: jukebox",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "69d4fdfdeebb844934e34c93397a35cda547ac7b1c90759f171dc120df3e2a6b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ju/jukebox.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihqqe2zuyj72oi6e42h2wl5xvypzwjvdmsq23r2uzebux2sx3agxy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihqqe2zuyj72oi6e42h2wl5xvypzwjvdmsq23r2uzebux2sx3agxy",
+      "document": {
+        "description": "PoA Domains: jukebox",
+        "name": "jukebox",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jukebox",
+  "owner": "poa1X5WQYczmdf5VAUTHD3MF4P97Zvm6xA1jxR7mgXRFCKw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

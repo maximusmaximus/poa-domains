@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif3sfufbzpr6fqcrdzlpoderw72svo4xji3ecleu3osngwiykluvq",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif3sfufbzpr6fqcrdzlpoderw72svo4xji3ecleu3osngwiykluvq",
+    "description": "PoA Domains: foamypod",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a56ca5eda8788e18807990990a9c2507ea41c35743b4207335ef47c3960bd342",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fo/foamypod.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif3sfufbzpr6fqcrdzlpoderw72svo4xji3ecleu3osngwiykluvq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif3sfufbzpr6fqcrdzlpoderw72svo4xji3ecleu3osngwiykluvq",
+      "document": {
+        "description": "PoA Domains: foamypod",
+        "name": "foamypod",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "foamypod",
+  "owner": "poa1GLbzyEkjsQsz7QM8pMQY6JYk8mWwUViejKa45h9FimRY",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid7yaxvf3gltx4ye2uq7wci3kvgrqplbr4m6zxd2nbqzxl5u2g4hm",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid7yaxvf3gltx4ye2uq7wci3kvgrqplbr4m6zxd2nbqzxl5u2g4hm",
+    "description": "PoA Domains: inkycoal",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "681aeb0d0944cb4ac3e718cf5b194ed622b30de71920091b6326ae8af288ed2e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/in/inkycoal.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid7yaxvf3gltx4ye2uq7wci3kvgrqplbr4m6zxd2nbqzxl5u2g4hm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid7yaxvf3gltx4ye2uq7wci3kvgrqplbr4m6zxd2nbqzxl5u2g4hm",
+      "document": {
+        "description": "PoA Domains: inkycoal",
+        "name": "inkycoal",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "inkycoal",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

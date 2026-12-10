@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic53pdfdx7ci2sz5tb6qljpvhye23ojaltpnxavx46xxltomvgcwy",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic53pdfdx7ci2sz5tb6qljpvhye23ojaltpnxavx46xxltomvgcwy",
+    "description": "PoA Domains: wisemoustache",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a46531d1bba8e4944fdda25940d562b2c19270968aa84a34134f99dfbd128b77",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wi/wisemoustache.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic53pdfdx7ci2sz5tb6qljpvhye23ojaltpnxavx46xxltomvgcwy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic53pdfdx7ci2sz5tb6qljpvhye23ojaltpnxavx46xxltomvgcwy",
+      "document": {
+        "description": "PoA Domains: wisemoustache",
+        "name": "wisemoustache",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wisemoustache",
+  "owner": "poa173NcEgSAwSwKf3LDjib4erkPs29qhxhg6h5FQgHGGyJw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

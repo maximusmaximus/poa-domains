@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicnfk5arepzp4b6aiqxurv6dyygklmyq766tzbqtqoe7wt2sizrea",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicnfk5arepzp4b6aiqxurv6dyygklmyq766tzbqtqoe7wt2sizrea",
+    "description": "PoA Domains: meditating",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "74686e8ad726f2934ee46a6b0628fa24cfddb05f89b4b4780c014ec61126f9e6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/meditating.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicnfk5arepzp4b6aiqxurv6dyygklmyq766tzbqtqoe7wt2sizrea",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicnfk5arepzp4b6aiqxurv6dyygklmyq766tzbqtqoe7wt2sizrea",
+      "document": {
+        "description": "PoA Domains: meditating",
+        "name": "meditating",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "meditating",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

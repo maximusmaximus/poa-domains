@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibbh5wsaq6efjzgbbuf3odkvmfsveeldk5kuv4bxmaqakzwvf4oyu",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibbh5wsaq6efjzgbbuf3odkvmfsveeldk5kuv4bxmaqakzwvf4oyu",
+    "description": "PoA Domains: ruddycast",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "229e34cdc36bbef87aac4a7b7a69f208fafd6b9d5d9001e78fedd6a879a7b4a2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/ruddycast.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibbh5wsaq6efjzgbbuf3odkvmfsveeldk5kuv4bxmaqakzwvf4oyu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibbh5wsaq6efjzgbbuf3odkvmfsveeldk5kuv4bxmaqakzwvf4oyu",
+      "document": {
+        "description": "PoA Domains: ruddycast",
+        "name": "ruddycast",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ruddycast",
+  "owner": "poa14y4Lw6Vu8ZHT2HkUSLF1gmxfBdybg8FLLALmmWX5ViMn",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

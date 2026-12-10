@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib5tda54jeibnrlhiqwh2z7hmii526y73zlkuct3qsh5nuukwmda4",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib5tda54jeibnrlhiqwh2z7hmii526y73zlkuct3qsh5nuukwmda4",
+    "description": "PoA Domains: cellulars",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "edc5154a517ccd0424a158c9375ca59cca79d1a7053b968642105dd76e261d63",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ce/cellulars.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib5tda54jeibnrlhiqwh2z7hmii526y73zlkuct3qsh5nuukwmda4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib5tda54jeibnrlhiqwh2z7hmii526y73zlkuct3qsh5nuukwmda4",
+      "document": {
+        "description": "PoA Domains: cellulars",
+        "name": "cellulars",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cellulars",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidn5fzrw43jxctok44tcczahzguk5rn3vp6epk3exjxguhyen4cyu",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidn5fzrw43jxctok44tcczahzguk5rn3vp6epk3exjxguhyen4cyu",
+    "description": "PoA Domains: deductions",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "46b58cf8387013544994bf4d8c29e45636da5f5f26be6fd77d6d81c85d23388c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/de/deductions.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidn5fzrw43jxctok44tcczahzguk5rn3vp6epk3exjxguhyen4cyu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidn5fzrw43jxctok44tcczahzguk5rn3vp6epk3exjxguhyen4cyu",
+      "document": {
+        "description": "PoA Domains: deductions",
+        "name": "deductions",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "deductions",
+  "owner": "poa1AxbT9J1gK4M74xwBBjJy9bBuA4yt88MRcD3HyuyW2RqD",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}

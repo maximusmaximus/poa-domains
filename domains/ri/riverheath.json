@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigerggtnt6j7ojflqqa7aaslygm6icb3lz7odvjerka52zsebkbl4",
+  "capturedAt": "2026-12-10T14:21:40.351Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigerggtnt6j7ojflqqa7aaslygm6icb3lz7odvjerka52zsebkbl4",
+    "description": "PoA Domains: riverheath",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8b6c524fdf97eebe6c6773874bcf4fd418d084545a728189ec5ab855d6f8c7c6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ri/riverheath.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigerggtnt6j7ojflqqa7aaslygm6icb3lz7odvjerka52zsebkbl4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigerggtnt6j7ojflqqa7aaslygm6icb3lz7odvjerka52zsebkbl4",
+      "document": {
+        "description": "PoA Domains: riverheath",
+        "name": "riverheath",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "riverheath",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9215,
+  "stateHash": "de8e26d8bb393dbf01ab8738e70791c2ddcb8f31317ed1e0e2d8210eaeadaea9",
+  "version": 1
+}
