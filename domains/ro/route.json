@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-11T09:09:51.060Z",
+  "currentProfile": null,
+  "deedId": "ea1216b5d140287734aa53921b8a33314460fa591c469823407cbb0daf682279",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/route.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifuxs6d6a6527fbhlimjz5cfhopqmyqvsrd33o2thttigzyvqqqdi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreifuxs6d6a6527fbhlimjz5cfhopqmyqvsrd33o2thttigzyvqqqdi",
+      "document": {
+        "description": "PoA Domains metadata for route",
+        "name": "route",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "route",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9265,
+  "stateHash": "00736a4170730793f2365ec0731af1f25e0819c451a1c709f19f76bb548b04c5",
+  "version": 2
+}

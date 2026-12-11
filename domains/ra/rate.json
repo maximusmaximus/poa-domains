@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-11T09:09:51.060Z",
+  "currentProfile": null,
+  "deedId": "5927f227b197a98b04e00241f5844e195a454523ce4224c53553a38fb9742c07",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/rate.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieeuegllbrvxewwznri2cb3i3vmpe36nvjgsfmd3udvlvus4by4nq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreieeuegllbrvxewwznri2cb3i3vmpe36nvjgsfmd3udvlvus4by4nq",
+      "document": {
+        "description": "PoA Domains metadata for rate",
+        "name": "rate",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rate",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9265,
+  "stateHash": "00736a4170730793f2365ec0731af1f25e0819c451a1c709f19f76bb548b04c5",
+  "version": 2
+}

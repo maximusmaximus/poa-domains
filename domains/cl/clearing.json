@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-11T09:09:51.060Z",
+  "currentProfile": null,
+  "deedId": "c8d0649f1c3b55f15b701f5626adaf07255ea46377e388f754487c612d66d461",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cl/clearing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibiwtjxfsckncyjxwpnoump2evvkjod2af64mbvy7udmhy5veaiui",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreibiwtjxfsckncyjxwpnoump2evvkjod2af64mbvy7udmhy5veaiui",
+      "document": {
+        "description": "PoA Domains metadata for clearing",
+        "name": "clearing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "clearing",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9265,
+  "stateHash": "00736a4170730793f2365ec0731af1f25e0819c451a1c709f19f76bb548b04c5",
+  "version": 2
+}

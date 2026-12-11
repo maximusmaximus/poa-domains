@@ -1,0 +1,47 @@
+{
+  "activeCid": null,
+  "capturedAt": "2026-12-11T09:09:51.060Z",
+  "currentProfile": null,
+  "deedId": "e64a7f5d7df756ad5560ee3b9feab82cf67ea41067a3ec4364d54f8dee4cc5ca",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ma/match.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia43b2biiqo47kqaewvmq5ycnohfavporogyqqg6fjzfdqtj6ta44",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreia43b2biiqo47kqaewvmq5ycnohfavporogyqqg6fjzfdqtj6ta44",
+      "document": {
+        "description": "PoA Domains metadata for match",
+        "name": "match",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "match",
+  "owner": "poa16MfMkyhkNeCNv4ZsLm1g7vQ3HCEmZdM3fPEEEqk4bN6U",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9265,
+  "stateHash": "00736a4170730793f2365ec0731af1f25e0819c451a1c709f19f76bb548b04c5",
+  "version": 2
+}
