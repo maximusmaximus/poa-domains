@@ -204,7 +204,15 @@ export function checkoutPlan(expected, liveBindings) {
 // The only params field changes are two new keys open_grades_from_epoch=179 and close_open_lists_from_epoch=179.
 // Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged. Release current is v0.157.1-bfix.
 // Engine remains in this allowlist.
-// Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (556484 bytes, Last-Modified 2026-12-11T00:52:21Z) hashed on the box on Dec 10 2026 while
+// network-facts advertised engine bc845531… / params 21c8f475… (unchanged); /api/release current is v0.158.1-v2engine (engine/client bc845531, params 21c8f475) and agrees.
+// Structural diff against the 6992ffac bundle: 0 breaking, 0 review, 10 informational (new exports escrowRefundable, v2CoveredReleasable, v2DeadOn,
+// v2DeadParamsCheck, v2DeadlineOf, v2PendingBlocksFill; new params fields swap_v2_deadfill_from_ts, swap_v2_attest_window_s, swap_v2_att_skew_s, release_on_att_from_ts).
+// The code changes touch only swap v2 escrow rules (one pending v2 fill per escrow, no maker cancel while a v2 fill is pending, covered v2 fills release only the
+// fill the walk accepted, a v2 dead-fill refund deadline, external_final_k >= 3 in established mode). Every new rule is gated on swap_v2_from_ts /
+// swap_v2_deadfill_from_ts, both absent from the live params, so replay is unchanged today. Auto-refund selection now goes through escrowRefundable, which
+// returns the previous expression when those keys are unset.
+// Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -230,6 +238,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "ed1147885e2ccb93395057d8624e12a62b55974f6a05a161903078805f30fe6e": true,
   "72a0c8a73e48562807646cfa6c0db72c1638fb12c13ef37b741fbb57d7242ec2": true,
   "6992fface6e69968c645f79f27ee5e3ff8e39c6a93b6d0820b22ebe83d4f4895": true,
+  "bc84553137b436006c1c1e04bf7c3355eaf5caa85a3a8172b3c55d84f0fe17d4": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
