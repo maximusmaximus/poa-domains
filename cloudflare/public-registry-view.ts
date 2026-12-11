@@ -11,6 +11,16 @@ import { parseLiveQuoteTarget } from "../src/registry-reads.js";
 import { PUBLIC_PROTOCOL_DOMAIN_NAMES } from "../src/protocol-domains.js";
 import { TREASURY_CRYPTO_AI_AUCTION_NAMES } from "../src/treasury-auctions.js";
 import { extractLatestProfile, PROFILE_SCHEMA_V1 } from "../src/profile.js";
+import {
+  ACCOUNT_BATCH_DEFAULT_MAX_NAMES,
+  ACCOUNT_BATCH_MAX,
+  ACCOUNT_QUERY_MAX_LEN,
+  buildAccountLookupRecord,
+  indexAccountLookupItems,
+  isAccountPrincipal,
+  type AccountLookupBatchResult,
+  type AccountLookupRecord,
+} from "../src/account-lookup.js";
 export const AUDITED_REGISTRY = "4c27c2d05c20f03e3ca1dfe90bb2cea4eb24c57b72a6a5d4074dbf15b6bbbed3";
 const protocolDomainSet = new Set<string>([
   ...PUBLIC_PROTOCOL_DOMAIN_NAMES,
@@ -1374,4 +1384,252 @@ export function publicOwnerProfile(e: Engine, rawInput: string): Record<string, 
     names,
     sequence: snap.sequence,
   };
+}
+
+function isHiddenAuditedOwner(e: Engine, owner: string, audited: boolean): boolean {
+  if (!audited) return false;
+  if (owner === e.config.treasury && hasPublicProtocolDomains(e)) return false;
+  return hiddenReference(owner);
+}
+
+function isHiddenAuditedDomain(e: Engine, raw: string, canonical: string, audited: boolean): boolean {
+  if (!audited) return false;
+  if (HIDDEN.names.some((n) => canonical === n || canonical.endsWith("." + n))) return true;
+  try {
+    return hiddenName(e, raw);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Single-pass O(N_names) in-DO account lookup for 1..50 principals (`poa1…` / `ed25519:…`) or domain names.
+ * Enforces audited withholding, respects explicit `setPrimaryName` bindings, and caps batch name arrays
+ * so multi-account queries stay fast and well under Worker RPC size limits.
+ */
+function resolvePublicAccountsInternal(
+  e: Engine,
+  rawQueries: readonly string[],
+  options: { includeNames?: boolean; maxNames?: number; origin?: string; throwOnError?: boolean } = {},
+): AccountLookupRecord[] {
+  const snap = e.peekState();
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const t = snap.time;
+  const throwOnError = options.throwOnError === true;
+
+  type ParsedInput = {
+    query: string;
+    owner: string | null;
+    resolvedFromDomain: string | null;
+    queriedDeed: any | null;
+    withheld?: boolean;
+    error?: string;
+  };
+  const parsed: ParsedInput[] = [];
+  const targets = new Set<string>();
+
+  for (const rawInput of rawQueries) {
+    const query = String(rawInput ?? "").trim();
+    if (!query || query.length > ACCOUNT_QUERY_MAX_LEN) {
+      if (throwOnError) throw new Fault("NAME");
+      parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null, error: "NAME" });
+      continue;
+    }
+    if (isAccountPrincipal(query)) {
+      if (isHiddenAuditedOwner(e, query, audited)) {
+        if (throwOnError) throw new Fault("PUBLIC_RECORD_WITHHELD");
+        parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null, withheld: true, error: "PUBLIC_RECORD_WITHHELD" });
+        continue;
+      }
+      targets.add(query);
+      parsed.push({ query, owner: query, resolvedFromDomain: null, queriedDeed: null });
+      continue;
+    }
+    let canonical: string;
+    try {
+      if (audited && hiddenName(e, query)) {
+        if (throwOnError) throw new Fault("PUBLIC_RECORD_WITHHELD");
+        parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null, withheld: true, error: "PUBLIC_RECORD_WITHHELD" });
+        continue;
+      }
+      canonical = normalizeName(query, e.normalizationMode).canonical;
+    } catch (error) {
+      if (error instanceof Fault && error.code === "PUBLIC_RECORD_WITHHELD") {
+        if (throwOnError) throw error;
+        parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null, withheld: true, error: "PUBLIC_RECORD_WITHHELD" });
+        continue;
+      }
+      if (throwOnError) throw new Fault("NAME");
+      parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null, error: "NAME" });
+      continue;
+    }
+    if (isHiddenAuditedDomain(e, query, canonical, audited)) {
+      if (throwOnError) throw new Fault("PUBLIC_RECORD_WITHHELD");
+      parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null, withheld: true, error: "PUBLIC_RECORD_WITHHELD" });
+      continue;
+    }
+    const entry = snap.names[canonical];
+    const d = entry?.activeId ? snap.deeds[entry.activeId] ?? null : null;
+    const active =
+      d &&
+      !d.retired &&
+      (d.rights.kind === "permanent" ||
+        t < d.expiry! ||
+        (d.rights.resolveDuringGrace && t < d.expiry! + d.rights.graceSeconds));
+    if (active && d && typeof d.owner === "string") {
+      if (!isPublicDeedForView(e, d, audited) || isHiddenAuditedOwner(e, d.owner, audited)) {
+        if (throwOnError) throw new Fault("PUBLIC_RECORD_WITHHELD");
+        parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null, withheld: true, error: "PUBLIC_RECORD_WITHHELD" });
+        continue;
+      }
+      targets.add(d.owner);
+      parsed.push({ query, owner: d.owner, resolvedFromDomain: String(d.name), queriedDeed: d });
+      continue;
+    }
+    parsed.push({ query, owner: null, resolvedFromDomain: null, queriedDeed: null });
+  }
+
+  const includeNames = options.includeNames !== false;
+  const ownedNames = new Map<string, string[]>();
+  const domainCounts = new Map<string, number>();
+  if (targets.size > 0) {
+    for (const [name, entry] of Object.entries(snap.names ?? {})) {
+      if (!entry?.activeId) continue;
+      if (audited && (hiddenReference(name) || hiddenReference(entry))) continue;
+      const d = snap.deeds[entry.activeId];
+      if (!d || d.retired || typeof d.owner !== "string" || !targets.has(d.owner)) continue;
+      if (!isPublicDeedForView(e, d, audited)) continue;
+      domainCounts.set(d.owner, (domainCounts.get(d.owner) ?? 0) + 1);
+      if (includeNames) {
+        let list = ownedNames.get(d.owner);
+        if (!list) {
+          list = [];
+          ownedNames.set(d.owner, list);
+        }
+        list.push(String(d.name));
+      }
+    }
+  }
+
+  const primaryDeedByOwner = new Map<string, any | null>();
+  const sortedNamesByOwner = new Map<string, string[]>();
+  for (const owner of targets) {
+    const rawPrimary = resolvePublicPrimaryName(e, snap, owner, audited);
+    const pEntry = rawPrimary ? snap.names[rawPrimary] : null;
+    const pDeed = pEntry?.activeId ? snap.deeds[pEntry.activeId] ?? null : null;
+    const validPrimary =
+      pDeed && !pDeed.retired && pDeed.owner === owner && isPublicDeedForView(e, pDeed, audited)
+        ? pDeed
+        : null;
+    primaryDeedByOwner.set(owner, validPrimary);
+    if (includeNames) {
+      const sorted = (ownedNames.get(owner) ?? []).sort((x, y) =>
+        validPrimary && x === validPrimary.name
+          ? -1
+          : validPrimary && y === validPrimary.name
+            ? 1
+            : x.localeCompare(y),
+      );
+      sortedNamesByOwner.set(owner, sorted);
+    }
+  }
+
+  return parsed.map((item) =>
+    buildAccountLookupRecord({
+      query: item.query,
+      owner: item.owner,
+      resolvedFromDomain: item.resolvedFromDomain,
+      primaryDeed: item.owner ? primaryDeedByOwner.get(item.owner) ?? null : null,
+      queriedDeed: item.queriedDeed,
+      names: item.owner && includeNames ? sortedNamesByOwner.get(item.owner) ?? [] : [],
+      domainCount: item.owner ? domainCounts.get(item.owner) ?? 0 : 0,
+      includeNames,
+      maxNames: options.maxNames,
+      sequence: snap.sequence,
+      origin: options.origin,
+      withheld: item.withheld,
+      error: item.error,
+    }),
+  );
+}
+
+export function publicAccountLookup(
+  e: Engine,
+  rawQuery: string,
+  options: { includeNames?: boolean; origin?: string } = {},
+): AccountLookupRecord {
+  return resolvePublicAccountsInternal(e, [rawQuery], {
+    includeNames: options.includeNames,
+    origin: options.origin,
+    throwOnError: true,
+  })[0]!;
+}
+
+export function publicAccountLookupBatch(
+  e: Engine,
+  rawQueries: readonly string[],
+  options: { includeNames?: boolean; maxNames?: number; origin?: string } = {},
+): AccountLookupBatchResult {
+  if (!Array.isArray(rawQueries) || rawQueries.length < 1 || rawQueries.length > ACCOUNT_BATCH_MAX) {
+    throw new Fault("QUERY_NOT_ALLOWED");
+  }
+  const maxNames = options.maxNames === undefined ? ACCOUNT_BATCH_DEFAULT_MAX_NAMES : options.maxNames;
+  const items = resolvePublicAccountsInternal(e, rawQueries, {
+    includeNames: options.includeNames,
+    maxNames,
+    origin: options.origin,
+    throwOnError: false,
+  });
+  return {
+    items,
+    byQuery: indexAccountLookupItems(items),
+    count: items.length,
+    sequence: e.peekState().sequence,
+  };
+}
+
+/** Fast O(1) active primary-domain deed lookup for `/v1/media/account/:query`. */
+export function publicAccountAvatarDeed(e: Engine, rawQuery: string, requestId = "registry"): RegistryReply {
+  const fail = (status: number, code: string) => {
+    const err = errorReply(status, { code, accepted: false }, requestId);
+    return { status: err.status, jsonText: JSON.stringify(err.body) };
+  };
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rawQuery).trim();
+  } catch {
+    return fail(400, "NAME");
+  }
+  if (!decoded || decoded.length > ACCOUNT_QUERY_MAX_LEN) return fail(400, "NAME");
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const raw = e.peekState();
+  let owner: string | null = null;
+  if (isAccountPrincipal(decoded)) {
+    if (isHiddenAuditedOwner(e, decoded, audited)) return fail(409, "PUBLIC_RECORD_WITHHELD");
+    owner = decoded;
+  } else {
+    let canonical: string;
+    try {
+      if (audited && hiddenName(e, decoded)) return fail(409, "PUBLIC_RECORD_WITHHELD");
+      canonical = normalizeName(decoded, e.normalizationMode).canonical;
+    } catch {
+      return fail(400, "NAME");
+    }
+    if (isHiddenAuditedDomain(e, decoded, canonical, audited)) return fail(409, "PUBLIC_RECORD_WITHHELD");
+    const entry = raw.names[canonical];
+    const deed = entry?.activeId ? raw.deeds[entry.activeId] ?? null : null;
+    if (!deed || deed.retired) return fail(404, "RESOURCE_NOT_FOUND");
+    if (!isPublicDeedForView(e, deed, audited) || isHiddenAuditedOwner(e, String(deed.owner), audited)) {
+      return fail(409, "PUBLIC_RECORD_WITHHELD");
+    }
+    owner = String(deed.owner);
+  }
+  const primaryName = resolvePublicPrimaryName(e, raw, owner, audited);
+  if (!primaryName) return fail(404, "RESOURCE_NOT_FOUND");
+  const pEntry = raw.names[primaryName];
+  const primaryDeed = pEntry?.activeId ? raw.deeds[pEntry.activeId] ?? null : null;
+  if (!primaryDeed || primaryDeed.retired || !isPublicDeedForView(e, primaryDeed, audited)) {
+    return fail(404, "RESOURCE_NOT_FOUND");
+  }
+  return { status: 200, jsonText: JSON.stringify({ deed: primaryDeed }) };
 }

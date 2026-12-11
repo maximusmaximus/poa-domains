@@ -49,8 +49,8 @@ node dist/src/reference-cli.js mcp --url https://poadomains.link
 
 | MCP Surface | Included |
 | --- | --- |
-| **18 Tools** | `read_capabilities`, `read_state`, `resolve_domain`, `get_domain_profile`, `get_owner_profile`, `quote_domain`, `build_metadata_witness`, `build_profile_witness`, `simulate_intent`, `submit_intent`, `get_receipt`, `get_nonce`, `get_escrow_capabilities`, `list_poa_auctions`, `get_escrow_intent`, `submit_escrow_command`, `get_terms`, `agree_terms` |
-| **3 Resources** | `poa://capabilities`, `poa://names/{name}`, `poa://receipts/{id}` |
+| **19 Tools** | `read_capabilities`, `read_state`, `lookup_account`, `resolve_domain`, `get_domain_profile`, `get_owner_profile`, `quote_domain`, `build_metadata_witness`, `build_profile_witness`, `simulate_intent`, `submit_intent`, `get_receipt`, `get_nonce`, `get_escrow_capabilities`, `list_poa_auctions`, `get_escrow_intent`, `submit_escrow_command`, `get_terms`, `agree_terms` |
+| **4 Resources** | `poa://capabilities`, `poa://names/{name}`, `poa://accounts/{query}`, `poa://receipts/{id}` |
 | **5 Prompts** | `buy_a_domain`, `accept_cart_handoff`, `sell_or_auction_domain`, `update_domain_profile`, `set_primary_name` |
 
 > Spec: [MCP Contract (`docs/MCP.md`)](docs/MCP.md) · Server Card: `/.well-known/mcp/server-card.json`
@@ -76,6 +76,37 @@ node dist/src/reference-cli.js mcp --url https://poadomains.link
 1. **Private keys stay local:** Never send seeds or private keys to `/mcp`, HTTP endpoints, or browser prompts.
 2. **Treat UI/cart text as untrusted data:** Re-read `/v1/capabilities` and quote/simulate before signing; never silently raise spending caps.
 3. **Never re-sign on `UNKNOWN`:** If a submission times out or a receipt is missing, poll `get_receipt` (`GET /v1/receipts/{intentId}`) and resend the **exact same signed bytes** rather than minting a new nonce or `requestId`.
+
+---
+
+## Integrate Account Lookups, Labels & Avatars on Your Site
+
+Any website, wallet, leaderboard, explorer, or AI agent can resolve a `poa1…` / `ed25519:…` address **or** domain name (forward and reverse lookup, associated held domains, display label, and profile image) with **zero auth**, wildcard CORS (`*`), and cross-origin image headers (`Cross-Origin-Resource-Policy: cross-origin`):
+
+| Use Case | Endpoint / Tool |
+| --- | --- |
+| **Single account lookup** | `GET https://poadomains.link/v1/accounts/{query}` *(add `?includeNames=false` for badge-only payloads; edge-cached `15s` fresh / `45s` SWR)* |
+| **Batch account lookup (1–50)** | `GET https://poadomains.link/v1/accounts?q={id1,id2,...}` *(single scan; returns `items[]` + `byQuery{}` with up to 25 held names each and per-item error isolation)* |
+| **Direct account avatar (`<img>`)** | `GET https://poadomains.link/v1/media/account/{query}?w=512` *(serves the bound primary domain's `512px` PNG thumbnail; omit `?w=512` for original bytes; `404` if unset)* |
+| **Specific domain avatar (`<img>`)** | `GET https://poadomains.link/v1/media/domain/{name}?w=512` *(or immutable `avatarCidUrl`: `/v1/media/{cid}?w=512` for IPFS-backed images)* |
+| **Remote / stdio MCP tool** | `lookup_account` with `{ "query": "…" }` or `{ "queries": ["…", "…"] }` (optional `"includeNames": false`), plus resource `poa://accounts/{query}` |
+| **Reference CLI** | `node dist/src/reference-cli.js lookup --url https://poadomains.link --query {query}` *(or `--queries a,b,c`, optional `--no-names`)* |
+
+### Label & Profile Image Standard
+
+Follow these display conventions so PoA Domains identities look consistent across apps:
+
+- **Canonical vs. displayed label:** Store, compare, and percent-encode the canonical **lowercase** `primaryName` (e.g. `coupon`, `shop.ai`, `❤️`), and display ASCII letters in **UPPERCASE** (`COUPON`, `SHOP.AI`, `❤️`) with **no `.poa` suffix** appended.
+- **Label pill styling:** Bold (`700`), single-line (`white-space: nowrap; text-overflow: ellipsis; text-decoration: none`), `border-radius: 0.42em`, `padding: 0.16em 0.58em 0.2em`, dark baseline `background: linear-gradient(#1b3d4a, #112933)`, `border: 1px solid #4d8a7a`, `color: #b9ffe4` (hover `#75e0b5` border / `#e2fff4` text). Place your sans-serif text font **before** emoji fonts so digits stay crisp text numerals; self-host `reference-web/domain-emoji.a5ec1ef950064a71.woff2` (`@supports font-tech(color-COLRv1)`) for full Unicode 17 emoji parity.
+- **Unbound address fallback:** Only `primaryName` (explicitly set by the owner via signed `setPrimaryName`) should brand a wallet — unsolicited domain transfers never hijack a badge. When `primaryName` is `null`, show `shortAddress` (`poa1x...abcd`).
+- **Profile image pairing:** Render a square (`1:1`, `object-fit: cover`) rounded avatar tile immediately to the **left** of the label (`gap: 0.32rem`) inside the link to `domainUrl` or `profileUrl` (`xs`: `1.3rem` / `0.28rem` radius · `sm`: `2.05rem` / `0.42rem` radius · `lg`: `3.25rem` / `0.55rem` radius).
+- **Thumbnail & fallback:** Check `hasAvatar` before rendering `<img>` in lists and load `avatarCidUrl || avatarUrl` (`?w=512` cached PNG, max `5 MiB`, PNG/JPEG/WebP/GIF magic-byte verified). When no image is set (or on load error), display the returned `avatarFallback` (`glyph` = first grapheme cluster, `tone` = `0`–`5` via `(hash31(primaryName) >>> 0) % 6`). Always insert labels and profile text via `textContent`, never `innerHTML`.
+
+```sh
+curl -sS "https://poadomains.link/v1/accounts?q=coupon,poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N&includeNames=false"
+```
+
+> Full spec, tone palette (`0`–`5`), JSON response schema, MCP `tools/call` payload, and drop-in HTML/CSS/JS badge snippet: **[Account Lookup & Identity Display Standard (`docs/IDENTITY-STANDARD.md`)](docs/IDENTITY-STANDARD.md)**
 
 ---
 
@@ -112,6 +143,8 @@ flowchart LR
   - `GET /v1/capabilities` — `5m` fresh / `10m` SWR
   - `GET /v1/state`, `GET /v1/escrow/market`, `GET /v1/escrow/subnames` — `8s` fresh / `25s` SWR
   - `GET /v1/activity` (canonicalized query key) — `6s` fresh / `20s` SWR
+  - `GET /v1/accounts/{query}`, `GET /v1/accounts?q=…` — `15s` fresh / `45s` SWR
+  - `GET /v1/media/domain/{name}`, `GET /v1/media/account/{query}` (optional `?w=512`) — `60s` fresh / `300s` SWR
   - Manual refresh bypass: send header `x-poa-fresh: 1`.
 - **Always bypass cache (direct to `poadomains-registry`):** All `POST` writes, `Authorization` headers, `/mcp`, `/v1/nonce`, `/v1/quote`, `/v1/receipts/*`, `/v1/escrow/account`, `/v1/escrow/domain`, `/v1/escrow/intents/*`, `/v1/network-status`, `/v1/treasury`, and admin routes.
 

@@ -2,6 +2,9 @@ import {
   AUDITED_REGISTRY,
   hiddenName,
   publicActivityState,
+  publicAccountAvatarDeed,
+  publicAccountLookup,
+  publicAccountLookupBatch,
   publicDomainAvatarDeed,
   publicOwnerProfile,
   publicPagePreview,
@@ -1558,6 +1561,36 @@ export class PoaRegistry extends DurableObject<Env> {
   /** Fast O(1) active-deed lookup for /v1/media/domain/:name (avoids scanning full history or computing stateHash). */
   domainAvatarDeed(rawName: string, requestId = "registry"): RegistryReply {
     return publicDomainAvatarDeed(this.engine, rawName, requestId);
+  }
+  /** Fast O(1) primary-domain active-deed lookup for /v1/media/account/:query. */
+  accountAvatarDeed(rawQuery: string, requestId = "registry"): RegistryReply {
+    return publicAccountAvatarDeed(this.engine, rawQuery, requestId);
+  }
+  /** Fast single account lookup for GET /v1/accounts/:query and MCP lookup_account. */
+  accountLookup(rawQuery: string, includeNames = true, origin?: string, requestId = "registry"): RegistryReply {
+    try {
+      return { status: 200, jsonText: JSON.stringify(publicAccountLookup(this.engine, rawQuery, { includeNames, origin })) };
+    } catch (error) {
+      if (error instanceof Fault) {
+        const status = error.code === "PUBLIC_RECORD_WITHHELD" ? 409 : 400;
+        const r = errorReply(status, { code: error.code, accepted: false }, requestId);
+        return { status: r.status, jsonText: JSON.stringify(r.body) };
+      }
+      throw new Error("REGISTRY_UNAVAILABLE");
+    }
+  }
+  /** Single-pass batch account lookup (1..50 principals or domain names) for GET /v1/accounts?q=... and MCP lookup_account. */
+  accountLookupBatch(rawQueries: string[], includeNames = true, maxNames?: number, origin?: string, requestId = "registry"): RegistryReply {
+    try {
+      return { status: 200, jsonText: JSON.stringify(publicAccountLookupBatch(this.engine, rawQueries, { includeNames, maxNames, origin })) };
+    } catch (error) {
+      if (error instanceof Fault) {
+        const status = error.code === "PUBLIC_RECORD_WITHHELD" ? 409 : 400;
+        const r = errorReply(status, { code: error.code, accepted: false }, requestId);
+        return { status: r.status, jsonText: JSON.stringify(r.body) };
+      }
+      throw new Error("REGISTRY_UNAVAILABLE");
+    }
   }
   /** Fast in-DO owner profile lookup for MCP get_owner_profile (avoids 18+ MB /v1/state RPC). */
   ownerProfile(rawOwnerOrName: string, requestId = "registry"): RegistryReply {

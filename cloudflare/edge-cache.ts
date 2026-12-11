@@ -18,6 +18,7 @@ export interface EdgeCacheRule {
     | "treasury"
     | "network-status"
     | "page-preview"
+    | "accounts"
     | "media"
     | "media-domain";
   /** Served immediately without background refresh while age <= freshMs. */
@@ -155,6 +156,15 @@ const PAGE_PREVIEW_RULE: EdgeCacheRule = Object.freeze({
   clientCacheControl: "no-cache",
 });
 
+const ACCOUNTS_RULE: EdgeCacheRule = Object.freeze({
+  id: "accounts",
+  freshMs: 15_000, // 15s fresh for third-party site badges and batch lookups
+  staleMs: 45_000, // 45s SWR window
+  staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
+  clientCacheControl: "public, max-age=15, stale-while-revalidate=45",
+});
+
 const MEDIA_CID_RULE: EdgeCacheRule = Object.freeze({
   id: "media",
   freshMs: 86_400_000,
@@ -201,10 +211,13 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return url.search !== "" ? PAGE_PREVIEW_RULE : null;
     case "/v1/activity":
       return ACTIVITY_RULE;
+    case "/v1/accounts":
+      return url.search !== "" ? ACCOUNTS_RULE : null;
     default:
+      if (/^\/v1\/accounts\/[^/]+$/.test(url.pathname)) return ACCOUNTS_RULE;
       if (/^\/v1\/names\/[^/]+\/subdomains$/.test(url.pathname)) return SUBDOMAINS_RULE;
       if ((url.search === "" || url.search === "?w=512") && /^\/v1\/media\/bafkrei[a-z2-7]{52}$/.test(url.pathname)) return MEDIA_CID_RULE;
-      if ((url.search === "" || url.search === "?w=512") && /^\/v1\/media\/domain\/[^/]+$/.test(url.pathname)) return MEDIA_DOMAIN_RULE;
+      if ((url.search === "" || url.search === "?w=512") && /^\/v1\/media\/(?:domain|account)\/[^/]+$/.test(url.pathname)) return MEDIA_DOMAIN_RULE;
       return null;
   }
 }

@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Resolve PoA Domains names, check availability and POA pricing, inspect public domain profiles, active POA sales/auctions, and subdomain listings.",
       "url": "https://poadomains.link/.well-known/agent-skills/poa-domain-lookup/SKILL.md",
-      "digest": "sha256:c246271a916812b211786d5f0208b7635b2de613bb3fd92ca3f0c03c5d5a3fdd"
+      "digest": "sha256:3b19ee3999c09230c2596602dcf1e46e244828bcd944e31417f70a7f3e3a7865"
     },
     {
       "name": "poa-domain-checkout",

@@ -11,7 +11,7 @@ import {
 } from "./api-contract.js";
 import { REGISTRY_ROUTES } from "./registry-routes.js";
 import { POA_CHECKOUT_STEPS } from "./new-name-prices.js";
-import { registryMcpProfile } from "./mcp-registry.js";
+import { ACCOUNT_LOOKUP_SCHEMA, registryMcpProfile } from "./mcp-registry.js";
 import {
   PACKET_SCHEMA,
   PROFILE_DOC,
@@ -26,7 +26,13 @@ import {
 export const GATEWAY_ROUTES = Object.freeze([
   ["POST", "/mcp"],
   ["POST", "/v1/search-log"],
+  ["GET", "/v1/accounts"],
+  ["HEAD", "/v1/accounts"],
+  ["GET", "/v1/accounts/:query"],
+  ["HEAD", "/v1/accounts/:query"],
   ["POST", "/v1/media/upload"],
+  ["GET", "/v1/media/account/:query"],
+  ["HEAD", "/v1/media/account/:query"],
   ["GET", "/v1/media/domain/:name"],
   ["HEAD", "/v1/media/domain/:name"],
   ["GET", "/v1/media/:cid"],
@@ -171,7 +177,7 @@ function params(method: string, path: string): any[] {
       parameter(
         match[1]!,
         "path",
-        match[1] === "name" ? NAME : match[1] === "cid" ? { type: "string", pattern: "^bafkrei[a-z2-7]{52}$" } : path === "/v1/feedback/captcha/:id" ? { type: "string", pattern: "^[0-9a-f]{32}$" } : ID,
+        match[1] === "name" ? NAME : match[1] === "query" ? { type: "string", minLength: 1, maxLength: 256, examples: ["poa1jHQCeVa5Px8zUovaVytLin8eL1yw3RPStW1sAtCpiRf", "coupon"] } : match[1] === "cid" ? { type: "string", pattern: "^bafkrei[a-z2-7]{52}$" } : path === "/v1/feedback/captcha/:id" ? { type: "string", pattern: "^[0-9a-f]{32}$" } : ID,
         true,
       ),
     );
@@ -324,8 +330,59 @@ export function openApiDocument(): any {
         default: response("Rejected or temporarily unavailable", ref("Error")),
       };
     }
+    if (path === "/v1/accounts") {
+      operation.description = "Batch read-only account lookup for 1 to 50 comma-separated poa1… / ed25519:… principals or domain names in a single registry scan. Returns standardized display labels (ASCII-uppercase bare primary domain with no .poa suffix, or shortened address fallback), HTTPS avatar URLs (?w=512 thumbnail, original, immutable CID, account avatar), deterministic 6-tone monogram fallbacks, profile/domain URLs, and associated active domains (up to 25 per account in batch responses). Per-item errors are isolated inside items[].";
+      if (verb === "get") {
+        operation.parameters.push(
+          parameter("q", "query", { type: "string", minLength: 1, maxLength: 3500 }, true, "Comma-separated list of 1 to 50 principals (poa1… / ed25519:…) or domain names."),
+          parameter("includeNames", "query", { type: "string", enum: ["true", "false", "1", "0"] }, false, "Set false/0 to omit held names[] while retaining exact domainCount and primary identity."),
+        );
+        operation.responses = {
+          "200": response("Batch account lookup result", {
+            type: "object",
+            properties: {
+              items: { type: "array", items: ACCOUNT_LOOKUP_SCHEMA },
+              byQuery: { type: "object", additionalProperties: ACCOUNT_LOOKUP_SCHEMA },
+              count: { type: "integer", minimum: 1, maximum: 50 },
+              sequence: { type: "integer", minimum: 0 },
+            },
+            required: ["items", "byQuery", "count", "sequence"],
+          }),
+          default: response("Invalid query parameters or temporarily unavailable", ref("Error")),
+        };
+      }
+    }
+    if (path === "/v1/accounts/:query") {
+      operation.description = "Read-only account lookup by poa1… / ed25519:… principal or registered domain name (percent-encoded for emoji names). Returns authoritative owner, bound primary domain, standardized ASCII-uppercase display label (or shortened address fallback), direct HTTPS avatar URLs (?w=512 thumbnail, original, immutable CID, and /v1/media/account/{owner}?w=512), deterministic 6-tone monogram fallback, queried domain card, primary profile, and active held domains.";
+      if (verb === "get") {
+        operation.parameters.push(
+          parameter("includeNames", "query", { type: "string", enum: ["true", "false", "1", "0"] }, false, "Set false/0 to omit held names[] while retaining exact domainCount and primary identity."),
+        );
+        operation.responses = {
+          "200": response("Account lookup record", ACCOUNT_LOOKUP_SCHEMA),
+          default: response("Invalid domain name, withheld record, or temporarily unavailable", ref("Error")),
+        };
+      }
+    }
+    if (path === "/v1/media/account/:query") {
+      operation.description = "Direct cross-origin avatar image for an account's bound primary domain (accepts a poa1… / ed25519:… principal or registered domain name; add ?w=512 for the cached 512px PNG thumbnail). Returns 404 when the account has no bound primary domain or no committed profile image, and 409 when withheld.";
+      if (verb === "get" || verb === "head") {
+        operation.parameters.push(
+          parameter("w", "query", { enum: ["512"] }, false, "Optional cached square thumbnail width (only 512 is supported)."),
+        );
+      }
+      operation.responses = {
+        "200": { description: "Validated avatar image bytes (image/png, image/jpeg, image/webp, or image/gif)" },
+        default: response("Account has no primary domain avatar, record withheld, or invalid query", ref("Error")),
+      };
+    }
     if (path === "/v1/media/domain/:name") {
-      operation.description = "Read a domain's committed public profile avatar image same-origin (serves R2 CIDs directly or fetches, magic-byte verifies, and R2-caches committed https:// PNG/JPG/WebP/GIF images).";
+      operation.description = "Read a domain's committed public profile avatar image with CORS/CORP cross-origin embedding enabled (serves R2 CIDs directly or fetches, magic-byte verifies, and R2-caches committed https:// PNG/JPG/WebP/GIF images; add ?w=512 for the cached 512px PNG thumbnail).";
+      if (verb === "get" || verb === "head") {
+        operation.parameters.push(
+          parameter("w", "query", { enum: ["512"] }, false, "Optional cached square thumbnail width (only 512 is supported)."),
+        );
+      }
       operation.responses = {
         "200": { description: "Validated avatar image bytes (image/png, image/jpeg, image/webp, or image/gif)" },
         default: response("Domain or avatar not found, withheld, or invalid image", ref("Error")),
@@ -783,7 +840,9 @@ export function discoveryDocuments(): Record<
         API_ORIGIN +
         "/mcp): stateless Streamable HTTP, protocol 2025-11-25. POST only; Accept: application/json, text/event-stream. No browser Origin.\n- [REST OpenAPI](" +
         API_ORIGIN +
-        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/activity, /v1/quote?name={name} (optional &parent={parent} for subnames; live POA price, availability, priceSource [treasury|listing|subname_offer|auction], checkoutEnabled matching /v1/escrow/capabilities; errors: NAME_INVALID, NAME_TAKEN, OFFER_NOT_FOUND, CHECKOUT_PAUSED, NETWORK_HOLD, PUBLIC_RECORD_WITHHELD; same payload on MCP `quote_domain`, where missing `name` fails JSON-RPC schema validation with `-32602 MCP_BAD_PARAMS` and `NAME_TAKEN` returns `isError: true` with `structuredContent.code=\"NAME_TAKEN\"`), and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Live Activity Poll Feed](" +
+        "/openapi.json): GET /v1/time, /v1/names/{name}, /v1/auctions, /v1/offers, /v1/activity, /v1/quote?name={name} (optional &parent={parent} for subnames; live POA price, availability, priceSource [treasury|listing|subname_offer|auction], checkoutEnabled matching /v1/escrow/capabilities; errors: NAME_INVALID, NAME_TAKEN, OFFER_NOT_FOUND, CHECKOUT_PAUSED, NETWORK_HOLD, PUBLIC_RECORD_WITHHELD; same payload on MCP `quote_domain`, where missing `name` fails JSON-RPC schema validation with `-32602 MCP_BAD_PARAMS` and `NAME_TAKEN` returns `isError: true` with `structuredContent.code=\"NAME_TAKEN\"`), and /v1/receipts/{intentId}; POST /v1/intents/preview then /v1/intents with the exact signed packet.\n- [Account Lookup & Identity Standard](" +
+        API_ORIGIN +
+        "/v1/accounts/coupon): Reverse/forward account lookup for third-party sites and agents (no auth, CORS `*`, edge-cached 15s fresh / 45s SWR). Single: `GET /v1/accounts/{query}` (`poa1…`, `ed25519:…`, or domain name; optional `?includeNames=false`). Batch (1–50): `GET /v1/accounts?q=id1,id2,...` (up to 25 names/account). Direct avatar image: `GET /v1/media/account/{query}?w=512` (primary domain) or `GET /v1/media/domain/{name}?w=512` (specific domain) with `Cross-Origin-Resource-Policy: cross-origin`. Remote/stdio MCP: `lookup_account` (single `query` or batch `queries`) and resource `poa://accounts/{query}`. Display standard: canonical names are lowercase, visual labels render ASCII UPPERCASE with no `.poa` suffix (fallback `poa1x...abcd`), paired with a 1:1 rounded avatar tile left of the label (6-tone monogram fallback `(hash31(name) >>> 0) % 6` when `hasAvatar: false`). See `docs/IDENTITY-STANDARD.md`.\n- [Live Activity Poll Feed](" +
         API_ORIGIN +
         "/v1/activity): poll latest public registrations, transfers, profiles, listings, bids and sales as JSON (`category`, `sort`, `q`, `limit`, `sinceMs`, `sinceSequence`, and `nextPollUrl` for incremental polling).\n- [Capabilities](" +
         API_ORIGIN +

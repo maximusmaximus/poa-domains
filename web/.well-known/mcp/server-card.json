@@ -89,6 +89,10 @@
       "description": "Read an owner's default/main domain address (primaryName), main-domain public profile fields (POA/BTC/ETH, bio, avatar), and all active domains held by that public key. Accepts either a principal (poa1… / ed25519:…) or a registered domain name."
     },
     {
+      "name": "lookup_account",
+      "description": "Look up one or up to 50 PoA accounts by poa1… / ed25519:… public key or domain name. Returns the authoritative owner, bound primary domain, standardized display label (ASCII-uppercase bare domain with no .poa suffix, or shortened address fallback), direct HTTPS avatar URLs (?w=512 PNG thumbnail, original, immutable CID, and /v1/media/account/{owner}?w=512), deterministic 6-tone monogram fallback, profile/domain links, queried domain card, primary profile, and associated active domains held by the account. Pass either `query` (single) or `queries` (array of 1–50)."
+    },
+    {
       "name": "build_profile_witness",
       "description": "Validate and build a public versioned domain profile witness (poa-domains.profile.v1) plus exact setMetadata params. Supports multi-line Markdown + safe declarative MDX up to 2,000 chars / 40 lines with zero executable HTML/JS: use real \\n newlines (do not flatten lines with \" | \" or double-escaped \"\\\\n\") for headings (#..###), quotes (>), lists, <Callout type=\"info|tip|warn\" title=\"...\">, <Card title=\"...\">, <Grid cols=\"2|3\">, and <Divider />; inline <Badge tone=\"mint|gold|muted\">, <Link href=\"https://...\">, and /d/name embeds. Omit YAML frontmatter. Returns authoring warnings when syntax issues are detected. All fields are PUBLIC (registry, R2 backup, IPFS). Upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload first to get ipfs://<cid>. Never signs or accepts keys."
     },
