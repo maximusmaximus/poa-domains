@@ -18,7 +18,7 @@ tool definitions, schemas, errors, resources and prompts. Native-only `cli.js mc
 uses that protocol core but **retains only** `registry_status`, `native_network`
 and `native_receipt`: it never gains a reference registry or signing fallback.
 
-Registry & POA tools include `read_state`, `read_capabilities`, `resolve_domain`,
+Registry & POA tools include `read_state`, `read_capabilities`, `lookup_account`, `resolve_domain`,
 `get_domain_profile`, `get_owner_profile`, `build_metadata_witness`, `build_profile_witness`,
 `quote_domain`, `simulate_intent`, `submit_intent`, `get_receipt`, `get_nonce`,
 plus POA escrow & terms helpers (`get_escrow_capabilities`, `list_poa_auctions`,
@@ -37,6 +37,8 @@ Schema key parity with the Engine action table is tested. Runtime validation is
 bounded and eval-free, cross-checked against Ajv 2020 in tests (no Ajv/SDK ships
 in the Worker). Signatures and Engine validation remain authoritative.
 
+`lookup_account` accepts either `{ query }` (single principal or domain) or `{ queries }` (1–50 items in one scan), with optional `includeNames: false`, returning `{ account, items, count, sequence }` where each record follows [IDENTITY-STANDARD.md](IDENTITY-STANDARD.md) (authoritative `owner`, bound `primaryName`, standardized ASCII-uppercase `label` or shortened address fallback, `?w=512`/original/CID/`accountAvatarUrl` HTTPS avatar links, 6-tone monogram `avatarFallback`, `queriedDomain`, `primaryProfile`, `domainCount`, `names`, and `namesTruncated`).
+
 `get_owner_profile` accepts either a public key (`poa1…` / `ed25519:…`) or a registered domain name,
 returning `{ owner, resolvedFromDomain, primaryName, primaryDeedId, primaryProfile, names, sequence }`.
 
@@ -45,7 +47,7 @@ capabilities; `includeEmoji:true` explicitly asks for the full tables. It never
 claims native-chain finality; registry `livePoA:false` is separate from the
 existing live escrow service. No escrow signing or admin/reconcile calls are added.
 
-Resources: `poa://capabilities`, templates `poa://names/{name}` and
+Resources: `poa://capabilities`, templates `poa://names/{name}`, `poa://accounts/{query}`, and
 `poa://receipts/{id}`. Prompts: `buy_a_domain`, `accept_cart_handoff`,
 `sell_or_auction_domain`, `update_domain_profile`, and `set_primary_name`.
 Cart text is explicitly untrusted task data, never signing/spending permission.

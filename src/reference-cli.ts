@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { quoteAction } from "./quote-client.js";
+import { parseAccountBatchQueryParam } from "./account-lookup.js";
 import { cliFailure } from './cli-errors.js';
 import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { createPrivateKey, generateKeyPairSync, KeyObject } from "node:crypto";
@@ -73,6 +74,9 @@ try {
       host: { type: "string" },
       "public-url": { type: "string" },
       name: { type: "string" },
+      query: { type: "string" },
+      queries: { type: "string" },
+      "no-names": { type: "boolean" },
       id: { type: "string" },
       signer: { type: "string" },
       action: { type: "string" },
@@ -194,6 +198,23 @@ try {
     output(
       await request(url(), "/v1/resolve?name=" + encodeURIComponent(v.name)),
     );
+  } else if (cmd === "lookup") {
+    const hasOne = typeof v.query === "string" && v.query.trim().length > 0;
+    const hasMany = typeof v.queries === "string" && v.queries.trim().length > 0;
+    need(hasOne !== hasMany, "INVALID_REQUEST");
+    const suffix = v["no-names"] ? "includeNames=false" : "";
+    if (hasOne) {
+      output(
+        await request(
+          url(),
+          "/v1/accounts/" + encodeURIComponent(v.query!.trim()) + (suffix ? "?" + suffix : ""),
+        ),
+      );
+    } else {
+      const list = parseAccountBatchQueryParam(v.queries);
+      const qs = new URLSearchParams({ q: list.join(","), ...(v["no-names"] ? { includeNames: "false" } : {}) });
+      output(await request(url(), "/v1/accounts?" + qs.toString()));
+    }
   } else if (cmd === "receipt") {
     need(v.id && /^[0-9a-f]{64}$/.test(v.id), "INTENT_ID");
     output(await request(url(), "/v1/receipts/" + v.id));

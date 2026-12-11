@@ -403,7 +403,11 @@ export async function handleMediaGet(
   const fail = (status: number, code: string) =>
     Response.json(errorEnvelope(code, requestId), {
       status,
-      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "access-control-allow-origin": "*",
+      },
     });
   if (request.method !== "GET" && request.method !== "HEAD") return fail(405, "METHOD_NOT_ALLOWED");
   const variant = parseMediaVariant(request);
@@ -422,6 +426,8 @@ export async function handleMediaGet(
     ...(len !== undefined ? { "content-length": String(len) } : {}),
     "cache-control": "public, max-age=31536000, immutable",
     "content-disposition": "inline",
+    "access-control-allow-origin": "*",
+    "cross-origin-resource-policy": "cross-origin",
     ...(variantTag ? { "x-poa-media-variant": variantTag } : {}),
   });
   if (request.method === "HEAD") {
@@ -550,7 +556,11 @@ export async function handleDomainAvatarGet(
   const fail = (status: number, code: string) =>
     Response.json(errorEnvelope(code, requestId), {
       status,
-      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "access-control-allow-origin": "*",
+      },
     });
   if (request.method !== "GET" && request.method !== "HEAD") return fail(405, "METHOD_NOT_ALLOWED");
   const variant = parseMediaVariant(request);
@@ -576,6 +586,8 @@ export async function handleDomainAvatarGet(
     ...(len !== undefined ? { "content-length": String(len) } : {}),
     "cache-control": "public, max-age=600",
     "content-disposition": "inline",
+    "access-control-allow-origin": "*",
+    "cross-origin-resource-policy": "cross-origin",
     ...(variantTag ? { "x-poa-media-variant": variantTag } : {}),
   });
   if (env.PROFILES) {

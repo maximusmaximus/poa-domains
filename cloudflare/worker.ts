@@ -1,6 +1,7 @@
 import { searchLog } from "./search-log.js";
 import { backupCommittedProfile, handleDomainAvatarGet, handleMediaGet, handleMediaUpload } from "./profiles-storage.js";
 import { handleTreasuryRequest } from "./treasury.js";
+import { parseAccountBatchQueryParam, parseIncludeNamesFlag } from "../src/account-lookup.js";
 import { parseActivityQuery } from "../src/activity.js";
 import { handleFeedbackCaptcha, handleFeedbackChallenge, handleFeedbackSubmit } from "./feedback.js";
 import { handleTermsAgree, handleTermsInfo, handleTermsStatus } from "./terms.js";
@@ -193,6 +194,57 @@ const gateway = {
       if (agentStatic) return agentStatic;
       if(u.pathname === "/v1/search-log") return searchLog(request,env);
       if(u.pathname === "/v1/media/upload") return handleMediaUpload(request,env,undefined,undefined,ctx);
+      // GET/HEAD /v1/accounts (batch via ?q=id1,id2,...) and GET/HEAD /v1/accounts/:query
+      if (u.pathname === "/v1/accounts" || u.pathname.startsWith("/v1/accounts/")) {
+        if (request.method !== "GET" && request.method !== "HEAD") return fail(405, { code: "METHOD_NOT_ALLOWED" });
+        const keys = [...u.searchParams.keys()];
+        need(new Set(keys).size === keys.length, "DUPLICATE_QUERY");
+        const publicOrigin = env.PUBLIC_EXPLORER_URL || u.origin;
+        const accountHeaders = {
+          ...SECURITY,
+          "cache-control": "public, max-age=15, stale-while-revalidate=45",
+          "content-type": "application/json; charset=utf-8",
+          "access-control-allow-origin": "*",
+        };
+        const stub = env.REGISTRY.getByName(SINGLETON);
+        const sendAccountReply = async (reply: { status: number; jsonText: string }) => {
+          const out = await envelopeResponse(
+            new Response(reply.jsonText, {
+              status: reply.status,
+              headers: reply.status >= 400 ? { ...SECURITY, "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" } : accountHeaders,
+            }),
+            requestId,
+          );
+          return request.method === "HEAD" ? new Response(null, { status: out.status, headers: out.headers }) : out;
+        };
+        if (u.pathname === "/v1/accounts") {
+          need(keys.every((k) => k === "q" || k === "includeNames"), "QUERY_NOT_ALLOWED");
+          const queries = parseAccountBatchQueryParam(u.searchParams.get("q"));
+          const includeNames = parseIncludeNamesFlag(u.searchParams.get("includeNames"));
+          return sendAccountReply(await stub.accountLookupBatch(queries, includeNames, undefined, publicOrigin, requestId));
+        }
+        const rawSeg = u.pathname.slice("/v1/accounts/".length);
+        if (!rawSeg || rawSeg.includes("/")) return fail(404, { code: "NOT_FOUND" });
+        need(keys.every((k) => k === "includeNames"), "QUERY_NOT_ALLOWED");
+        let decoded: string;
+        try {
+          decoded = decodeURIComponent(rawSeg);
+        } catch {
+          return fail(400, { code: "NAME" });
+        }
+        const includeNames = parseIncludeNamesFlag(u.searchParams.get("includeNames"));
+        return sendAccountReply(await stub.accountLookup(decoded, includeNames, publicOrigin, requestId));
+      }
+      // GET/HEAD /v1/media/account/:query
+      if (u.pathname.startsWith("/v1/media/account/")) {
+        const rawQuery = u.pathname.slice("/v1/media/account/".length);
+        const stub = env.REGISTRY.getByName(SINGLETON);
+        return handleDomainAvatarGet(request, env, rawQuery, async (querySeg, reqId) => {
+          const reply = await stub.accountAvatarDeed(querySeg, reqId);
+          const parsed = JSON.parse(reply.jsonText);
+          return reply.status >= 400 ? { status: reply.status, code: parsed?.code } : { status: 200, deed: parsed?.deed };
+        }, undefined, ctx);
+      }
       // GET/HEAD /v1/media/domain/:name
       if(u.pathname.startsWith("/v1/media/domain/")) {
         const rawName = u.pathname.slice("/v1/media/domain/".length);

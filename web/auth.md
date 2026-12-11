@@ -8,7 +8,7 @@
 ## 1. Public Read Access (No Auth)
 
 - **Remote MCP**: `POST https://poadomains.link/mcp` (`Accept: application/json, text/event-stream`, `MCP-Protocol-Version: 2025-11-25`, no `Origin` or `Sec-Fetch-Site` headers).
-- **REST API**: `GET /v1/capabilities`, `/v1/time`, `/v1/resolve?name={name}`, `/v1/quote?name={name}` (optional `&parent={parent}`), `/v1/names/{name}`, `/v1/state`, `/v1/network-status`, `/v1/escrow/capabilities`, `/v1/escrow/market`, `/v1/escrow/domain?name={name}`, `/v1/escrow/subnames?parent={name}`, `/v1/terms`.
+- **REST API**: `GET /v1/capabilities`, `/v1/time`, `/v1/resolve?name={name}`, `/v1/accounts/{query}`, `/v1/accounts?q={id1,id2}`, `/v1/media/account/{query}?w=512`, `/v1/media/domain/{name}?w=512`, `/v1/quote?name={name}` (optional `&parent={parent}`), `/v1/names/{name}`, `/v1/state`, `/v1/network-status`, `/v1/escrow/capabilities`, `/v1/escrow/market`, `/v1/escrow/domain?name={name}`, `/v1/escrow/subnames?parent={name}`, `/v1/terms`.
 - **Discovery**: `/llms.txt`, `/.well-known/api-catalog`, `/.well-known/mcp/server-card.json`, `/.well-known/agent-skills/index.json`, `/.well-known/agent.json`, `/openapi.json`.
 
 ## 2. Local Ed25519 Signing (Writes & Escrow)

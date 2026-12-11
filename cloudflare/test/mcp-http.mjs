@@ -188,7 +188,7 @@ try {
   );
   assert.equal(
     (await client.listResourceTemplates()).resourceTemplates.length,
-    2,
+    3,
   );
   assert.equal((await client.listPrompts()).prompts.length, 5);
   const quote = (

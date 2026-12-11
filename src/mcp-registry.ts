@@ -2,6 +2,12 @@ import { authenticate } from "./auth.js";
 import { Fault, need } from "./core.js";
 import { buildMetadataWitness } from "./interface.js";
 import { buildProfileWitness, extractLatestProfile, lintProfileDescription } from "./profile.js";
+import { normalizeName } from "./names.js";
+import {
+  ACCOUNT_BATCH_DEFAULT_MAX_NAMES,
+  ACCOUNT_BATCH_MAX,
+  lookupAccountsFromSnapshot,
+} from "./account-lookup.js";
 import { McpProfile, McpProtocolError, MCP_INSTRUCTIONS } from "./mcp-core.js";
 import {
   ACTION_SCHEMAS,
@@ -42,7 +48,85 @@ const output = (
   anyOf: [{ type: "object", properties, required }, ERROR],
 });
 const O: Schema = { type: "object" },
-  S: Schema = { type: "string" };
+  S: Schema = { type: "string" },
+  NULL_S: Schema = { anyOf: [{ type: "string" }, { type: "null" }] },
+  AVATAR_FALLBACK_SCHEMA: Schema = {
+    type: "object",
+    properties: { glyph: S, tone: { type: "integer", minimum: 0, maximum: 5 } },
+    required: ["glyph", "tone"],
+    additionalProperties: false,
+  },
+  QUERIED_DOMAIN_SCHEMA: Schema = {
+    type: "object",
+    properties: {
+      name: S,
+      label: S,
+      deedId: ID,
+      hasAvatar: { type: "boolean" },
+      avatarUrl: NULL_S,
+      avatarOriginalUrl: NULL_S,
+      avatarCidUrl: NULL_S,
+      avatarFallback: AVATAR_FALLBACK_SCHEMA,
+      domainUrl: S,
+      profile: { anyOf: [PROFILE_DOC, { type: "null" }] },
+    },
+    required: ["name", "label", "deedId", "hasAvatar", "avatarUrl", "avatarOriginalUrl", "avatarCidUrl", "avatarFallback", "domainUrl", "profile"],
+  };
+export const ACCOUNT_LOOKUP_SCHEMA: Schema = {
+  type: "object",
+  properties: {
+    query: S,
+    found: { type: "boolean" },
+    owner: NULL_S,
+    resolvedFromDomain: NULL_S,
+    primaryName: NULL_S,
+    primaryDeedId: { anyOf: [ID, { type: "null" }] },
+    label: NULL_S,
+    labelKind: { enum: ["primary", "address", "none"] },
+    shortAddress: NULL_S,
+    hasAvatar: { type: "boolean" },
+    avatarUrl: NULL_S,
+    avatarOriginalUrl: NULL_S,
+    avatarCidUrl: NULL_S,
+    accountAvatarUrl: NULL_S,
+    avatarFallback: { anyOf: [AVATAR_FALLBACK_SCHEMA, { type: "null" }] },
+    profileUrl: NULL_S,
+    domainUrl: NULL_S,
+    queriedDomain: { anyOf: [QUERIED_DOMAIN_SCHEMA, { type: "null" }] },
+    primaryProfile: { anyOf: [PROFILE_DOC, { type: "null" }] },
+    domainCount: { type: "integer", minimum: 0 },
+    names: { type: "array", items: S },
+    namesTruncated: { type: "boolean" },
+    sequence: { type: "integer", minimum: 0 },
+    withheld: { type: "boolean" },
+    error: S,
+  },
+  required: [
+    "query",
+    "found",
+    "owner",
+    "resolvedFromDomain",
+    "primaryName",
+    "primaryDeedId",
+    "label",
+    "labelKind",
+    "shortAddress",
+    "hasAvatar",
+    "avatarUrl",
+    "avatarOriginalUrl",
+    "avatarCidUrl",
+    "accountAvatarUrl",
+    "avatarFallback",
+    "profileUrl",
+    "domainUrl",
+    "queriedDomain",
+    "primaryProfile",
+    "domainCount",
+    "names",
+    "namesTruncated",
+    "sequence",
+  ],
+};
 const packet = (args: any) => {
   try {
     authenticate(args);
@@ -57,10 +141,74 @@ const packet = (args: any) => {
 export function registryMcpProfile(
   backend: McpRegistryBackend,
   beforeWitness?: (args: any) => Promise<void>,
-  options?: { legacyActionQuotes?: boolean; ownerProfile?: (rawOwnerOrName: string) => Promise<any> },
+  options?: {
+    legacyActionQuotes?: boolean;
+    ownerProfile?: (rawOwnerOrName: string) => Promise<any>;
+    accountLookup?: (rawQuery: string, includeNames: boolean) => Promise<any>;
+    accountLookupBatch?: (rawQueries: string[], includeNames: boolean) => Promise<any>;
+  },
 ): McpProfile {
   const read = (path: string, query: Record<string, string> = {}) =>
     backend("GET", path, query);
+  const isRouteNotFound = (error: unknown): boolean => {
+    const code = error instanceof Fault
+      ? error.code
+      : (error as { detail?: { code?: unknown } } | null)?.detail?.code;
+    return code === "NOT_FOUND";
+  };
+  const lookupSingleAccount = async (rawQuery: string, includeNames: boolean) => {
+    const trimmed = String(rawQuery ?? "").trim();
+    if (!trimmed) throw new McpProtocolError(-32602, "MCP_BAD_PARAMS");
+    if (options?.accountLookup) {
+      const fast = await options.accountLookup(trimmed, includeNames);
+      if (fast !== undefined) return fast;
+    }
+    try {
+      return await read(
+        "/v1/accounts/" + encodeURIComponent(trimmed),
+        includeNames ? {} : { includeNames: "false" },
+      );
+    } catch (error) {
+      if (!isRouteNotFound(error)) throw error;
+    }
+    const snap = await read("/v1/state");
+    const state = snap?.state ?? {};
+    const record = lookupAccountsFromSnapshot(
+      state,
+      [trimmed],
+      (raw) => normalizeName(raw, "emoji17-full").canonical,
+      { includeNames },
+    )[0]!;
+    if (record.error) throw new Fault(record.error);
+    return record;
+  };
+  const lookupBatchAccounts = async (rawQueries: string[], includeNames: boolean) => {
+    const trimmed = rawQueries.map((q) => String(q ?? "").trim());
+    if (trimmed.length < 1 || trimmed.length > ACCOUNT_BATCH_MAX || trimmed.some((q) => !q)) {
+      throw new McpProtocolError(-32602, "MCP_BAD_PARAMS");
+    }
+    if (options?.accountLookupBatch) {
+      const fast = await options.accountLookupBatch(trimmed, includeNames);
+      if (fast !== undefined) return fast;
+    }
+    try {
+      return await read("/v1/accounts", {
+        q: trimmed.join(","),
+        ...(includeNames ? {} : { includeNames: "false" }),
+      });
+    } catch (error) {
+      if (!isRouteNotFound(error)) throw error;
+    }
+    const snap = await read("/v1/state");
+    const state = snap?.state ?? {};
+    const items = lookupAccountsFromSnapshot(
+      state,
+      trimmed,
+      (raw) => normalizeName(raw, "emoji17-full").canonical,
+      { includeNames, maxNames: ACCOUNT_BATCH_DEFAULT_MAX_NAMES },
+    );
+    return { items, count: items.length, sequence: Number(state.sequence ?? 0) };
+  };
   const witness = async (args: any) => {
     await beforeWitness?.(args);
     let parentId: string | null = args.parentId ?? null;
@@ -267,6 +415,55 @@ export function registryMcpProfile(
           primaryProfile: extracted && !extracted.isDefault ? extracted.profile : null,
           names,
           sequence: Number(state.sequence ?? 0),
+        };
+      },
+    },
+    {
+      name: "lookup_account",
+      description:
+        "Look up one or up to 50 PoA accounts by poa1… / ed25519:… public key or domain name. Returns the authoritative owner, bound primary domain, standardized display label (ASCII-uppercase bare domain with no .poa suffix, or shortened address fallback), direct HTTPS avatar URLs (?w=512 PNG thumbnail, original, immutable CID, and /v1/media/account/{owner}?w=512), deterministic 6-tone monogram fallback, profile/domain links, queried domain card, primary profile, and associated active domains held by the account. Pass either `query` (single) or `queries` (array of 1–50).",
+      inputSchema: objectSchema(
+        {
+          query: { type: "string", minLength: 1, maxLength: 256 },
+          queries: {
+            type: "array",
+            minItems: 1,
+            maxItems: ACCOUNT_BATCH_MAX,
+            items: { type: "string", minLength: 1, maxLength: 256 },
+          },
+          includeNames: { type: "boolean" },
+        },
+        [],
+      ),
+      outputSchema: output({
+        account: { anyOf: [ACCOUNT_LOOKUP_SCHEMA, { type: "null" }] },
+        items: { type: "array", items: ACCOUNT_LOOKUP_SCHEMA },
+        count: { type: "integer", minimum: 0 },
+        sequence: { type: "integer", minimum: 0 },
+      }),
+      call: async (a: any) => {
+        const hasOne = typeof a.query === "string";
+        const hasMany = Array.isArray(a.queries);
+        if (hasOne === hasMany) {
+          throw new McpProtocolError(-32602, "MCP_BAD_PARAMS");
+        }
+        const includeNames = a.includeNames !== false;
+        if (hasOne) {
+          const account = await lookupSingleAccount(a.query, includeNames);
+          return {
+            account,
+            items: [account],
+            count: 1,
+            sequence: Number(account.sequence ?? 0),
+          };
+        }
+        const batch = await lookupBatchAccounts(a.queries, includeNames);
+        const items = Array.isArray(batch?.items) ? batch.items : [];
+        return {
+          account: null,
+          items,
+          count: items.length,
+          sequence: Number(batch?.sequence ?? 0),
         };
       },
     },
@@ -692,6 +889,11 @@ export function registryMcpProfile(
         mimeType: "application/json",
       },
       {
+        uriTemplate: "poa://accounts/{query}",
+        name: "Account",
+        mimeType: "application/json",
+      },
+      {
         uriTemplate: "poa://receipts/{id}",
         name: "Receipt",
         mimeType: "application/json",
@@ -702,6 +904,12 @@ export function registryMcpProfile(
         return tools.find((t) => t.name === "read_capabilities")!.call({});
       let match = /^poa:\/\/names\/([^/?#]+)$/.exec(uri);
       if (match) return read("/v1/names/" + match[1]);
+      match = /^poa:\/\/accounts\/([^/?#]+)$/.exec(uri);
+      if (match) {
+        let decoded: string;
+        try { decoded = decodeURIComponent(match[1]!); } catch { throw new McpProtocolError(-32602, "MCP_BAD_PARAMS"); }
+        return lookupSingleAccount(decoded, true);
+      }
       match = /^poa:\/\/receipts\/([a-f0-9]{64})$/.exec(uri);
       if (match) return read("/v1/receipts/" + match[1]);
       throw new McpProtocolError(-32602, "MCP_RESOURCE");

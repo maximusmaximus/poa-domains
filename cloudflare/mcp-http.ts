@@ -314,14 +314,13 @@ export async function mcpHttp(
       }
       return data;
     };
-    const ownerProfile = async (rawOwnerOrName: string) => {
+    const publicOrigin = env.PUBLIC_EXPLORER_URL || new URL(request.url).origin;
+    const callRegistryRead = async (invoke: (stub: any) => Promise<{ status: number; jsonText: string }> | undefined) => {
       const stub = env.REGISTRY.getByName(SINGLETON);
-      if (typeof (stub as { ownerProfile?: unknown }).ownerProfile !== "function") {
-        return undefined;
-      }
       let reply, data;
       try {
-        reply = await stub.ownerProfile(rawOwnerOrName, requestId);
+        reply = await invoke(stub);
+        if (!reply) return undefined;
         data = JSON.parse(reply.jsonText);
       } catch (error) {
         const code = error instanceof Fault ? error.code : "REGISTRY_UNAVAILABLE";
@@ -332,6 +331,12 @@ export async function mcpHttp(
       }
       return data;
     };
+    const ownerProfile = (rawOwnerOrName: string) =>
+      callRegistryRead((stub) => typeof stub.ownerProfile === "function" ? stub.ownerProfile(rawOwnerOrName, requestId) : undefined);
+    const accountLookup = (rawQuery: string, includeNames: boolean) =>
+      callRegistryRead((stub) => typeof stub.accountLookup === "function" ? stub.accountLookup(rawQuery, includeNames, publicOrigin, requestId) : undefined);
+    const accountLookupBatch = (rawQueries: string[], includeNames: boolean) =>
+      callRegistryRead((stub) => typeof stub.accountLookupBatch === "function" ? stub.accountLookupBatch(rawQueries, includeNames, undefined, publicOrigin, requestId) : undefined);
     const response = await new McpCore(
       registryMcpProfile(
         backend,
@@ -339,7 +344,7 @@ export async function mcpHttp(
           await backend("GET", "/v1/resolve", {name: args.name});
           if(args.parentId && (HIDDEN.deeds as readonly string[]).includes(args.parentId)) throw new Fault("PUBLIC_RECORD_WITHHELD");
         },
-        { ...options, ownerProfile },
+        { ...options, ownerProfile, accountLookup, accountLookupBatch },
       ),
       true,
     ).handle(raw);
