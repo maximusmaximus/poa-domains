@@ -213,6 +213,13 @@ export function checkoutPlan(expected, liveBindings) {
 // swap_v2_deadfill_from_ts, both absent from the live params, so replay is unchanged today. Auto-refund selection now goes through escrowRefundable, which
 // returns the previous expression when those keys are unset.
 // Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// Engine remains in this allowlist.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (560784 bytes, Last-Modified 2026-12-11T06:47:46Z) hashed on the box on Dec 11 2026 while
+// network-facts advertised engine 2deb1c96… / params 21c8f475… (unchanged); /api/release current is v0.158.2-cpfb (engine/client 2deb1c96, params 21c8f475) and agrees.
+// Structural diff against the bc845531 bundle: 0 breaking, 0 review, 2 informational (new exports cpFallbackOn, cpOpenListsFor). Text diff +51 / -16 lines, all in
+// checkpoint baking: an optional signed-checkpoint fallback walk gated on a new params key cp_fallback_from_height (absent from the live params, so the bake path is
+// unchanged today); the open-list formula moved verbatim into a shared helper; checkpoint `via` can read 'cp-fallback' only when that fallback runs.
+// Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -239,6 +246,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "72a0c8a73e48562807646cfa6c0db72c1638fb12c13ef37b741fbb57d7242ec2": true,
   "6992fface6e69968c645f79f27ee5e3ff8e39c6a93b6d0820b22ebe83d4f4895": true,
   "bc84553137b436006c1c1e04bf7c3355eaf5caa85a3a8172b3c55d84f0fe17d4": true,
+  "2deb1c96fdcbd9f39df9dc51dd2c11a8a27d2feb933bba31752fd3298498b847": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
