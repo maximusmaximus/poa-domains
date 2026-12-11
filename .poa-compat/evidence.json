@@ -1310,6 +1310,55 @@
         "scripts/worker-deploy.mjs",
         "test/worker-deploy.test.mjs"
       ]
+    },
+    {
+      "at": "2026-12-11T19:30:29.000Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned params no longer match the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "2deb1c96fdcbd9f39df9dc51dd2c11a8a27d2feb933bba31752fd3298498b847",
+        "params": "21c8f4752210a7a48c79d1d655514ca66b85c1323827219f6bbe240befb2316e",
+        "client": "2deb1c96fdcbd9f39df9dc51dd2c11a8a27d2feb933bba31752fd3298498b847",
+        "release": "v0.158.2-cpfb"
+      },
+      "to": {
+        "engine": "2deb1c96fdcbd9f39df9dc51dd2c11a8a27d2feb933bba31752fd3298498b847",
+        "params": "0c2c310878986bacf01d8906df8d6abf9146b0cbf774f41ff11fdcfbda446189",
+        "client": "2deb1c96fdcbd9f39df9dc51dd2c11a8a27d2feb933bba31752fd3298498b847",
+        "clientSize": 560784,
+        "clientLastModified": "Fri, 11 Dec 2026 06:47:46 GMT",
+        "release": "v0.158.2-cpfb",
+        "releaseTxid": "1522823985dbd18f4e993bceea049d1b39d1e4e1cd8997c87cece30974f01f2b"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/chain/poa-mainnet-1/client/poa.mjs",
+        "params": "https://minepoa.com/api/params"
+      },
+      "surface": {
+        "counts": {
+          "breaking": 0,
+          "review": 0,
+          "info": 0
+        },
+        "breaking": []
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        "cloudflare/test/quote-live-runtime.mjs",
+        ".poa-compat/surface.json",
+        "scripts/worker-deploy.mjs",
+        "test/worker-deploy.test.mjs"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"

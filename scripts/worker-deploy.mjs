@@ -220,6 +220,13 @@ export function checkoutPlan(expected, liveBindings) {
 // checkpoint baking: an optional signed-checkpoint fallback walk gated on a new params key cp_fallback_from_height (absent from the live params, so the bake path is
 // unchanged today); the open-list formula moved verbatim into a shared helper; checkpoint `via` can read 'cp-fallback' only when that fallback runs.
 // Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// Engine remains in this allowlist.
+// Params-only repin, Dec 11 2026: /api/params pretty-printed (indent 2 + trailing newline) hashed on the box to 0c2c3108… while network-facts advertised
+// engine 2deb1c96… (unchanged) / params 0c2c3108…. K 5 and decimals 6 unchanged; /api/release current is still v0.158.2-cpfb (params changed live).
+// The only params field changes are nine new keys that switch on rules already shipped in the 2deb1c96 engine: swap v2 (swap_v2_from_ts,
+// swap_v2_payer_bind_from_ts, swap_v2_deadfill_from_ts = 1797024600, swap_v2_settle_grace_s 3600, swap_v2_attest_window_s 3600, swap_v2_att_skew_s 600,
+// external_final_attesters "established", external_final_k 3) and the signed-checkpoint bake fallback (cp_fallback_from_height 3047305).
+// None of them touch POA transfers or receipts. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
