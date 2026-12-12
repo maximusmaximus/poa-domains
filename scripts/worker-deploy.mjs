@@ -227,6 +227,13 @@ export function checkoutPlan(expected, liveBindings) {
 // swap_v2_payer_bind_from_ts, swap_v2_deadfill_from_ts = 1797024600, swap_v2_settle_grace_s 3600, swap_v2_attest_window_s 3600, swap_v2_att_skew_s 600,
 // external_final_attesters "established", external_final_k 3) and the signed-checkpoint bake fallback (cp_fallback_from_height 3047305).
 // None of them touch POA transfers or receipts. Canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code unchanged.
+// Engine remains in this allowlist.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (562887 bytes, Last-Modified 2026-12-12T07:48:47Z) hashed on the box on Dec 12 2026 while
+// network-facts advertised engine ee885565… / params 0c2c3108… (unchanged); /api/release current is v0.158.4-jgx (engine/client ee885565, params 0c2c3108) and agrees.
+// Structural diff against the 2deb1c96 bundle: 0 breaking, 0 review, 4 informational (new exports joinGfExtraCheck, joinGrandfatherSet, mayEarn; new optional
+// params field join_grandfather_extra). Text diff +21 / -3 lines, all in emission join-gate bookkeeping: the join-gate grandfather snapshot can be widened by the
+// optional params key join_grandfather_extra (absent from the live params, and join_gate_from_epoch is also unset, so emission is unchanged today); mayEarn exposes
+// the existing internal earning check. Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -254,6 +261,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "6992fface6e69968c645f79f27ee5e3ff8e39c6a93b6d0820b22ebe83d4f4895": true,
   "bc84553137b436006c1c1e04bf7c3355eaf5caa85a3a8172b3c55d84f0fe17d4": true,
   "2deb1c96fdcbd9f39df9dc51dd2c11a8a27d2feb933bba31752fd3298498b847": true,
+  "ee8855656c83f01f4600a471df70688150f4485b7195045bab5f20dfa26b5790": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
