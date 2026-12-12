@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie54dfyz3za5vw2r3osyxiux2xucrawyvtggdgp5sxvbdvzediqkm",
+  "capturedAt": "2026-12-12T21:59:29.215Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie54dfyz3za5vw2r3osyxiux2xucrawyvtggdgp5sxvbdvzediqkm",
+    "description": "Root domain dieselbaby",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2f0a23a7377a1b0abc12cc06bf2178cccb15da1bf6ddbf6a2565b3ffcb799209",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/di/dieselbaby.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie54dfyz3za5vw2r3osyxiux2xucrawyvtggdgp5sxvbdvzediqkm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie54dfyz3za5vw2r3osyxiux2xucrawyvtggdgp5sxvbdvzediqkm",
+      "document": {
+        "description": "Root domain dieselbaby",
+        "name": "dieselbaby",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dieselbaby",
+  "owner": "poa1Aia1ohXTupiKTF8YNijfxP8ToWt2VRg6gaQUwcm8XgJc",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9270,
+  "stateHash": "868f1c049c1d6352929d1a2ff6353f5728baa79cff6e644c13b9d85a2fa6c5ec",
+  "version": 1
+}
