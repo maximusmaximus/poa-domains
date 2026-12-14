@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic7fzt5ivf2c6y7vhcrbjfv3apcfbkfe3xnwlilrih5fipx3masre",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic7fzt5ivf2c6y7vhcrbjfv3apcfbkfe3xnwlilrih5fipx3masre",
+    "description": "PoA Domains: measlier",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5f028f04e292ad00da263bc69decf9c61bc88fa829ed9b94185b12e3f980ce36",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/measlier.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic7fzt5ivf2c6y7vhcrbjfv3apcfbkfe3xnwlilrih5fipx3masre",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic7fzt5ivf2c6y7vhcrbjfv3apcfbkfe3xnwlilrih5fipx3masre",
+      "document": {
+        "description": "PoA Domains: measlier",
+        "name": "measlier",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "measlier",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

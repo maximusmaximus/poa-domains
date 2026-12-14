@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibxvm4f37nzerwhw3ahbsrowzmwlwe3ayumdx74aj2mnbx5lbvzom",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibxvm4f37nzerwhw3ahbsrowzmwlwe3ayumdx74aj2mnbx5lbvzom",
+    "description": "PoA Domains: grief",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8d1d4c598f2b4a9cda30116bf391a7bd6c11ba6b2736a13f44c62a1a481beaca",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/grief.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibxvm4f37nzerwhw3ahbsrowzmwlwe3ayumdx74aj2mnbx5lbvzom",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibxvm4f37nzerwhw3ahbsrowzmwlwe3ayumdx74aj2mnbx5lbvzom",
+      "document": {
+        "description": "PoA Domains: grief",
+        "name": "grief",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "grief",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

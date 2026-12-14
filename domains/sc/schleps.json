@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibkb7vwouymz4ylqjavxtr3uv44tdks63chr3anwiao4eo6fcmlb4",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibkb7vwouymz4ylqjavxtr3uv44tdks63chr3anwiao4eo6fcmlb4",
+    "description": "PoA Domains: schleps",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "416f1b4444f247fc51cf0a13a8ebb7b65d9b40f110c5fe538d51bfb556f3bb1c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sc/schleps.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibkb7vwouymz4ylqjavxtr3uv44tdks63chr3anwiao4eo6fcmlb4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibkb7vwouymz4ylqjavxtr3uv44tdks63chr3anwiao4eo6fcmlb4",
+      "document": {
+        "description": "PoA Domains: schleps",
+        "name": "schleps",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "schleps",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreialqnjrz2j7lwcgqhpptr4us2ieuwf4okcmarx4gzgrfeoj5dxfo4",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreialqnjrz2j7lwcgqhpptr4us2ieuwf4okcmarx4gzgrfeoj5dxfo4",
+    "description": "PoA Domains: sheathed",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "20b99418d6badfa9f865c2a26e47fd9e7249f36bfa4a9fbdc8499cbb6dfbff32",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sh/sheathed.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreialqnjrz2j7lwcgqhpptr4us2ieuwf4okcmarx4gzgrfeoj5dxfo4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreialqnjrz2j7lwcgqhpptr4us2ieuwf4okcmarx4gzgrfeoj5dxfo4",
+      "document": {
+        "description": "PoA Domains: sheathed",
+        "name": "sheathed",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sheathed",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreialo5l3giiigcrdtueq32l7i7pdgwazjg5ix7l4brrlkdhx2h2eiq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreialo5l3giiigcrdtueq32l7i7pdgwazjg5ix7l4brrlkdhx2h2eiq",
+    "description": "PoA Domains: guzzled",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "db1df96d5e2730f86423bac0689daf55baf09fb8311dd74a6be121e7ace283f2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gu/guzzled.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreialo5l3giiigcrdtueq32l7i7pdgwazjg5ix7l4brrlkdhx2h2eiq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreialo5l3giiigcrdtueq32l7i7pdgwazjg5ix7l4brrlkdhx2h2eiq",
+      "document": {
+        "description": "PoA Domains: guzzled",
+        "name": "guzzled",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "guzzled",
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

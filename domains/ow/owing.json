@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigx62mmqjhogceovbzca6j33bsavwecxavm6f27unjmwdxgr4vifa",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigx62mmqjhogceovbzca6j33bsavwecxavm6f27unjmwdxgr4vifa",
+    "description": "PoA Domains: owing",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "eea373324075f0613030ab6c2d2856e184e69afe5e0ff46d64079510ba9f7f20",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ow/owing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigx62mmqjhogceovbzca6j33bsavwecxavm6f27unjmwdxgr4vifa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigx62mmqjhogceovbzca6j33bsavwecxavm6f27unjmwdxgr4vifa",
+      "document": {
+        "description": "PoA Domains: owing",
+        "name": "owing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "owing",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihigl2wyjcev6ssqespfxsoo2ux3wgdny4ct3clpsjaaagkqsxewq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihigl2wyjcev6ssqespfxsoo2ux3wgdny4ct3clpsjaaagkqsxewq",
+    "description": "PoA Domains: goobers",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6fbeb76af310ecf9e227133add4b81443a27104b0fcf2ca1a6dcacfd0ffd82a1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/go/goobers.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihigl2wyjcev6ssqespfxsoo2ux3wgdny4ct3clpsjaaagkqsxewq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihigl2wyjcev6ssqespfxsoo2ux3wgdny4ct3clpsjaaagkqsxewq",
+      "document": {
+        "description": "PoA Domains: goobers",
+        "name": "goobers",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "goobers",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihc6gyzljyca4he35v4y4ytldcqkgff4cck3nggt2ufo2sx4vgvdi",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihc6gyzljyca4he35v4y4ytldcqkgff4cck3nggt2ufo2sx4vgvdi",
+    "description": "PoA Domains: wheelchair",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d81ad5efc4cdbc652d19def57ea3732799fba4685de1f6cdae1c28c2ccb0fcee",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wh/wheelchair.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihc6gyzljyca4he35v4y4ytldcqkgff4cck3nggt2ufo2sx4vgvdi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihc6gyzljyca4he35v4y4ytldcqkgff4cck3nggt2ufo2sx4vgvdi",
+      "document": {
+        "description": "PoA Domains: wheelchair",
+        "name": "wheelchair",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wheelchair",
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibxbc6dxldt2qbokpley2qs7dejmqxstsl3amgsbek4xbeojci64i",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibxbc6dxldt2qbokpley2qs7dejmqxstsl3amgsbek4xbeojci64i",
+    "description": "PoA Domains: pinkviolet",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "32f586728d22dddbcf3f4530ad82353e98d80e6a87d3fa572a10af944ed5f976",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/pinkviolet.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibxbc6dxldt2qbokpley2qs7dejmqxstsl3amgsbek4xbeojci64i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibxbc6dxldt2qbokpley2qs7dejmqxstsl3amgsbek4xbeojci64i",
+      "document": {
+        "description": "PoA Domains: pinkviolet",
+        "name": "pinkviolet",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pinkviolet",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

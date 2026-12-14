@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihw3l2jccwfedrph37yaolorqtytjn2kg42ntos4xuqzsfcjc54si",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihw3l2jccwfedrph37yaolorqtytjn2kg42ntos4xuqzsfcjc54si",
+    "description": "PoA Domains: gentlefop",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "57437edfa848d58aed0ea8e3dd7b4d195a2132fe818c37ac1455df594c14610d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ge/gentlefop.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihw3l2jccwfedrph37yaolorqtytjn2kg42ntos4xuqzsfcjc54si",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihw3l2jccwfedrph37yaolorqtytjn2kg42ntos4xuqzsfcjc54si",
+      "document": {
+        "description": "PoA Domains: gentlefop",
+        "name": "gentlefop",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gentlefop",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

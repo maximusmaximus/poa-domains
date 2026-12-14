@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih34mqjd7k2dy34p3coje3xl3ktrojcshamxhbq2ywq6i7vvphkcm",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih34mqjd7k2dy34p3coje3xl3ktrojcshamxhbq2ywq6i7vvphkcm",
+    "description": "PoA Domains: solaredge",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "18873df1b408c4a49e609cd197613f3b90bdac03b9dbd3d40336a37650e765ab",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/solaredge.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih34mqjd7k2dy34p3coje3xl3ktrojcshamxhbq2ywq6i7vvphkcm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih34mqjd7k2dy34p3coje3xl3ktrojcshamxhbq2ywq6i7vvphkcm",
+      "document": {
+        "description": "PoA Domains: solaredge",
+        "name": "solaredge",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "solaredge",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

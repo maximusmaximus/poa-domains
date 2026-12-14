@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigp73pdtktdc5unojokuuyvx2d2obytvkt4hthm5ognse6zvwv5cu",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigp73pdtktdc5unojokuuyvx2d2obytvkt4hthm5ognse6zvwv5cu",
+    "description": "PoA Domains: slatefire",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cb02b6fd5ffadc2d50fcf82cdd3dc2538c6dc51a746b0b45371e2289036b9be7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sl/slatefire.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigp73pdtktdc5unojokuuyvx2d2obytvkt4hthm5ognse6zvwv5cu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigp73pdtktdc5unojokuuyvx2d2obytvkt4hthm5ognse6zvwv5cu",
+      "document": {
+        "description": "PoA Domains: slatefire",
+        "name": "slatefire",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "slatefire",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

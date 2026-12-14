@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiby2au54jgtuhwi6hg7hhffov3xidjjvjxsyyv24jwnhzbhav5tu4",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiby2au54jgtuhwi6hg7hhffov3xidjjvjxsyyv24jwnhzbhav5tu4",
+    "description": "PoA Domains: cirrhosis",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7b08328ae47d1bc7122e29de7ceb456cf8dcbfdcf11d6712997fbdfb18c59df9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ci/cirrhosis.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiby2au54jgtuhwi6hg7hhffov3xidjjvjxsyyv24jwnhzbhav5tu4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiby2au54jgtuhwi6hg7hhffov3xidjjvjxsyyv24jwnhzbhav5tu4",
+      "document": {
+        "description": "PoA Domains: cirrhosis",
+        "name": "cirrhosis",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cirrhosis",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

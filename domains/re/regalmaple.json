@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiauoxvcwajlkskocbz46rpklqfjijosgiltzt5uhy6p3wzxk2wo7e",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiauoxvcwajlkskocbz46rpklqfjijosgiltzt5uhy6p3wzxk2wo7e",
+    "description": "PoA Domains: regalmaple",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "852f8a6209bc51a9902cf789dedb838405c2463a99f1d461496e0ca571fcaae6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/regalmaple.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiauoxvcwajlkskocbz46rpklqfjijosgiltzt5uhy6p3wzxk2wo7e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiauoxvcwajlkskocbz46rpklqfjijosgiltzt5uhy6p3wzxk2wo7e",
+      "document": {
+        "description": "PoA Domains: regalmaple",
+        "name": "regalmaple",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "regalmaple",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

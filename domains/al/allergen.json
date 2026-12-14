@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih2y2jmavmtpkmzh4jz2rj23paowtl4j2lmforo7asu3ep5auzdlq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih2y2jmavmtpkmzh4jz2rj23paowtl4j2lmforo7asu3ep5auzdlq",
+    "description": "PoA Domains: allergen",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "89748d4c2421690dc6e96d71e0c391231f41150164211a43b147dd228908702a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/al/allergen.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih2y2jmavmtpkmzh4jz2rj23paowtl4j2lmforo7asu3ep5auzdlq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih2y2jmavmtpkmzh4jz2rj23paowtl4j2lmforo7asu3ep5auzdlq",
+      "document": {
+        "description": "PoA Domains: allergen",
+        "name": "allergen",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "allergen",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

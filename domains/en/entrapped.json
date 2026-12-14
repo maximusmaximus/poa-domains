@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic7zovb4mxbcfagvxm3b467zbxs73ujrq77fjx5m2zyroidwo3mee",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic7zovb4mxbcfagvxm3b467zbxs73ujrq77fjx5m2zyroidwo3mee",
+    "description": "PoA Domains: entrapped",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5ff220acbb71ebb1c9cdb0cced53da35e245addbad7e4ea37d5b8335c019d182",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/en/entrapped.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic7zovb4mxbcfagvxm3b467zbxs73ujrq77fjx5m2zyroidwo3mee",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic7zovb4mxbcfagvxm3b467zbxs73ujrq77fjx5m2zyroidwo3mee",
+      "document": {
+        "description": "PoA Domains: entrapped",
+        "name": "entrapped",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "entrapped",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

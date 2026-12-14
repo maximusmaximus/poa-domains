@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifgtm2pw2acqescicjldftezrqqea7wiwtr4esl6rr5ljubv3enby",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifgtm2pw2acqescicjldftezrqqea7wiwtr4esl6rr5ljubv3enby",
+    "description": "PoA Domains: lacuna",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fd3031f05e8540eedf414d3ce816dbf78a73bef639b548dba13ad7f64cbaaf02",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lacuna.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifgtm2pw2acqescicjldftezrqqea7wiwtr4esl6rr5ljubv3enby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifgtm2pw2acqescicjldftezrqqea7wiwtr4esl6rr5ljubv3enby",
+      "document": {
+        "description": "PoA Domains: lacuna",
+        "name": "lacuna",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lacuna",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

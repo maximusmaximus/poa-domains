@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifghpliwadbqeztqylsjiqkhwfibbiufkml3kelj5gcn2glclxsiy",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifghpliwadbqeztqylsjiqkhwfibbiufkml3kelj5gcn2glclxsiy",
+    "description": "PoA Domains: pestles",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a2efd360cbca76ed00ea96d6cec85f6b75277db5b6c4b62a3471199c38a4b700",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pe/pestles.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifghpliwadbqeztqylsjiqkhwfibbiufkml3kelj5gcn2glclxsiy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifghpliwadbqeztqylsjiqkhwfibbiufkml3kelj5gcn2glclxsiy",
+      "document": {
+        "description": "PoA Domains: pestles",
+        "name": "pestles",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pestles",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

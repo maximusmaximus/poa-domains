@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihjanelpii6s5zsbt7xk7vsz6fegfvmd5soggtijrnaxw67hj7lei",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihjanelpii6s5zsbt7xk7vsz6fegfvmd5soggtijrnaxw67hj7lei",
+    "description": "PoA Domains: taperedpoor",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f1e88053278fd3d4209279a4a6af5e0e284128359f08a513c7272599fbfa3cae",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ta/taperedpoor.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihjanelpii6s5zsbt7xk7vsz6fegfvmd5soggtijrnaxw67hj7lei",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihjanelpii6s5zsbt7xk7vsz6fegfvmd5soggtijrnaxw67hj7lei",
+      "document": {
+        "description": "PoA Domains: taperedpoor",
+        "name": "taperedpoor",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "taperedpoor",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

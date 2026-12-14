@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreighuddxhjjzmjl4hexvltixjwuonqxt6vallmcerbre2czk247jg4",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreighuddxhjjzmjl4hexvltixjwuonqxt6vallmcerbre2czk247jg4",
+    "description": "PoA Domains: tonalmonth",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4e79b761a898d7ecdda8842c9023358901726c054d73ef8ba532c44838b99c73",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/to/tonalmonth.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreighuddxhjjzmjl4hexvltixjwuonqxt6vallmcerbre2czk247jg4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreighuddxhjjzmjl4hexvltixjwuonqxt6vallmcerbre2czk247jg4",
+      "document": {
+        "description": "PoA Domains: tonalmonth",
+        "name": "tonalmonth",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tonalmonth",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidffqpznwysncndg4rytiu65kcurjfoi2k225f6tpz5rb3bjhzcxu",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidffqpznwysncndg4rytiu65kcurjfoi2k225f6tpz5rb3bjhzcxu",
+    "description": "PoA Domains: soundstalk",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0f601d483689308037dfb8e94f4716725b9df8c1134d86d41a4c8d6de876cb8e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/soundstalk.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidffqpznwysncndg4rytiu65kcurjfoi2k225f6tpz5rb3bjhzcxu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidffqpznwysncndg4rytiu65kcurjfoi2k225f6tpz5rb3bjhzcxu",
+      "document": {
+        "description": "PoA Domains: soundstalk",
+        "name": "soundstalk",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "soundstalk",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

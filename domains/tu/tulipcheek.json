@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaku2engfwh5xo7xvlojnh6nbijdeci6l4oc373lmvzxdgq2zyshy",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaku2engfwh5xo7xvlojnh6nbijdeci6l4oc373lmvzxdgq2zyshy",
+    "description": "PoA Domains: tulipcheek",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "848ebc51bfbc4ac3eef7d2ba10aa2b51fa0a421d977ca8566eda097b02b510a2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tu/tulipcheek.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaku2engfwh5xo7xvlojnh6nbijdeci6l4oc373lmvzxdgq2zyshy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaku2engfwh5xo7xvlojnh6nbijdeci6l4oc373lmvzxdgq2zyshy",
+      "document": {
+        "description": "PoA Domains: tulipcheek",
+        "name": "tulipcheek",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tulipcheek",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

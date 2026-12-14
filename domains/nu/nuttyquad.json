@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieziouftdn7ouzy6gjbq3l7pbm2e74ytned7yqmzenjuvsoagsugy",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieziouftdn7ouzy6gjbq3l7pbm2e74ytned7yqmzenjuvsoagsugy",
+    "description": "PoA Domains: nuttyquad",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3fac1c097f44a49d031724f05ffa5c56599ed48c46a941f040a11dc0ab47a00f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/nu/nuttyquad.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieziouftdn7ouzy6gjbq3l7pbm2e74ytned7yqmzenjuvsoagsugy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieziouftdn7ouzy6gjbq3l7pbm2e74ytned7yqmzenjuvsoagsugy",
+      "document": {
+        "description": "PoA Domains: nuttyquad",
+        "name": "nuttyquad",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nuttyquad",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

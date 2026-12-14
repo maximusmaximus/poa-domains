@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie5wlozzg3o6xldxsqot3j4g2lxx6zchmzy4d4s5paehmvwrxqemu",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie5wlozzg3o6xldxsqot3j4g2lxx6zchmzy4d4s5paehmvwrxqemu",
+    "description": "PoA Domains: mortgages",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e044ea9b9a6aa301e6889b4750aa2a3497eb8d42a4dbb38291a70b1babf18f6c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mo/mortgages.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie5wlozzg3o6xldxsqot3j4g2lxx6zchmzy4d4s5paehmvwrxqemu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie5wlozzg3o6xldxsqot3j4g2lxx6zchmzy4d4s5paehmvwrxqemu",
+      "document": {
+        "description": "PoA Domains: mortgages",
+        "name": "mortgages",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mortgages",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

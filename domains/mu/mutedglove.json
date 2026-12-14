@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih5iwox35dhmeswsohnewwpums24uqjc33n6i3nniwcu3atmqmxwe",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih5iwox35dhmeswsohnewwpums24uqjc33n6i3nniwcu3atmqmxwe",
+    "description": "PoA Domains: mutedglove",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "46d575cb4966911e1a70503a12c455f3a76d6106fe1d5bdb27c810603c47c1b5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mu/mutedglove.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih5iwox35dhmeswsohnewwpums24uqjc33n6i3nniwcu3atmqmxwe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih5iwox35dhmeswsohnewwpums24uqjc33n6i3nniwcu3atmqmxwe",
+      "document": {
+        "description": "PoA Domains: mutedglove",
+        "name": "mutedglove",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mutedglove",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiap6e626v7dcn4rzpphjusbq6qas6w42x3bd2cvsk6jjzmihwvtia",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiap6e626v7dcn4rzpphjusbq6qas6w42x3bd2cvsk6jjzmihwvtia",
+    "description": "PoA Domains: azuredrive",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "918807cc5c59de2c9804df6aa8617aa975ac7f7adbd4320bc90497c564e5d6a0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/az/azuredrive.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiap6e626v7dcn4rzpphjusbq6qas6w42x3bd2cvsk6jjzmihwvtia",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiap6e626v7dcn4rzpphjusbq6qas6w42x3bd2cvsk6jjzmihwvtia",
+      "document": {
+        "description": "PoA Domains: azuredrive",
+        "name": "azuredrive",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "azuredrive",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

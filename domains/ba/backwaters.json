@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiclf47hb2mvqovqep2zfklfrolo4xqqc7segb5wsdxk7n6fqebeea",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiclf47hb2mvqovqep2zfklfrolo4xqqc7segb5wsdxk7n6fqebeea",
+    "description": "PoA Domains: backwaters",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3744ba60e8d0e442eb419e036df21f205c6f1b453ca9547022d0ebf672587c04",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ba/backwaters.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiclf47hb2mvqovqep2zfklfrolo4xqqc7segb5wsdxk7n6fqebeea",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiclf47hb2mvqovqep2zfklfrolo4xqqc7segb5wsdxk7n6fqebeea",
+      "document": {
+        "description": "PoA Domains: backwaters",
+        "name": "backwaters",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "backwaters",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

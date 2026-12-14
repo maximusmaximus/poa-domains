@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihsct3m4hiubeechx64eo7cqol7zmha3dqrqe2sms43somguxr554",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihsct3m4hiubeechx64eo7cqol7zmha3dqrqe2sms43somguxr554",
+    "description": "PoA Domains: sundering",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f7f23fc5191a2ce655d3c7aa5ada1d6f434749373e2915fb75a5ae6228531d8a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/su/sundering.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihsct3m4hiubeechx64eo7cqol7zmha3dqrqe2sms43somguxr554",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihsct3m4hiubeechx64eo7cqol7zmha3dqrqe2sms43somguxr554",
+      "document": {
+        "description": "PoA Domains: sundering",
+        "name": "sundering",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sundering",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

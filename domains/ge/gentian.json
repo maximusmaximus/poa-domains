@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiauyk6onv2jbktl7tiaqeija4cp2gu2p3wnxvixlebsxrvxyg7qnm",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiauyk6onv2jbktl7tiaqeija4cp2gu2p3wnxvixlebsxrvxyg7qnm",
+    "description": "PoA Domains: gentian",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b66941a958c26d92d3278fc38cafc6ea423568a332f76d49b66aec710122b1b4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ge/gentian.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiauyk6onv2jbktl7tiaqeija4cp2gu2p3wnxvixlebsxrvxyg7qnm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiauyk6onv2jbktl7tiaqeija4cp2gu2p3wnxvixlebsxrvxyg7qnm",
+      "document": {
+        "description": "PoA Domains: gentian",
+        "name": "gentian",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gentian",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

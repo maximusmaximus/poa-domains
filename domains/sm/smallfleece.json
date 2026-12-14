@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidfxkauv6l2iknjtudkrfch6a6d27qet2adqaonwgol3gszeshfza",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidfxkauv6l2iknjtudkrfch6a6d27qet2adqaonwgol3gszeshfza",
+    "description": "PoA Domains: smallfleece",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "edac1669c700d8e00910d7e18f6467aa9d7c4285c829c7da5137ef981410e24a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sm/smallfleece.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidfxkauv6l2iknjtudkrfch6a6d27qet2adqaonwgol3gszeshfza",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidfxkauv6l2iknjtudkrfch6a6d27qet2adqaonwgol3gszeshfza",
+      "document": {
+        "description": "PoA Domains: smallfleece",
+        "name": "smallfleece",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "smallfleece",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

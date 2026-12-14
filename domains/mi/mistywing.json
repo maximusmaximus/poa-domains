@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihmetj46lcmnftvbcvesvyroro55wwr6y4nojv5zpaxvruyrr2fzq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihmetj46lcmnftvbcvesvyroro55wwr6y4nojv5zpaxvruyrr2fzq",
+    "description": "PoA Domains: mistywing",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9409e1482ee9f5f31db93a260a4b5f24df77c4bb0bc90b70d44264e52676b25b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mi/mistywing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihmetj46lcmnftvbcvesvyroro55wwr6y4nojv5zpaxvruyrr2fzq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihmetj46lcmnftvbcvesvyroro55wwr6y4nojv5zpaxvruyrr2fzq",
+      "document": {
+        "description": "PoA Domains: mistywing",
+        "name": "mistywing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mistywing",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

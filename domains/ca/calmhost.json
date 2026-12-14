@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiapitdljgq6el356u6dplsa6thlff47mwwrp4yl2ko67z6vx4zetu",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiapitdljgq6el356u6dplsa6thlff47mwwrp4yl2ko67z6vx4zetu",
+    "description": "PoA Domains: calmhost",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "018881f8a5ffd7a1eb43d7b97202f1a50e58b217a82b5910f67360bcac2e718d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/calmhost.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiapitdljgq6el356u6dplsa6thlff47mwwrp4yl2ko67z6vx4zetu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiapitdljgq6el356u6dplsa6thlff47mwwrp4yl2ko67z6vx4zetu",
+      "document": {
+        "description": "PoA Domains: calmhost",
+        "name": "calmhost",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "calmhost",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

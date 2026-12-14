@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicnvpvcuz2qr7gumfsq42ymey3gltgx66cvcbejfmq6imtpptcmey",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicnvpvcuz2qr7gumfsq42ymey3gltgx66cvcbejfmq6imtpptcmey",
+    "description": "PoA Domains: solidjelly",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "54205942443df27be7d515fd7d8e9610362dea9bfd876e4ae05a4ebd75b66423",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/solidjelly.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicnvpvcuz2qr7gumfsq42ymey3gltgx66cvcbejfmq6imtpptcmey",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicnvpvcuz2qr7gumfsq42ymey3gltgx66cvcbejfmq6imtpptcmey",
+      "document": {
+        "description": "PoA Domains: solidjelly",
+        "name": "solidjelly",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "solidjelly",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

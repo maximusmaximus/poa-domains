@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreialz57fonvucyzaajjsoyf6uuytv2c6dqnrbrjsyq4ahgdsat72su",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreialz57fonvucyzaajjsoyf6uuytv2c6dqnrbrjsyq4ahgdsat72su",
+    "description": "PoA Domains: cosmicrove",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "51e95ce276c59d3514c97c0efe70591d57a3c791a1698bf103d4611b34bae81a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cosmicrove.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreialz57fonvucyzaajjsoyf6uuytv2c6dqnrbrjsyq4ahgdsat72su",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreialz57fonvucyzaajjsoyf6uuytv2c6dqnrbrjsyq4ahgdsat72su",
+      "document": {
+        "description": "PoA Domains: cosmicrove",
+        "name": "cosmicrove",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cosmicrove",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

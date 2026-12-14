@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidlak2psmnbkqkz66tg5zuw7o4zg6eao4tlotrke7b4ufrdvgaw4i",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidlak2psmnbkqkz66tg5zuw7o4zg6eao4tlotrke7b4ufrdvgaw4i",
+    "description": "PoA Domains: alderwomen",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "aa82af2198328e3472c77ce245b8662341f4aa957b5feff78c21182ee6b766ee",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/al/alderwomen.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidlak2psmnbkqkz66tg5zuw7o4zg6eao4tlotrke7b4ufrdvgaw4i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidlak2psmnbkqkz66tg5zuw7o4zg6eao4tlotrke7b4ufrdvgaw4i",
+      "document": {
+        "description": "PoA Domains: alderwomen",
+        "name": "alderwomen",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "alderwomen",
+  "owner": "poa1A1jExiBKS7Dro6dNe8wpVyUuZukXTkVdwznhrUGPDEfc",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

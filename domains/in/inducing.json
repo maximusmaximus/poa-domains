@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifitfjrkdfq2a2k3litycnvqf5zc3j4wzg7wtd6wnqiu2nqcidxva",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifitfjrkdfq2a2k3litycnvqf5zc3j4wzg7wtd6wnqiu2nqcidxva",
+    "description": "PoA Domains: inducing",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a3bfd3ff42a3a84c693fc6049784e51bb5c33b2ea7493efc0677a87d9798c938",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/in/inducing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifitfjrkdfq2a2k3litycnvqf5zc3j4wzg7wtd6wnqiu2nqcidxva",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifitfjrkdfq2a2k3litycnvqf5zc3j4wzg7wtd6wnqiu2nqcidxva",
+      "document": {
+        "description": "PoA Domains: inducing",
+        "name": "inducing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "inducing",
+  "owner": "poa1CNpxaXVMg2j25qCNRkqnLRYqfXfbRMHmKKet6soHWiaK",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

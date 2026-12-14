@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigu4hdf6c2g3uilwcrgkxfdhlihjh4hps2e4b5kdmdulukdwh5jtq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigu4hdf6c2g3uilwcrgkxfdhlihjh4hps2e4b5kdmdulukdwh5jtq",
+    "description": "PoA Domains: jolts",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "376cd946fadafc2c8f792ffad3056d18d740a6f7b407b8fa22f34088a4a8cb11",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/jo/jolts.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigu4hdf6c2g3uilwcrgkxfdhlihjh4hps2e4b5kdmdulukdwh5jtq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigu4hdf6c2g3uilwcrgkxfdhlihjh4hps2e4b5kdmdulukdwh5jtq",
+      "document": {
+        "description": "PoA Domains: jolts",
+        "name": "jolts",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jolts",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

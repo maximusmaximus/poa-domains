@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicssy457uqdodukszhr2hiqt3rav7lyixbljqzrzchzsxuhhjlnjm",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicssy457uqdodukszhr2hiqt3rav7lyixbljqzrzchzsxuhhjlnjm",
+    "description": "PoA Domains: humblewhisper",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b41915be99902b6984c8ce14a8a79c641f4a36af3ec7bb7f6e89f185079e7be5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hu/humblewhisper.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicssy457uqdodukszhr2hiqt3rav7lyixbljqzrzchzsxuhhjlnjm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicssy457uqdodukszhr2hiqt3rav7lyixbljqzrzchzsxuhhjlnjm",
+      "document": {
+        "description": "PoA Domains: humblewhisper",
+        "name": "humblewhisper",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "humblewhisper",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

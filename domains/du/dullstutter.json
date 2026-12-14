@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreies54jovsiudsolokqeu3lsbltohtdhusihyt5nqspthl3um3ws3m",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreies54jovsiudsolokqeu3lsbltohtdhusihyt5nqspthl3um3ws3m",
+    "description": "PoA Domains: dullstutter",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a8e38181c766fc61c5c2b815dc5f861e18d0135b3b6ca61c07cf1086c564a500",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/du/dullstutter.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreies54jovsiudsolokqeu3lsbltohtdhusihyt5nqspthl3um3ws3m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreies54jovsiudsolokqeu3lsbltohtdhusihyt5nqspthl3um3ws3m",
+      "document": {
+        "description": "PoA Domains: dullstutter",
+        "name": "dullstutter",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dullstutter",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

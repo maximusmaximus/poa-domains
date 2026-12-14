@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicxds63x33i66lr5yh3ev5jqncl4okvvspy7ockj6sa22oz5li67y",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicxds63x33i66lr5yh3ev5jqncl4okvvspy7ockj6sa22oz5li67y",
+    "description": "PoA Domains: duskybloom",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d6f12dda3918bc526700f3069b74bf7065d08f1369efe94f6c28119314865378",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/du/duskybloom.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicxds63x33i66lr5yh3ev5jqncl4okvvspy7ockj6sa22oz5li67y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicxds63x33i66lr5yh3ev5jqncl4okvvspy7ockj6sa22oz5li67y",
+      "document": {
+        "description": "PoA Domains: duskybloom",
+        "name": "duskybloom",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "duskybloom",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

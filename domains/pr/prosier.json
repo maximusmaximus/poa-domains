@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiayk5cw6cl2lyjm6wwnzchbscpk7wgx7pg7z7jku3fzesbk6ifslm",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiayk5cw6cl2lyjm6wwnzchbscpk7wgx7pg7z7jku3fzesbk6ifslm",
+    "description": "PoA Domains: prosier",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "91061fd5d92d7b6e87382b420d9ce18e2e9c994559efdde7973feb4ee7cdda73",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/prosier.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiayk5cw6cl2lyjm6wwnzchbscpk7wgx7pg7z7jku3fzesbk6ifslm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiayk5cw6cl2lyjm6wwnzchbscpk7wgx7pg7z7jku3fzesbk6ifslm",
+      "document": {
+        "description": "PoA Domains: prosier",
+        "name": "prosier",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "prosier",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

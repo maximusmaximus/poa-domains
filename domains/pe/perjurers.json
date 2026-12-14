@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreighdw2aa4p3crkwaz2yrhgfvm2xmdswwduiydbic6wrcccsibjk6q",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreighdw2aa4p3crkwaz2yrhgfvm2xmdswwduiydbic6wrcccsibjk6q",
+    "description": "PoA Domains: perjurers",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dfdfe207a7a1ca3e20cfdfde1ba26c5b9c4cd3d4ff2e1279a39e0963153ef4d7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pe/perjurers.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreighdw2aa4p3crkwaz2yrhgfvm2xmdswwduiydbic6wrcccsibjk6q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreighdw2aa4p3crkwaz2yrhgfvm2xmdswwduiydbic6wrcccsibjk6q",
+      "document": {
+        "description": "PoA Domains: perjurers",
+        "name": "perjurers",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "perjurers",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

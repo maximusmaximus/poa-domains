@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiakc4bgvoeywbzkonriqdxdzlycdkhx3maoczngd4bhzvnwifqrri",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiakc4bgvoeywbzkonriqdxdzlycdkhx3maoczngd4bhzvnwifqrri",
+    "description": "PoA Domains: royalpace",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8430e31b710d8942f85ec02afa57d9ebccfab3e8d57db5a47df779ba85df201b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/royalpace.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiakc4bgvoeywbzkonriqdxdzlycdkhx3maoczngd4bhzvnwifqrri",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiakc4bgvoeywbzkonriqdxdzlycdkhx3maoczngd4bhzvnwifqrri",
+      "document": {
+        "description": "PoA Domains: royalpace",
+        "name": "royalpace",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "royalpace",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

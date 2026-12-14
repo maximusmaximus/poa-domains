@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicavndjovecu4frw5rvweejhe3c2yvnpn75nhc64i6faw7netk5ce",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicavndjovecu4frw5rvweejhe3c2yvnpn75nhc64i6faw7netk5ce",
+    "description": "PoA Domains: verges",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4d5f0cd4d6f84ba55d4adef9f419ab86e4c4417572a8e4a4ad3a5d5d6453f478",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ve/verges.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicavndjovecu4frw5rvweejhe3c2yvnpn75nhc64i6faw7netk5ce",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicavndjovecu4frw5rvweejhe3c2yvnpn75nhc64i6faw7netk5ce",
+      "document": {
+        "description": "PoA Domains: verges",
+        "name": "verges",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "verges",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieqckfskzgxeq2cytq72zuicg53evjjxiawpwmk75hvsd6xptt3da",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieqckfskzgxeq2cytq72zuicg53evjjxiawpwmk75hvsd6xptt3da",
+    "description": "PoA Domains: beigestage",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ff30afc68fcaa750d9a0b61dffd572d638421050b879a07215470d69a39c8eea",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/beigestage.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieqckfskzgxeq2cytq72zuicg53evjjxiawpwmk75hvsd6xptt3da",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieqckfskzgxeq2cytq72zuicg53evjjxiawpwmk75hvsd6xptt3da",
+      "document": {
+        "description": "PoA Domains: beigestage",
+        "name": "beigestage",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "beigestage",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

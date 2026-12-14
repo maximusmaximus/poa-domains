@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifmbttiedgagufzqhh35t55r4jpp4o53awwlw5umztq673c7lds6m",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifmbttiedgagufzqhh35t55r4jpp4o53awwlw5umztq673c7lds6m",
+    "description": "PoA Domains: foggypecan",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4ab2a3c99ce1f8c765601def3c39a7c3141bd0dc37e2dd4fa554063a17f97d29",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fo/foggypecan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifmbttiedgagufzqhh35t55r4jpp4o53awwlw5umztq673c7lds6m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifmbttiedgagufzqhh35t55r4jpp4o53awwlw5umztq673c7lds6m",
+      "document": {
+        "description": "PoA Domains: foggypecan",
+        "name": "foggypecan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "foggypecan",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

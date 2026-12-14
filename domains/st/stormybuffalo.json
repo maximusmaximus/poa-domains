@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiek3u5dxqtp4bxuptx37i2e5hcurttprtdmsx7xkbgcquqvokpcpq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiek3u5dxqtp4bxuptx37i2e5hcurttprtdmsx7xkbgcquqvokpcpq",
+    "description": "PoA Domains: stormybuffalo",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a9f64bd9abf3338a7dd5e8832ef0c061cf040a6e9635a3a61b0d78394c5e2aed",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/stormybuffalo.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiek3u5dxqtp4bxuptx37i2e5hcurttprtdmsx7xkbgcquqvokpcpq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiek3u5dxqtp4bxuptx37i2e5hcurttprtdmsx7xkbgcquqvokpcpq",
+      "document": {
+        "description": "PoA Domains: stormybuffalo",
+        "name": "stormybuffalo",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "stormybuffalo",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

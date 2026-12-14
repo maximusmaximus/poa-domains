@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihvfyv35a6rgcy7cdy2lvi4u7hmugbr2cpkij4fiat3p7z2cztoee",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihvfyv35a6rgcy7cdy2lvi4u7hmugbr2cpkij4fiat3p7z2cztoee",
+    "description": "PoA Domains: lemonscale",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "56a3b05ea34e660a0417fafb6a4443b17606d50fb2875dfd296ad85f9fd31254",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/le/lemonscale.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihvfyv35a6rgcy7cdy2lvi4u7hmugbr2cpkij4fiat3p7z2cztoee",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihvfyv35a6rgcy7cdy2lvi4u7hmugbr2cpkij4fiat3p7z2cztoee",
+      "document": {
+        "description": "PoA Domains: lemonscale",
+        "name": "lemonscale",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lemonscale",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

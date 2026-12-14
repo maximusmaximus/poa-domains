@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibqohf7apbayedr6zqoc3twswtnzktxshyr46ywpwt3va4wrkjw7i",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibqohf7apbayedr6zqoc3twswtnzktxshyr46ywpwt3va4wrkjw7i",
+    "description": "PoA Domains: erotics",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d931bf6cd89811e4bb350d7ad05beec92e5d1ca3e7aae6c7d7e62dd3db8c6209",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/er/erotics.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibqohf7apbayedr6zqoc3twswtnzktxshyr46ywpwt3va4wrkjw7i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibqohf7apbayedr6zqoc3twswtnzktxshyr46ywpwt3va4wrkjw7i",
+      "document": {
+        "description": "PoA Domains: erotics",
+        "name": "erotics",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "erotics",
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicnvc562xvj644l5evejxpoootu4drk2t2vrrw3iuuk2zxrfgn3hy",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicnvc562xvj644l5evejxpoootu4drk2t2vrrw3iuuk2zxrfgn3hy",
+    "description": "PoA Domains: pearltrend",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b67d19903b6d68e8fb54a9f4d62091a7cdbfaba8a1be1323e9f622339587a50d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pe/pearltrend.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicnvc562xvj644l5evejxpoootu4drk2t2vrrw3iuuk2zxrfgn3hy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicnvc562xvj644l5evejxpoootu4drk2t2vrrw3iuuk2zxrfgn3hy",
+      "document": {
+        "description": "PoA Domains: pearltrend",
+        "name": "pearltrend",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pearltrend",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

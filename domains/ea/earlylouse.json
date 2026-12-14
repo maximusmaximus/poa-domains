@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifarnbsgfh3q5qctra2wup47wdk77upcguuvduhtsxju6l2pc5jfa",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifarnbsgfh3q5qctra2wup47wdk77upcguuvduhtsxju6l2pc5jfa",
+    "description": "PoA Domains: earlylouse",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a93f461599ddf3866aa9d184fd9c4ef79b4eba0164bc9ba69df9ff6c1bf2cf50",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ea/earlylouse.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifarnbsgfh3q5qctra2wup47wdk77upcguuvduhtsxju6l2pc5jfa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifarnbsgfh3q5qctra2wup47wdk77upcguuvduhtsxju6l2pc5jfa",
+      "document": {
+        "description": "PoA Domains: earlylouse",
+        "name": "earlylouse",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "earlylouse",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih33gg2s5k5hto5addzbanzczkzjud3qhz2mbuzvqequflss2lioi",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih33gg2s5k5hto5addzbanzczkzjud3qhz2mbuzvqequflss2lioi",
+    "description": "PoA Domains: primupset",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0edef29b80191eccf2731c179ad29c98951316217179ac85013d5227bc17f5e0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/primupset.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih33gg2s5k5hto5addzbanzczkzjud3qhz2mbuzvqequflss2lioi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih33gg2s5k5hto5addzbanzczkzjud3qhz2mbuzvqequflss2lioi",
+      "document": {
+        "description": "PoA Domains: primupset",
+        "name": "primupset",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "primupset",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

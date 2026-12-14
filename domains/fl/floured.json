@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaow7oknjxq4a6vlahza6o5javsnlar2scv3m4jgow2vcfg7bb6lm",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaow7oknjxq4a6vlahza6o5javsnlar2scv3m4jgow2vcfg7bb6lm",
+    "description": "PoA Domains: floured",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "805007114a448b6ac5d598116dd7b691506416e9d63a21c3beac4ee5ce92f99b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/floured.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaow7oknjxq4a6vlahza6o5javsnlar2scv3m4jgow2vcfg7bb6lm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaow7oknjxq4a6vlahza6o5javsnlar2scv3m4jgow2vcfg7bb6lm",
+      "document": {
+        "description": "PoA Domains: floured",
+        "name": "floured",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "floured",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

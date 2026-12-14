@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreignvvmjrslyvwxju3z5olveq4jrld7r5cgfwttrcxydhv4rblwgqy",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreignvvmjrslyvwxju3z5olveq4jrld7r5cgfwttrcxydhv4rblwgqy",
+    "description": "PoA Domains: rosyzircon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1c5385c0e6dbc138b212d2d1503dd47c9b77648a08b0f7e2a3845da16c28900a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/rosyzircon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreignvvmjrslyvwxju3z5olveq4jrld7r5cgfwttrcxydhv4rblwgqy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreignvvmjrslyvwxju3z5olveq4jrld7r5cgfwttrcxydhv4rblwgqy",
+      "document": {
+        "description": "PoA Domains: rosyzircon",
+        "name": "rosyzircon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rosyzircon",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

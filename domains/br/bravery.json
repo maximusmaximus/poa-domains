@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidyklydouc23r5mwy32olzxjj2dqv4kez4pipicrrtov3bjxtfaya",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidyklydouc23r5mwy32olzxjj2dqv4kez4pipicrrtov3bjxtfaya",
+    "description": "PoA Domains: bravery",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d0ff459a1eb26e444fe306f29fe788abb2b00a9c006fa5f66906d077c9940f89",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/br/bravery.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidyklydouc23r5mwy32olzxjj2dqv4kez4pipicrrtov3bjxtfaya",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidyklydouc23r5mwy32olzxjj2dqv4kez4pipicrrtov3bjxtfaya",
+      "document": {
+        "description": "PoA Domains: bravery",
+        "name": "bravery",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bravery",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

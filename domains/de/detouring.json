@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidql5dlou5qi65tezk6s7am53xldyfxts3vpiztfoou34obcylwby",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidql5dlou5qi65tezk6s7am53xldyfxts3vpiztfoou34obcylwby",
+    "description": "PoA Domains: detouring",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e6e33b1eb29b3109d74074448d75b770184e9efaf0bc6c9d95cf7e39d5dabf75",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/de/detouring.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidql5dlou5qi65tezk6s7am53xldyfxts3vpiztfoou34obcylwby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidql5dlou5qi65tezk6s7am53xldyfxts3vpiztfoou34obcylwby",
+      "document": {
+        "description": "PoA Domains: detouring",
+        "name": "detouring",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "detouring",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

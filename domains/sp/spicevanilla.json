@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigpjegyb4ly44ptqlq53fqni743lcwxupnmcdthpss7cq54jmh7ge",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigpjegyb4ly44ptqlq53fqni743lcwxupnmcdthpss7cq54jmh7ge",
+    "description": "PoA Domains: spicevanilla",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "51220defae072d6e3c979ecdadd5b6277275617abf93305eca8491c476265cd8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/spicevanilla.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigpjegyb4ly44ptqlq53fqni743lcwxupnmcdthpss7cq54jmh7ge",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigpjegyb4ly44ptqlq53fqni743lcwxupnmcdthpss7cq54jmh7ge",
+      "document": {
+        "description": "PoA Domains: spicevanilla",
+        "name": "spicevanilla",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spicevanilla",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

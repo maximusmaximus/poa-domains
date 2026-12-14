@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifdspdenj3va6ux5yba4pcm5ia4wp2p4c46bff2r7u4gd4nlc7kcq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifdspdenj3va6ux5yba4pcm5ia4wp2p4c46bff2r7u4gd4nlc7kcq",
+    "description": "PoA Domains: greenhive",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "21eb41787d4898ff90b6ac6dad0c80baba7876c76fa5b60d1a02574822e3c0cf",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/greenhive.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifdspdenj3va6ux5yba4pcm5ia4wp2p4c46bff2r7u4gd4nlc7kcq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifdspdenj3va6ux5yba4pcm5ia4wp2p4c46bff2r7u4gd4nlc7kcq",
+      "document": {
+        "description": "PoA Domains: greenhive",
+        "name": "greenhive",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "greenhive",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

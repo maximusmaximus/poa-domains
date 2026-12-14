@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicky3ytepdt5vxk6tldzpl2q2j72rspnrmehb5gdc5m7v7efx5dhu",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicky3ytepdt5vxk6tldzpl2q2j72rspnrmehb5gdc5m7v7efx5dhu",
+    "description": "PoA Domains: profess",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "45d6e4f63e12eb46e049e207bb500a5740cae93c2d9d6c500d7303d981342a85",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/profess.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicky3ytepdt5vxk6tldzpl2q2j72rspnrmehb5gdc5m7v7efx5dhu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicky3ytepdt5vxk6tldzpl2q2j72rspnrmehb5gdc5m7v7efx5dhu",
+      "document": {
+        "description": "PoA Domains: profess",
+        "name": "profess",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "profess",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

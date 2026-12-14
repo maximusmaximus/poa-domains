@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifdnoo4ozgbh2lf6fwnuhfdw3pewbjbxtosfwkl77eg3symy2gasq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifdnoo4ozgbh2lf6fwnuhfdw3pewbjbxtosfwkl77eg3symy2gasq",
+    "description": "PoA Domains: stuccos",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6b8945f89826509d997853bc741a33cc9e5ca20a0f2e6ba0f68b45e914180b1a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/stuccos.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifdnoo4ozgbh2lf6fwnuhfdw3pewbjbxtosfwkl77eg3symy2gasq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifdnoo4ozgbh2lf6fwnuhfdw3pewbjbxtosfwkl77eg3symy2gasq",
+      "document": {
+        "description": "PoA Domains: stuccos",
+        "name": "stuccos",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "stuccos",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

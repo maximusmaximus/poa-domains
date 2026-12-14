@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicz7dx6zprfzmjc2dsrm6wacysn7gi6m2m2fstdchggglpj27bdte",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicz7dx6zprfzmjc2dsrm6wacysn7gi6m2m2fstdchggglpj27bdte",
+    "description": "PoA Domains: quandary",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e3b5ab71320a9937b7cdaf0f6dce60a40081e65aea792fa6b934f8448633323d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qu/quandary.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicz7dx6zprfzmjc2dsrm6wacysn7gi6m2m2fstdchggglpj27bdte",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicz7dx6zprfzmjc2dsrm6wacysn7gi6m2m2fstdchggglpj27bdte",
+      "document": {
+        "description": "PoA Domains: quandary",
+        "name": "quandary",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "quandary",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

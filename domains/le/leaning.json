@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig5vnggfdfyil6g6whmb4ua5w5zvfaq5soqsyzducyfwczgknuqwa",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig5vnggfdfyil6g6whmb4ua5w5zvfaq5soqsyzducyfwczgknuqwa",
+    "description": "PoA Domains: leaning",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0313c87b1714f19ede819d9d97f69151c4caabfb32e46ac35767d1cbe9e4cb9e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/le/leaning.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig5vnggfdfyil6g6whmb4ua5w5zvfaq5soqsyzducyfwczgknuqwa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig5vnggfdfyil6g6whmb4ua5w5zvfaq5soqsyzducyfwczgknuqwa",
+      "document": {
+        "description": "PoA Domains: leaning",
+        "name": "leaning",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "leaning",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

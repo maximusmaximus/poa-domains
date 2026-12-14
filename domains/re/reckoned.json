@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiayzl5n7v2z6whsmz3kdrfuv3m6tze7lwn74ft5oj36sigoifexay",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiayzl5n7v2z6whsmz3kdrfuv3m6tze7lwn74ft5oj36sigoifexay",
+    "description": "PoA Domains: reckoned",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b7e3b494ab77e36326bdfaf0306f10c4b7588887981c8a7daa8f91575092ff6d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/reckoned.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiayzl5n7v2z6whsmz3kdrfuv3m6tze7lwn74ft5oj36sigoifexay",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiayzl5n7v2z6whsmz3kdrfuv3m6tze7lwn74ft5oj36sigoifexay",
+      "document": {
+        "description": "PoA Domains: reckoned",
+        "name": "reckoned",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "reckoned",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

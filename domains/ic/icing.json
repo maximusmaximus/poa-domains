@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihj7vytaoc4yxum453qeyv2exrbhgyjnkxg7yfl4memcsermbsaru",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihj7vytaoc4yxum453qeyv2exrbhgyjnkxg7yfl4memcsermbsaru",
+    "description": "PoA Domains: icing",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "89552862cb52de47e0633094237b0349d6dec822f52a2b3626dade9f81be69b0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ic/icing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihj7vytaoc4yxum453qeyv2exrbhgyjnkxg7yfl4memcsermbsaru",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihj7vytaoc4yxum453qeyv2exrbhgyjnkxg7yfl4memcsermbsaru",
+      "document": {
+        "description": "PoA Domains: icing",
+        "name": "icing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "icing",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

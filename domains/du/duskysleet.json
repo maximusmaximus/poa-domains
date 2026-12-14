@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibwmbv4xwppfx36cmj4mrpxowbst5jkjeh4kuszgv3vjju2w6o6ai",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibwmbv4xwppfx36cmj4mrpxowbst5jkjeh4kuszgv3vjju2w6o6ai",
+    "description": "PoA Domains: duskysleet",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "13dc7af20ad514e83b3e1d8f013543e59e956e9ab1d8abd389a9cb502d9e9ea4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/du/duskysleet.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibwmbv4xwppfx36cmj4mrpxowbst5jkjeh4kuszgv3vjju2w6o6ai",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibwmbv4xwppfx36cmj4mrpxowbst5jkjeh4kuszgv3vjju2w6o6ai",
+      "document": {
+        "description": "PoA Domains: duskysleet",
+        "name": "duskysleet",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "duskysleet",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

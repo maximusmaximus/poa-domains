@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigp3iq53lrl5tyl32ilkrqv5etekazqj57ioumld6zpmbjpxmb7gm",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigp3iq53lrl5tyl32ilkrqv5etekazqj57ioumld6zpmbjpxmb7gm",
+    "description": "PoA Domains: zinger",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "810fdeafd44585f76f47674a78592a77fefcefe0c14a8e8c2e48d9b065371dd3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/zi/zinger.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigp3iq53lrl5tyl32ilkrqv5etekazqj57ioumld6zpmbjpxmb7gm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigp3iq53lrl5tyl32ilkrqv5etekazqj57ioumld6zpmbjpxmb7gm",
+      "document": {
+        "description": "PoA Domains: zinger",
+        "name": "zinger",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "zinger",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

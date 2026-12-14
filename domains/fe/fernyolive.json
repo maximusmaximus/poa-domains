@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifnxtsfaav3xtgwz5ub7xde3sfknbclexcq7a3ykm5b2uecbudmkq",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifnxtsfaav3xtgwz5ub7xde3sfknbclexcq7a3ykm5b2uecbudmkq",
+    "description": "PoA Domains: fernyolive",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bdd1f89df3d4261c3dc35a7adb19a87cc9ce6dae1eaea74111b7ae768468415a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fe/fernyolive.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifnxtsfaav3xtgwz5ub7xde3sfknbclexcq7a3ykm5b2uecbudmkq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifnxtsfaav3xtgwz5ub7xde3sfknbclexcq7a3ykm5b2uecbudmkq",
+      "document": {
+        "description": "PoA Domains: fernyolive",
+        "name": "fernyolive",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fernyolive",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

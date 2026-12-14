@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigmer5mi6qw45zze22gzqyjjvotw4bl6mv6p2g45vamnioa6hldja",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigmer5mi6qw45zze22gzqyjjvotw4bl6mv6p2g45vamnioa6hldja",
+    "description": "PoA Domains: indeed",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b16e662fc8cc2ff00134220102926142fdcdfc6eb51d02d59364d5143bd0fe5b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/in/indeed.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigmer5mi6qw45zze22gzqyjjvotw4bl6mv6p2g45vamnioa6hldja",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigmer5mi6qw45zze22gzqyjjvotw4bl6mv6p2g45vamnioa6hldja",
+      "document": {
+        "description": "PoA Domains: indeed",
+        "name": "indeed",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "indeed",
+  "owner": "poa16MfMkyhkNeCNv4ZsLm1g7vQ3HCEmZdM3fPEEEqk4bN6U",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}

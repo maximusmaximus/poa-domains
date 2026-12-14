@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiduuqyoksohdrdq2b46ufwwtmcn4eiqenlvbpecx5oa2f2tldvm7q",
+  "capturedAt": "2026-12-14T07:46:24.852Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiduuqyoksohdrdq2b46ufwwtmcn4eiqenlvbpecx5oa2f2tldvm7q",
+    "description": "PoA Domains: mauveturtle",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3f629e3c8311015309ecaf4cddbed2cb35c264c3d8ef05ac927f70ae01b13e34",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ma/mauveturtle.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiduuqyoksohdrdq2b46ufwwtmcn4eiqenlvbpecx5oa2f2tldvm7q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiduuqyoksohdrdq2b46ufwwtmcn4eiqenlvbpecx5oa2f2tldvm7q",
+      "document": {
+        "description": "PoA Domains: mauveturtle",
+        "name": "mauveturtle",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mauveturtle",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 9965,
+  "stateHash": "88ce1d7e23e0c9e07d6f9d28b274610cda3095c42a71e29946fe1ec875811b1d",
+  "version": 1
+}
