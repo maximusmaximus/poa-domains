@@ -234,6 +234,11 @@ export function checkoutPlan(expected, liveBindings) {
 // params field join_grandfather_extra). Text diff +21 / -3 lines, all in emission join-gate bookkeeping: the join-gate grandfather snapshot can be widened by the
 // optional params key join_grandfather_extra (absent from the live params, and join_gate_from_epoch is also unset, so emission is unchanged today); mayEarn exposes
 // the existing internal earning check. Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
+// Params-only repin, Dec 14 2026: /api/params on minepoa.com and minepoa.org pretty-printed (indent 2 + trailing newline) hashed on the box to b1521508… while
+// network-facts advertised engine ee885565… (unchanged) / params b1521508…. Client bundle and /api/release answered 503 (warming) at repin time; the last
+// successfully fetched release, v0.158.8-docs-txcheck, carries engine/client ee885565 and params 0c2c3108 (params changed live, no new release observed).
+// The only params change is one new key, ceiling_settled_work_from_epoch = 204; nothing removed or changed. The ee885565 client bundle does not read this key,
+// so client-side engine behaviour, canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code are unchanged. Engine remains in this allowlist.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
