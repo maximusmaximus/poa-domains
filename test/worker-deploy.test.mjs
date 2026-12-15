@@ -424,6 +424,12 @@ test("repin (Max t108s1102): validated, advertised + client-hash verified, write
     const noClient35 = async u => { if (u === NETWORK_CLIENT) throw new DOMException("slow", "TimeoutError"); return adv35(u); };
     assert.equal(await assertAdvertised(next35, noClient35), "client-hash-from-reviewed-evidence");
     await assert.rejects(assertAdvertised(next35, adv35), /REPIN_CLIENT_HASH_MISMATCH/, "served bytes must still hash to the pin"); }
+  { // Dec 14 2026 repin evidence: engine 265e4ba5, params b1521508 unchanged (release manifest still v0.158.8-docs-txcheck).
+    const E36 = "265e4ba5cd6b4b0f31f2e5e0c703239b082f971d048126f926dba6e5e1b37788", P36 = "b152150853616683955b4ded129f6089413f49c6665b97585709805bf71ab84f";
+    const next36 = { POA_ESCROW_ENGINE_SHA256: E36, POA_ESCROW_PARAMS_SHA256: P36 }, adv36 = network({ chain_id: "poa-mainnet-1", engine_sha256: E36, params_sha256: P36 });
+    const noClient36 = async u => { if (u === NETWORK_CLIENT) throw new DOMException("slow", "TimeoutError"); return adv36(u); };
+    assert.equal(await assertAdvertised(next36, noClient36), "client-hash-from-reviewed-evidence");
+    await assert.rejects(assertAdvertised(next36, adv36), /REPIN_CLIENT_HASH_MISMATCH/, "served bytes must still hash to the pin"); }
   await assert.rejects(assertAdvertised(pins, network({ chain_id: "poa-mainnet-1", engine_sha256: engine, params_sha256: "c".repeat(64) })), /REPIN_NOT_ADVERTISED/);
   await assert.rejects(assertAdvertised(pins, network({ chain_id: "poa-mainnet-1", engine_sha256: engine, params_sha256: params }, new TextEncoder().encode("truncated"))), /REPIN_CLIENT_HASH_MISMATCH/);
   // Full deploy: precheck old pins, deploy plan carries ONLY the two new pin vars, post-check sees new pins.
