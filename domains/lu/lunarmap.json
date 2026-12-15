@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie47go6zt4uqfhvqq5mm6jyq2lhzhrc7g5dlpmwq6ikmdo7dscovq",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie47go6zt4uqfhvqq5mm6jyq2lhzhrc7g5dlpmwq6ikmdo7dscovq",
+    "description": "PoA Domains: lunarmap",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1f47a475cf1c280a2f8bc5cc50a6b65df1a5ce09b6b233ec0019c0aea4b56d93",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lu/lunarmap.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie47go6zt4uqfhvqq5mm6jyq2lhzhrc7g5dlpmwq6ikmdo7dscovq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie47go6zt4uqfhvqq5mm6jyq2lhzhrc7g5dlpmwq6ikmdo7dscovq",
+      "document": {
+        "description": "PoA Domains: lunarmap",
+        "name": "lunarmap",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lunarmap",
+  "owner": "poa1CNpxaXVMg2j25qCNRkqnLRYqfXfbRMHmKKet6soHWiaK",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

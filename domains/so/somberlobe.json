@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibxtdsg3k5kbkrextdcsmq5o7nvumzvdkl54bnnry7bvxe6zrzoby",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibxtdsg3k5kbkrextdcsmq5o7nvumzvdkl54bnnry7bvxe6zrzoby",
+    "description": "PoA Domains: somberlobe",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "69a1d33c9b2feb6985bb78491ee695e3ab931eb52384c6100b932cbe303dfe9d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/somberlobe.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibxtdsg3k5kbkrextdcsmq5o7nvumzvdkl54bnnry7bvxe6zrzoby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibxtdsg3k5kbkrextdcsmq5o7nvumzvdkl54bnnry7bvxe6zrzoby",
+      "document": {
+        "description": "PoA Domains: somberlobe",
+        "name": "somberlobe",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "somberlobe",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

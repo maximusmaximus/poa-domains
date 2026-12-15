@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib4hcjxn2ym672awospm2vtcahkkbnldgo7lt2p5am5wn4im3ziba",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib4hcjxn2ym672awospm2vtcahkkbnldgo7lt2p5am5wn4im3ziba",
+    "description": "PoA Domains: umberpulse",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2ba2e2f31b89ade00ff97cd46c44b60b278ccf8bcb62bbdba71624ba3c024443",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/um/umberpulse.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib4hcjxn2ym672awospm2vtcahkkbnldgo7lt2p5am5wn4im3ziba",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib4hcjxn2ym672awospm2vtcahkkbnldgo7lt2p5am5wn4im3ziba",
+      "document": {
+        "description": "PoA Domains: umberpulse",
+        "name": "umberpulse",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "umberpulse",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

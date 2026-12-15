@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidowgyot6cwiti24qij3n3keucjxc2hd5kfbdkeonuolyi37bds6e",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidowgyot6cwiti24qij3n3keucjxc2hd5kfbdkeonuolyi37bds6e",
+    "description": "PoA Domains: velvetmast",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "63fa13a9ae71fabfac0a84a8fc563dfb4b3cca2f9b3f624137b17f971d501f26",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ve/velvetmast.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidowgyot6cwiti24qij3n3keucjxc2hd5kfbdkeonuolyi37bds6e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidowgyot6cwiti24qij3n3keucjxc2hd5kfbdkeonuolyi37bds6e",
+      "document": {
+        "description": "PoA Domains: velvetmast",
+        "name": "velvetmast",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "velvetmast",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

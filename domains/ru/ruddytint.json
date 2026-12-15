@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib7iqqopywd5nn7d4vd5yn5agsubdqlebalh5bvazcdh7fptoqiom",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib7iqqopywd5nn7d4vd5yn5agsubdqlebalh5bvazcdh7fptoqiom",
+    "description": "PoA Domains: ruddytint",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f06b8132ab88a38ce7da713dadc6e585749d10b38360d3eb3fa0c83e9c116ccd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/ruddytint.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib7iqqopywd5nn7d4vd5yn5agsubdqlebalh5bvazcdh7fptoqiom",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib7iqqopywd5nn7d4vd5yn5agsubdqlebalh5bvazcdh7fptoqiom",
+      "document": {
+        "description": "PoA Domains: ruddytint",
+        "name": "ruddytint",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ruddytint",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

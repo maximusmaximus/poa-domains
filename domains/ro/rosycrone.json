@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid6js6gbxivf2v2abe27eejxh3njsveq3aa5wvguraumjp3hwxora",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid6js6gbxivf2v2abe27eejxh3njsveq3aa5wvguraumjp3hwxora",
+    "description": "PoA Domains: rosycrone",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c473519ffb0dc9d10fb740d9cf2ed600aebe5c40fbf24ca31ed4225ecaf2a0c1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/rosycrone.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid6js6gbxivf2v2abe27eejxh3njsveq3aa5wvguraumjp3hwxora",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid6js6gbxivf2v2abe27eejxh3njsveq3aa5wvguraumjp3hwxora",
+      "document": {
+        "description": "PoA Domains: rosycrone",
+        "name": "rosycrone",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rosycrone",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

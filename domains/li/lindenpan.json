@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihhr5ynnetx5blm7l4fn54glpykwztk3burvljozkr7bnuohiy7va",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihhr5ynnetx5blm7l4fn54glpykwztk3burvljozkr7bnuohiy7va",
+    "description": "PoA Domains: lindenpan",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "14d06a2735a6d8ee2900376ef28cf4a204a1e1ff88c32f1dc89768dc157b6235",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/li/lindenpan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihhr5ynnetx5blm7l4fn54glpykwztk3burvljozkr7bnuohiy7va",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihhr5ynnetx5blm7l4fn54glpykwztk3burvljozkr7bnuohiy7va",
+      "document": {
+        "description": "PoA Domains: lindenpan",
+        "name": "lindenpan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lindenpan",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

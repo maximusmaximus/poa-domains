@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif3foe6byqo4fwa3kyndd3ch52s2jzx7c427z4qwd6ifqj5fjiove",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif3foe6byqo4fwa3kyndd3ch52s2jzx7c427z4qwd6ifqj5fjiove",
+    "description": "PoA Domains metadata for gateway",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "29dafbc1475660d4d292c2ff580e5b1b2e74653f85ca7799beb92a6e1c2f1717",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ga/gateway.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif3foe6byqo4fwa3kyndd3ch52s2jzx7c427z4qwd6ifqj5fjiove",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif3foe6byqo4fwa3kyndd3ch52s2jzx7c427z4qwd6ifqj5fjiove",
+      "document": {
+        "description": "PoA Domains metadata for gateway",
+        "name": "gateway",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gateway",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

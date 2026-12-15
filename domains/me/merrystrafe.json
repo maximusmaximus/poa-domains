@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib43dpadihmg4p6iujc7vcb65poxw5yitwszfne7phorenluhhtoe",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib43dpadihmg4p6iujc7vcb65poxw5yitwszfne7phorenluhhtoe",
+    "description": "PoA Domains: merrystrafe",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c96ee6d372452873daf5e32897f99c623c88adb5a2f4c527915d3970d438b2fa",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/merrystrafe.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib43dpadihmg4p6iujc7vcb65poxw5yitwszfne7phorenluhhtoe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib43dpadihmg4p6iujc7vcb65poxw5yitwszfne7phorenluhhtoe",
+      "document": {
+        "description": "PoA Domains: merrystrafe",
+        "name": "merrystrafe",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "merrystrafe",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

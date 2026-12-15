@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie6j76d7zpm765wao6mrd5vwhs42mgqpjalhilpzof6rjrtxl2w7q",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie6j76d7zpm765wao6mrd5vwhs42mgqpjalhilpzof6rjrtxl2w7q",
+    "description": "PoA Domains: roughtwinge",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3fb555db09c9bd5644b1684130d0b6c89c2abd374088c4dc1ff974de343da450",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/roughtwinge.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie6j76d7zpm765wao6mrd5vwhs42mgqpjalhilpzof6rjrtxl2w7q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie6j76d7zpm765wao6mrd5vwhs42mgqpjalhilpzof6rjrtxl2w7q",
+      "document": {
+        "description": "PoA Domains: roughtwinge",
+        "name": "roughtwinge",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "roughtwinge",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiewiyi4tgpardhqfkliutgzhgcvfc2ygeirsz5yh2cma5464cgcju",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiewiyi4tgpardhqfkliutgzhgcvfc2ygeirsz5yh2cma5464cgcju",
+    "description": "PoA Domains: goldscoff",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d47bc69d147148bdd4a16d15015e8d05f5d05ae2227de15debdd8365bdd9ea4f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/go/goldscoff.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiewiyi4tgpardhqfkliutgzhgcvfc2ygeirsz5yh2cma5464cgcju",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiewiyi4tgpardhqfkliutgzhgcvfc2ygeirsz5yh2cma5464cgcju",
+      "document": {
+        "description": "PoA Domains: goldscoff",
+        "name": "goldscoff",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "goldscoff",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

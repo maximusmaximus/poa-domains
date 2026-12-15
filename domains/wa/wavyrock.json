@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieia6pv6ufxze335272gqxxxlxpdvlmrk6v4arpdhlbrc2l3732gu",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieia6pv6ufxze335272gqxxxlxpdvlmrk6v4arpdhlbrc2l3732gu",
+    "description": "PoA Domains: wavyrock",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d5fb0b8490c4054a37154492b36ad37d93e678bcea538929118531cc3a3df86a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wa/wavyrock.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieia6pv6ufxze335272gqxxxlxpdvlmrk6v4arpdhlbrc2l3732gu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieia6pv6ufxze335272gqxxxlxpdvlmrk6v4arpdhlbrc2l3732gu",
+      "document": {
+        "description": "PoA Domains: wavyrock",
+        "name": "wavyrock",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wavyrock",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

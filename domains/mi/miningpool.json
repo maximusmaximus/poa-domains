@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifrqzd4xufhcn26sp4r4hjpl3ybhg3jb6msokcixw5li75rsc3y6q",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifrqzd4xufhcn26sp4r4hjpl3ybhg3jb6msokcixw5li75rsc3y6q",
+    "description": "PoA Domains metadata for miningpool",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "57ed77c084840cad1eab26227b4775adaecd484cc712c9328552c645134b6367",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mi/miningpool.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifrqzd4xufhcn26sp4r4hjpl3ybhg3jb6msokcixw5li75rsc3y6q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifrqzd4xufhcn26sp4r4hjpl3ybhg3jb6msokcixw5li75rsc3y6q",
+      "document": {
+        "description": "PoA Domains metadata for miningpool",
+        "name": "miningpool",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "miningpool",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

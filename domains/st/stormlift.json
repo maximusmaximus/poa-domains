@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif7akbpyby4hgtzuk64bsvys4kp2namwnptrgxwv5jnsnnoawsslq",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif7akbpyby4hgtzuk64bsvys4kp2namwnptrgxwv5jnsnnoawsslq",
+    "description": "PoA Domains: stormlift",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "18203941308241afb01d8b358e6352eee17322f4c3b42b74521e86f4967d5a02",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/stormlift.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif7akbpyby4hgtzuk64bsvys4kp2namwnptrgxwv5jnsnnoawsslq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif7akbpyby4hgtzuk64bsvys4kp2namwnptrgxwv5jnsnnoawsslq",
+      "document": {
+        "description": "PoA Domains: stormlift",
+        "name": "stormlift",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "stormlift",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidwvjqx3pvltz7k5e43rnw2fy4upc4tyt2pe3t2d5zirvwgs6sj4q",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidwvjqx3pvltz7k5e43rnw2fy4upc4tyt2pe3t2d5zirvwgs6sj4q",
+    "description": "PoA Domains: emberstair",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d3609df4a0690bc994b1a6bfdc5265ab708b1962577787d942c23849f297d375",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/em/emberstair.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidwvjqx3pvltz7k5e43rnw2fy4upc4tyt2pe3t2d5zirvwgs6sj4q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidwvjqx3pvltz7k5e43rnw2fy4upc4tyt2pe3t2d5zirvwgs6sj4q",
+      "document": {
+        "description": "PoA Domains: emberstair",
+        "name": "emberstair",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "emberstair",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

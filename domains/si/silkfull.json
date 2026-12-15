@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiba62yofpcdqug64xffnyxuyd5b3ot4qf7ncdshgzyq5vtvmtyefa",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiba62yofpcdqug64xffnyxuyd5b3ot4qf7ncdshgzyq5vtvmtyefa",
+    "description": "PoA Domains: silkfull",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "679bbe9e2ef29e72bc81de769b53f1d225caf3243cde95b3378a772bd706f2ea",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/silkfull.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiba62yofpcdqug64xffnyxuyd5b3ot4qf7ncdshgzyq5vtvmtyefa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiba62yofpcdqug64xffnyxuyd5b3ot4qf7ncdshgzyq5vtvmtyefa",
+      "document": {
+        "description": "PoA Domains: silkfull",
+        "name": "silkfull",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "silkfull",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

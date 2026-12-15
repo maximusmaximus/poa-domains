@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibbtkdnqghtdxmfeawzdyfroyz45gvv6plohwbevyd2cno4fr64ji",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibbtkdnqghtdxmfeawzdyfroyz45gvv6plohwbevyd2cno4fr64ji",
+    "description": "PoA Domains: glossyperch",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9d6a168f4b170ae94de3265525ff0cfa3272f138ab9194b70c9f328cd79bb683",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gl/glossyperch.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibbtkdnqghtdxmfeawzdyfroyz45gvv6plohwbevyd2cno4fr64ji",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibbtkdnqghtdxmfeawzdyfroyz45gvv6plohwbevyd2cno4fr64ji",
+      "document": {
+        "description": "PoA Domains: glossyperch",
+        "name": "glossyperch",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "glossyperch",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibji3zqe3tozrfjqy7ar6ul3jf5lukcj3dfl4os24gae2uokq7yx4",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibji3zqe3tozrfjqy7ar6ul3jf5lukcj3dfl4os24gae2uokq7yx4",
+    "description": "PoA Domains: timbertill",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "608dd6d31a319b97f8df249321de27c05712d23577bdab2b6b880ecafcb2a918",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ti/timbertill.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibji3zqe3tozrfjqy7ar6ul3jf5lukcj3dfl4os24gae2uokq7yx4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibji3zqe3tozrfjqy7ar6ul3jf5lukcj3dfl4os24gae2uokq7yx4",
+      "document": {
+        "description": "PoA Domains: timbertill",
+        "name": "timbertill",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "timbertill",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

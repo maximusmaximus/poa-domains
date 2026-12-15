@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig6lgooyt47q7sf33nahxep2lzey5d4uufnrhloesmwii7c7jca5u",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig6lgooyt47q7sf33nahxep2lzey5d4uufnrhloesmwii7c7jca5u",
+    "description": "PoA Domains: wiseslender",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "40e77b151af6c774e6494b15a65abd62582f9b1517b64ef7b270c44fb7a5ae89",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wi/wiseslender.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig6lgooyt47q7sf33nahxep2lzey5d4uufnrhloesmwii7c7jca5u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig6lgooyt47q7sf33nahxep2lzey5d4uufnrhloesmwii7c7jca5u",
+      "document": {
+        "description": "PoA Domains: wiseslender",
+        "name": "wiseslender",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wiseslender",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

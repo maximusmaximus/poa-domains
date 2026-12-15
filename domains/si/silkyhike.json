@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibob6o22l7r2wxnsrvuquhhjstn4zai6uhakdjvmhfkwjvon2rwsu",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibob6o22l7r2wxnsrvuquhhjstn4zai6uhakdjvmhfkwjvon2rwsu",
+    "description": "PoA Domains: silkyhike",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a662c0c5b769009b1679c6c8ba71780ba996a644cea41f2cb64bbede4bb66452",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/silkyhike.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibob6o22l7r2wxnsrvuquhhjstn4zai6uhakdjvmhfkwjvon2rwsu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibob6o22l7r2wxnsrvuquhhjstn4zai6uhakdjvmhfkwjvon2rwsu",
+      "document": {
+        "description": "PoA Domains: silkyhike",
+        "name": "silkyhike",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "silkyhike",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

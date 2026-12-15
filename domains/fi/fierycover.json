@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiavixgglebj2bgg5ibkerk4balxtboizmt4tpm4sbjg3a4z625tmm",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiavixgglebj2bgg5ibkerk4balxtboizmt4tpm4sbjg3a4z625tmm",
+    "description": "PoA Domains: fierycover",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b958e59467af6c4aefd54ffafc2d6b01b8e35fdaf598066b7771355e1d3ddcf6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fi/fierycover.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiavixgglebj2bgg5ibkerk4balxtboizmt4tpm4sbjg3a4z625tmm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiavixgglebj2bgg5ibkerk4balxtboizmt4tpm4sbjg3a4z625tmm",
+      "document": {
+        "description": "PoA Domains: fierycover",
+        "name": "fierycover",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fierycover",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

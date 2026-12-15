@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihsrf7awzeesxt6hqgygylfrdemtdrm74b4znuyqqsv3cq2qo6oem",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihsrf7awzeesxt6hqgygylfrdemtdrm74b4znuyqqsv3cq2qo6oem",
+    "description": "PoA Domains: palevoice",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cb4045e256d2a0908316e4d248b65f7a32bf0d9dba2da0725387adb77932b64b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pa/palevoice.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihsrf7awzeesxt6hqgygylfrdemtdrm74b4znuyqqsv3cq2qo6oem",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihsrf7awzeesxt6hqgygylfrdemtdrm74b4znuyqqsv3cq2qo6oem",
+      "document": {
+        "description": "PoA Domains: palevoice",
+        "name": "palevoice",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "palevoice",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

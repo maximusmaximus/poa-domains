@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih5uhl3wajs7d45crc3wsaxdxxlsywamju4mjvrtsd2oj65vbfcp4",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih5uhl3wajs7d45crc3wsaxdxxlsywamju4mjvrtsd2oj65vbfcp4",
+    "description": "PoA Domains: wheatdraft",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "950773e19d3c5f5b18459bf5d6cbac0b82c8400e7e51a7a88b79c33df3b7119c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wh/wheatdraft.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih5uhl3wajs7d45crc3wsaxdxxlsywamju4mjvrtsd2oj65vbfcp4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih5uhl3wajs7d45crc3wsaxdxxlsywamju4mjvrtsd2oj65vbfcp4",
+      "document": {
+        "description": "PoA Domains: wheatdraft",
+        "name": "wheatdraft",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wheatdraft",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

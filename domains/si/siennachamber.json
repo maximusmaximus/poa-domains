@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidlcp4rd5zfanm45od24btaxebe3rojy7md5gxhuysd3djcjs3fna",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidlcp4rd5zfanm45od24btaxebe3rojy7md5gxhuysd3djcjs3fna",
+    "description": "PoA Domains: siennachamber",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6bce0d5973b9b9587adf37d1e81b6f477b2b2d6df2c6617436a6eedb4ebbaf04",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/siennachamber.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidlcp4rd5zfanm45od24btaxebe3rojy7md5gxhuysd3djcjs3fna",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidlcp4rd5zfanm45od24btaxebe3rojy7md5gxhuysd3djcjs3fna",
+      "document": {
+        "description": "PoA Domains: siennachamber",
+        "name": "siennachamber",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "siennachamber",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiabkdfea5dbc3fba347fx7dh7bpvzfo62penfvr5n7u4gsljdaaym",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiabkdfea5dbc3fba347fx7dh7bpvzfo62penfvr5n7u4gsljdaaym",
+    "description": "PoA Domains: mutedsummit",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "59acab168337e88a64824c7f4791c84a105c9744b8ad6f4798e90a35b4d3e0be",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mu/mutedsummit.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiabkdfea5dbc3fba347fx7dh7bpvzfo62penfvr5n7u4gsljdaaym",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiabkdfea5dbc3fba347fx7dh7bpvzfo62penfvr5n7u4gsljdaaym",
+      "document": {
+        "description": "PoA Domains: mutedsummit",
+        "name": "mutedsummit",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "mutedsummit",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

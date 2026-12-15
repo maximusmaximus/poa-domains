@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih6ki67szm4cmu23rtubw7kvkpbl6ee4xa7nzi7f7pb2qssdt42nu",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih6ki67szm4cmu23rtubw7kvkpbl6ee4xa7nzi7f7pb2qssdt42nu",
+    "description": "PoA Domains: urbandream",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ff35195fcd6146ea60b85955d11002a953cb6752708247d2358965ef8199fef4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ur/urbandream.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih6ki67szm4cmu23rtubw7kvkpbl6ee4xa7nzi7f7pb2qssdt42nu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih6ki67szm4cmu23rtubw7kvkpbl6ee4xa7nzi7f7pb2qssdt42nu",
+      "document": {
+        "description": "PoA Domains: urbandream",
+        "name": "urbandream",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "urbandream",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicc54yxdikz5dci3bsrbitfg4s45sd26t6iuxmtyt6u773sx4x5uu",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicc54yxdikz5dci3bsrbitfg4s45sd26t6iuxmtyt6u773sx4x5uu",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "636738de4cd02a9c8fca6eaa98b8b45a9349f20a7fa7b8caa3ebd744a4c30dfb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/gr0k.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicc54yxdikz5dci3bsrbitfg4s45sd26t6iuxmtyt6u773sx4x5uu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicc54yxdikz5dci3bsrbitfg4s45sd26t6iuxmtyt6u773sx4x5uu",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "gr0k",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gr0k",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

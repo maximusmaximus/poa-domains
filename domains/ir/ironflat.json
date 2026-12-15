@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibwyko7a2pf7rnw6x6ung4ff3vlmktlefcwbtpyxn2kw2hu6p4oue",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibwyko7a2pf7rnw6x6ung4ff3vlmktlefcwbtpyxn2kw2hu6p4oue",
+    "description": "PoA Domains: ironflat",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c045c4a544d2923a8ca03399f21c28879755a8d0d62e09a92294ecae9f3437c4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ir/ironflat.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibwyko7a2pf7rnw6x6ung4ff3vlmktlefcwbtpyxn2kw2hu6p4oue",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibwyko7a2pf7rnw6x6ung4ff3vlmktlefcwbtpyxn2kw2hu6p4oue",
+      "document": {
+        "description": "PoA Domains: ironflat",
+        "name": "ironflat",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ironflat",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

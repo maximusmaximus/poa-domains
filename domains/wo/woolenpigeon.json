@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibonpuqdrfzc33ojvyv4cslpv5ppkaxfhbmtahbztwzam47jh6qai",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibonpuqdrfzc33ojvyv4cslpv5ppkaxfhbmtahbztwzam47jh6qai",
+    "description": "PoA Domains: woolenpigeon",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d955ad85a24261c74e5cd14c56ae60f5618013c0e04386ea3c943badb996bc05",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wo/woolenpigeon.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibonpuqdrfzc33ojvyv4cslpv5ppkaxfhbmtahbztwzam47jh6qai",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibonpuqdrfzc33ojvyv4cslpv5ppkaxfhbmtahbztwzam47jh6qai",
+      "document": {
+        "description": "PoA Domains: woolenpigeon",
+        "name": "woolenpigeon",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "woolenpigeon",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

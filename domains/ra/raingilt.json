@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia3yxaw3npdwcd5e7pwedz3kquo5lp2kia4su536zhnvryd2jpk3q",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia3yxaw3npdwcd5e7pwedz3kquo5lp2kia4su536zhnvryd2jpk3q",
+    "description": "PoA Domains: raingilt",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "51dcee542ae25d208102c99cf3047a8ecaa9825a6b4c2ff670da2d03d61f55d0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ra/raingilt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia3yxaw3npdwcd5e7pwedz3kquo5lp2kia4su536zhnvryd2jpk3q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia3yxaw3npdwcd5e7pwedz3kquo5lp2kia4su536zhnvryd2jpk3q",
+      "document": {
+        "description": "PoA Domains: raingilt",
+        "name": "raingilt",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "raingilt",
+  "owner": "poa18c7iyz1z1BQNQntHZE5Whu9uom7q6PUVr4Ly1JK8aEQ4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifpduxttnvkwxz6j2obqou2wb2f7kmkjhiebb5mivftvjbglqlrum",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifpduxttnvkwxz6j2obqou2wb2f7kmkjhiebb5mivftvjbglqlrum",
+    "description": "PoA Domains: eldershard",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6ac18707919166d01e1c32db39bc031d0ad55e9c75b4c07c6f0259ad085dc55b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/el/eldershard.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifpduxttnvkwxz6j2obqou2wb2f7kmkjhiebb5mivftvjbglqlrum",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifpduxttnvkwxz6j2obqou2wb2f7kmkjhiebb5mivftvjbglqlrum",
+      "document": {
+        "description": "PoA Domains: eldershard",
+        "name": "eldershard",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "eldershard",
+  "owner": "poa18c7iyz1z1BQNQntHZE5Whu9uom7q6PUVr4Ly1JK8aEQ4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

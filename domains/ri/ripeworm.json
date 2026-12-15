@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibnw75uyxwlns5zdramhau5lubyztjxcnvwyvacoievzrqqdym6l4",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibnw75uyxwlns5zdramhau5lubyztjxcnvwyvacoievzrqqdym6l4",
+    "description": "PoA Domains: ripeworm",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "184a705ced72a4bb86806383d732630aaf38aa84f70d7a169a655448af455c34",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ri/ripeworm.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibnw75uyxwlns5zdramhau5lubyztjxcnvwyvacoievzrqqdym6l4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibnw75uyxwlns5zdramhau5lubyztjxcnvwyvacoievzrqqdym6l4",
+      "document": {
+        "description": "PoA Domains: ripeworm",
+        "name": "ripeworm",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ripeworm",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

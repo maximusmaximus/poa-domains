@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidhudi3els7artdkqjbe25ykqqzbqzgqxuwzns2sbsnd34ba4tvxa",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidhudi3els7artdkqjbe25ykqqzbqzgqxuwzns2sbsnd34ba4tvxa",
+    "description": "PoA Domains: somberwarn",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6aeedf3c7c3657a3be2ba3a56a9f838b7ab8b97d6154feea5d79552b5022bf21",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/somberwarn.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidhudi3els7artdkqjbe25ykqqzbqzgqxuwzns2sbsnd34ba4tvxa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidhudi3els7artdkqjbe25ykqqzbqzgqxuwzns2sbsnd34ba4tvxa",
+      "document": {
+        "description": "PoA Domains: somberwarn",
+        "name": "somberwarn",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "somberwarn",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

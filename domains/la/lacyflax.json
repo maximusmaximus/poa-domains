@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibbinhids2feikw7zoabi32x535r2bapaulh2xafs6q6p7dux2gme",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibbinhids2feikw7zoabi32x535r2bapaulh2xafs6q6p7dux2gme",
+    "description": "PoA Domains: lacyflax",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "aefbce4028e3f78f3b565ecb87cb5371af47375576bdf91a207bf08b301e36de",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lacyflax.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibbinhids2feikw7zoabi32x535r2bapaulh2xafs6q6p7dux2gme",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibbinhids2feikw7zoabi32x535r2bapaulh2xafs6q6p7dux2gme",
+      "document": {
+        "description": "PoA Domains: lacyflax",
+        "name": "lacyflax",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lacyflax",
+  "owner": "poa1CNpxaXVMg2j25qCNRkqnLRYqfXfbRMHmKKet6soHWiaK",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

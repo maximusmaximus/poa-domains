@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicmkspdmbx7ribxhjvl5akzh5gbmdn4mpvs76bltdp73ag4ja3h4e",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicmkspdmbx7ribxhjvl5akzh5gbmdn4mpvs76bltdp73ag4ja3h4e",
+    "description": "PoA Domains: soilvenom",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c76b159b49b934595b3c3af149a2f97f1147a37458bc419cb8ed5f38413e52c4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/soilvenom.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicmkspdmbx7ribxhjvl5akzh5gbmdn4mpvs76bltdp73ag4ja3h4e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicmkspdmbx7ribxhjvl5akzh5gbmdn4mpvs76bltdp73ag4ja3h4e",
+      "document": {
+        "description": "PoA Domains: soilvenom",
+        "name": "soilvenom",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "soilvenom",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

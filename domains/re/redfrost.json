@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifalpjcggbdfc5t3mhmnvxkzvwhpxdbpit2fhzihltzdvbq66izq4",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifalpjcggbdfc5t3mhmnvxkzvwhpxdbpit2fhzihltzdvbq66izq4",
+    "description": "PoA Domains: redfrost",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5913397590ac038f20bef70bc097deeb9ce50d99258c8af18143da73867fe931",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/re/redfrost.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifalpjcggbdfc5t3mhmnvxkzvwhpxdbpit2fhzihltzdvbq66izq4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifalpjcggbdfc5t3mhmnvxkzvwhpxdbpit2fhzihltzdvbq66izq4",
+      "document": {
+        "description": "PoA Domains: redfrost",
+        "name": "redfrost",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "redfrost",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

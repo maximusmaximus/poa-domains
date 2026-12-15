@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiczkqqjjnz5vopt36svivbvhllkfs5nyihsis75vribndws6lixhy",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiczkqqjjnz5vopt36svivbvhllkfs5nyihsis75vribndws6lixhy",
+    "description": "PoA Domains: tidalgleam",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5fcdd9ae6279e24c175dcc5b778a09a92abfde4cb2400aafc1b77e709225add7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ti/tidalgleam.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiczkqqjjnz5vopt36svivbvhllkfs5nyihsis75vribndws6lixhy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiczkqqjjnz5vopt36svivbvhllkfs5nyihsis75vribndws6lixhy",
+      "document": {
+        "description": "PoA Domains: tidalgleam",
+        "name": "tidalgleam",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tidalgleam",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

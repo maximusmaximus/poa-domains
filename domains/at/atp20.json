@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiasw3gl36yohy2o7mpjymkhzdka4ir72lc4sgjc4g7c3fh3v4z6aa",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiasw3gl36yohy2o7mpjymkhzdka4ir72lc4sgjc4g7c3fh3v4z6aa",
+    "description": "PoA Domains metadata for atp20",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2ba38401131b0ba75bb04f418cc17d6f4806a1c68adc922e4bd1e10bb56b3a75",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/at/atp20.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiasw3gl36yohy2o7mpjymkhzdka4ir72lc4sgjc4g7c3fh3v4z6aa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiasw3gl36yohy2o7mpjymkhzdka4ir72lc4sgjc4g7c3fh3v4z6aa",
+      "document": {
+        "description": "PoA Domains metadata for atp20",
+        "name": "atp20",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "atp20",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

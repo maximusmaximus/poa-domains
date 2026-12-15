@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigxhlwtivebsqk3gjbhbwrzqrr3b4eucwjpgvnts4qit4fapzmjra",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigxhlwtivebsqk3gjbhbwrzqrr3b4eucwjpgvnts4qit4fapzmjra",
+    "description": "PoA Domains: cedarbelt",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1f9d9aab2ba9a88b0c63d303fed51359d4b3faf8e65814cd1095525a0ea64bba",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ce/cedarbelt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigxhlwtivebsqk3gjbhbwrzqrr3b4eucwjpgvnts4qit4fapzmjra",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigxhlwtivebsqk3gjbhbwrzqrr3b4eucwjpgvnts4qit4fapzmjra",
+      "document": {
+        "description": "PoA Domains: cedarbelt",
+        "name": "cedarbelt",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cedarbelt",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

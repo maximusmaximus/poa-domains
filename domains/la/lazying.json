@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiahvur4ecuzelcnf4gbnrb3yb5idveun2uhrrh4kdew4fbj2hqtm4",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiahvur4ecuzelcnf4gbnrb3yb5idveun2uhrrh4kdew4fbj2hqtm4",
+    "description": "PoA Domains: lazying",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "125e8eec57fc4e2e119041d02b673602e7cb9357cce9b5986d2023e3cf492e74",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lazying.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiahvur4ecuzelcnf4gbnrb3yb5idveun2uhrrh4kdew4fbj2hqtm4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiahvur4ecuzelcnf4gbnrb3yb5idveun2uhrrh4kdew4fbj2hqtm4",
+      "document": {
+        "description": "PoA Domains: lazying",
+        "name": "lazying",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lazying",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

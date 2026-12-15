@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifp4lnwxircwe7tilu6uouqthjozdo23xfh5vm44snesnsw3723he",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifp4lnwxircwe7tilu6uouqthjozdo23xfh5vm44snesnsw3723he",
+    "description": "PoA Domains: braveinfant",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8744f7e5a99fefa44c60320e2cd42f213a81baf94dc945cc3b045335272551e0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/br/braveinfant.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifp4lnwxircwe7tilu6uouqthjozdo23xfh5vm44snesnsw3723he",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifp4lnwxircwe7tilu6uouqthjozdo23xfh5vm44snesnsw3723he",
+      "document": {
+        "description": "PoA Domains: braveinfant",
+        "name": "braveinfant",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "braveinfant",
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihsx7btatpcusxpa6wirbjnmbf52igmebhw436a3mbqtr47fqrbum",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihsx7btatpcusxpa6wirbjnmbf52igmebhw436a3mbqtr47fqrbum",
+    "description": "PoA Domains: silkspeak",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7753dcd20a6c9fc87b891521fcbf7a175336ecac0cdf3bebb1abec2793a64aa3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/silkspeak.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihsx7btatpcusxpa6wirbjnmbf52igmebhw436a3mbqtr47fqrbum",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihsx7btatpcusxpa6wirbjnmbf52igmebhw436a3mbqtr47fqrbum",
+      "document": {
+        "description": "PoA Domains: silkspeak",
+        "name": "silkspeak",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "silkspeak",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

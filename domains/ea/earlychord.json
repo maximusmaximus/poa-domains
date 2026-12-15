@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic3lgwnx7kus2otfzcgs3zd44sdehb2h2uaf2czmklia5my63acsa",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic3lgwnx7kus2otfzcgs3zd44sdehb2h2uaf2czmklia5my63acsa",
+    "description": "PoA Domains: earlychord",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e7ece533d9bc0a2d4570a6191c2c50d3dd52b9cb05bf9a3fcb138fc4cdae5403",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ea/earlychord.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic3lgwnx7kus2otfzcgs3zd44sdehb2h2uaf2czmklia5my63acsa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic3lgwnx7kus2otfzcgs3zd44sdehb2h2uaf2czmklia5my63acsa",
+      "document": {
+        "description": "PoA Domains: earlychord",
+        "name": "earlychord",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "earlychord",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig4zt3l2wzd5g7qu3uemsxqlggrfolckgnebk3uz2wausuabqotze",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig4zt3l2wzd5g7qu3uemsxqlggrfolckgnebk3uz2wausuabqotze",
+    "description": "PoA Domains: oakfreeze",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7c141c605c7146e1c35bae56524f4bdc96a70340c63120a3fcd6095667bdcc5d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/oa/oakfreeze.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig4zt3l2wzd5g7qu3uemsxqlggrfolckgnebk3uz2wausuabqotze",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig4zt3l2wzd5g7qu3uemsxqlggrfolckgnebk3uz2wausuabqotze",
+      "document": {
+        "description": "PoA Domains: oakfreeze",
+        "name": "oakfreeze",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "oakfreeze",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

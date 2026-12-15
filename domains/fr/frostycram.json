@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifd52sztmjdjc2duxwvjd65xhbv5b4jcmybremxzqyhcyteuqd5hq",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifd52sztmjdjc2duxwvjd65xhbv5b4jcmybremxzqyhcyteuqd5hq",
+    "description": "PoA Domains: frostycram",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8c3debe55a2bc2185d12d8fd9f6242af6723d48f5851ab23a6ee69cf6506e000",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fr/frostycram.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifd52sztmjdjc2duxwvjd65xhbv5b4jcmybremxzqyhcyteuqd5hq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifd52sztmjdjc2duxwvjd65xhbv5b4jcmybremxzqyhcyteuqd5hq",
+      "document": {
+        "description": "PoA Domains: frostycram",
+        "name": "frostycram",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "frostycram",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

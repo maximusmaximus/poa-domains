@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiajkcosv5h23qhpchwn4x6b54dqgskvq4xfmbbfftolwy3zyiouey",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiajkcosv5h23qhpchwn4x6b54dqgskvq4xfmbbfftolwy3zyiouey",
+    "description": "PoA Domains: lonethigh",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6e69f05680974d72d556777ae98febe3baf5794cc421d96090709a5ba2a8d7ef",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lo/lonethigh.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiajkcosv5h23qhpchwn4x6b54dqgskvq4xfmbbfftolwy3zyiouey",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiajkcosv5h23qhpchwn4x6b54dqgskvq4xfmbbfftolwy3zyiouey",
+      "document": {
+        "description": "PoA Domains: lonethigh",
+        "name": "lonethigh",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lonethigh",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

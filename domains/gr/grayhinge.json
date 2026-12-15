@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihrd7abbkln22u7eo2a2yokhvtz5h5hod6ka3qrngkothsfm4zst4",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihrd7abbkln22u7eo2a2yokhvtz5h5hod6ka3qrngkothsfm4zst4",
+    "description": "PoA Domains: grayhinge",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3eeaf4e44f8ea2f7efe09ce97421a1a325c19472d310ddd4112e2406b751bf66",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/grayhinge.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihrd7abbkln22u7eo2a2yokhvtz5h5hod6ka3qrngkothsfm4zst4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihrd7abbkln22u7eo2a2yokhvtz5h5hod6ka3qrngkothsfm4zst4",
+      "document": {
+        "description": "PoA Domains: grayhinge",
+        "name": "grayhinge",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "grayhinge",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

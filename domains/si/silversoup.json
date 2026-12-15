@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibzcbsagj6272lkmjtpq3ajberqocoqbeq2vw3i6zoha4a7bdbafm",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibzcbsagj6272lkmjtpq3ajberqocoqbeq2vw3i6zoha4a7bdbafm",
+    "description": "PoA Domains: silversoup",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3e64bc8149017dba6d2b41bc696ffb96a7d9298312d424fc7fd95cac8022d560",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/si/silversoup.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibzcbsagj6272lkmjtpq3ajberqocoqbeq2vw3i6zoha4a7bdbafm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibzcbsagj6272lkmjtpq3ajberqocoqbeq2vw3i6zoha4a7bdbafm",
+      "document": {
+        "description": "PoA Domains: silversoup",
+        "name": "silversoup",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "silversoup",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

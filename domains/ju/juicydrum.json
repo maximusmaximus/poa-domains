@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidiv76mpbcmy3s7buzyygohd4vbnfvss6imgrf2gtliccw76s2a4m",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidiv76mpbcmy3s7buzyygohd4vbnfvss6imgrf2gtliccw76s2a4m",
+    "description": "PoA Domains: juicydrum",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8a54e32239e6d02a3146e840a4debdcbd75db7655d7b1a129a0cd4c387e60e6e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ju/juicydrum.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidiv76mpbcmy3s7buzyygohd4vbnfvss6imgrf2gtliccw76s2a4m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidiv76mpbcmy3s7buzyygohd4vbnfvss6imgrf2gtliccw76s2a4m",
+      "document": {
+        "description": "PoA Domains: juicydrum",
+        "name": "juicydrum",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "juicydrum",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

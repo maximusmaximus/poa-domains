@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia66iivukdokdxxn7tl6jzmlclw5tjjamob3fxoosnruzxy5fnl44",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia66iivukdokdxxn7tl6jzmlclw5tjjamob3fxoosnruzxy5fnl44",
+    "description": "PoA Domains: tenures",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6863d7181ac81c2c4b7be5707907778d33e2c293a892570fff9fbe29635785eb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/te/tenures.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia66iivukdokdxxn7tl6jzmlclw5tjjamob3fxoosnruzxy5fnl44",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia66iivukdokdxxn7tl6jzmlclw5tjjamob3fxoosnruzxy5fnl44",
+      "document": {
+        "description": "PoA Domains: tenures",
+        "name": "tenures",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tenures",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

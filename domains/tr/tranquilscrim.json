@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigv3v6n3lfbkzeuhcxzgkgvpq4tb7ougo33wy2ue5keiqslq44hnm",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigv3v6n3lfbkzeuhcxzgkgvpq4tb7ougo33wy2ue5keiqslq44hnm",
+    "description": "PoA Domains: tranquilscrim",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "70831cf757bc82a961f0727190d2b10cdd2cef4b035f0470a7850830112dd173",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tr/tranquilscrim.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigv3v6n3lfbkzeuhcxzgkgvpq4tb7ougo33wy2ue5keiqslq44hnm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigv3v6n3lfbkzeuhcxzgkgvpq4tb7ougo33wy2ue5keiqslq44hnm",
+      "document": {
+        "description": "PoA Domains: tranquilscrim",
+        "name": "tranquilscrim",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tranquilscrim",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

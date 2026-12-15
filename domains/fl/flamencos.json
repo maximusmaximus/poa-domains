@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig5b3njwv7x75h3umvpfho67efmjlauxccvupzikdh77urkx5njoi",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig5b3njwv7x75h3umvpfho67efmjlauxccvupzikdh77urkx5njoi",
+    "description": "PoA Domains: flamencos",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "820dc044232c04f3bec1bd8c72e68319321db7601205a7e6a8cee463d30a865e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fl/flamencos.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig5b3njwv7x75h3umvpfho67efmjlauxccvupzikdh77urkx5njoi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig5b3njwv7x75h3umvpfho67efmjlauxccvupzikdh77urkx5njoi",
+      "document": {
+        "description": "PoA Domains: flamencos",
+        "name": "flamencos",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "flamencos",
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

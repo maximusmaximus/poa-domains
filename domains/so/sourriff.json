@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihqabq4fnhbh7imc27m6wpj5jdh5a3b5o5sppj3eum7yxiaapqpau",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihqabq4fnhbh7imc27m6wpj5jdh5a3b5o5sppj3eum7yxiaapqpau",
+    "description": "PoA Domains: sourriff",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0656fcf1f5a54262c8fa80e645ec0fdaa5ff602afd5a90b25023f4b8c9af0b4e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/sourriff.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihqabq4fnhbh7imc27m6wpj5jdh5a3b5o5sppj3eum7yxiaapqpau",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihqabq4fnhbh7imc27m6wpj5jdh5a3b5o5sppj3eum7yxiaapqpau",
+      "document": {
+        "description": "PoA Domains: sourriff",
+        "name": "sourriff",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sourriff",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

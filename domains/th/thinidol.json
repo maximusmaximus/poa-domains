@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifcvxnv7finhsmiyxzn4wxzw3n6bvo23k5opoi43higtzhga66y4m",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifcvxnv7finhsmiyxzn4wxzw3n6bvo23k5opoi43higtzhga66y4m",
+    "description": "PoA Domains: thinidol",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0d77911574bdff0f32750d5a5513d24099718701a8ecd6d39103f4630600dac0",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/th/thinidol.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifcvxnv7finhsmiyxzn4wxzw3n6bvo23k5opoi43higtzhga66y4m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifcvxnv7finhsmiyxzn4wxzw3n6bvo23k5opoi43higtzhga66y4m",
+      "document": {
+        "description": "PoA Domains: thinidol",
+        "name": "thinidol",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "thinidol",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

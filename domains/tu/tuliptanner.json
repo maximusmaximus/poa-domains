@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif7z7tjxlggeta2btj2ckljx2szwbdz7b67ms34rljy6ohvdhrndm",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif7z7tjxlggeta2btj2ckljx2szwbdz7b67ms34rljy6ohvdhrndm",
+    "description": "PoA Domains: tuliptanner",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bb7e44ae2837dc1961b12bda039de2022b1dc0cd796be3286b2e55ebffa72cce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/tu/tuliptanner.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif7z7tjxlggeta2btj2ckljx2szwbdz7b67ms34rljy6ohvdhrndm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif7z7tjxlggeta2btj2ckljx2szwbdz7b67ms34rljy6ohvdhrndm",
+      "document": {
+        "description": "PoA Domains: tuliptanner",
+        "name": "tuliptanner",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tuliptanner",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}

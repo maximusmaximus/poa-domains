@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibiea6y23xmhi54gnozoiypba7nja4fgdh6f4va57nx5cd3eh53wu",
+  "capturedAt": "2026-12-15T09:59:47.790Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibiea6y23xmhi54gnozoiypba7nja4fgdh6f4va57nx5cd3eh53wu",
+    "description": "PoA Domains: honeytingle",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9b39a66e6399e2a907c4c6571af761ed7704fe4afad5a983ed9c431d73238569",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ho/honeytingle.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibiea6y23xmhi54gnozoiypba7nja4fgdh6f4va57nx5cd3eh53wu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibiea6y23xmhi54gnozoiypba7nja4fgdh6f4va57nx5cd3eh53wu",
+      "document": {
+        "description": "PoA Domains: honeytingle",
+        "name": "honeytingle",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "honeytingle",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10519,
+  "stateHash": "ca453d642598deb09057f5ac9be49eb9cdfc295d1467a84002c8cde5905464b2",
+  "version": 1
+}
