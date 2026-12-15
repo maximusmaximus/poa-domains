@@ -1407,6 +1407,54 @@
         "scripts/worker-deploy.mjs",
         "test/worker-deploy.test.mjs"
       ]
+    },
+    {
+      "at": "2026-12-15T01:18:00.000Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned params no longer match the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "ee8855656c83f01f4600a471df70688150f4485b7195045bab5f20dfa26b5790",
+        "params": "0c2c310878986bacf01d8906df8d6abf9146b0cbf774f41ff11fdcfbda446189",
+        "client": "ee8855656c83f01f4600a471df70688150f4485b7195045bab5f20dfa26b5790",
+        "release": "v0.158.8-docs-txcheck"
+      },
+      "to": {
+        "engine": "ee8855656c83f01f4600a471df70688150f4485b7195045bab5f20dfa26b5790",
+        "params": "b152150853616683955b4ded129f6089413f49c6665b97585709805bf71ab84f",
+        "client": "ee8855656c83f01f4600a471df70688150f4485b7195045bab5f20dfa26b5790",
+        "clientSize": 562887,
+        "clientLastModified": "Sat, 12 Dec 2026 07:48:47 GMT",
+        "release": "v0.158.8-docs-txcheck",
+        "releaseTxid": "6c4a7f304ba707df330158e23bfa218bc980f8014c49dc5cbef6d104b6779f7f"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/chain/poa-mainnet-1/client/poa.mjs"
+      },
+      "surface": {
+        "counts": {
+          "breaking": 0,
+          "review": 0,
+          "info": 0
+        },
+        "breaking": []
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        "cloudflare/test/quote-live-runtime.mjs",
+        ".poa-compat/surface.json",
+        "scripts/worker-deploy.mjs",
+        "test/worker-deploy.test.mjs"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"
