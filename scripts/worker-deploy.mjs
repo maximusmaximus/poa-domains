@@ -239,6 +239,13 @@ export function checkoutPlan(expected, liveBindings) {
 // successfully fetched release, v0.158.8-docs-txcheck, carries engine/client ee885565 and params 0c2c3108 (params changed live, no new release observed).
 // The only params change is one new key, ceiling_settled_work_from_epoch = 204; nothing removed or changed. The ee885565 client bundle does not read this key,
 // so client-side engine behaviour, canonical encoding, signBody/verifyBody, txidOf, transfer body and receipt code are unchanged. Engine remains in this allowlist.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (565058 bytes, Last-Modified 2026-12-15T00:51:48Z) hashed on the box on Dec 14 2026 while
+// network-facts on minepoa.com and minepoa.org advertised engine 265e4ba5… / params b1521508… (unchanged). /api/release current is still v0.158.8-docs-txcheck
+// (engine/client ee885565, params 0c2c3108): the engine was served before a new release manifest was published.
+// Structural diff against the ee885565 surface snapshot: 0 breaking, 0 review, 2 informational (new exports ceilingSettledWorkOn, ceilingSettleCredit).
+// Text diff +25 / -1 lines, all in the epoch-close emission ceiling: from params ceiling_settled_work_from_epoch (204 in the live params) the ceiling's work map
+// credits late-settled real passes on stamped challenges (per identity, max of in-window answers and late passes). Exports used here, tx types, transfer body and
+// receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -267,6 +274,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "bc84553137b436006c1c1e04bf7c3355eaf5caa85a3a8172b3c55d84f0fe17d4": true,
   "2deb1c96fdcbd9f39df9dc51dd2c11a8a27d2feb933bba31752fd3298498b847": true,
   "ee8855656c83f01f4600a471df70688150f4485b7195045bab5f20dfa26b5790": true,
+  "265e4ba5cd6b4b0f31f2e5e0c703239b082f971d048126f926dba6e5e1b37788": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
