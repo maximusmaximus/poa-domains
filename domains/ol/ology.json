@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid7ooelh366we66zigxayyhuw4tfvarbef4kagpihs564y74tp73q",
+  "capturedAt": "2026-12-16T05:53:23.849Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid7ooelh366we66zigxayyhuw4tfvarbef4kagpihs564y74tp73q",
+    "description": "PoA Domains metadata for ology",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "07a735a86a6e023554453215daf5c3237a51221b18ddfe08080d8d14ad112d7d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ol/ology.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid7ooelh366we66zigxayyhuw4tfvarbef4kagpihs564y74tp73q",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid7ooelh366we66zigxayyhuw4tfvarbef4kagpihs564y74tp73q",
+      "document": {
+        "description": "PoA Domains metadata for ology",
+        "name": "ology",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ology",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10548,
+  "stateHash": "9ae334c977541bcd6d2d0a591cf1e3d8062ba3a7af6cf2b51408287825ed83b0",
+  "version": 1
+}

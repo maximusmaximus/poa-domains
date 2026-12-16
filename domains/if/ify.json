@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih6bmvtynjedypaht27g5cj3yv76bkz3vn7fhyffefnw55rurrvem",
+  "capturedAt": "2026-12-16T05:53:23.849Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih6bmvtynjedypaht27g5cj3yv76bkz3vn7fhyffefnw55rurrvem",
+    "description": "PoA Domains metadata for ify",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7374a27f76e4a62909146c1724d7f827a06fc7881603e5045026117dbfc06a5b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/if/ify.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih6bmvtynjedypaht27g5cj3yv76bkz3vn7fhyffefnw55rurrvem",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih6bmvtynjedypaht27g5cj3yv76bkz3vn7fhyffefnw55rurrvem",
+      "document": {
+        "description": "PoA Domains metadata for ify",
+        "name": "ify",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ify",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10548,
+  "stateHash": "9ae334c977541bcd6d2d0a591cf1e3d8062ba3a7af6cf2b51408287825ed83b0",
+  "version": 1
+}

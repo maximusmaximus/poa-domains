@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihwaq3srrppkgnn4kl4xiezou4x6jwfgtoodn7rcp33e43m6b75ca",
+  "capturedAt": "2026-12-16T05:53:23.849Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihwaq3srrppkgnn4kl4xiezou4x6jwfgtoodn7rcp33e43m6b75ca",
+    "description": "PoA Domains metadata for ness",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b4d56e05817733e2d38952d20668d1e923e2da6b95dc85f73e62954e63ade4cd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ne/ness.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihwaq3srrppkgnn4kl4xiezou4x6jwfgtoodn7rcp33e43m6b75ca",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihwaq3srrppkgnn4kl4xiezou4x6jwfgtoodn7rcp33e43m6b75ca",
+      "document": {
+        "description": "PoA Domains metadata for ness",
+        "name": "ness",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ness",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10548,
+  "stateHash": "9ae334c977541bcd6d2d0a591cf1e3d8062ba3a7af6cf2b51408287825ed83b0",
+  "version": 1
+}

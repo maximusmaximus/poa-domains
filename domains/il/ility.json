@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaegpcqbdg75dbwugmggmvtrbnrqojxnvkwwltsrb4mtsexjmfhia",
+  "capturedAt": "2026-12-16T05:53:23.849Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaegpcqbdg75dbwugmggmvtrbnrqojxnvkwwltsrb4mtsexjmfhia",
+    "description": "PoA Domains metadata for ility",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6ed6f9eed9e848a7cd95bb0875e9e78e0665f220ddd9462d889c206fb67fab4d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/il/ility.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaegpcqbdg75dbwugmggmvtrbnrqojxnvkwwltsrb4mtsexjmfhia",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaegpcqbdg75dbwugmggmvtrbnrqojxnvkwwltsrb4mtsexjmfhia",
+      "document": {
+        "description": "PoA Domains metadata for ility",
+        "name": "ility",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ility",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10548,
+  "stateHash": "9ae334c977541bcd6d2d0a591cf1e3d8062ba3a7af6cf2b51408287825ed83b0",
+  "version": 1
+}

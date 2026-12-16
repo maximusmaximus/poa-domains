@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia4gevqr2zxo7o4zdb2naamd46aeaqbrp5pykarnnpd47qcwynqnq",
+  "capturedAt": "2026-12-16T05:53:23.849Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia4gevqr2zxo7o4zdb2naamd46aeaqbrp5pykarnnpd47qcwynqnq",
+    "description": "PoA Domains metadata for ity",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "991acfd055aeac9d5c66f4999e2444551cd49aa20493559bc199a885d6435847",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/it/ity.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia4gevqr2zxo7o4zdb2naamd46aeaqbrp5pykarnnpd47qcwynqnq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia4gevqr2zxo7o4zdb2naamd46aeaqbrp5pykarnnpd47qcwynqnq",
+      "document": {
+        "description": "PoA Domains metadata for ity",
+        "name": "ity",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ity",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10548,
+  "stateHash": "9ae334c977541bcd6d2d0a591cf1e3d8062ba3a7af6cf2b51408287825ed83b0",
+  "version": 1
+}
