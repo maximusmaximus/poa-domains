@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifkvtybgslv4eb2ekgnezwfcervllq3w5y5ue7fqriiifzdhr2svy",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifkvtybgslv4eb2ekgnezwfcervllq3w5y5ue7fqriiifzdhr2svy",
+    "description": "PoA Domains metadata for fucking",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5ae04f0af648dee0db55999f6cf7e1467b29b4c25ea4ea9a902666a08a82d36f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fu/fucking.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifkvtybgslv4eb2ekgnezwfcervllq3w5y5ue7fqriiifzdhr2svy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifkvtybgslv4eb2ekgnezwfcervllq3w5y5ue7fqriiifzdhr2svy",
+      "document": {
+        "description": "PoA Domains metadata for fucking",
+        "name": "fucking",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fucking",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

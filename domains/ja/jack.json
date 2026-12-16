@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidomeawoxopfptovtiwj33a43zuuwse4zn2gtsrt24u2suhzuslpq",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidomeawoxopfptovtiwj33a43zuuwse4zn2gtsrt24u2suhzuslpq",
+    "description": "PoA Domains metadata for jack",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7ec3bccddc1d46511ae2dff62db2ab9a4fe5267486a029127647a05baa4d4824",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ja/jack.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidomeawoxopfptovtiwj33a43zuuwse4zn2gtsrt24u2suhzuslpq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidomeawoxopfptovtiwj33a43zuuwse4zn2gtsrt24u2suhzuslpq",
+      "document": {
+        "description": "PoA Domains metadata for jack",
+        "name": "jack",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jack",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiahk75kzlqcwukumlyrgxqo6uhtovgxudeaet7ckdwgghh7ahc3ru",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiahk75kzlqcwukumlyrgxqo6uhtovgxudeaet7ckdwgghh7ahc3ru",
+    "description": "PoA Domains metadata for cert",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2401f4727b4cb4d3ce60b688b5cde41b15fdf01db50852315c975fe54086f62b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ce/cert.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiahk75kzlqcwukumlyrgxqo6uhtovgxudeaet7ckdwgghh7ahc3ru",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiahk75kzlqcwukumlyrgxqo6uhtovgxudeaet7ckdwgghh7ahc3ru",
+      "document": {
+        "description": "PoA Domains metadata for cert",
+        "name": "cert",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cert",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

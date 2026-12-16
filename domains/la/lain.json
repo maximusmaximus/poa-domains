@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid4oydagze5lluum3inqi7bo6k2aw3vxbva7evctblj4al32sd5ue",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid4oydagze5lluum3inqi7bo6k2aw3vxbva7evctblj4al32sd5ue",
+    "description": "PoA Domains metadata for lain",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "151ac442c7a02826bdb0e5bbd2bac9c6b52b67e6da681dcf4ff4f3dc732997a1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/la/lain.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid4oydagze5lluum3inqi7bo6k2aw3vxbva7evctblj4al32sd5ue",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid4oydagze5lluum3inqi7bo6k2aw3vxbva7evctblj4al32sd5ue",
+      "document": {
+        "description": "PoA Domains metadata for lain",
+        "name": "lain",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lain",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

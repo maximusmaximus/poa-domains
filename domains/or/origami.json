@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidnjjvhzxussmeim5xi65cu7u7764z4f24qyg2eul5i5o7hng3nui",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidnjjvhzxussmeim5xi65cu7u7764z4f24qyg2eul5i5o7hng3nui",
+    "description": "PoA Domains metadata for origami",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f010c25c2b7b94b3e72c3339e0a9f79e26ad1aa146ac1c52425dea9c9d1a606a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/or/origami.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidnjjvhzxussmeim5xi65cu7u7764z4f24qyg2eul5i5o7hng3nui",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidnjjvhzxussmeim5xi65cu7u7764z4f24qyg2eul5i5o7hng3nui",
+      "document": {
+        "description": "PoA Domains metadata for origami",
+        "name": "origami",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "origami",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

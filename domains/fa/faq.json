@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigwlmdhni5vyq4axko4owuf2p46usul42qtjmdjjb7njcssgevtpm",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigwlmdhni5vyq4axko4owuf2p46usul42qtjmdjjb7njcssgevtpm",
+    "description": "PoA Domains metadata for faq",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "81decd9aadf03e4c0abbd7984c2613c8c265cfbbae97bbfcb4b9422a4424215f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fa/faq.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigwlmdhni5vyq4axko4owuf2p46usul42qtjmdjjb7njcssgevtpm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigwlmdhni5vyq4axko4owuf2p46usul42qtjmdjjb7njcssgevtpm",
+      "document": {
+        "description": "PoA Domains metadata for faq",
+        "name": "faq",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "faq",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

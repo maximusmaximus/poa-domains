@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigvavz2alem5jps7ipo4zs7ulnnwuzycy3xrkmgj47njm5tmzhpby",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigvavz2alem5jps7ipo4zs7ulnnwuzycy3xrkmgj47njm5tmzhpby",
+    "description": "PoA Domains metadata for diaspora",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "553ad4eae04746cd3ada83d7aeb62a448e19c52071a1117c2fc48eb52d6db15a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/di/diaspora.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigvavz2alem5jps7ipo4zs7ulnnwuzycy3xrkmgj47njm5tmzhpby",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigvavz2alem5jps7ipo4zs7ulnnwuzycy3xrkmgj47njm5tmzhpby",
+      "document": {
+        "description": "PoA Domains metadata for diaspora",
+        "name": "diaspora",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "diaspora",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

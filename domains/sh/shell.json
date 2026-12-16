@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihv3rucf5gu4xgiyckuq75y477c5dbezy4m2xl4mso6xq3ob373ri",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihv3rucf5gu4xgiyckuq75y477c5dbezy4m2xl4mso6xq3ob373ri",
+    "description": "PoA Domains metadata for shell",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3f33ebb49d5e3eef6cfcab0589d9a70fe4acad086285b71dab8f3f773d5158c7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sh/shell.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihv3rucf5gu4xgiyckuq75y477c5dbezy4m2xl4mso6xq3ob373ri",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihv3rucf5gu4xgiyckuq75y477c5dbezy4m2xl4mso6xq3ob373ri",
+      "document": {
+        "description": "PoA Domains metadata for shell",
+        "name": "shell",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "shell",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

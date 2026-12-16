@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif7jr7csmvgoesuiedhwi52pisqenxdsuadwtelrbcwp5a5vqc3zi",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif7jr7csmvgoesuiedhwi52pisqenxdsuadwtelrbcwp5a5vqc3zi",
+    "description": "PoA Domains metadata for sendai",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "94d0fc89441bf53fc3223eb476c15a299c2b4c52cabfb8b9ea69a2e8fbcc71c8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/se/sendai.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif7jr7csmvgoesuiedhwi52pisqenxdsuadwtelrbcwp5a5vqc3zi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif7jr7csmvgoesuiedhwi52pisqenxdsuadwtelrbcwp5a5vqc3zi",
+      "document": {
+        "description": "PoA Domains metadata for sendai",
+        "name": "sendai",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sendai",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifggu4pmieiesmm4uhdt4wdx65z7le5r2irokthf2lwwgsdl5qacy",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifggu4pmieiesmm4uhdt4wdx65z7le5r2irokthf2lwwgsdl5qacy",
+    "description": "PoA Domains metadata for baked",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "01f2994a9f4464cd5ecbdbf6b904910d1a01968aab9e35d1551547fe16cc590e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ba/baked.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifggu4pmieiesmm4uhdt4wdx65z7le5r2irokthf2lwwgsdl5qacy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifggu4pmieiesmm4uhdt4wdx65z7le5r2irokthf2lwwgsdl5qacy",
+      "document": {
+        "description": "PoA Domains metadata for baked",
+        "name": "baked",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "baked",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicwnsqpqm5bhridmoi46kysre7zjwj7xc5ldltz277hl2sa7nky6m",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicwnsqpqm5bhridmoi46kysre7zjwj7xc5ldltz277hl2sa7nky6m",
+    "description": "PoA Domains metadata for ping",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ebcfa26ac59f89aef73c91b2e3ca5c3a6b6312664fba1be65f9ce13213fb3954",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/ping.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicwnsqpqm5bhridmoi46kysre7zjwj7xc5ldltz277hl2sa7nky6m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicwnsqpqm5bhridmoi46kysre7zjwj7xc5ldltz277hl2sa7nky6m",
+      "document": {
+        "description": "PoA Domains metadata for ping",
+        "name": "ping",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ping",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie3cgrqaihw54wsjczg2n2akvimdydxfcdo5grx6acuvvi46migp4",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie3cgrqaihw54wsjczg2n2akvimdydxfcdo5grx6acuvvi46migp4",
+    "description": "PoA Domains metadata for pass",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8d241efebfe79ac7b71ea085b681e1ae0ffba2564dbbbdd32a105551c999b8b2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pa/pass.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie3cgrqaihw54wsjczg2n2akvimdydxfcdo5grx6acuvvi46migp4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie3cgrqaihw54wsjczg2n2akvimdydxfcdo5grx6acuvvi46migp4",
+      "document": {
+        "description": "PoA Domains metadata for pass",
+        "name": "pass",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pass",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

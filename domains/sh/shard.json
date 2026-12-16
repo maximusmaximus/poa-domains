@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiem52blbsevwloitdva4asprkbgw5l6dwx4gpk2cxb2nplpx6fvgi",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiem52blbsevwloitdva4asprkbgw5l6dwx4gpk2cxb2nplpx6fvgi",
+    "description": "PoA Domains metadata for shard",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9f3bb644748706cc96adf5ee6ad32718ea3fd14cb271e6b008109e47672c8f67",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sh/shard.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiem52blbsevwloitdva4asprkbgw5l6dwx4gpk2cxb2nplpx6fvgi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiem52blbsevwloitdva4asprkbgw5l6dwx4gpk2cxb2nplpx6fvgi",
+      "document": {
+        "description": "PoA Domains metadata for shard",
+        "name": "shard",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "shard",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}

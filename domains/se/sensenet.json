@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigjkbrjxfwpk2zmzv2buskx64i25nwmumvhyway224ra2r4tqshsa",
+  "capturedAt": "2026-12-16T17:04:56.808Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigjkbrjxfwpk2zmzv2buskx64i25nwmumvhyway224ra2r4tqshsa",
+    "description": "PoA Domains metadata for sensenet",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "37057dfbcfdec2962afab7333bb006f212954345acabeb3f23b9d403c0ffa7dd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/se/sensenet.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigjkbrjxfwpk2zmzv2buskx64i25nwmumvhyway224ra2r4tqshsa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigjkbrjxfwpk2zmzv2buskx64i25nwmumvhyway224ra2r4tqshsa",
+      "document": {
+        "description": "PoA Domains metadata for sensenet",
+        "name": "sensenet",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sensenet",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10789,
+  "stateHash": "0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852",
+  "version": 1
+}
