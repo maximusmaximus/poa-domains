@@ -1504,6 +1504,54 @@
         "scripts/worker-deploy.mjs",
         "test/worker-deploy.test.mjs"
       ]
+    },
+    {
+      "at": "2026-12-16T15:28:30.911Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned engine no longer match the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "265e4ba5cd6b4b0f31f2e5e0c703239b082f971d048126f926dba6e5e1b37788",
+        "params": "b152150853616683955b4ded129f6089413f49c6665b97585709805bf71ab84f",
+        "client": "265e4ba5cd6b4b0f31f2e5e0c703239b082f971d048126f926dba6e5e1b37788",
+        "release": "v0.159.0-ceiling-2283"
+      },
+      "to": {
+        "engine": "0aa46cf293a1d83d3e2421b2c5aaec00f3b26bec3dc11cb23fe1c4b6d6232482",
+        "params": "b152150853616683955b4ded129f6089413f49c6665b97585709805bf71ab84f",
+        "client": "0aa46cf293a1d83d3e2421b2c5aaec00f3b26bec3dc11cb23fe1c4b6d6232482",
+        "clientSize": 585673,
+        "clientLastModified": "Wed, 16 Dec 2026 13:25:15 GMT",
+        "release": "v0.160.0-light-bake",
+        "releaseTxid": "61f46ccab0422ffa7ecffbe17cbe1a0fa9f78d2b2a3e47018a428de7fa35a8de"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/chain/poa-mainnet-1/client/poa.mjs"
+      },
+      "surface": {
+        "counts": {
+          "breaking": 0,
+          "review": 0,
+          "info": 3
+        },
+        "breaking": []
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        "cloudflare/test/quote-live-runtime.mjs",
+        ".poa-compat/surface.json",
+        "scripts/worker-deploy.mjs",
+        "test/worker-deploy.test.mjs"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"
