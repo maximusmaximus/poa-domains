@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifvwcoo3pny7arq34i2vvqhmgrxpcs46dexfs2l63bc63e46zcq7m",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifvwcoo3pny7arq34i2vvqhmgrxpcs46dexfs2l63bc63e46zcq7m",
+    "description": "PoA Domains metadata for kebap",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5cc084a68560d816383610b5e43effbec943a475452f545c378e901c61200796",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ke/kebap.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifvwcoo3pny7arq34i2vvqhmgrxpcs46dexfs2l63bc63e46zcq7m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifvwcoo3pny7arq34i2vvqhmgrxpcs46dexfs2l63bc63e46zcq7m",
+      "document": {
+        "description": "PoA Domains metadata for kebap",
+        "name": "kebap",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kebap",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}

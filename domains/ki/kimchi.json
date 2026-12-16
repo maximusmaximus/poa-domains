@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicdszaa37kawc5ktmba4q4pz42few34v4zpe44ajw2jccslwzx2b4",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicdszaa37kawc5ktmba4q4pz42few34v4zpe44ajw2jccslwzx2b4",
+    "description": "PoA Domains metadata for kimchi",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5619c9ad8b065645423a40d978b6dd96c79e1e8b69130522b9c617f74e87350b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ki/kimchi.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicdszaa37kawc5ktmba4q4pz42few34v4zpe44ajw2jccslwzx2b4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicdszaa37kawc5ktmba4q4pz42few34v4zpe44ajw2jccslwzx2b4",
+      "document": {
+        "description": "PoA Domains metadata for kimchi",
+        "name": "kimchi",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kimchi",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}

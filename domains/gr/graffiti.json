@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiczdghhb6fatm2addtyegpwkwabhdamzjrcfs33stlk43swbbmcbq",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiczdghhb6fatm2addtyegpwkwabhdamzjrcfs33stlk43swbbmcbq",
+    "description": "PoA Domains metadata for graffiti",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4ab5badad8ed9683afe2f03ec9bf5dee8bb5936aba54ec05719afa10c1bc16a3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/graffiti.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiczdghhb6fatm2addtyegpwkwabhdamzjrcfs33stlk43swbbmcbq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiczdghhb6fatm2addtyegpwkwabhdamzjrcfs33stlk43swbbmcbq",
+      "document": {
+        "description": "PoA Domains metadata for graffiti",
+        "name": "graffiti",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "graffiti",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}

@@ -6,14 +6,14 @@ Automated public snapshot of every registered root domain, subdomain, current `p
 
 | Metric | Value |
 | --- | --- |
-| **Captured (UTC)** | `2026-12-16T17:04:56.808Z` |
-| **Registry Sequence** | `10789` |
-| **State Hash** | `0e5802d29a14a11cf56e83665c0b17be06141dd05de0742c0a55760b0c6d2852` |
-| **Active Domains** | **13791** (9128 roots · 4663 subdomains) |
+| **Captured (UTC)** | `2026-12-16T23:58:39.232Z` |
+| **Registry Sequence** | `10918` |
+| **State Hash** | `b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e` |
+| **Active Domains** | **13914** (9251 roots · 4663 subdomains) |
 | **Retired Deeds** | 0 |
 | **Unique Holders** | **4508** (25 Main domains) |
 | **Custom Profiles** | 32 (29 with avatar URI/CID) |
-| **Total Metadata Versions** | 13845 |
+| **Total Metadata Versions** | 13968 |
 | **Source** | `https://poadomains.link/v1/state` |
 
 ## Browse & Download

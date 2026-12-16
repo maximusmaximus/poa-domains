@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihoxq47wwkj53akzpw3cjx6bhledg3b5akwanxxxlb45ckwm25qle",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihoxq47wwkj53akzpw3cjx6bhledg3b5akwanxxxlb45ckwm25qle",
+    "description": "PoA Domains metadata for weaves",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f2904fb573f38f358b639b3f295e184a3aec191c5b3702d793082dd08b5efa32",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/we/weaves.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihoxq47wwkj53akzpw3cjx6bhledg3b5akwanxxxlb45ckwm25qle",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihoxq47wwkj53akzpw3cjx6bhledg3b5akwanxxxlb45ckwm25qle",
+      "document": {
+        "description": "PoA Domains metadata for weaves",
+        "name": "weaves",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "weaves",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}

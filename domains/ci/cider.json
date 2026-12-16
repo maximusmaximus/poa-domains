@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifx6j6abskk4akl3wag5w5qnckucu2vfxjbz5w5ich743zd4paesy",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifx6j6abskk4akl3wag5w5qnckucu2vfxjbz5w5ich743zd4paesy",
+    "description": "PoA Domains metadata for cider",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a1b085ad82039e4f517df862d8cbdf9425e772614bbdce43569cfacd4104082c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ci/cider.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifx6j6abskk4akl3wag5w5qnckucu2vfxjbz5w5ich743zd4paesy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifx6j6abskk4akl3wag5w5qnckucu2vfxjbz5w5ich743zd4paesy",
+      "document": {
+        "description": "PoA Domains metadata for cider",
+        "name": "cider",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cider",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}

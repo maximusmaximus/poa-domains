@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigmieuqkizpudox4tm7hccijohwquwisfgq5ezzrlso2qoidapasa",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigmieuqkizpudox4tm7hccijohwquwisfgq5ezzrlso2qoidapasa",
+    "description": "PoA Domains metadata for gyro",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a10a93b23cab2733208ba7791b2346c65ca7982d4789f30665ee02ee5a76ef14",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gy/gyro.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigmieuqkizpudox4tm7hccijohwquwisfgq5ezzrlso2qoidapasa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigmieuqkizpudox4tm7hccijohwquwisfgq5ezzrlso2qoidapasa",
+      "document": {
+        "description": "PoA Domains metadata for gyro",
+        "name": "gyro",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gyro",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}

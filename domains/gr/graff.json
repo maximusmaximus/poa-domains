@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicimrs6glrncg7drn4tfchcmaujvb6du5ft56dj6uvufmlccginjm",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicimrs6glrncg7drn4tfchcmaujvb6du5ft56dj6uvufmlccginjm",
+    "description": "PoA Domains metadata for graff",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d4e435278f02ce8c222eed6164cb1457286b1d375457853a38db25d1f2067ff8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/graff.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicimrs6glrncg7drn4tfchcmaujvb6du5ft56dj6uvufmlccginjm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicimrs6glrncg7drn4tfchcmaujvb6du5ft56dj6uvufmlccginjm",
+      "document": {
+        "description": "PoA Domains metadata for graff",
+        "name": "graff",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "graff",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}

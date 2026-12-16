@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic4okpnjsba2kov4vv36pzum7r2bj3zcwxb2eovtyv4ch7ejxpwey",
+  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic4okpnjsba2kov4vv36pzum7r2bj3zcwxb2eovtyv4ch7ejxpwey",
+    "description": "PoA Domains metadata for milk",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7eed7c30d1ea4413c682d0f540e2ce2741ce4f5518a93489d3644c76588abb2c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/mi/milk.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic4okpnjsba2kov4vv36pzum7r2bj3zcwxb2eovtyv4ch7ejxpwey",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic4okpnjsba2kov4vv36pzum7r2bj3zcwxb2eovtyv4ch7ejxpwey",
+      "document": {
+        "description": "PoA Domains metadata for milk",
+        "name": "milk",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "milk",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10918,
+  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e",
+  "version": 1
+}
