@@ -6,9 +6,9 @@ Automated public snapshot of every registered root domain, subdomain, current `p
 
 | Metric | Value |
 | --- | --- |
-| **Captured (UTC)** | `2026-12-16T23:58:39.232Z` |
-| **Registry Sequence** | `10918` |
-| **State Hash** | `b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e` |
+| **Captured (UTC)** | `2026-12-17T05:42:48.745Z` |
+| **Registry Sequence** | `10924` |
+| **State Hash** | `687aa713441a99ea36cd580dd144c336761e44e1777d8a108aad0d873b4eb909` |
 | **Active Domains** | **13914** (9251 roots · 4663 subdomains) |
 | **Retired Deeds** | 0 |
 | **Unique Holders** | **4508** (25 Main domains) |

@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-16T23:58:39.232Z",
+  "capturedAt": "2026-12-17T05:42:48.745Z",
   "chainId": "poa-mainnet-1",
   "configHash": "de6ea14d9cefdb4aad501b30055dddc0b40732a6d4dda16d0cec681ee31c8caf",
   "counts": {
@@ -13936,7 +13936,7 @@
     {"activeCid":"bafkreifyasbkuloupubvwmc25wmiqwezwsxqf72hiegllxvhzdiuw2q6om","currentProfile":{"btc":null,"cid":"bafkreifyasbkuloupubvwmc25wmiqwezwsxqf72hiegllxvhzdiuw2q6om","description":"PoA Domains metadata for zz","eth":null,"extra":null,"image":null,"poa":null,"schema":"poa-domains.metadata.v1","version":null},"deedId":"b4cd962442b46abb2e1b035ad8e1f894e0e91309d79927aa876caf10e327c07a","encumbranceVersion":0,"expiry":null,"file":"domains/zz/zz.json","generation":1,"isPrimary":false,"kind":"root","latestCid":"bafkreifyasbkuloupubvwmc25wmiqwezwsxqf72hiegllxvhzdiuw2q6om","lock":null,"metadataCount":1,"metadataHistory":[{"archived":false,"cid":"bafkreifyasbkuloupubvwmc25wmiqwezwsxqf72hiegllxvhzdiuw2q6om","document":{"description":"PoA Domains metadata for zz","name":"zz","rightsHash":"c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98","schema":"poa-domains.metadata.v1"},"version":1}],"name":"zz","owner":"poa17FrcXWRshmskcCkiZVU5bTarxtm2WdLWHLkjBkGgzP5M","ownerVersion":1,"parent":null,"parentId":null,"previousFields":[],"profileResetAt":0,"records":[],"recordsVersion":0,"renewals":0,"retired":false,"rights":{"kind":"permanent"},"rightsHash":"c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98","version":1},
     {"activeCid":"bafkreifb5ykuxggwyj3mh5o7q4h66rqgigtsqte6twybydboqkf6dhwbq4","currentProfile":{"btc":null,"cid":"bafkreifb5ykuxggwyj3mh5o7q4h66rqgigtsqte6twybydboqkf6dhwbq4","description":"PoA Domains metadata for zzz","eth":null,"extra":null,"image":null,"poa":null,"schema":"poa-domains.metadata.v1","version":null},"deedId":"9bb6586ae43bdb890ea15aeb6aa61d26caba1a5a0a63437d0703b7cfdaaaf616","encumbranceVersion":0,"expiry":null,"file":"domains/zz/zzz.json","generation":1,"isPrimary":false,"kind":"root","latestCid":"bafkreifb5ykuxggwyj3mh5o7q4h66rqgigtsqte6twybydboqkf6dhwbq4","lock":null,"metadataCount":1,"metadataHistory":[{"archived":false,"cid":"bafkreifb5ykuxggwyj3mh5o7q4h66rqgigtsqte6twybydboqkf6dhwbq4","document":{"description":"PoA Domains metadata for zzz","name":"zzz","rightsHash":"c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98","schema":"poa-domains.metadata.v1"},"version":1}],"name":"zzz","owner":"poa12yXJQVmyXmTj8XqA8CDDUYeBebn4e4ET1mB4zZytaC1B","ownerVersion":1,"parent":null,"parentId":null,"previousFields":[],"profileResetAt":0,"records":[],"recordsVersion":0,"renewals":0,"retired":false,"rights":{"kind":"permanent"},"rightsHash":"c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98","version":1}
   ],
-  "observedServerTime": 1797465518,
+  "observedServerTime": 1797486166,
   "primaryNames": {
     "poa12XVYtPngbDsm1igG9GPeWPXAHDFTZ1bBLuSwhjqBrQ5U": "army",
     "poa13FT7tC3qP2TKnWk4MFzBu4PKwBRtiGFgXS6FpEHjXozr": "aurora",
@@ -13966,7 +13966,7 @@
   },
   "revision": "poa-mainnet-v1",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 10918,
+  "sequence": 10924,
   "sourceUrl": "https://poadomains.link/v1/state",
-  "stateHash": "b9db3511e0d2b19f908a2c2c0244400da473c75bb3d9cc2c9e3bef06f344d68e"
+  "stateHash": "687aa713441a99ea36cd580dd144c336761e44e1777d8a108aad0d873b4eb909"
 }
