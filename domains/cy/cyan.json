@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibjvp5gvfibbc52rxxwn46l75vvqe2i2b7t35p4vrl7243jeibkdi",
+  "capturedAt": "2026-12-17T12:53:37.961Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibjvp5gvfibbc52rxxwn46l75vvqe2i2b7t35p4vrl7243jeibkdi",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0c5aacd729af82d67f418379948d514ed4e28ac06dc118be9ff2086ef6a4ade1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cy/cyan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibjvp5gvfibbc52rxxwn46l75vvqe2i2b7t35p4vrl7243jeibkdi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibjvp5gvfibbc52rxxwn46l75vvqe2i2b7t35p4vrl7243jeibkdi",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "cyan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cyan",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10959,
+  "stateHash": "3732dc30fdb8d6fa6b7c7ac605b073fe9f7966b19cebdcbd158fdf159d243a73",
+  "version": 1
+}

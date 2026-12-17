@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiewcn4gtlbrdyuwgpdyi7umb7h4pz3o3kb27bjfdplu7d5kcqhzry",
+  "capturedAt": "2026-12-17T12:53:37.961Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiewcn4gtlbrdyuwgpdyi7umb7h4pz3o3kb27bjfdplu7d5kcqhzry",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "451c0c550412495c4b23dac6b33dce539b1b47807cfa945570d48d6bf6178dee",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/na/navy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiewcn4gtlbrdyuwgpdyi7umb7h4pz3o3kb27bjfdplu7d5kcqhzry",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiewcn4gtlbrdyuwgpdyi7umb7h4pz3o3kb27bjfdplu7d5kcqhzry",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "navy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "navy",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 10959,
+  "stateHash": "3732dc30fdb8d6fa6b7c7ac605b073fe9f7966b19cebdcbd158fdf159d243a73",
+  "version": 1
+}
