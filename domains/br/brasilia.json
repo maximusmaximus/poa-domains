@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidrjiw2rxiyqc4sivduk2lj26y6dex2u5myp6x5wegcpiqo7ibvxm",
+  "capturedAt": "2026-12-17T21:59:02.387Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidrjiw2rxiyqc4sivduk2lj26y6dex2u5myp6x5wegcpiqo7ibvxm",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e6e881ad8d5834ed2c1763b71f6aac2492550e7d2d3b3c113b5a6794accdaa56",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/br/brasilia.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidrjiw2rxiyqc4sivduk2lj26y6dex2u5myp6x5wegcpiqo7ibvxm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidrjiw2rxiyqc4sivduk2lj26y6dex2u5myp6x5wegcpiqo7ibvxm",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "brasilia",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "brasilia",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11005,
+  "stateHash": "1ef897eb82d2ea8ac7a736a151f17440727bd43a021eb5f6de3024c466623800",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreige227ckrsuwqq4fcmmifr3hhasqavhn7ajfxbrhs5aeuwoyhepxa",
+  "capturedAt": "2026-12-17T21:59:02.387Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreige227ckrsuwqq4fcmmifr3hhasqavhn7ajfxbrhs5aeuwoyhepxa",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ba2915c99557581421594ec12f04e4149c32132cd29426f6cf235562b6471eb1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ky/kyiv.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreige227ckrsuwqq4fcmmifr3hhasqavhn7ajfxbrhs5aeuwoyhepxa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreige227ckrsuwqq4fcmmifr3hhasqavhn7ajfxbrhs5aeuwoyhepxa",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "kyiv",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kyiv",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11005,
+  "stateHash": "1ef897eb82d2ea8ac7a736a151f17440727bd43a021eb5f6de3024c466623800",
+  "version": 1
+}

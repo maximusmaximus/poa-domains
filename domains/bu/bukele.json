@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigiebdscoeyosawpzbmo47iggmhsm6mgtwa2fwhnms55tk5rfhunm",
+  "capturedAt": "2026-12-17T21:59:02.387Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigiebdscoeyosawpzbmo47iggmhsm6mgtwa2fwhnms55tk5rfhunm",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "eacbe93761e17206f09195640463aac5f2e26021ed58c132fce7428b43341289",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bu/bukele.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigiebdscoeyosawpzbmo47iggmhsm6mgtwa2fwhnms55tk5rfhunm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigiebdscoeyosawpzbmo47iggmhsm6mgtwa2fwhnms55tk5rfhunm",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "bukele",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bukele",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11005,
+  "stateHash": "1ef897eb82d2ea8ac7a736a151f17440727bd43a021eb5f6de3024c466623800",
+  "version": 1
+}
