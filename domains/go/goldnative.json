@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibxhaiarfvv47sljtqlrjh6rclhk7s2cr34wsaimr4xjdwrrr4vq4",
+  "capturedAt": "2026-12-18T05:09:47.641Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibxhaiarfvv47sljtqlrjh6rclhk7s2cr34wsaimr4xjdwrrr4vq4",
+    "description": "PoA Domains: goldnative",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c5a26f17da8fa3a8f661119136775f4a8f258b817c0ad4c1077d4ea9d315181a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/go/goldnative.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibxhaiarfvv47sljtqlrjh6rclhk7s2cr34wsaimr4xjdwrrr4vq4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibxhaiarfvv47sljtqlrjh6rclhk7s2cr34wsaimr4xjdwrrr4vq4",
+      "document": {
+        "description": "PoA Domains: goldnative",
+        "name": "goldnative",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "goldnative",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11026,
+  "stateHash": "ba27ddc79e2ed70ab315c1205b067e58732d0518a5270ad677e1e6110d2c1289",
+  "version": 1
+}

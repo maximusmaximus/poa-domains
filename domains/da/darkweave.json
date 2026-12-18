@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihj6wovi4jkvsgsivomaxldiy75qdytfmzlokg7neisdx23q2n7ni",
+  "capturedAt": "2026-12-18T05:09:47.641Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihj6wovi4jkvsgsivomaxldiy75qdytfmzlokg7neisdx23q2n7ni",
+    "description": "PoA Domains: darkweave",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f23a470916d86cc12908ab43e69515543613171bc29674e40d6618847e3118d6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/darkweave.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihj6wovi4jkvsgsivomaxldiy75qdytfmzlokg7neisdx23q2n7ni",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihj6wovi4jkvsgsivomaxldiy75qdytfmzlokg7neisdx23q2n7ni",
+      "document": {
+        "description": "PoA Domains: darkweave",
+        "name": "darkweave",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "darkweave",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11026,
+  "stateHash": "ba27ddc79e2ed70ab315c1205b067e58732d0518a5270ad677e1e6110d2c1289",
+  "version": 1
+}

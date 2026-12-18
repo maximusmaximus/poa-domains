@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicjyvbsdudzyvqtiiprk65bvw3x7uqy3ymzmg6gjkvcfqphkoaaae",
+  "capturedAt": "2026-12-18T05:09:47.641Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicjyvbsdudzyvqtiiprk65bvw3x7uqy3ymzmg6gjkvcfqphkoaaae",
+    "description": "PoA Domains: wittyprune",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f28672f05a54e552652586ea2e1d78278fd0f3f9397f606ce3f5838a3701e0f9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wi/wittyprune.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicjyvbsdudzyvqtiiprk65bvw3x7uqy3ymzmg6gjkvcfqphkoaaae",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicjyvbsdudzyvqtiiprk65bvw3x7uqy3ymzmg6gjkvcfqphkoaaae",
+      "document": {
+        "description": "PoA Domains: wittyprune",
+        "name": "wittyprune",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wittyprune",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11026,
+  "stateHash": "ba27ddc79e2ed70ab315c1205b067e58732d0518a5270ad677e1e6110d2c1289",
+  "version": 1
+}

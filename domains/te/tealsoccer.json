@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihldlivyndylnolzwmebuqnfca5xqj7natvzr55dnejvtypvrl7uq",
+  "capturedAt": "2026-12-18T05:09:47.641Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihldlivyndylnolzwmebuqnfca5xqj7natvzr55dnejvtypvrl7uq",
+    "description": "PoA Domains: tealsoccer",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c8a5e2ef931ee43f1bd9a09b0b4cf60dafe0712d03dcb849c4252ab646367424",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/te/tealsoccer.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihldlivyndylnolzwmebuqnfca5xqj7natvzr55dnejvtypvrl7uq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihldlivyndylnolzwmebuqnfca5xqj7natvzr55dnejvtypvrl7uq",
+      "document": {
+        "description": "PoA Domains: tealsoccer",
+        "name": "tealsoccer",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tealsoccer",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11026,
+  "stateHash": "ba27ddc79e2ed70ab315c1205b067e58732d0518a5270ad677e1e6110d2c1289",
+  "version": 1
+}

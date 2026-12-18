@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibqqhpqna7l5x3njviqxiaxdnfiykeikkupf24ycb5wqeptqtbgf4",
+  "capturedAt": "2026-12-18T05:09:47.641Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibqqhpqna7l5x3njviqxiaxdnfiykeikkupf24ycb5wqeptqtbgf4",
+    "description": "PoA Domains: warmfloss",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7d77f06851cd120cae3326c7350032b82500a278ff38ae665c94ba5fdc196a51",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wa/warmfloss.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibqqhpqna7l5x3njviqxiaxdnfiykeikkupf24ycb5wqeptqtbgf4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibqqhpqna7l5x3njviqxiaxdnfiykeikkupf24ycb5wqeptqtbgf4",
+      "document": {
+        "description": "PoA Domains: warmfloss",
+        "name": "warmfloss",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "warmfloss",
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11026,
+  "stateHash": "ba27ddc79e2ed70ab315c1205b067e58732d0518a5270ad677e1e6110d2c1289",
+  "version": 1
+}

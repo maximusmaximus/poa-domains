@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihefeizl4ehta3xhde6kxgmv2lry3fnsyjqhhhrrckdbyvcfoi6aq",
+  "capturedAt": "2026-12-18T05:09:47.641Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihefeizl4ehta3xhde6kxgmv2lry3fnsyjqhhhrrckdbyvcfoi6aq",
+    "description": "PoA Domains: thickeight",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e7b8ec65b827f734546c69840ee5f0835f4edcf5884fec7b25d27e4dd1e45453",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/th/thickeight.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihefeizl4ehta3xhde6kxgmv2lry3fnsyjqhhhrrckdbyvcfoi6aq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihefeizl4ehta3xhde6kxgmv2lry3fnsyjqhhhrrckdbyvcfoi6aq",
+      "document": {
+        "description": "PoA Domains: thickeight",
+        "name": "thickeight",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "thickeight",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11026,
+  "stateHash": "ba27ddc79e2ed70ab315c1205b067e58732d0518a5270ad677e1e6110d2c1289",
+  "version": 1
+}
