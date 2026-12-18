@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifxrik2lzgrkvy7ryc7d5nxdk3eknknekofrdgwdbtdzfnfpnpu2a",
+  "capturedAt": "2026-12-18T21:53:30.957Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifxrik2lzgrkvy7ryc7d5nxdk3eknknekofrdgwdbtdzfnfpnpu2a",
+    "description": "PoA Domains: sparelog",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "adb9d5a929ae7909f957d3bf443a516ff048ab0092059eb657c58ccd53f40d0e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/sparelog.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifxrik2lzgrkvy7ryc7d5nxdk3eknknekofrdgwdbtdzfnfpnpu2a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifxrik2lzgrkvy7ryc7d5nxdk3eknknekofrdgwdbtdzfnfpnpu2a",
+      "document": {
+        "description": "PoA Domains: sparelog",
+        "name": "sparelog",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sparelog",
+  "owner": "poa18fat5AESwUYwjnYnGoWLvdRaYSchQnZWUtbvCQ3s6cDT",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11054,
+  "stateHash": "eb25477e4204a113c201381f714a4e462ffd8b997e583876d5e8e4a834cb6efa",
+  "version": 1
+}

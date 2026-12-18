@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiguhfpppcvpre7itgsuhsuj5vmlh362ac7cty4owd7m7v73e5jkr4",
+  "capturedAt": "2026-12-18T21:53:30.957Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiguhfpppcvpre7itgsuhsuj5vmlh362ac7cty4owd7m7v73e5jkr4",
+    "description": "PoA Domains: velvetstem",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5713ed3c88479ee4f72f193d34278e743224cb08f476037107ca1719be09e5be",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ve/velvetstem.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiguhfpppcvpre7itgsuhsuj5vmlh362ac7cty4owd7m7v73e5jkr4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiguhfpppcvpre7itgsuhsuj5vmlh362ac7cty4owd7m7v73e5jkr4",
+      "document": {
+        "description": "PoA Domains: velvetstem",
+        "name": "velvetstem",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "velvetstem",
+  "owner": "poa16GHH7p5adJfQC69MDtdCZkyKwuPwuu1sQzva3i1rVNU",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11054,
+  "stateHash": "eb25477e4204a113c201381f714a4e462ffd8b997e583876d5e8e4a834cb6efa",
+  "version": 1
+}

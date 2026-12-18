@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicp5xw62muafnvfqd2y5i3jyaqdpxu7ucidkgj4grxxmstazf74aa",
+  "capturedAt": "2026-12-18T21:53:30.957Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicp5xw62muafnvfqd2y5i3jyaqdpxu7ucidkgj4grxxmstazf74aa",
+    "description": "PoA Domains: snowypale",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a0641b73918267970248b07f5fb3cec7bd8645edcc3c5c094ae8a28e8e54964f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sn/snowypale.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicp5xw62muafnvfqd2y5i3jyaqdpxu7ucidkgj4grxxmstazf74aa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicp5xw62muafnvfqd2y5i3jyaqdpxu7ucidkgj4grxxmstazf74aa",
+      "document": {
+        "description": "PoA Domains: snowypale",
+        "name": "snowypale",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "snowypale",
+  "owner": "poa1yTeV2Fqo8gQppYHtoXsuyxPV4Rioen42C6yWT3Db58w",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11054,
+  "stateHash": "eb25477e4204a113c201381f714a4e462ffd8b997e583876d5e8e4a834cb6efa",
+  "version": 1
+}

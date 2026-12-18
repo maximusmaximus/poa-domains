@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib6y7loq5xodrekx6unlwpwpczvtkjq27sj2676hckjslxk3c2ukm",
+  "capturedAt": "2026-12-18T21:53:30.957Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib6y7loq5xodrekx6unlwpwpczvtkjq27sj2676hckjslxk3c2ukm",
+    "description": "PoA Domains: slowlace",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "25f8af120e0282fda8b070af2afe75e85753cca9e5dfb3b680c65aa15ee3208d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sl/slowlace.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib6y7loq5xodrekx6unlwpwpczvtkjq27sj2676hckjslxk3c2ukm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib6y7loq5xodrekx6unlwpwpczvtkjq27sj2676hckjslxk3c2ukm",
+      "document": {
+        "description": "PoA Domains: slowlace",
+        "name": "slowlace",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "slowlace",
+  "owner": "poa1yTeV2Fqo8gQppYHtoXsuyxPV4Rioen42C6yWT3Db58w",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11054,
+  "stateHash": "eb25477e4204a113c201381f714a4e462ffd8b997e583876d5e8e4a834cb6efa",
+  "version": 1
+}
