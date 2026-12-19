@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-18T21:53:30.957Z",
+  "capturedAt": "2026-12-19T04:59:39.082Z",
   "count": 14007,
   "domains": {
     "0": {"deedId":"5b0831be59f1a5a96b79c5a28ffb2b7af1078c3c56069529eb98624fa500af40","file":"domains/0_/0.json","hasImage":false,"hasProfile":false,"isPrimary":false,"kind":"root","latestCid":"bafkreidxbgawg4gqr3lafhasdkjbk7kr4rrdysh4yhfq2d5nz2xr7pbuhi","owner":"poa13Xc9g1644vzvfQoMkr4T8e7PwNfJSeMsrMW7QtSvEhEa","parent":null,"retired":false,"schema":"poa-domains.metadata.v1"},
@@ -14011,6 +14011,6 @@
     "🫶": {"deedId":"07599fa5a8b3f852a9cf5a05d043bf0fd3dee65fa746862f5cea4bd0dd2f6c61","file":"domains/_emoji/1f/u1faf6.json","hasImage":false,"hasProfile":false,"isPrimary":false,"kind":"root","latestCid":"bafkreibme7f5ladwpp77vusvjuiigs3rsjovxqir6tsym32rukd3wwr5dm","owner":"poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo","parent":null,"retired":false,"schema":"poa-domains.metadata.v1"}
   },
   "schemaVersion": "poa-domains.public-domain-index.v1",
-  "sequence": 11054,
-  "stateHash": "eb25477e4204a113c201381f714a4e462ffd8b997e583876d5e8e4a834cb6efa"
+  "sequence": 11061,
+  "stateHash": "76cb4b9aea56cef52f50f5c5206a5047be4444e4ef5b2ed9ab2b9128aa2af84b"
 }
