@@ -1,6 +1,6 @@
 {
   "activeCid": null,
-  "capturedAt": "2026-12-19T11:54:51.060Z",
+  "capturedAt": "2026-12-19T16:57:23.547Z",
   "currentProfile": null,
   "deedId": "3a61b3d3dae36a381cdfe4e3a67fc9cc6a756aaddb81415ecb3e0104ad314f18",
   "encumbranceVersion": 0,
@@ -41,7 +41,7 @@
   },
   "rightsHash": "b276b91a16dd8df7faa445814bcbf3104c46371f6e4dea5e29d4972cd009f9ff",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 11068,
-  "stateHash": "f9c8c009253dd91990057f9383fc3d8bad6705caf1c243657741fbe0cf882e5c",
+  "sequence": 11073,
+  "stateHash": "904818f8fcafa28763850c4438fba90909fd74e67cb216fbf820a20f39b3967f",
   "version": 2
 }
