@@ -253,6 +253,14 @@ export function checkoutPlan(expected, liveBindings) {
 // Text diff +262 / -82 lines, all node-side ledger/checkpoint code ("light-bake"): light ledgers stay light across close, tail freshness without readdir,
 // seeded post-close fold, disk fallback for carried open grades, opt-in light checkpoint bake, and latent digests gated by latent_digests_from_epoch
 // (not present in the live params). Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (604673 bytes, Last-Modified 2026-12-18T19:28:59Z) hashed on the box on Dec 18 2026 while
+// network-facts on minepoa.com and minepoa.org advertised engine d0af9405… / params b1521508… (unchanged). /api/release current is v0.161.0-light-on-step1
+// (txid 74be0498…, engine/client d0af9405, params b1521508), which matches the live network.
+// Structural diff against the 0aa46cf2 surface snapshot: 0 breaking, 0 review, 1 informational (new export _lightReanchorStats, a test-seam counter).
+// Text diff +163 / -23 lines, all node-side light-ledger code ("light-on-step1"): a light ledger that adopted a newer signed checkpoint re-anchors its
+// serve, bake and close walks at that checkpoint, an explicit seed that is refused now throws instead of walking unseeded, and stripped older emission
+// bodies re-read their verified file for the covered-grade window check. Exports used here, tx types, transfer body and receipt shapes unchanged.
+// Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
   "92658c61bc75d24572b8eef6182af27436a4f00019854718dcf0de3c6d2b54f6": true,
@@ -283,6 +291,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "ee8855656c83f01f4600a471df70688150f4485b7195045bab5f20dfa26b5790": true,
   "265e4ba5cd6b4b0f31f2e5e0c703239b082f971d048126f926dba6e5e1b37788": true,
   "0aa46cf293a1d83d3e2421b2c5aaec00f3b26bec3dc11cb23fe1c4b6d6232482": true,
+  "d0af9405a7b00871be3e8aa9eac81f1be099e82b73f9250f96312fa871850e9f": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
