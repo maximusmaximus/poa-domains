@@ -275,11 +275,24 @@ export function createNetworkStatusMonitor(deps: NetworkStatusDeps = {}) {
     const level = v?.level;
     if (level !== "online" && level !== "degraded" && level !== "down") return null;
     const ageMs = Math.max(0, t - row.at);
-    // Rebuild from the level only; stored text is never trusted as-is.
+    // Rebuild from the level and boolean stale flag only; stored text is never trusted as-is.
+    const storedStale = level === "degraded" && (v.detail as { stale?: unknown } | null | undefined)?.stale === true;
     const base = snapshot(level, {
       checkedAt: row.at,
       failures: Number.isSafeInteger(v.failures) ? (v.failures as number) : 0,
       latencyMs: Number.isSafeInteger(v.latencyMs) ? (v.latencyMs as number) : null,
+      ...(storedStale
+        ? {
+            detail: {
+              epochsClosed: null,
+              checkpointHeight: null,
+              agentsJoined: null,
+              txs: null,
+              final: null,
+              stale: true,
+            },
+          }
+        : {}),
     });
     // Within the normal cache window this is exactly what a local cache hit would serve.
     if (ageMs < CACHE_MS) return base;

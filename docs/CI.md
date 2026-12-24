@@ -5,20 +5,23 @@ only. A concurrency group cancels superseded runs for the same PR/ref. The
 required ruleset context remains exactly `check`; it rejects failed, cancelled,
 or skipped dependencies before combining coverage.
 
-The build job compiles once on Node 22.15.0, emits source maps, builds the public
+The build job compiles once on Node 22 LTS, emits source maps, builds the public
 Pages allowlist and prepares local Cloudflare test bundles. `dist/`, `_site/`
 and `cloudflare/generated/` travel together in the short-lived `compiled`
 artifact (including the allowlisted `.nojekyll` file). Unit, browser, Cloudflare, escrow-local, and security lanes consume
-that artifact. Node 24 runs every suite. Node 22.15.0 is a unit-only compatibility
+that artifact. Node 24 runs every suite. Node 22 LTS (`"22"`) is a unit-only compatibility
 leg that includes the escrow unit/public tests, rather than repeating browser,
 workerd, security and recovery integration suites. No test source or assertion
 is removed. No lane recompiles the application.
 Browser/Cloudflare jobs use the official Playwright Noble container, pinned to
-the npm package version **and immutable image digest**. The image contains the
-browsers and OS dependencies, cached as image layers. No apt or browser install
-runs in these jobs. The unit-only Node 22 interpretation is intentional: it
-covers the declared minimum runtime while Node 24 performs the full integration
-matrix. Every checkout disables persisted credentials.
+the npm package version **and immutable image digest**. When updating
+`@playwright/test`, update both `.github/workflows/ci.yml` and
+`.github/workflows/pages.yml` to the matching `v<version>-noble@sha256:<digest>`
+manifest list digest from `mcr.microsoft.com/v2/playwright/manifests/v<version>-noble`.
+The image contains the browsers and OS dependencies, cached as image layers.
+No apt or browser install runs in these jobs. The unit-only Node 22 interpretation
+is intentional: it covers the declared minimum runtime family (`>=22.19`) while
+Node 24 performs the full integration matrix. Every checkout disables persisted credentials.
 No CI job deploys a Worker or uses Cloudflare credentials.
 Existing escrow source, tests, config, and `scripts/test-escrow.mjs` are unchanged;
 `scripts/ci-bundles.mjs` only prepares source-mapped test bundles for CI.

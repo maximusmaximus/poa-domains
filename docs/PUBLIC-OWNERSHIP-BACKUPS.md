@@ -83,7 +83,7 @@ Every entry in `ownership.json` (`domains[]`) and each individual file under `do
 
 ## Local Export & Independent Verification
 
-Anyone can clone the `registry-backups` branch and verify every SHA-256 digest, cross-file count, and `coreSha256` locally with zero external dependencies (Node.js 22.15+):
+Anyone can clone the `registry-backups` branch and verify every SHA-256 digest, cross-file count, and `coreSha256` locally with zero external dependencies (Node.js 22.19+):
 
 ```sh
 # 1. Verify an existing checkout of the registry-backups branch

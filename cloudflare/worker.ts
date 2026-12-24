@@ -221,6 +221,7 @@ const gateway = {
           need(keys.every((k) => k === "q" || k === "includeNames"), "QUERY_NOT_ALLOWED");
           const queries = parseAccountBatchQueryParam(u.searchParams.get("q"));
           const includeNames = parseIncludeNamesFlag(u.searchParams.get("includeNames"));
+          dispatched = true;
           return sendAccountReply(await stub.accountLookupBatch(queries, includeNames, undefined, publicOrigin, requestId));
         }
         const rawSeg = u.pathname.slice("/v1/accounts/".length);
@@ -233,6 +234,7 @@ const gateway = {
           return fail(400, { code: "NAME" });
         }
         const includeNames = parseIncludeNamesFlag(u.searchParams.get("includeNames"));
+        dispatched = true;
         return sendAccountReply(await stub.accountLookup(decoded, includeNames, publicOrigin, requestId));
       }
       // GET/HEAD /v1/media/account/:query

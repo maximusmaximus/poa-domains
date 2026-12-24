@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -286,4 +287,25 @@ test("poa-compat.yml workflow uses off-peak 15m schedule, Node 24, pinned SHAs, 
   assert.equal(compat.with["node-version"], "24");
   assert.equal(compat.with["auto-merge-when"], "non-breaking-surface");
   assert.match(compat.if, /steps\.preflight\.outputs\.should_run == 'true'/);
+});
+
+test("poa-compat.json covers every non-historical repo file pinning the live engine or params hash", () => {
+  const cfg = JSON.parse(readFileSync("poa-compat.json", "utf8"));
+  const { engine, params } = readCommittedPins();
+  const pinnedEngineFiles = new Set(cfg.pins.filter(p => p.tracks === "engine").map(p => p.file));
+  const pinnedParamsFiles = new Set(cfg.pins.filter(p => p.tracks === "params").map(p => p.file));
+  const excludedPrefixes = [".git/", ".poa-compat/", ".coverage/", "coverage/", "dist/", "node_modules/", "_site/", "cloudflare/generated/"];
+  const excludedFiles = new Set(["scripts/worker-deploy.mjs", "test/worker-deploy.test.mjs"]);
+  const files = execFileSync("git", ["ls-files"], { encoding: "utf8" })
+    .split(/\r?\n/)
+    .filter(f => f && !excludedFiles.has(f) && !excludedPrefixes.some(p => f.startsWith(p)));
+  const missingEngine = [];
+  const missingParams = [];
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    if (text.includes(engine) && !pinnedEngineFiles.has(file)) missingEngine.push(file);
+    if (text.includes(params) && !pinnedParamsFiles.has(file)) missingParams.push(file);
+  }
+  assert.deepEqual(missingEngine, [], `Add missing engine-pin files to poa-compat.json: ${missingEngine.join(", ")}`);
+  assert.deepEqual(missingParams, [], `Add missing params-pin files to poa-compat.json: ${missingParams.join(", ")}`);
 });

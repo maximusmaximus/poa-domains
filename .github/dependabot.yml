@@ -5,9 +5,23 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      # Group routine minor/patch updates so Dependabot stops crowding the PR limit.
+      # @playwright/test stays isolated because its update requires matching the pinned
+      # mcr.microsoft.com/playwright:v<ver>-noble@sha256:... image in ci.yml and pages.yml.
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+        exclude-patterns:
+          - "@playwright/test"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns:
+          - "*"
