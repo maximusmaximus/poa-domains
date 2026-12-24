@@ -86,6 +86,7 @@ export async function uiHarness(profile = "fixture", options = {}) {
     if (u.pathname === "/v1/escrow/capabilities") return json(h.escrowCap ?? { enabled: false });
     if (u.pathname === "/v1/escrow/market") return json(h.escrowMarket ?? { items: [], serverTime: Date.now() });
     if (u.pathname === "/v1/escrow/subnames") return json(h.escrowSubnames ?? { items: [], serverTime: Date.now() });
+    if (u.pathname === "/v1/prize-pools" || u.pathname === "/v1/prize-pools/summary") return json(h.prizePools ?? { schema: "poa-domains.prize-pools.v1", serverTime: Date.now(), configured: false, depositsEnabled: false, payoutsEnabled: false, depositAddress: null, minContribution: "10.000000", pools: { daily: { kind: "daily", grandTotal: "0.000000", communityTotal: "0.000000", rolloverIn: "0.000000", contributorCount: 0, sponsors: [] }, weekly: { kind: "weekly", grandTotal: "0.000000", communityTotal: "0.000000", rolloverIn: "0.000000", contributorCount: 0, sponsors: [] } }, claimableAwards: [], recentPayouts: [] });
     if (u.pathname.startsWith("/v1/")) return json({ code: "NOT_FOUND" }, 404);
     const pathname = u.pathname === "/" || /^\/(d|p)\/[^/]+$/.test(u.pathname) ? "/index.html" : u.pathname === "/terms" ? "/terms.html" : u.pathname;
     const file = resolve(root, "." + pathname);

@@ -3,10 +3,10 @@
  * Uses live committed registry + paginated escrow market/subname feeds with optional
  * /v1/prize-pools ledger overlay (falls back gracefully to client-computed live rankings).
  */
-import { ui as st } from "./ui-state.js?v=5dedc7edbfb4";
-import { el, add } from "./ui-core.js?v=5dedc7edbfb4";
-import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=5dedc7edbfb4";
-import { copyText } from "./ui-copy.js?v=5dedc7edbfb4";
+import { ui as st } from "./ui-state.js?v=5e55563214bf";
+import { el, add } from "./ui-core.js?v=5e55563214bf";
+import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=5e55563214bf";
+import { copyText } from "./ui-copy.js?v=5e55563214bf";
 import {
   isPoaAddress,
   poaAmount,
@@ -14,7 +14,7 @@ import {
   poaToMicros,
   primaryNameForOwner,
   shortenPoaAddress,
-} from "./shared.js?v=5dedc7edbfb4";
+} from "./shared.js?v=5e55563214bf";
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
@@ -39,6 +39,7 @@ export const LB_CATEGORIES = [
 
 const fmtMicros = (m) => {
   const v = typeof m === "bigint" ? (m < 0n ? 0n : m) : 0n;
+  if (v === 0n) return "0 POA";
   return `${poaShort(poaAmount(`${v / POA_SCALE}.${String(v % POA_SCALE).padStart(6, "0")}`))} POA`;
 };
 
@@ -381,7 +382,7 @@ export function renderExploreCategoryStrip(state = st.latestState, escrowMarket 
     btn.type = "button";
     btn.addEventListener("click", () => {
       st.lbCategory = c.category;
-      import("./ui-router.js?v=5dedc7edbfb4").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
+      import("./ui-router.js?v=5e55563214bf").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
     });
     add(btn, "span", c.label, "cat-summary-label");
     add(btn, "strong", `${c.salesCount.toLocaleString("en-US")} · ${fmtMicros(c.volumeMicros)}`, "cat-summary-val");

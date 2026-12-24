@@ -1286,6 +1286,106 @@ HTTP 400; retryable: false. Port only for serve. Check the documented inputs and
 
 HTTP 400; retryable: false. Principal. Check the documented inputs and current state.
 
+## PRIZE_ACTION
+
+HTTP 400; retryable: false. Prize pool command action must match the requested endpoint (prize-intent, prize-detect, or prize-claim).
+
+## PRIZE_ACTOR
+
+HTTP 400; retryable: false. Signed actor must match the prize pool intent creator.
+
+## PRIZE_BOARD
+
+HTTP 400; retryable: false. Choose a valid leaderboard ranking board: buyers, sellers, or combined.
+
+## PRIZE_CATEGORY
+
+HTTP 400; retryable: false. Choose a valid sales category: all, mint, fixed, auction, subdomain, coupon, emoji, premium, or short.
+
+## PRIZE_CLAIM_ID
+
+HTTP 400; retryable: false. Provide a valid 64-character lowercase hex prize claim ID.
+
+## PRIZE_CLAIM_IN_FLIGHT
+
+HTTP 409; retryable: true. This prize claim is already being paid or settled. Do not submit a duplicate claim.
+
+## PRIZE_CLAIM_NOT_FOUND
+
+HTTP 400; retryable: false. No prize award exists with that claim ID.
+
+## PRIZE_INTENT
+
+HTTP 400; retryable: false. Provide a valid 64-character lowercase hex prize contribution intent ID.
+
+## PRIZE_INTENT_NOT_FOUND
+
+HTTP 400; retryable: false. No prize contribution intent exists with that ID.
+
+## PRIZE_MIN_CONTRIBUTION
+
+HTTP 400; retryable: false. Prize pool contributions must be at least 10.000000 POA.
+
+## PRIZE_NOT_WINNER
+
+HTTP 400; retryable: false. Only the winning wallet recorded for this award can claim it.
+
+## PRIZE_NO_ADMIN_CREDENTIAL
+
+HTTP 400; retryable: false. Do not send an Authorization header to public prize pool endpoints.
+
+## PRIZE_PAYOUTS_DISABLED
+
+HTTP 409; retryable: false. Prize pool claim payouts are not yet enabled on this server (wallet signing key not configured).
+
+## PRIZE_PERIOD
+
+HTTP 400; retryable: false. Choose a valid UTC prize pool period (daily or weekly).
+
+## PRIZE_POOL_NOT_CONFIGURED
+
+HTTP 409; retryable: false. The prize pool deposit wallet is not configured on this server yet.
+
+## PRIZE_RANK
+
+HTTP 400; retryable: false. Prize target must be split (50/30/20), 1, 2, or 3.
+
+## PRIZE_ROUTE
+
+HTTP 400; retryable: false. Unknown prize pool endpoint.
+
+## PRIZE_TXID
+
+HTTP 400; retryable: false. Provide a valid 64-character lowercase hex PoA transaction ID.
+
+## PRIZE_TX_ALREADY_CREDITED
+
+HTTP 409; retryable: false. This transaction has already been credited to a prize pool.
+
+## PRIZE_TX_AMOUNT
+
+HTTP 400; retryable: false. On-chain transfer amount must exactly match the signed prize contribution intent.
+
+## PRIZE_TX_MEMO
+
+HTTP 400; retryable: false. On-chain transfer memo must exactly match the memo returned by prize-intent.
+
+## PRIZE_TX_NOT_FINAL
+
+HTTP 409; retryable: true. Transaction is not yet finalized on a quorum-anchored PoA checkpoint. Retry once finalized.
+
+## PRIZE_TX_RECIPIENT
+
+HTTP 400; retryable: false. On-chain transfer recipient must match the configured prize pool deposit address.
+
+## PRIZE_TX_SENDER
+
+HTTP 400; retryable: false. On-chain transfer sender must match the signed contributor address.
+
+## PRIZE_UNAVAILABLE
+
+HTTP 503; retryable: true. Prize pool service is temporarily unavailable. Retry shortly.
+
 ## PRODUCTION_CONFIG_UNSUPPORTED
 
 HTTP 400; retryable: false. Production config unsupported. Check the documented inputs and current state.
