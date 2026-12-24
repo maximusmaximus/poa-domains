@@ -8,7 +8,7 @@ on:
     types: [completed]
   # Validate the publish build (no upload, no deploy) when this workflow changes.
   pull_request:
-    paths: [".github/workflows/pages.yml", "src/pages-build.ts"]
+    paths: [".github/workflows/pages.yml", "src/pages-build.ts", "web/stats/**"]
 permissions: {}
 concurrency:
   group: github-pages

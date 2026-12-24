@@ -128,12 +128,20 @@ async function fetchJson(url, timeoutMs = 12000) {
   }
 }
 
+const AUTO_POLL_MS = 60_000;
+const MARKET_PAGE_LIMIT = 100;
+const MARKET_MAX_PAGES = 50;
+
 const appState = {
   rangeDays: "all",
   mode: "loading",
+  loading: false,
   computed: null,
   rawLive: null,
   rawArchive: null,
+  lastFullLoadAt: 0,
+  lastMarketSeq: null,
+  pollTimer: null,
 };
 
 function computeGini(counts) {
@@ -179,9 +187,13 @@ function buildAnalytics(live, archive, rangeDays) {
   const st = live?.state?.state || live?.state || null;
   const isLive = Boolean(st && st.names && st.deeds);
   const market = Array.isArray(live?.market?.items) ? live.market.items : Array.isArray(live?.market) ? live.market : [];
+  const marketComplete = live?.market?.complete !== false;
+  const marketTotal = typeof live?.market?.total === "number" ? live.market.total : market.length;
+  const marketSeq = typeof live?.market?.sequence === "number" ? live.market.sequence : null;
   const subnames = Array.isArray(live?.subnames?.items) ? live.subnames.items : Array.isArray(live?.subnames) ? live.subnames : [];
   const treasury = live?.treasury || null;
-  const cap = live?.cap || null;
+  const escrowCaps = live?.escrowCaps || null;
+  const couponsSummary = live?.couponsSummary || null;
   const net = live?.net || null;
 
   const primaryNames = isLive ? (st.primaryNames || {}) : (archive?.ownership?.primaryNames || {});
@@ -314,8 +326,8 @@ function buildAnalytics(live, archive, rangeDays) {
   const uniqueUsers = new Set(holderMap.keys());
   let mintCount = 0;
   let mintVolumeRaw = 0n;
-  const treasuryAddr = cap?.escrow?.treasury || treasury?.address || null;
-  const escrowAddr = cap?.escrow?.address || null;
+  const treasuryAddr = treasury?.treasury?.address || treasury?.address || null;
+  const escrowAddr = escrowCaps?.address || treasury?.escrow?.address || null;
   const allReceipts = isLive ? Object.values(st.receipts || {}) : [];
   allReceipts.sort((a, b) => Number(a?.sequence || 0) - Number(b?.sequence || 0));
 
@@ -557,8 +569,13 @@ function buildAnalytics(live, archive, rangeDays) {
     totalActive,
     rootCount,
     subCount,
-    activeCoupons,
-    redeemedCoupons: retiredCoupons.length,
+    activeCoupons: Number.isFinite(couponsSummary?.activeCouponsOnRegistry) ? couponsSummary.activeCouponsOnRegistry : activeCoupons,
+    redeemedCoupons: Number.isFinite(couponsSummary?.redeemedCouponsOnRegistry) ? couponsSummary.redeemedCouponsOnRegistry : retiredCoupons.length,
+    couponsSummary,
+    marketComplete,
+    marketTotal,
+    marketLoaded: market.length,
+    marketSeq,
     uniqueHolders: holders.length,
     uniqueUsers: uniqueUsers.size,
     totalVolumeRaw,
@@ -603,7 +620,7 @@ function buildAnalytics(live, archive, rangeDays) {
     profileStats,
     treasuryTotalRaw,
     treasuryWallets,
-    networkHealthy: net ? !net.held : null,
+    networkHealthy: escrowCaps ? Boolean(escrowCaps.enabled && !escrowCaps.paused && !escrowCaps.held) : (net ? !net.hold : null),
   };
 }
 
@@ -880,8 +897,9 @@ function renderDashboard(data) {
   el("treasuryPill").textContent = data.treasuryTotalRaw !== null ? `Treasury: ${fmtPoa(data.treasuryTotalRaw)}` : "Treasury: —";
   el("updatedPill").textContent = data.capturedAt ? `Updated: ${fmtDateTime(data.capturedAt)}` : "Updated: —";
   el("overviewNote").textContent = data.isLive
-    ? `Computed live from ${fmtInt(data.totalActive)} active deeds, ${fmtInt(data.completedSalesCount)} completed market sales, and ${fmtInt(data.openFixedTotalCount + data.liveAuctions + data.queuedAuctions)} active market listings.`
-    : `Live endpoint unavailable — showing verified GitHub Pages archive snapshot (${fmtInt(data.totalActive)} active deeds across ${fmtInt(data.uniqueHolders)} holders).`;
+    ? `Computed live from ${fmtInt(data.totalActive)} active deeds, ${fmtInt(data.completedSalesCount)} completed market sales, and ${fmtInt(data.openFixedTotalCount + data.liveAuctions + data.queuedAuctions)} active market listings.` +
+      (data.marketComplete ? "" : ` (⚠️ Market snapshot partial: loaded ${fmtInt(data.marketLoaded)} of ${fmtInt(data.marketTotal)} rows — retrying automatically.)`)
+    : `Live endpoint unavailable — showing verified GitHub Pages archive snapshot (${fmtInt(data.totalActive)} active deeds across ${fmtInt(data.uniqueHolders)} holders). Auto-retrying live registry every 60s.`;
 
   // 1. Executive KPI grid (12 metrics)
   const kpi = el("kpiGrid");
@@ -1056,10 +1074,13 @@ function renderDashboard(data) {
     { label: "Custom Key-Value Records", value: ps.withRecords, display: `${fmtInt(ps.withRecords)} (${fmtPct(ps.withRecords, data.totalActive)})`, color: "#fb7185" },
   ]);
 
+  const cs = data.couponsSummary;
   const ctRows = [
-    ["Total Coupons Issued", fmtInt(data.activeCoupons + data.redeemedCoupons)],
+    ["Total Coupons Issued", fmtInt(Number.isFinite(cs?.totalMinted) ? cs.totalMinted : data.activeCoupons + data.redeemedCoupons)],
     ["Unredeemed Coupons Active", fmtInt(data.activeCoupons)],
     ["Redeemed Coupons", `${fmtInt(data.redeemedCoupons)} (${fmtPct(data.redeemedCoupons, data.activeCoupons + data.redeemedCoupons)})`],
+    ...(Number.isFinite(cs?.pendingMint) ? [["Coupons Pending Mint", fmtInt(cs.pendingMint)]] : []),
+    ...(Number.isFinite(cs?.totalMinersTracked) ? [[`Qualified Miners (Epoch ${cs.closedThroughEpoch ?? "—"})`, `${fmtInt(cs.totalQualified ?? 0)} / ${fmtInt(cs.totalMinersTracked)} tracked`]] : []),
     ["Coupons Currently Listed", fmtInt(data.openFixedCouponsCount)],
     ["Total Metadata Revisions", `${fmtInt(ps.totalMetaVersions)} (max ${fmtInt(ps.maxMetaVersions)} on one name)`],
     ["Treasury Combined Balance", data.treasuryTotalRaw !== null ? fmtPoa(data.treasuryTotalRaw) : "—"],
@@ -1075,26 +1096,125 @@ function rerender() {
   renderDashboard(appState.computed);
 }
 
-async function loadAll() {
+async function fetchAllMarket() {
+  const byId = new Map();
+  let cursor = null;
+  let total = null;
+  let sequence = null;
+  let counts = null;
+  let complete = false;
+  let sawAny = false;
+  for (let pageIdx = 0; pageIdx < MARKET_MAX_PAGES; pageIdx++) {
+    const qs = new URLSearchParams({ limit: String(MARKET_PAGE_LIMIT), sort: "closes", order: "asc" });
+    if (cursor) qs.set("cursor", cursor);
+    const page = await fetchJson(`${EXPLORER}/v1/escrow/market?${qs.toString()}`, 15000);
+    if (!page || !Array.isArray(page.items)) {
+      break;
+    }
+    sawAny = true;
+    if (typeof page.total === "number") total = page.total;
+    if (typeof page.sequence === "number") sequence = page.sequence;
+    if (page.counts && typeof page.counts === "object") counts = page.counts;
+    for (const item of page.items) {
+      if (item && typeof item.id === "string") byId.set(item.id, item);
+      else if (item) byId.set(`idx-${byId.size}`, item);
+    }
+    if (!page.hasMore || !page.nextCursor || page.items.length === 0) {
+      complete = true;
+      break;
+    }
+    if (page.nextCursor === cursor) break;
+    cursor = page.nextCursor;
+  }
+  if (!sawAny) return null;
+  return { items: [...byId.values()], total: total ?? byId.size, sequence, counts, complete };
+}
+
+function setAutoRefreshStatus(text) {
+  const node = el("autoRefreshPill");
+  if (node) node.textContent = text;
+}
+
+async function loadAll({ silent = false } = {}) {
+  if (appState.loading) return;
+  appState.loading = true;
   const btn = el("refreshStatsBtn");
   if (btn) btn.disabled = true;
-  el("sourcePill").textContent = "⏳ Refreshing live registry data…";
+  if (!silent || !appState.computed) {
+    el("sourcePill").textContent = "⏳ Refreshing live registry data…";
+  }
 
-  const [state, market, subnames, cap, treasury, net, manifest, ownership] = await Promise.all([
-    fetchJson(`${EXPLORER}/v1/state`, 15000),
-    fetchJson(`${EXPLORER}/v1/escrow/market`, 12000),
-    fetchJson(`${EXPLORER}/v1/escrow/subnames`, 12000),
-    fetchJson(`${EXPLORER}/v1/capabilities`, 10000),
-    fetchJson(`${EXPLORER}/v1/treasury`, 10000),
-    fetchJson(`${EXPLORER}/v1/network-status`, 10000),
-    fetchJson("../registry/manifest.json", 10000),
-    fetchJson("../registry/ownership.json", 12000),
+  try {
+    const [state, market, subnames, escrowCaps, treasury, net, couponsSummary] = await Promise.all([
+      fetchJson(`${EXPLORER}/v1/state`, 30000),
+      fetchAllMarket(),
+      fetchJson(`${EXPLORER}/v1/escrow/subnames`, 15000),
+      fetchJson(`${EXPLORER}/v1/escrow/capabilities`, 10000),
+      fetchJson(`${EXPLORER}/v1/treasury`, 10000),
+      fetchJson(`${EXPLORER}/v1/network-status`, 10000),
+      fetchJson(`${EXPLORER}/v1/coupons/summary`, 10000),
+    ]);
+
+    let manifest = appState.rawArchive?.manifest || null;
+    let ownership = appState.rawArchive?.ownership || null;
+    const liveOk = Boolean(state && (state.state?.names || state.names));
+    if (!liveOk) {
+      // Only download the 18+ MB static archive when live /v1/state is unavailable.
+      [manifest, ownership] = await Promise.all([
+        fetchJson("../registry/manifest.json", 15000),
+        fetchJson("../registry/ownership.json", 25000),
+      ]);
+    }
+
+    const nextMarket =
+      market && (market.complete || !appState.rawLive?.market?.complete)
+        ? market
+        : (appState.rawLive?.market || market || null);
+    appState.rawLive = {
+      state: state || appState.rawLive?.state || null,
+      market: nextMarket,
+      subnames: subnames || appState.rawLive?.subnames || null,
+      escrowCaps: escrowCaps || appState.rawLive?.escrowCaps || null,
+      treasury: treasury || appState.rawLive?.treasury || null,
+      net: net || appState.rawLive?.net || null,
+      couponsSummary: couponsSummary || appState.rawLive?.couponsSummary || null,
+    };
+    appState.rawArchive = { manifest, ownership };
+    appState.lastFullLoadAt = Date.now();
+    if (nextMarket === market && typeof market?.sequence === "number") appState.lastMarketSeq = market.sequence;
+    rerender();
+    setAutoRefreshStatus(
+      liveOk
+        ? `Auto-sync: 60s · checked ${fmtDateTime(appState.lastFullLoadAt).slice(11, 16)} UTC`
+        : "Auto-sync: retrying live in 60s",
+    );
+  } finally {
+    appState.loading = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function pollForUpdates() {
+  if (appState.loading || (typeof document !== "undefined" && document.visibilityState === "hidden")) return;
+  const cur = appState.computed;
+  if (!cur || !cur.isLive || !cur.marketComplete) {
+    await loadAll({ silent: true });
+    return;
+  }
+  const [act, mktHead] = await Promise.all([
+    fetchJson(`${EXPLORER}/v1/activity?limit=1`, 8000),
+    fetchJson(`${EXPLORER}/v1/escrow/market?limit=1`, 8000),
   ]);
-
-  appState.rawLive = { state, market, subnames, cap, treasury, net };
-  appState.rawArchive = { manifest, ownership };
-  rerender();
-  if (btn) btn.disabled = false;
+  const seqChanged = typeof act?.sequence === "number" && act.sequence !== cur.sequence;
+  const marketChanged =
+    (typeof mktHead?.sequence === "number" && appState.lastMarketSeq !== null && mktHead.sequence !== appState.lastMarketSeq) ||
+    (typeof mktHead?.total === "number" && mktHead.total !== cur.marketTotal);
+  const ageExceeded = Date.now() - appState.lastFullLoadAt >= 5 * 60_000;
+  if (seqChanged || marketChanged || ageExceeded) {
+    await loadAll({ silent: true });
+  } else {
+    setAutoRefreshStatus(`Auto-sync: 60s · up to date ${fmtDateTime(Date.now()).slice(11, 16)} UTC`);
+  }
 }
 
 function exportJson() {
@@ -1123,5 +1243,16 @@ for (const b of document.querySelectorAll(".range-btn")) {
 
 el("refreshStatsBtn")?.addEventListener("click", () => { void loadAll(); });
 el("exportStatsBtn")?.addEventListener("click", exportJson);
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - appState.lastFullLoadAt >= AUTO_POLL_MS) {
+      void pollForUpdates();
+    }
+  });
+}
+if (typeof globalThis.addEventListener === "function") {
+  globalThis.addEventListener("online", () => { void pollForUpdates(); });
+}
+appState.pollTimer = setInterval(() => { void pollForUpdates(); }, AUTO_POLL_MS);
 
 void loadAll();

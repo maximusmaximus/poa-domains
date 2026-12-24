@@ -287,6 +287,8 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
     "/v1/capabilities?include=emoji",
     "/v1/state",
     "/v1/escrow/market",
+    "/v1/escrow/market?limit=100",
+    "/v1/escrow/market?limit=100&sort=closes&order=asc&cursor=abc",
     "/v1/escrow/subnames",
     "/v1/escrow/capabilities",
     "/v1/treasury",
@@ -325,6 +327,18 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
     canonicalEdgeCacheKey(new URL("https://poadomains.link/v1/activity?sort=newest&limit=50")).url,
     canonicalEdgeCacheKey(new URL("https://poadomains.link/v1/activity?limit=50&sort=newest")).url,
   );
+  // Keep edge-cache MARKET_CACHE_KEYS in lockstep with escrow-public MARKET_QUERY_KEYS
+  {
+    const extractKeys = (file, declRe) => {
+      const src = readFileSync(new URL(file, import.meta.url), "utf8");
+      const m = src.match(declRe);
+      assert.ok(m, `missing key declaration in ${file}`);
+      return [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]).sort();
+    };
+    const edgeKeys = extractKeys("../cloudflare/edge-cache.ts", /const MARKET_CACHE_KEYS = new Set\(\[([\s\S]*?)\]\)/);
+    const escrowKeys = extractKeys("../cloudflare/escrow-public.ts", /export const MARKET_QUERY_KEYS = \[([\s\S]*?)\] as const/);
+    assert.deepEqual(edgeKeys, escrowKeys, "MARKET_CACHE_KEYS must match MARKET_QUERY_KEYS");
+  }
   // Weak ETag matching & bypass checks
   assert.equal(etagMatches('W/"abc"', 'W/"abc"'), true);
   assert.equal(etagMatches('"abc"', 'W/"abc"'), true);
@@ -386,6 +400,21 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
   const headMiss = await handleWebRequest(new Request("https://poadomains.link/v1/activity", { method: "HEAD" }), env, ctx, mockCache);
   assert.equal(headMiss.status, 200);
   assert.equal(store.size, 0);
+
+  // Paginated /v1/escrow/market?limit=100 gets cached and adds CORS '*' even when origin omits it
+  const marketUrl = new URL("https://poadomains.link/v1/escrow/market?limit=100");
+  const marketRes = await fetchWithEdgeCache(
+    new Request(marketUrl, { headers: { origin: "https://maximusmaximus.github.io" } }),
+    marketUrl,
+    edgeCachePolicy(marketUrl, new Request(marketUrl)),
+    () => env.REGISTRY_API.fetch(new Request(marketUrl)),
+    { cache: mockCache, ctx, now: () => nowMs },
+  );
+  await Promise.all(pendingBg.splice(0));
+  assert.equal(marketRes.status, 200);
+  assert.equal(marketRes.headers.get("access-control-allow-origin"), "*");
+  assert.equal(marketRes.headers.get("x-edge-cache"), "MISS");
+  assert.equal(marketOriginCalls, 1);
 
   // Cold MISS on /v1/state stores response with fast state ETag
   const r1 = await fetchWithEdgeCache(
@@ -504,7 +533,7 @@ test("edge cache allowlist, SWR, ETag/304, HEAD safety, coalescing, and bypass h
   await Promise.all(pendingBg.splice(0));
   assert.equal(m2.status, 304);
   assert.equal(m2.headers.get("etag"), mEtag);
-  assert.equal(marketOriginCalls, 2);
+  assert.equal(marketOriginCalls, 3);
 
   // Request isolation: separate requests never share module-global I/O Promises across requests
   // (avoids Cloudflare Workers' cross-request promise resolution 503 when an earlier request hangs or cancels).
