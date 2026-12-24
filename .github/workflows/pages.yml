@@ -51,7 +51,7 @@ jobs:
           done
           exit 1
       - name: Check production guards, reference test suite and public read-only bundle
-        run: env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" npm run check
+        run: env -i HOME="$HOME" PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" npm run check
       - name: Redacted source, history and public artifact scan
         run: env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 GITHUB_TOKEN="$GITHUB_TOKEN" bash scripts/gitleaks.sh
       - name: Embed latest verified public ownership backup into GitHub Pages bundle
