@@ -136,6 +136,16 @@ test("last known: stale after 5 minutes, fresh-equivalent inside the cache windo
   const bad = memoryStore({ at: clock, value: JSON.stringify({ level: "hacked", hold: false }) });
   const m4 = createNetworkStatusMonitor({ requestMs: 20, fetch: async () => { throw Error("offline"); } });
   assert.equal((await m4.getStatus({ shared: bad })).level, "checking", "unknown stored levels are ignored");
+  const staleDegraded = memoryStore({
+    at: clock - 45_000,
+    value: JSON.stringify({ level: "degraded", failures: 0, latencyMs: 3200, detail: { stale: true, epochsClosed: 999 } }),
+  });
+  const m5 = createNetworkStatusMonitor({ now: () => clock, fetch: async () => new Promise(() => {}), requestMs: 20 });
+  const s5 = await m5.getStatus({ shared: staleDegraded });
+  assert.equal(s5.level, "degraded");
+  assert.equal(s5.detail?.stale, true);
+  assert.equal(s5.detail?.epochsClosed, null, "untrusted stored metrics are not replayed");
+  assert.match(s5.message, /stale.*checkout may be held/i);
 });
 
 test("last known: down still needs two failed checks, and successful probes are saved", async () => {

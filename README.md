@@ -133,7 +133,7 @@ flowchart LR
 | **Registry & Escrow Backend** | Cloudflare Worker `poadomains-registry` ([`worker.ts`](cloudflare/worker.ts), [`registry.ts`](cloudflare/registry.ts), [`escrow.ts`](cloudflare/escrow.ts), [`wrangler.jsonc`](wrangler.jsonc)) | Reached via internal `REGISTRY_API` Service Binding. Runs the deterministic hash-chained TypeScript engine (`src/engine.ts`) inside singleton SQLite Durable Object `PoaRegistry` (`poa-mainnet-registry-v1`), Ed25519/Base58 `poa1…` auth, Unicode 17 rules, automatic zero-handover POA escrow (`K = 5` finality), and in-DO `/v1/activity`. |
 | **Storage, Backups & Guardrails** | DO SQLite · Cloudflare R2 · Public GitHub Archive · Rate Limiters · Strict CSP | Authoritative journal & escrow in DO SQLite; private daily RSA-OAEP-4096 encrypted backups (`BACKUPS`), profile media/JSON with Pinata pinning (`PROFILES`), and `SEARCH_LOGS` in R2; **automated 6-hour public ownership & metadata backups** to the [`registry-backups`](https://github.com/maximusmaximus/poa-domains/tree/registry-backups) branch and [GitHub Pages `/registry/`](https://maximusmaximus.github.io/poa-domains/registry/). Enforces `MCP_RATE_LIMITER` (60/min), `MEDIA_UPLOAD_LIMITER` (10/min), and zero-key `connect-src 'self'` CSP. |
 | **Web Explorer UI** | Zero-framework vanilla ES modules + CSS ([`reference-web/`](reference-web/)) | `< 65 KB` CSS and `< 2.5 MB` cold static payload (including the pinned 1.86 MB Unicode 17 Xero Emoji COLRv1 font). Uses `@supports font-tech(color-COLRv1)` + canvas-probe fallback to native emoji on older iOS, lazy avatars, deferred Explore panels, WebMCP tools, and live rolling `Wait Time` telemetry (`GET /v1/escrow/market`). |
-| **Runtime, Tests & CI/CD** | TypeScript 7 · Node `22.15+` · Wrangler 4 · Playwright · axe-core · c8 | Zero runtime npm dependencies in engine/Workers. Verified across unit, coverage, security, workerd integration, escrow, and 3-browser (Chromium/Firefox/WebKit) Playwright + a11y suites. Two-lane CI deploys split fast edge UI updates ([`deploy-web.yml`](.github/workflows/deploy-web.yml), 0 ms DO restart) from environment-reviewed backend deploys ([`deploy-worker.yml`](.github/workflows/deploy-worker.yml)). |
+| **Runtime, Tests & CI/CD** | TypeScript 7 · Node `22.19+` · Wrangler 4 · Playwright · axe-core · c8 | Zero runtime npm dependencies in engine/Workers. Verified across unit, coverage, security, workerd integration, escrow, and 3-browser (Chromium/Firefox/WebKit) Playwright + a11y suites. Two-lane CI deploys split fast edge UI updates ([`deploy-web.yml`](.github/workflows/deploy-web.yml), 0 ms DO restart) from environment-reviewed backend deploys ([`deploy-worker.yml`](.github/workflows/deploy-worker.yml)). |
 
 <details>
 <summary>Edge caching policy (<code>poadomains-web</code>)</summary>
@@ -166,7 +166,7 @@ Every registered root domain, subdomain, current `poa1…` holder, Main domain a
 
 ## Local Development
 
-Requires **Node.js `22.15+`** (tested on Node 24) and `curl`.
+Requires **Node.js `22.19+`** (tested on Node 24) and `curl`.
 
 ```sh
 npm ci --ignore-scripts

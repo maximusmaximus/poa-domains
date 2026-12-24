@@ -11,8 +11,12 @@
   "pins": [
     { "id": "wrangler engine", "tracks": "engine", "file": "wrangler.jsonc", "json": "vars.POA_ESCROW_ENGINE_SHA256" },
     { "id": "wrangler params", "tracks": "params", "file": "wrangler.jsonc", "json": "vars.POA_ESCROW_PARAMS_SHA256" },
+    { "id": "staging wrangler engine", "tracks": "engine", "file": "wrangler.staging.jsonc", "json": "vars.POA_ESCROW_ENGINE_SHA256" },
+    { "id": "staging wrangler params", "tracks": "params", "file": "wrangler.staging.jsonc", "json": "vars.POA_ESCROW_PARAMS_SHA256" },
     { "id": "code engine", "tracks": "engine", "file": "cloudflare/escrow-network.ts", "regex": "MAINNET_ENGINE_SHA256 = \"([0-9a-f]{64})\"" },
     { "id": "code params", "tracks": "params", "file": "cloudflare/escrow-network.ts", "regex": "MAINNET_PARAMS_SHA256 = \"([0-9a-f]{64})\"" },
+    { "id": "quote test engine", "tracks": "engine", "file": "cloudflare/test/quote-live-runtime.mjs", "regex": "const engineSha = \"([0-9a-f]{64})\"" },
+    { "id": "quote test params", "tracks": "params", "file": "cloudflare/test/quote-live-runtime.mjs", "regex": "const paramsSha = \"([0-9a-f]{64})\"" },
     { "tracks": "engine", "file": "worker-configuration.d.ts", "replaceAll": true },
     { "tracks": "params", "file": "worker-configuration.d.ts", "replaceAll": true },
     { "tracks": "engine", "file": "docs/worker-deploy.md", "replaceAll": true },

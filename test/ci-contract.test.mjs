@@ -26,7 +26,7 @@ test("only main pushes, PRs and merge_group run CI; superseded runs cancel; exac
     for (const step of job.steps.filter(s => s.uses?.startsWith("actions/checkout@")))
       assert.equal(step.with["persist-credentials"], false, name);
     if (!["build", "check"].includes(name)) {
-      assert.deepEqual(job.strategy.matrix.node, name === "unit" ? ["22.15.0", "24"] : name === "escrow-unit" ? ["22.15.0"] : ["24"]);
+      assert.deepEqual(job.strategy.matrix.node, name === "unit" ? ["22", "24"] : name === "escrow-unit" ? ["22"] : ["24"]);
       if (["browser", "cloudflare"].includes(name)) {
         assert.equal(job.needs, undefined, "container pulls overlap compilation");
         assert.equal(job.permissions.actions, "read");
@@ -47,7 +47,10 @@ test("only main pushes, PRs and merge_group run CI; superseded runs cancel; exac
   for (const name of ["browser", "cloudflare"]) {
     const steps = jobs[name].steps;
     const version = JSON.parse(readFileSync("package.json", "utf8")).devDependencies["@playwright/test"];
-    assert.ok(jobs[name].container.image.startsWith(`mcr.microsoft.com/playwright:v${version}-noble@sha256:`));
+    assert.ok(
+      jobs[name].container.image.startsWith(`mcr.microsoft.com/playwright:v${version}-noble@sha256:`),
+      `${name} container image must match @playwright/test ${version}; fetch digest from https://mcr.microsoft.com/v2/playwright/manifests/v${version}-noble and update ci.yml and pages.yml`,
+    );
     assert.match(jobs[name].container.image, /@sha256:[0-9a-f]{64}$/);
     assert.ok(steps.every(s => !s.run?.includes("playwright install") && !s.run?.includes("apt")));
     assert.ok(steps.some(s => s.run?.includes("PLAYWRIGHT_BROWSERS_PATH=/ms-playwright") && s.run.includes("HOME=/root")), "Firefox HOME must match the container user");

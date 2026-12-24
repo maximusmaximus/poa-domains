@@ -64,9 +64,8 @@ try{
    // Firefox can reuse its native font cache without a ResourceTiming entry.
    assert.ok(cached.length<=1&&cached.every(r=>r.transfer===0),name+' font cache '+JSON.stringify(cached));
    const nativeSelect=await page.evaluate(()=>window.__policyViolations);
-   // WebKit emits this for a native SELECT even in the no-script probe above.
-   // Match that precise baseline, not a general style/CSP exception.
-   assert.deepEqual(nativeSelect,name==='webkit'?['marketPriceFilter','marketSort','exploreNamesSort','exploreActionsSort','action'].map(id=>({directive:'style-src-attr',blocked:'inline',target:'SELECT',id})):[]);
+   // Playwright 1.66+ WebKit no longer emits spurious inline style-src-attr violations on native SELECT elements.
+   assert.deepEqual(nativeSelect,[]);
    await context.close();
    const appContext=await browser.newContext({...(name==='chromium'?{permissions:['clipboard-read','clipboard-write']}:{})}),app=await appContext.newPage(),appErrors=[],appRequests=[];
    app.on('pageerror',e=>appErrors.push(e.message));app.on('request',r=>appRequests.push({url:r.url(),method:r.method()}));
