@@ -322,6 +322,31 @@ POLICY_UNSET
 PORT
 PORT_ONLY_FOR_SERVE
 PRINCIPAL
+PRIZE_ACTION
+PRIZE_ACTOR
+PRIZE_BOARD
+PRIZE_CATEGORY
+PRIZE_CLAIM_ID
+PRIZE_CLAIM_IN_FLIGHT
+PRIZE_CLAIM_NOT_FOUND
+PRIZE_INTENT
+PRIZE_INTENT_NOT_FOUND
+PRIZE_MIN_CONTRIBUTION
+PRIZE_NOT_WINNER
+PRIZE_NO_ADMIN_CREDENTIAL
+PRIZE_PAYOUTS_DISABLED
+PRIZE_PERIOD
+PRIZE_POOL_NOT_CONFIGURED
+PRIZE_RANK
+PRIZE_ROUTE
+PRIZE_TXID
+PRIZE_TX_ALREADY_CREDITED
+PRIZE_TX_AMOUNT
+PRIZE_TX_MEMO
+PRIZE_TX_NOT_FINAL
+PRIZE_TX_RECIPIENT
+PRIZE_TX_SENDER
+PRIZE_UNAVAILABLE
 PRODUCTION_CONFIG_UNSUPPORTED
 PRODUCTION_WEB_CONFIG
 PROFILE_VERSION
@@ -419,14 +444,40 @@ const statuses:Record<string,number> = {
  ESCROW_DEPOSIT_MATCHES_INTENT:409,
  ESCROW_REVIEW:409, ESCROW_REVIEW_INTENT:409, ESCROW_REVIEW_STATE:409, ESCROW_REVIEW_USED:409,
  ESCROW_SUBNAMES_OFF:409, ESCROW_SUB_CLOSED:409, ESCROW_SUB_COMMIT:409, ESCROW_SUB_CONSENT:409, ESCROW_SUB_LISTED:409, ESCROW_SUB_NAME:409, ESCROW_SUB_NOT_READY:409, ESCROW_SUB_STALE:409,
+ PRIZE_POOL_NOT_CONFIGURED:409, PRIZE_PAYOUTS_DISABLED:409, PRIZE_CLAIM_IN_FLIGHT:409, PRIZE_TX_ALREADY_CREDITED:409, PRIZE_TX_NOT_FINAL:409, PRIZE_UNAVAILABLE:503,
 };
-const retry = new Set(['SEARCH_LOG_RATE_LIMITED','SEARCH_LOG_LIMITER_UNAVAILABLE','SEARCH_LOG_DISABLED','SEARCH_LOG_FAILED','MEDIA_HOURLY_LIMITED','MEDIA_RATE_LIMITED','MEDIA_RATE_UNAVAILABLE','MEDIA_STORAGE_DISABLED','MEDIA_UPLOAD_FAILED','FEEDBACK_DISABLED','FEEDBACK_RATE_LIMITED','FEEDBACK_UPSTREAM_FAILED','TERMS_RATE_LIMITED','TREASURY_UNAVAILABLE','NATIVE_READ_FAILED','NATIVE_HTTP','NATIVE_BUSY','NATIVE_STALE_CACHE','NETWORK_ERROR','NETWORK_HELD','NETWORK_HOLD','CHECKOUT_PAUSED','REGISTRY_UNAVAILABLE','ESCROW_DISABLED','ESCROW_UNAVAILABLE','ESCROW_HELD','ESCROW_PAUSED','ESCROW_STALE','ESCROW_NETWORK_HELD','ESCROW_NOT_FINAL','ESCROW_NODE_HTTP','ESCROW_NODE_AUTH','ESCROW_NODE_REDIRECT','ESCROW_NODE_RESPONSE_LIMIT','ESCROW_LOOKUP_HELD','ESCROW_UNALIGNED_CUT','ESCROW_CHECKPOINT_DETAILS_REQUIRED','DURABILITY_UNKNOWN_RESTART_AND_QUERY','UNKNOWN_OUTCOME','OUTCOME_UNKNOWN']);
+const retry = new Set(['SEARCH_LOG_RATE_LIMITED','SEARCH_LOG_LIMITER_UNAVAILABLE','SEARCH_LOG_DISABLED','SEARCH_LOG_FAILED','MEDIA_HOURLY_LIMITED','MEDIA_RATE_LIMITED','MEDIA_RATE_UNAVAILABLE','MEDIA_STORAGE_DISABLED','MEDIA_UPLOAD_FAILED','FEEDBACK_DISABLED','FEEDBACK_RATE_LIMITED','FEEDBACK_UPSTREAM_FAILED','TERMS_RATE_LIMITED','TREASURY_UNAVAILABLE','NATIVE_READ_FAILED','NATIVE_HTTP','NATIVE_BUSY','NATIVE_STALE_CACHE','NETWORK_ERROR','NETWORK_HELD','NETWORK_HOLD','CHECKOUT_PAUSED','REGISTRY_UNAVAILABLE','ESCROW_DISABLED','ESCROW_UNAVAILABLE','ESCROW_HELD','ESCROW_PAUSED','ESCROW_STALE','ESCROW_NETWORK_HELD','ESCROW_NOT_FINAL','ESCROW_NODE_HTTP','ESCROW_NODE_AUTH','ESCROW_NODE_REDIRECT','ESCROW_NODE_RESPONSE_LIMIT','ESCROW_LOOKUP_HELD','ESCROW_UNALIGNED_CUT','ESCROW_CHECKPOINT_DETAILS_REQUIRED','DURABILITY_UNKNOWN_RESTART_AND_QUERY','UNKNOWN_OUTCOME','OUTCOME_UNKNOWN','PRIZE_UNAVAILABLE','PRIZE_TX_NOT_FINAL','PRIZE_CLAIM_IN_FLIGHT']);
 const messages:Record<string,string> = {
  PUBLIC_RECORD_WITHHELD:'This stored record is not public. The name or reference remains unavailable; it is not free to register. No new action was dispatched. Hidden receipts are not reported as missing: keep the original packet and do not replace its nonce or request ID.',
  ESCROW_RESERVE:'Listing price or auction reserve must be at least 100.000000 POA (50.000000 POA for *.coupon deeds) and within the per-transaction escrow limit. No POA was moved.',
  NOT_COUPON:'This domain is not an active, unretired Treasury-issued *.coupon deed.',
  COUPON_STANDARD_ONLY:'Coupons can only be redeemed for an available, unreserved Standard-tier root domain (100 POA tier).',
  COUPON_BATCH_LIMIT:'A coupon batch must contain between 1 and 250 unique valid {label, recipient} entries.',
+ PRIZE_ACTION:'Prize pool command action must match the requested endpoint (prize-intent, prize-detect, or prize-claim).',
+ PRIZE_ACTOR:'Signed actor must match the prize pool intent creator.',
+ PRIZE_BOARD:'Choose a valid leaderboard ranking board: buyers, sellers, or combined.',
+ PRIZE_CATEGORY:'Choose a valid sales category: all, mint, fixed, auction, subdomain, coupon, emoji, premium, or short.',
+ PRIZE_CLAIM_ID:'Provide a valid 64-character lowercase hex prize claim ID.',
+ PRIZE_CLAIM_IN_FLIGHT:'This prize claim is already being paid or settled. Do not submit a duplicate claim.',
+ PRIZE_CLAIM_NOT_FOUND:'No prize award exists with that claim ID.',
+ PRIZE_INTENT:'Provide a valid 64-character lowercase hex prize contribution intent ID.',
+ PRIZE_INTENT_NOT_FOUND:'No prize contribution intent exists with that ID.',
+ PRIZE_MIN_CONTRIBUTION:'Prize pool contributions must be at least 10.000000 POA.',
+ PRIZE_NOT_WINNER:'Only the winning wallet recorded for this award can claim it.',
+ PRIZE_NO_ADMIN_CREDENTIAL:'Do not send an Authorization header to public prize pool endpoints.',
+ PRIZE_PAYOUTS_DISABLED:'Prize pool claim payouts are not yet enabled on this server (wallet signing key not configured).',
+ PRIZE_PERIOD:'Choose a valid UTC prize pool period (daily or weekly).',
+ PRIZE_POOL_NOT_CONFIGURED:'The prize pool deposit wallet is not configured on this server yet.',
+ PRIZE_RANK:'Prize target must be split (50/30/20), 1, 2, or 3.',
+ PRIZE_ROUTE:'Unknown prize pool endpoint.',
+ PRIZE_TXID:'Provide a valid 64-character lowercase hex PoA transaction ID.',
+ PRIZE_TX_ALREADY_CREDITED:'This transaction has already been credited to a prize pool.',
+ PRIZE_TX_AMOUNT:'On-chain transfer amount must exactly match the signed prize contribution intent.',
+ PRIZE_TX_MEMO:'On-chain transfer memo must exactly match the memo returned by prize-intent.',
+ PRIZE_TX_NOT_FINAL:'Transaction is not yet finalized on a quorum-anchored PoA checkpoint. Retry once finalized.',
+ PRIZE_TX_RECIPIENT:'On-chain transfer recipient must match the configured prize pool deposit address.',
+ PRIZE_TX_SENDER:'On-chain transfer sender must match the signed contributor address.',
+ PRIZE_UNAVAILABLE:'Prize pool service is temporarily unavailable. Retry shortly.',
  SHA256_MISMATCH:'Upstream epoch payload SHA-256 did not match the pinned snapshot digest.',
  ESCROW_TITLE:'Seller must hold an unlocked, unretired permanent deed for this name. Use list/open to resell or auction any domain or subdomain you own; use list-sub only on a root domain you own to sell new subdomains. No POA was moved.',
  ESCROW_TITLE_RESERVED:'This domain is currently locked by an open or settling escrow listing/auction (or a legacy non-auto seller handover). Wait for it to finish or cancel it first. No POA was moved.',

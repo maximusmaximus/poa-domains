@@ -1916,6 +1916,156 @@
       "retryable": false
     },
     {
+      "code": "PRIZE_ACTION",
+      "httpStatus": 400,
+      "message": "Prize pool command action must match the requested endpoint (prize-intent, prize-detect, or prize-claim).",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_ACTOR",
+      "httpStatus": 400,
+      "message": "Signed actor must match the prize pool intent creator.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_BOARD",
+      "httpStatus": 400,
+      "message": "Choose a valid leaderboard ranking board: buyers, sellers, or combined.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_CATEGORY",
+      "httpStatus": 400,
+      "message": "Choose a valid sales category: all, mint, fixed, auction, subdomain, coupon, emoji, premium, or short.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_CLAIM_ID",
+      "httpStatus": 400,
+      "message": "Provide a valid 64-character lowercase hex prize claim ID.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_CLAIM_IN_FLIGHT",
+      "httpStatus": 409,
+      "message": "This prize claim is already being paid or settled. Do not submit a duplicate claim.",
+      "retryable": true
+    },
+    {
+      "code": "PRIZE_CLAIM_NOT_FOUND",
+      "httpStatus": 400,
+      "message": "No prize award exists with that claim ID.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_INTENT",
+      "httpStatus": 400,
+      "message": "Provide a valid 64-character lowercase hex prize contribution intent ID.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_INTENT_NOT_FOUND",
+      "httpStatus": 400,
+      "message": "No prize contribution intent exists with that ID.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_MIN_CONTRIBUTION",
+      "httpStatus": 400,
+      "message": "Prize pool contributions must be at least 10.000000 POA.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_NOT_WINNER",
+      "httpStatus": 400,
+      "message": "Only the winning wallet recorded for this award can claim it.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_NO_ADMIN_CREDENTIAL",
+      "httpStatus": 400,
+      "message": "Do not send an Authorization header to public prize pool endpoints.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_PAYOUTS_DISABLED",
+      "httpStatus": 409,
+      "message": "Prize pool claim payouts are not yet enabled on this server (wallet signing key not configured).",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_PERIOD",
+      "httpStatus": 400,
+      "message": "Choose a valid UTC prize pool period (daily or weekly).",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_POOL_NOT_CONFIGURED",
+      "httpStatus": 409,
+      "message": "The prize pool deposit wallet is not configured on this server yet.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_RANK",
+      "httpStatus": 400,
+      "message": "Prize target must be split (50/30/20), 1, 2, or 3.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_ROUTE",
+      "httpStatus": 400,
+      "message": "Unknown prize pool endpoint.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_TXID",
+      "httpStatus": 400,
+      "message": "Provide a valid 64-character lowercase hex PoA transaction ID.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_TX_ALREADY_CREDITED",
+      "httpStatus": 409,
+      "message": "This transaction has already been credited to a prize pool.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_TX_AMOUNT",
+      "httpStatus": 400,
+      "message": "On-chain transfer amount must exactly match the signed prize contribution intent.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_TX_MEMO",
+      "httpStatus": 400,
+      "message": "On-chain transfer memo must exactly match the memo returned by prize-intent.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_TX_NOT_FINAL",
+      "httpStatus": 409,
+      "message": "Transaction is not yet finalized on a quorum-anchored PoA checkpoint. Retry once finalized.",
+      "retryable": true
+    },
+    {
+      "code": "PRIZE_TX_RECIPIENT",
+      "httpStatus": 400,
+      "message": "On-chain transfer recipient must match the configured prize pool deposit address.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_TX_SENDER",
+      "httpStatus": 400,
+      "message": "On-chain transfer sender must match the signed contributor address.",
+      "retryable": false
+    },
+    {
+      "code": "PRIZE_UNAVAILABLE",
+      "httpStatus": 503,
+      "message": "Prize pool service is temporarily unavailable. Retry shortly.",
+      "retryable": true
+    },
+    {
       "code": "PRODUCTION_CONFIG_UNSUPPORTED",
       "httpStatus": 400,
       "message": "Production config unsupported. Check the documented inputs and current state.",

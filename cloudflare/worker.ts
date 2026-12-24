@@ -12,6 +12,7 @@ import { handleOgImageRequest, warmOgImage } from "./og-http.js";
 import {mcpHttp} from "./mcp-http.js";
 import { correlationId, errorReply, envelopeResponse } from '../src/errors.js';
 import { escrowHttp, type EscrowHttpErrorInfo } from "./escrow-http.js";
+import { prizePoolsHttp } from "./prize-pools.js";
 import { Fault, need, parseJSON } from "../src/core.js";
 import { parseRestoreInput, RESTORE_INPUT_LIMIT } from "./restore-input.js";
 import { SINGLETON } from "./registry.js";
@@ -460,6 +461,13 @@ const gateway = {
           },
         });
         return pageRes ?? env.ASSETS.fetch(request);
+      }
+      if (u.pathname === "/v1/prize-pools" || u.pathname.startsWith("/v1/prize-pools/")) {
+        dispatched = true;
+        return envelopeResponse(
+          await prizePoolsHttp(request, env, () => env.REGISTRY.getByName(SINGLETON)),
+          requestId,
+        );
       }
       if (u.pathname.startsWith("/v1/escrow/")) {
         const part=u.pathname.slice("/v1/escrow/".length);

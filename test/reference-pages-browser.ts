@@ -187,7 +187,7 @@ export async function verifyReferenceStaticPage(
           0,
         ),
     );
-    assert.ok(bytes < 2600000, `static resources ${bytes} bytes >= 2600000`);
+    assert.ok(bytes < 2700000, `static resources ${bytes} bytes >= 2700000`);
     const hasXeroEmoji = await page.evaluate(async () => {
       await document.fonts.ready;
       return Array.from(document.fonts).some(

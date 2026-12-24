@@ -24,6 +24,7 @@ import {
   parseLiveQuoteTarget,
 } from "../src/registry-reads.js";
 import { sanitizeErrorForLog } from "./escrow-http.js";
+import { createPrizePoolSigner, PrizePoolService } from "./prize-pools.js";
 import { marketPage, marketView, publicCommand, subnameView, waitTimeTelemetry } from "./escrow-public.js";
 import { escrowPacketBlocked, registryTitles, STANDARD_POA_AUCTION_MS } from "./escrow-titles.js";
 import { backupCommittedProfile } from "./profiles-storage.js";
@@ -124,6 +125,7 @@ const UTF8_ENC = new TextEncoder();
 export class PoaRegistry extends DurableObject<Env> {
   private engine!: CloudflareEngine;
   private escrowService?: Escrow;
+  private prizePoolService?: PrizePoolService;
   private alarmHoldStreak = 0;
   private principals!: Record<string, string>;
   private pendingProtocolBackups: Array<Pick<ProvisionedProtocolDomain, "packet" | "receipt">> = [];
@@ -860,6 +862,59 @@ export class PoaRegistry extends DurableObject<Env> {
         subnameSales: { status: subnames.status, minPrice: subnames.minPrice },
       },
     };
+  }
+  private prizePools(): PrizePoolService {
+    if (this.prizePoolService) return this.prizePoolService;
+    const depositAddress = validPoaAddr(this.env.POA_PRIZE_POOL_ADDRESS);
+    const signer = createPrizePoolSigner(this.env, depositAddress);
+    const network = depositAddress
+      ? new PoaHttpNetwork(
+          () => Boolean(depositAddress && signer),
+          fetch,
+          {
+            engine: this.env.POA_ESCROW_ENGINE_SHA256 ?? MAINNET_ENGINE_SHA256,
+            params: this.env.POA_ESCROW_PARAMS_SHA256 ?? MAINNET_PARAMS_SHA256,
+          },
+          Date.now,
+          this.env.POA_API_TOKEN,
+        )
+      : null;
+    this.prizePoolService = new PrizePoolService(this.ctx.storage.sql, {
+      registryId: this.engine.registryId,
+      depositAddress,
+      signer,
+      network,
+      excludedAddresses: () => {
+        const out: string[] = [];
+        if (this.engine.config.treasury) out.push(this.engine.config.treasury);
+        const escAddr = validPoaAddr(this.env.POA_ESCROW_ADDRESS);
+        if (escAddr) out.push(escAddr);
+        if (depositAddress) out.push(depositAddress);
+        return out;
+      },
+      loadEvents: () => {
+        const snap = this.engine.peekState();
+        const escrowEnabled = String(this.env.POA_ESCROW_ENABLED) === "true";
+        const es = escrowEnabled ? this.escrow().peekState() : null;
+        return {
+          state: {
+            names: snap.names as Record<string, { activeId?: string | null }>,
+            deeds: snap.deeds as Record<string, { id?: string; name?: string; owner?: string; parentId?: string | null }>,
+            receipts: snap.receipts as Record<string, { status?: string; sequence?: number; time?: number; signer?: string; result?: { deedId?: string; owner?: string; name?: string; auctionId?: string } }>,
+          },
+          escrowMarket: es ? Object.values(es.auctions) : [],
+          escrowSubnames: es ? Object.values(es.subListings ?? {}) : [],
+        };
+      },
+      now: () => Date.now(),
+    });
+    return this.prizePoolService;
+  }
+  async prizePoolsRead(path: string, query: Record<string, string>): Promise<unknown> {
+    return this.prizePools().read(path, query);
+  }
+  async prizePoolsCommand(packet: string, endpoint: string): Promise<unknown> {
+    return this.prizePools().command(packet, endpoint);
   }
   async escrowRead(path:string,query:Record<string,string>):Promise<unknown>{
     need(String(this.env.POA_ESCROW_ENABLED)==="true","ESCROW_DISABLED");

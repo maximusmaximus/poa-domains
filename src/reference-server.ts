@@ -41,7 +41,7 @@ const files: Record<string, [string, string]> = {
   "/XeroEmoji-COLRv1.woff2": ["XeroEmoji-COLRv1.woff2", "font/woff2"],
 };
 // Explicit module allowlist, never arbitrary filesystem paths.
-for (const name of ["ideas-generator.js", "ui-copy.js", "ui-help.js", "ui-maintenance.js", "ui-manage.js", "ui-motion.js", "ui-profile-md.js", "ui-search-log.js", "ui-ticker.js", "agent-cart.js", "ui-a11y.js", "ui-cart.js", "ui-core.js", "ui-domain.js", "ui-handoff.js", "ui-ideas.js", "ui-poll.js", "ui-render.js", "ui-router.js", "ui-search.js", "ui-state.js", "ui-webmcp.js"]) files["/"+name] = [name, "text/javascript; charset=utf-8"];
+for (const name of ["ideas-generator.js", "ui-copy.js", "ui-help.js", "ui-leaderboard.js", "ui-maintenance.js", "ui-manage.js", "ui-motion.js", "ui-profile-md.js", "ui-search-log.js", "ui-ticker.js", "agent-cart.js", "ui-a11y.js", "ui-cart.js", "ui-core.js", "ui-domain.js", "ui-handoff.js", "ui-ideas.js", "ui-poll.js", "ui-render.js", "ui-router.js", "ui-search.js", "ui-state.js", "ui-webmcp.js"]) files["/"+name] = [name, "text/javascript; charset=utf-8"];
 export interface ReferenceServerOptions {
   host?: string;
   publicUrl?: string;
@@ -176,6 +176,24 @@ export async function startReferenceServer(
           });
         }
         return send(503, { code: "ESCROW_DISABLED", accepted: false });
+      }
+      if ((u.pathname === "/v1/prize-pools" || u.pathname === "/v1/prize-pools/summary") && (req.method === "GET" || req.method === "HEAD")) {
+        res.setHeader("access-control-allow-origin", "*");
+        return send(200, {
+          schema: "poa-domains.prize-pools.v1",
+          serverTime: Date.now(),
+          configured: false,
+          depositsEnabled: false,
+          payoutsEnabled: false,
+          depositAddress: null,
+          minContribution: "10.000000",
+          pools: {
+            daily: { kind: "daily", grandTotal: "0.000000", communityTotal: "0.000000", rolloverIn: "0.000000", contributorCount: 0, sponsors: [] },
+            weekly: { kind: "weekly", grandTotal: "0.000000", communityTotal: "0.000000", rolloverIn: "0.000000", contributorCount: 0, sponsors: [] },
+          },
+          claimableAwards: [],
+          recentPayouts: [],
+        });
       }
       if (u.pathname.startsWith("/og/")) {
         if (req.method !== "GET" && req.method !== "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
