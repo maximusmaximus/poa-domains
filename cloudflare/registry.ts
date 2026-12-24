@@ -32,7 +32,7 @@ import { validPoaAddr } from "./treasury.js";
 import { DurableObject } from "cloudflare:workers";
 import { createPrivateKey, generateKeyPairSync, KeyObject } from "node:crypto";
 import { Escrow, Policy, SQLiteEscrowJournal, EscrowArchive, TRANSIENT_ALARM_HOLD_CODES, nextEscrowAlarmDelayMs, restoreEscrow, reviewedCredit, replay as replayEscrow, streamEscrowArchiveJson, type SurplusStore, type SurplusWatermark } from "./escrow.js";
-import { CHAIN, WorkerSecretSigner, verifyCommand, digest } from "./escrow-codec.js";
+import { CHAIN, WorkerSecretSigner, decimal, verifyCommand, digest } from "./escrow-codec.js";
 import { PoaHttpNetwork, MAINNET_ENGINE_SHA256, MAINNET_PARAMS_SHA256, PILOT_PER_TX, PILOT_DAILY, type CoveredTxCache } from "./escrow-network.js";
 import { nativePrincipal } from "../src/auth.js";
 import { mainnetConfig, Config } from "../src/config.js";
@@ -902,8 +902,18 @@ export class PoaRegistry extends DurableObject<Env> {
             deeds: snap.deeds as Record<string, { id?: string; name?: string; owner?: string; parentId?: string | null }>,
             receipts: snap.receipts as Record<string, { status?: string; sequence?: number; time?: number; signer?: string; result?: { deedId?: string; owner?: string; name?: string; auctionId?: string } }>,
           },
-          escrowMarket: es ? Object.values(es.auctions) : [],
-          escrowSubnames: es ? Object.values(es.subListings ?? {}) : [],
+          escrowMarket: es
+            ? Object.values(es.auctions).map((a) => ({
+                ...a,
+                high: a.high ? { payer: a.high.payer, amount: decimal(BigInt(a.high.amount)) } : null,
+              }))
+            : [],
+          escrowSubnames: es
+            ? Object.values(es.subListings ?? {}).map((l) => ({
+                ...l,
+                price: decimal(BigInt(l.price)),
+              }))
+            : [],
         };
       },
       now: () => Date.now(),
