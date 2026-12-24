@@ -1,0 +1,675 @@
+/**
+ * Standalone Leaderboard & Daily/Weekly Prize Pool view (strict DOM-only, zero private keys).
+ * Uses live committed registry + paginated escrow market/subname feeds with optional
+ * /v1/prize-pools ledger overlay (falls back gracefully to client-computed live rankings).
+ */
+import { ui as st } from "./ui-state.js?v=5dedc7edbfb4";
+import { el, add } from "./ui-core.js?v=5dedc7edbfb4";
+import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=5dedc7edbfb4";
+import { copyText } from "./ui-copy.js?v=5dedc7edbfb4";
+import {
+  isPoaAddress,
+  poaAmount,
+  poaShort,
+  poaToMicros,
+  primaryNameForOwner,
+  shortenPoaAddress,
+} from "./shared.js?v=5dedc7edbfb4";
+
+const DAY_MS = 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
+const POA_SCALE = 1_000_000n;
+const MIN_CONTRIB_MICROS = 10n * POA_SCALE;
+const SPLIT_BPS = [5000n, 3000n, 2000n];
+const MEDALS = ["🥇", "🥈", "🥉"];
+const ASCII_RE = /^[a-z0-9]+$/;
+const seg = typeof Intl?.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+
+export const LB_CATEGORIES = [
+  ["all", "✨ All"],
+  ["mint", "🆕 New Mints"],
+  ["fixed", "🏷️ Fixed Sales"],
+  ["auction", "🔨 Auctions"],
+  ["subdomain", "🧩 Subdomains"],
+  ["coupon", "🎟️ Coupons"],
+  ["emoji", "🎨 Emoji"],
+  ["premium", "💎 1-Emoji"],
+  ["short", "⚡ Short (≤4)"],
+];
+
+const fmtMicros = (m) => {
+  const v = typeof m === "bigint" ? (m < 0n ? 0n : m) : 0n;
+  return `${poaShort(poaAmount(`${v / POA_SCALE}.${String(v % POA_SCALE).padStart(6, "0")}`))} POA`;
+};
+
+const fmtDecimal6 = (m) => {
+  const v = typeof m === "bigint" ? (m < 0n ? 0n : m) : 0n;
+  return `${v / POA_SCALE}.${String(v % POA_SCALE).padStart(6, "0")}`;
+};
+
+const parseM = (val) => {
+  if (typeof val === "bigint") return val;
+  try {
+    return poaToMicros(String(val ?? "0").trim());
+  } catch {
+    return 0n;
+  }
+};
+
+function utcBounds(kind, nowMs = Date.now()) {
+  const d = new Date(nowMs);
+  const mid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  if (kind === "daily") {
+    const start = mid;
+    return { kind, periodId: `daily:${new Date(start).toISOString().slice(0, 10)}`, startsAt: start, endsAt: start + DAY_MS };
+  }
+  const daysSinceMon = (d.getUTCDay() + 6) % 7;
+  const start = mid - daysSinceMon * DAY_MS;
+  return { kind, periodId: `weekly:${new Date(start).toISOString().slice(0, 10)}`, startsAt: start, endsAt: start + WEEK_MS };
+}
+
+function fmtCountdown(ms) {
+  const rem = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(rem / 86400);
+  const h = Math.floor((rem % 86400) / 3600);
+  const m = Math.floor((rem % 3600) / 60);
+  const s = rem % 60;
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m ${s}s`;
+  return `${m}m ${s}s`;
+}
+
+function traits(name) {
+  const s = String(name || "");
+  const dot = s.indexOf(".");
+  const isSub = dot > 0;
+  const parent = isSub ? s.slice(dot + 1) : "";
+  const label = isSub ? s.slice(0, dot) : s;
+  const isCoupon = isSub && parent === "coupon";
+  const tokens = seg ? [...seg.segment(label)].map((x) => x.segment) : [...label];
+  const isEmoji = !ASCII_RE.test(label);
+  return { isSub, isCoupon, isEmoji, isSingleEmoji: !isSub && isEmoji && tokens.length === 1, tokenCount: tokens.length };
+}
+
+function matchesCat(ev, cat) {
+  if (cat === "all") return true;
+  if (cat === "mint") return ev.kind === "mint";
+  if (cat === "fixed") return ev.kind === "fixed";
+  if (cat === "auction") return ev.kind === "auction";
+  if (cat === "subdomain") return ev.isSub && !ev.isCoupon;
+  if (cat === "coupon") return ev.isCoupon;
+  if (cat === "emoji") return ev.isEmoji;
+  if (cat === "premium") return ev.isSingleEmoji;
+  if (cat === "short") return ev.tokenCount > 0 && ev.tokenCount <= 4;
+  return true;
+}
+
+function settledAtMs(item) {
+  const h = Array.isArray(item?.history) ? item.history : [];
+  for (let i = h.length - 1; i >= 0; i--) {
+    if (h[i] && typeof h[i].event === "string" && /complete/i.test(h[i].event) && Number.isFinite(h[i].at) && h[i].at > 0) {
+      return Number(h[i].at);
+    }
+  }
+  if (Number.isFinite(item?.closes) && item.closes > 0) return Number(item.closes);
+  if (Number.isFinite(item?.createdAt) && item.createdAt > 0) return Number(item.createdAt);
+  return 0;
+}
+
+/** Client-side anti-gamed settled-sales aggregator matching src/prize-pools.ts. */
+export function computeClientLeaderboard({ state, escrowMarket = [], escrowSubnames = [], windowKind = "all", category = "all", nowMs = Date.now(), limit = 15 } = {}) {
+  const events = [];
+  const excluded = new Set();
+  const treasId = state?.names?.treasury?.activeId;
+  if (treasId && state?.deeds?.[treasId]?.owner) excluded.add(state.deeds[treasId].owner);
+  if (st.treasury?.treasury?.address) excluded.add(st.treasury.treasury.address);
+  if (st.treasury?.escrow?.address) excluded.add(st.treasury.escrow.address);
+  if (st.prizePools?.depositAddress) excluded.add(st.prizePools.depositAddress);
+
+  for (const item of Array.isArray(escrowMarket) ? escrowMarket : []) {
+    if (!item || item.status !== "COMPLETE" || !item.high?.payer || !item.high?.amount) continue;
+    const amt = parseM(item.high.amount);
+    if (amt <= 0n) continue;
+    const name = String(item.name || "");
+    events.push({ kind: item.kind === "fixed" ? "fixed" : "auction", name, buyer: item.high.payer, seller: item.seller || "", amountMicros: amt, settledAt: settledAtMs(item), ...traits(name) });
+  }
+  for (const sub of Array.isArray(escrowSubnames) ? escrowSubnames : []) {
+    const price = parseM(sub?.price);
+    if (price <= 0n || !Array.isArray(sub?.sold)) continue;
+    for (const s of sub.sold) {
+      if (!s?.buyer) continue;
+      const name = String(s.name || sub.parent || "");
+      events.push({ kind: "subdomain", name, buyer: s.buyer, seller: sub.seller || "", amountMicros: price, settledAt: Number(s.at || 0), ...traits(name) });
+    }
+  }
+  const seen = new Set();
+  const receipts = Object.values(state?.receipts || {})
+    .filter((r) => r && r.status === "succeeded" && typeof r.result?.deedId === "string")
+    .sort((a, b) => Number(a.sequence || 0) - Number(b.sequence || 0));
+  for (const r of receipts) {
+    const deedId = r.result.deedId;
+    if (seen.has(deedId)) continue;
+    seen.add(deedId);
+    if (typeof r.result.owner !== "string" || r.result.name !== undefined || r.result.auctionId !== undefined || r.signer !== r.result.owner) continue;
+    const deed = state?.deeds?.[deedId];
+    if (deed?.parentId) continue;
+    const name = String(deed?.name || "");
+    const tr = traits(name);
+    const mintMicros = tr.isSingleEmoji ? 1_000_000_000n : 100_000_000n;
+    const at = Number.isFinite(r.time) && r.time > 0 ? Number(r.time) * 1000 : 0;
+    events.push({ kind: "mint", name, buyer: r.signer, seller: "", amountMicros: mintMicros, settledAt: at, ...tr });
+  }
+
+  const bounds = windowKind === "daily" || windowKind === "weekly" ? utcBounds(windowKind, nowMs) : null;
+  const inWin = bounds ? events.filter((e) => e.settledAt >= bounds.startsAt && e.settledAt < bounds.endsAt) : events;
+
+  let excludedProtocolCount = 0;
+  let excludedSelfCount = 0;
+  const clean = [];
+  for (const ev of inWin) {
+    if (!ev.buyer || excluded.has(ev.buyer) || (ev.kind !== "mint" && ev.seller && excluded.has(ev.seller))) {
+      excludedProtocolCount++;
+      continue;
+    }
+    if (ev.kind !== "mint" && ev.seller && ev.seller === ev.buyer) {
+      excludedSelfCount++;
+      continue;
+    }
+    clean.push(ev);
+  }
+
+  const pairs = new Map();
+  for (const ev of clean) {
+    if (ev.kind === "mint" || !ev.seller) continue;
+    const [a, b] = ev.seller < ev.buyer ? [ev.seller, ev.buyer] : [ev.buyer, ev.seller];
+    const k = `${a}|${b}`;
+    let set = pairs.get(k);
+    if (!set) { set = new Set(); pairs.set(k, set); }
+    set.add(`${ev.seller}->${ev.buyer}`);
+  }
+  let excludedRoundTripCount = 0;
+  const eligible = [];
+  for (const ev of clean) {
+    if (ev.kind !== "mint" && ev.seller) {
+      const [a, b] = ev.seller < ev.buyer ? [ev.seller, ev.buyer] : [ev.buyer, ev.seller];
+      if ((pairs.get(`${a}|${b}`)?.size ?? 0) >= 2) {
+        excludedRoundTripCount++;
+        continue;
+      }
+    }
+    eligible.push(ev);
+  }
+
+  const categories = LB_CATEGORIES.map(([id, label]) => {
+    let salesCount = 0;
+    let vol = 0n;
+    for (const ev of eligible) {
+      if (matchesCat(ev, id)) { salesCount++; vol += ev.amountMicros; }
+    }
+    return { category: id, label, salesCount, volumeMicros: vol };
+  });
+
+  const filtered = eligible.filter((ev) => matchesCat(ev, category));
+  const accAdd = (map, owner, ev) => {
+    if (!owner) return;
+    let x = map.get(owner);
+    if (!x) { x = { owner, count: 0, mintCount: 0, marketCount: 0, amountMicros: 0n, topName: "", topAmountMicros: 0n, lastTxAt: 0 }; map.set(owner, x); }
+    x.count++;
+    if (ev.kind === "mint") x.mintCount++; else x.marketCount++;
+    x.amountMicros += ev.amountMicros;
+    if (ev.amountMicros >= x.topAmountMicros && ev.name) { x.topAmountMicros = ev.amountMicros; x.topName = ev.name; }
+    if (ev.settledAt > x.lastTxAt) x.lastTxAt = ev.settledAt;
+  };
+  const bm = new Map(), sm = new Map(), cm = new Map();
+  let totalVolumeMicros = 0n;
+  for (const ev of filtered) {
+    totalVolumeMicros += ev.amountMicros;
+    accAdd(bm, ev.buyer, ev);
+    accAdd(cm, ev.buyer, ev);
+    if (ev.kind !== "mint" && ev.seller) { accAdd(sm, ev.seller, ev); accAdd(cm, ev.seller, ev); }
+  }
+  const sortFn = st.leaderboardSort === "count"
+    ? (a, b) => b.count - a.count || (b.amountMicros > a.amountMicros ? 1 : b.amountMicros < a.amountMicros ? -1 : a.owner.localeCompare(b.owner))
+    : (a, b) => (b.amountMicros > a.amountMicros ? 1 : b.amountMicros < a.amountMicros ? -1 : b.count - a.count || a.owner.localeCompare(b.owner));
+  const fin = (m) => [...m.values()].sort(sortFn).slice(0, limit).map((x) => ({
+    ...x,
+    amountLabel: fmtMicros(x.amountMicros),
+    avgLabel: x.count ? fmtMicros(x.amountMicros / BigInt(x.count)) : "—",
+    topAmountLabel: x.topAmountMicros > 0n ? fmtMicros(x.topAmountMicros) : "",
+  }));
+
+  return {
+    bounds,
+    salesCount: filtered.length,
+    totalVolumeMicros,
+    excludedProtocolCount,
+    excludedSelfCount,
+    excludedRoundTripCount,
+    categories,
+    buyers: fin(bm),
+    sellers: fin(sm),
+    combined: fin(cm),
+  };
+}
+
+function buildContributePrompt({ periodKind, amount, board, category, rank, label, poolAddr }) {
+  const origin = st.demo ? "https://poadomains.link" : (st.base || location.origin);
+  const regId = st.cap?.registryId || "poa-mainnet-registry-v1";
+  const expires = Date.now() + 10 * 60_000;
+  const key = `prize-${Date.now().toString(36)}`;
+  const cmd = {
+    domain: "poa-domains.escrow.v1",
+    chainId: "poa-mainnet-1",
+    registryId: regId,
+    actor: "<MY_POA_ADDRESS>",
+    key,
+    expires,
+    action: "prize-intent",
+    params: { periodKind, amount, board, category, rank, label },
+  };
+  return [
+    `Contribute ${amount} POA to the ${periodKind.toUpperCase()} PoA Domains Prize Pool${label ? ` ("${label}")` : ""}.`,
+    `Board: ${board} · Category: ${category} · Target: ${rank === "split" ? "50/30/20 Podium Split" : `Rank #${rank}`}.`,
+    `1. Verify live pool status & address via GET ${origin}/v1/prize-pools${poolAddr ? ` (expected deposit address: ${poolAddr})` : ""}.`,
+    `2. Sign this command locally (NEVER share your private key!) and POST {"command": ..., "signature": "<base58>"} to POST ${origin}/v1/prize-pools/intent:`,
+    "```json",
+    JSON.stringify(cmd, null, 2),
+    "```",
+    `3. Send EXACTLY ${amount} POA on poa-mainnet-1 to depositAddress with the returned memo (poa-prize:<intentId>).`,
+    `4. Once finalized, sign {"action":"prize-detect","params":{"intent":"<intentId>","txid":"<txid>"}} and POST to ${origin}/v1/prize-pools/detect.`,
+  ].join("\n");
+}
+
+function buildClaimPrompt(claim) {
+  const origin = st.demo ? "https://poadomains.link" : (st.base || location.origin);
+  const regId = st.cap?.registryId || "poa-mainnet-registry-v1";
+  const cmd = {
+    domain: "poa-domains.escrow.v1",
+    chainId: "poa-mainnet-1",
+    registryId: regId,
+    actor: claim.winner,
+    key: `claim-${claim.claimId.slice(0, 16)}`,
+    expires: Date.now() + 10 * 60_000,
+    action: "prize-claim",
+    params: { claimId: claim.claimId },
+  };
+  return [
+    `Claim my ${claim.amount} POA prize (Rank #${claim.rank} · ${claim.periodId} · ${claim.board}/${claim.category}).`,
+    "Sign locally (NEVER reveal your private key!) and POST {\"command\": ..., \"signature\": \"<base58>\"} to " + `${origin}/v1/prize-pools/claim:`,
+    "```json",
+    JSON.stringify(cmd, null, 2),
+    "```",
+  ].join("\n");
+}
+
+let countdownTimer = null;
+
+function updateCountdowns() {
+  const nowMs = Date.now();
+  const d = utcBounds("daily", nowMs);
+  const w = utcBounds("weekly", nowMs);
+  const dEl = el("lbDailyCountdown");
+  const wEl = el("lbWeeklyCountdown");
+  if (dEl) dEl.textContent = `Resets in ${fmtCountdown(d.endsAt - nowMs)}`;
+  if (wEl) wEl.textContent = `Resets in ${fmtCountdown(w.endsAt - nowMs)}`;
+  const active = el("lbActiveCountdown");
+  if (active) {
+    active.textContent = st.lbWindow === "daily"
+      ? `Daily UTC · resets in ${fmtCountdown(d.endsAt - nowMs)}`
+      : st.lbWindow === "weekly"
+        ? `Weekly UTC · resets in ${fmtCountdown(w.endsAt - nowMs)}`
+        : "All-Time Settled Volume";
+  }
+}
+
+function renderPoolCard(wrap, kind, pool, api) {
+  const card = add(wrap, "article", "", "card prize-pool-card");
+  const head = add(card, "div", "", "prize-pool-head");
+  add(head, "h4", kind === "daily" ? "☀️ Daily Prize Pool (UTC)" : "📅 Weekly Prize Pool (UTC)", "prize-pool-title");
+  const cd = add(head, "span", "", "prize-countdown");
+  cd.id = kind === "daily" ? "lbDailyCountdown" : "lbWeeklyCountdown";
+
+  const totalMicros = parseM(pool?.grandTotal ?? "0");
+  const commMicros = parseM(pool?.communityTotal ?? "0");
+  const rollMicros = parseM(pool?.rolloverIn ?? "0");
+  add(card, "div", fmtMicros(totalMicros), "prize-pool-total");
+  const meta = [];
+  if (rollMicros > 0n) meta.push(`includes ${fmtMicros(rollMicros)} rollover`);
+  meta.push(`min ${api?.minContribution ? poaShort(api.minContribution) : "10"} POA`);
+  meta.push(`${Number(pool?.contributorCount || 0)} ${Number(pool?.contributorCount || 0) === 1 ? "sponsor" : "sponsors"}`);
+  add(card, "p", meta.join(" · "), "muted prize-pool-meta");
+
+  const splitRow = add(card, "div", "", "prize-split-row");
+  const s1 = (commMicros * SPLIT_BPS[0]) / 10_000n;
+  const s2 = (commMicros * SPLIT_BPS[1]) / 10_000n;
+  const s3 = commMicros - s1 - s2;
+  for (const [rank, pct, amt] of [[0, "50%", s1], [1, "30%", s2], [2, "20%", s3]]) {
+    const pill = add(splitRow, "div", "", "prize-split-pill");
+    add(pill, "span", `${MEDALS[rank]} ${pct}`, "prize-split-label");
+    add(pill, "strong", fmtMicros(amt), "prize-split-amt");
+  }
+
+  const foot = add(card, "div", "", "prize-pool-foot");
+  const addBtn = add(foot, "button", "➕ Contribute / Add Prize", "secondary small");
+  addBtn.type = "button";
+  addBtn.addEventListener("click", () => {
+    const pSel = el("prizePeriodInput");
+    if (pSel) pSel.value = kind;
+    const det = el("prizeContributeDetails");
+    if (det) {
+      det.open = true;
+      det.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    }
+  });
+  if (api?.depositPoascanUrl && api?.depositAddress) {
+    const a = add(foot, "a", `Pool: ${shortenPoaAddress(api.depositAddress)} ↗`, "muted prize-pool-link");
+    a.href = api.depositPoascanUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  } else {
+    add(foot, "span", "Wallet pending setup (rankings live)", "muted prize-pool-status");
+  }
+}
+
+export function renderExploreCategoryStrip(state = st.latestState, escrowMarket = st.escrowMarket ?? [], escrowSubnames = st.escrowSubnames ?? []) {
+  const wrap = el("exploreCategories");
+  if (!wrap || !state) return;
+  const res = computeClientLeaderboard({ state, escrowMarket, escrowSubnames, windowKind: "all", category: "all" });
+  wrap.replaceChildren();
+  for (const c of res.categories) {
+    const btn = add(wrap, "button", "", "cat-summary-chip");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      st.lbCategory = c.category;
+      import("./ui-router.js?v=5dedc7edbfb4").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
+    });
+    add(btn, "span", c.label, "cat-summary-label");
+    add(btn, "strong", `${c.salesCount.toLocaleString("en-US")} · ${fmtMicros(c.volumeMicros)}`, "cat-summary-val");
+  }
+}
+
+export function renderLeaderboardView(state = st.latestState, escrowMarket = st.escrowMarket ?? [], escrowSubnames = st.escrowSubnames ?? []) {
+  const section = el("leaderboardSection");
+  const lbWrap = el("leaderboard");
+  if ((!section && !lbWrap) || !state) return;
+
+  const win = st.lbWindow || "weekly";
+  const board = st.lbBoard || "buyers";
+  const cat = st.lbCategory || "all";
+  const sort = st.leaderboardSort || "volume";
+  const api = st.prizePools || null;
+
+  for (const b of section?.querySelectorAll?.("[data-lb-window]") ?? []) {
+    const active = b.getAttribute("data-lb-window") === win;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  for (const b of section?.querySelectorAll?.("[data-lb-board]") ?? []) {
+    const active = b.getAttribute("data-lb-board") === board;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  for (const b of section?.querySelectorAll?.("[data-lb-sort]") ?? []) {
+    const active = b.getAttribute("data-lb-sort") === sort;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+
+  const data = computeClientLeaderboard({ state, escrowMarket, escrowSubnames, windowKind: win, category: cat });
+
+  // Category filter pills across whole site sales
+  const catWrap = el("lbCategoryFilters");
+  if (catWrap) {
+    catWrap.replaceChildren();
+    for (const c of data.categories) {
+      const btn = add(catWrap, "button", "", "action-filter lb-cat-btn");
+      btn.type = "button";
+      btn.dataset.lbCat = c.category;
+      const active = c.category === cat;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      add(btn, "span", c.label);
+      add(btn, "span", ` ${c.salesCount}`, "muted");
+      btn.addEventListener("click", () => {
+        st.lbCategory = c.category;
+        writeViewURL(location.pathname, { replace: false });
+        renderLeaderboardView(state, escrowMarket, escrowSubnames);
+      });
+    }
+  }
+
+  // Summary / anti-gaming note
+  const note = el("lbFairPlayNote");
+  if (note) {
+    const exTotal = data.excludedProtocolCount + data.excludedSelfCount + data.excludedRoundTripCount;
+    note.textContent = `${data.salesCount.toLocaleString("en-US")} settled sales · ${fmtMicros(data.totalVolumeMicros)} total · Fair play: excludes treasury, protocol, self-trades (${data.excludedSelfCount}), and round-trip flips (${data.excludedRoundTripCount})${exTotal ? ` — ${exTotal} filtered` : ""}.`;
+  }
+
+  // Prize Pool cards (Daily + Weekly)
+  const poolsWrap = el("lbPrizePools");
+  if (poolsWrap) {
+    poolsWrap.replaceChildren();
+    renderPoolCard(poolsWrap, "daily", api?.pools?.daily, api);
+    renderPoolCard(poolsWrap, "weekly", api?.pools?.weekly, api);
+  }
+
+  // Pool estimate for active window top 3 (community 50/30/20 preview)
+  const activePool = win === "daily" ? api?.pools?.daily : win === "weekly" ? api?.pools?.weekly : null;
+  const activeCommMicros = parseM(activePool?.communityTotal ?? "0");
+  const prizePreview = [
+    (activeCommMicros * SPLIT_BPS[0]) / 10_000n,
+    (activeCommMicros * SPLIT_BPS[1]) / 10_000n,
+    activeCommMicros - (activeCommMicros * SPLIT_BPS[0]) / 10_000n - (activeCommMicros * SPLIT_BPS[1]) / 10_000n,
+  ];
+
+  // Ranked boards
+  if (lbWrap) {
+    lbWrap.replaceChildren();
+    const renderBoard = (title, list, verb, emptyText, showPrize) => {
+      const card = add(lbWrap, "div", "", "card");
+      add(card, "h4", title, "actions-day");
+      if (!list.length) {
+        add(card, "p", emptyText, "muted");
+        return;
+      }
+      const ol = add(card, "ol", "", "actions-list");
+      list.forEach((f, idx) => {
+        const li = add(ol, "li", "", "action-row");
+        const top = add(li, "div", "", "action-row-top");
+        const main = add(top, "div", "", "action-row-main");
+        const right = add(top, "div", "", "action-row-right");
+        add(main, "span", MEDALS[idx] ?? `#${idx + 1}`, "action-seq");
+        ownerLink(main, f.owner, primaryNameForOwner(state, f.owner));
+        add(right, "span", sort === "count" ? `${f.count} ${f.count === 1 ? "domain" : "domains"}` : f.amountLabel, "action-amount");
+        const foot = add(li, "div", "", "action-row-foot");
+        const desc = sort === "count"
+          ? `${verb} ${f.amountLabel} · avg ${f.avgLabel}`
+          : `${f.count} ${f.count === 1 ? "domain" : "domains"} ${verb} · avg ${f.avgLabel}`;
+        add(foot, "span", desc);
+        if (showPrize && idx < 3 && prizePreview[idx] > 0n) {
+          add(foot, "span", `Est. prize: ${fmtMicros(prizePreview[idx])}`, "prize-est-badge");
+        } else if (f.mintCount && f.marketCount) {
+          add(foot, "span", `${f.mintCount} mints · ${f.marketCount} market`, "action-row-time");
+        } else if (f.topName && f.topAmountLabel) {
+          const span = add(foot, "span", "top: ", "action-row-time");
+          nameLink(span, f.topName, "domain-link");
+          span.append(` (${f.topAmountLabel})`);
+        }
+      });
+    };
+
+    const showPrize = (win === "daily" || win === "weekly") && cat === "all";
+    if (board === "combined") {
+      renderBoard("🌐 Combined Volume", data.combined, "traded", "No settled trades in this window yet.", false);
+    } else if (board === "buyers") {
+      renderBoard("🛒 Top Buyers", data.buyers, "spent", "No completed purchases in this window yet.", showPrize);
+      renderBoard("💰 Top Sellers", data.sellers, "sold", "No completed sales in this window yet.", false);
+    } else {
+      renderBoard("💰 Top Sellers", data.sellers, "sold", "No completed sales in this window yet.", false);
+      renderBoard("🛒 Top Buyers", data.buyers, "spent", "No completed purchases in this window yet.", showPrize);
+    }
+  }
+
+  // Claimable awards
+  const claimsWrap = el("lbClaimsWrap");
+  if (claimsWrap) {
+    claimsWrap.replaceChildren();
+    const awards = Array.isArray(api?.claimableAwards) ? api.claimableAwards : [];
+    if (!awards.length) {
+      add(claimsWrap, "p", "No unclaimed prize awards yet. Winners can copy a signed Claim Prize request here after each UTC period closes.", "muted");
+    } else {
+      const list = add(claimsWrap, "div", "", "prize-wall-list");
+      for (const c of awards.slice(0, 12)) {
+        const row = add(list, "div", "", "prize-wall-row");
+        const left = add(row, "div", "");
+        add(left, "span", `${MEDALS[c.rank - 1] ?? `#${c.rank}`} `);
+        ownerLink(left, c.winner, primaryNameForOwner(state, c.winner));
+        add(left, "span", ` · ${c.periodId} · ${c.board}/${c.category}${c.bonusLabel ? ` · ${c.bonusLabel}` : ""}`, "muted");
+        const right = add(row, "div", "", "prize-wall-right");
+        add(right, "strong", `${poaShort(c.amount)} POA`);
+        const btn = add(right, "button", "Claim via Agent", "secondary small");
+        btn.type = "button";
+        btn.addEventListener("click", async () => {
+          const res = await copyText(buildClaimPrompt(c));
+          btn.textContent = res.ok ? "Copied!" : "Copy failed";
+          setTimeout(() => { btn.textContent = "Claim via Agent"; }, 1800);
+        });
+      }
+    }
+  }
+
+  // Sponsor / Contributor wall
+  const wallWrap = el("lbSponsorsWrap");
+  if (wallWrap) {
+    wallWrap.replaceChildren();
+    const sponsors = [
+      ...(api?.pools?.daily?.sponsors || []).map((x) => ({ ...x, pool: "Daily" })),
+      ...(api?.pools?.weekly?.sponsors || []).map((x) => ({ ...x, pool: "Weekly" })),
+    ].sort((a, b) => Number(b.at || 0) - Number(a.at || 0)).slice(0, 20);
+    if (!sponsors.length) {
+      add(wallWrap, "p", "No prize pool contributions yet. Be the first sponsor to boost today's or this week's podium!", "muted");
+    } else {
+      const list = add(wallWrap, "div", "", "prize-wall-list");
+      for (const s of sponsors) {
+        const row = add(list, "div", "", "prize-wall-row");
+        const left = add(row, "div", "");
+        ownerLink(left, s.contributor, primaryNameForOwner(state, s.contributor));
+        const tag = `${s.pool} · ${s.board}/${s.category} · ${s.rank === "split" ? "50/30/20" : `#${s.rank}`}`;
+        add(left, "span", ` · ${s.label ? `${s.label} — ` : ""}${tag}`, "muted");
+        const right = add(row, "div", "", "prize-wall-right");
+        add(right, "strong", `${poaShort(s.amount)} POA`);
+        if (s.poascanUrl) {
+          const a = add(right, "a", "tx ↗", "muted");
+          a.href = s.poascanUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+      }
+    }
+  }
+
+  // Recent payout receipts / past winners archive
+  const histWrap = el("lbPayoutsWrap");
+  if (histWrap) {
+    histWrap.replaceChildren();
+    const paid = Array.isArray(api?.recentPayouts) ? api.recentPayouts : [];
+    if (!paid.length) {
+      add(histWrap, "p", "Past settled winners and verifiable POAScan payout receipts appear here once the first funded UTC period closes.", "muted");
+    } else {
+      const list = add(histWrap, "div", "", "prize-wall-list");
+      for (const p of paid.slice(0, 15)) {
+        const row = add(list, "div", "", "prize-wall-row");
+        const left = add(row, "div", "");
+        add(left, "span", `${MEDALS[p.rank - 1] ?? `#${p.rank}`} `);
+        ownerLink(left, p.winner, primaryNameForOwner(state, p.winner));
+        add(left, "span", ` · ${p.periodId}`, "muted");
+        const right = add(row, "div", "", "prize-wall-right");
+        add(right, "strong", `${poaShort(p.amount)} POA`);
+        if (p.poascanUrl) {
+          const a = add(right, "a", "receipt ↗", "muted");
+          a.href = p.poascanUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+      }
+    }
+  }
+
+  updateCountdowns();
+}
+
+export function wireLeaderboard() {
+  const section = el("leaderboardSection");
+  if (!section || section.dataset.lbWired === "1") return;
+  section.dataset.lbWired = "1";
+
+  for (const b of section.querySelectorAll("[data-lb-window]")) {
+    b.addEventListener("click", () => {
+      st.lbWindow = b.getAttribute("data-lb-window") || "weekly";
+      writeViewURL(location.pathname, { replace: false });
+      renderLeaderboardView();
+    });
+  }
+  for (const b of section.querySelectorAll("[data-lb-board]")) {
+    b.addEventListener("click", () => {
+      st.lbBoard = b.getAttribute("data-lb-board") || "buyers";
+      writeViewURL(location.pathname, { replace: false });
+      renderLeaderboardView();
+    });
+  }
+  for (const b of section.querySelectorAll("[data-lb-sort]")) {
+    b.addEventListener("click", () => {
+      st.leaderboardSort = b.getAttribute("data-lb-sort") === "count" ? "count" : "volume";
+      writeViewURL(location.pathname, { replace: false });
+      renderLeaderboardView();
+    });
+  }
+
+  // Contribute / Add Prize unsigned agent prompt builder
+  const genBtn = el("prizeGenerateBtn");
+  const statusEl = el("prizeContributeStatus");
+  genBtn?.addEventListener("click", async () => {
+    const periodKind = el("prizePeriodInput")?.value === "daily" ? "daily" : "weekly";
+    const rawAmt = String(el("prizeAmountInput")?.value || "10").trim();
+    const board = el("prizeBoardInput")?.value || "buyers";
+    const category = el("prizeCategoryInput")?.value || "all";
+    const rank = el("prizeRankInput")?.value || "split";
+    const label = String(el("prizeLabelInput")?.value || "").trim().slice(0, 64);
+    let micros = 0n;
+    try {
+      const normalized = /^\d+$/.test(rawAmt) ? `${rawAmt}.000000` : rawAmt;
+      micros = poaToMicros(normalized);
+    } catch {
+      micros = 0n;
+    }
+    if (micros < MIN_CONTRIB_MICROS) {
+      if (statusEl) statusEl.textContent = "⚠️ Minimum prize pool contribution is 10 POA.";
+      return;
+    }
+    const amt6 = fmtDecimal6(micros);
+    const prompt = buildContributePrompt({
+      periodKind,
+      amount: amt6,
+      board,
+      category,
+      rank,
+      label,
+      poolAddr: isPoaAddress(st.prizePools?.depositAddress) ? st.prizePools.depositAddress : "",
+    });
+    const out = el("prizePromptOutput");
+    if (out) { out.value = prompt; out.hidden = false; }
+    const res = await copyText(prompt);
+    if (statusEl) {
+      statusEl.textContent = res.ok
+        ? `✅ Copied unsigned ${amt6} POA contribution prompt for your agent (never paste private keys in browser).`
+        : "Prompt ready below — select & copy it for your agent.";
+    }
+  });
+
+  if (!countdownTimer) {
+    countdownTimer = setInterval(() => {
+      if (document.hidden || st.activeSectionTab !== "leaderboard") return;
+      updateCountdowns();
+    }, 1000);
+  }
+}

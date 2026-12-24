@@ -3534,10 +3534,11 @@ try {
     await expect(pageLb.locator("#stats")).toContainText("floor price (2 listed)");
     await expect(pageLb.locator("#stats")).toContainText("unique users");
 
-    // Open 🏆 Leaderboard tab and verify Top Buyers & Top Sellers
-    await expect(pageLb.locator("#exploreTabLeaderboard")).toContainText("Leaderboard");
-    await pageLb.locator("#exploreTabLeaderboard").click();
-    await expect(pageLb.locator("#explorePanelLeaderboard")).toBeVisible();
+    // Open standalone 🏆 Leaderboard tab and verify Top Buyers & Top Sellers (All Time covers mock sales)
+    await expect(pageLb.locator("#tabLeaderboard")).toContainText("Leaderboard");
+    await pageLb.locator("#tabLeaderboard").click();
+    await expect(pageLb.locator("#leaderboardSection")).toBeVisible();
+    await pageLb.locator('#lbWindowFilters [data-lb-window="all"]').click();
     const buyersCard = pageLb.locator("#leaderboard > .card").nth(0);
     const sellersCard = pageLb.locator("#leaderboard > .card").nth(1);
     await expect(buyersCard).toContainText("Top Buyers");
@@ -3565,14 +3566,15 @@ try {
     await expect(sellersCard.locator("li").nth(1)).toContainText("sold 1,500 POA");
 
     // Clicking top sale domain link navigates directly to /d/ai
+    await pageLb.locator("#tabExplore").click();
     await pageLb.locator('#stats a[href="/d/ai"]').click();
     await expect(pageLb.locator("#domainMain")).toBeVisible();
     assert.equal(new URL(pageLb.url()).pathname, "/d/ai");
 
     // Clicking a leaderboard owner link navigates to /p/<addr>
     await pageLb.locator("#siteHomeBtn").click();
-    await pageLb.locator("#tabExplore").click();
-    await pageLb.locator("#exploreTabLeaderboard").click();
+    await pageLb.locator("#tabLeaderboard").click();
+    await pageLb.locator('#lbWindowFilters [data-lb-window="all"]').click();
     await sellersCard.locator(`a[href="/p/${lbSellerVol}"]`).click();
     await expect(pageLb.locator("#ownerMain")).toBeVisible();
     assert.equal(new URL(pageLb.url()).pathname, `/p/${lbSellerVol}`);
@@ -5102,14 +5104,22 @@ try {
     await expect(pageShare.locator("#exploreStatsToggle")).toHaveAttribute("aria-expanded", "true");
     await expect(pageShare.locator("#stats")).toBeVisible();
 
-    // 2. Explore subtabs update URL and restore cleanly on navigation + Back/Forward
-    await pageShare.locator("#exploreTabLeaderboard").click();
-    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=leaderboard");
+    // 2. Explore subtabs & standalone Leaderboard update URL and restore cleanly on Back/Forward
+    await pageShare.locator("#tabLeaderboard").click();
+    assert.equal(new URL(pageShare.url()).search, "?tab=leaderboard");
+    await pageShare.locator("#tabExplore").click();
     await pageShare.locator("#exploreTabActions").click();
     assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=actions");
     await pageShare.goBack();
-    assert.equal(new URL(pageShare.url()).search, "?tab=explore&explore=leaderboard");
-    await expect(pageShare.locator("#exploreTabLeaderboard")).toHaveAttribute("aria-selected", "true");
+    assert.equal(new URL(pageShare.url()).search, "?tab=explore");
+    await pageShare.goBack();
+    assert.equal(new URL(pageShare.url()).search, "?tab=leaderboard");
+    await expect(pageShare.locator("#tabLeaderboard")).toHaveAttribute("aria-selected", "true");
+    // Legacy deep-link ?tab=explore&explore=leaderboard redirects cleanly to ?tab=leaderboard
+    await pageShare.goto(`${h.url}/?tab=explore&explore=leaderboard`);
+    await pageShare.waitForFunction(() => document.body.dataset.registryStatus === "ready");
+    assert.equal(new URL(pageShare.url()).search, "?tab=leaderboard");
+    await expect(pageShare.locator("#leaderboardSection")).toBeVisible();
 
     // 3. Listings -> Subdomains updates URL, supports direct deep-link, and copies via #marketCopyLink
     await pageShare.locator("#tabMarket").click();

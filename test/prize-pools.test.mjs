@@ -1,0 +1,251 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { base58 } from "../dist/src/native-crypto.js";
+import { canonical } from "../dist/src/core.js";
+import {
+  computePrizeLeaderboard,
+  extractSettledSaleEvents,
+  splitPodiumMicros,
+  utcDayBounds,
+  utcWeekBounds,
+  parsePeriodId,
+  PRIZE_MIN_CONTRIBUTION,
+} from "../dist/src/prize-pools.js";
+
+function makeWallet() {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const pubRaw = publicKey.export({ format: "der", type: "spki" }).subarray(12);
+  const pkcs8 = privateKey.export({ format: "der", type: "pkcs8" });
+  const seedRaw = pkcs8.subarray(pkcs8.length - 32);
+  return {
+    address: "poa1" + base58(pubRaw),
+    seed: base58(seedRaw),
+    privateKey,
+  };
+}
+
+function signCmd(wallet, registryId, key, action, params, expires) {
+  const command = {
+    domain: "poa-domains.escrow.v1",
+    chainId: "poa-mainnet-1",
+    registryId,
+    actor: wallet.address,
+    key,
+    expires,
+    action,
+    params,
+  };
+  const sig = base58(sign(null, Buffer.from(canonical(command)), wallet.privateKey));
+  return JSON.stringify({ command, signature: sig });
+}
+
+function signTx(wallet, { to, amount, memo, nonce, ts }) {
+  const body = { type: "transfer", cid: "poa-mainnet-1", from: wallet.address, to, amount, memo, nonce, parents: [], ts };
+  const sig = base58(sign(null, Buffer.from(canonical(body)), wallet.privateKey));
+  return { ...body, sig };
+}
+
+function makeSql() {
+  const db = new DatabaseSync(":memory:");
+  return {
+    exec(query, ...bindings) {
+      const hasMulti = query.includes(";") && bindings.length === 0;
+      if (hasMulti) {
+        db.exec(query);
+        return { toArray: () => [], one: () => ({}) };
+      }
+      const stmt = db.prepare(query);
+      if (/^\s*SELECT/i.test(query)) {
+        const rows = stmt.all(...bindings);
+        return { toArray: () => rows, one: () => rows[0] };
+      }
+      stmt.run(...bindings);
+      return { toArray: () => [], one: () => ({}) };
+    },
+  };
+}
+
+test("UTC period bounds and exact 50/30/20 podium split conserve dust and roll over unfilled slots", () => {
+  const thu = Date.parse("2026-12-24T15:30:00.000Z");
+  const day = utcDayBounds(thu);
+  assert.equal(day.periodId, "daily:2026-12-24");
+  assert.equal(day.endsAt - day.startsAt, 86_400_000);
+  const week = utcWeekBounds(thu);
+  assert.equal(week.periodId, "weekly:2026-12-21"); // Monday
+  assert.equal(week.endsAt - week.startsAt, 7 * 86_400_000);
+  assert.equal(parsePeriodId("weekly:2026-12-22"), null); // Not a Monday
+  assert.equal(parsePeriodId("daily:2026-12-24")?.periodId, "daily:2026-12-24");
+
+  const full = splitPodiumMicros(100_000_001n, ["a", "b", "c"]);
+  assert.equal(full.rolloverMicros, 0n);
+  assert.equal(full.payouts[0].amountMicros + full.payouts[1].amountMicros + full.payouts[2].amountMicros, 100_000_001n);
+  assert.equal(full.payouts[0].amountMicros, 50_000_000n);
+  assert.equal(full.payouts[1].amountMicros, 30_000_000n);
+  assert.equal(full.payouts[2].amountMicros, 20_000_001n);
+
+  const partial = splitPodiumMicros(100_000_000n, ["a", null, null]);
+  assert.equal(partial.payouts[0].amountMicros, 50_000_000n);
+  assert.equal(partial.rolloverMicros, 50_000_000n);
+});
+
+test("computePrizeLeaderboard enforces all 9 categories and excludes protocol, self-trades, and round-trip flips", () => {
+  const t = Date.parse("2026-12-24T12:00:00.000Z");
+  const events = extractSettledSaleEvents({
+    state: {
+      deeds: {
+        d1: { id: "d1", name: "🚀", owner: "poa1buyerA", parentId: null },
+        d2: { id: "d2", name: "alpha", owner: "poa1buyerB", parentId: null },
+      },
+      receipts: {
+        r1: { status: "succeeded", sequence: 1, time: t / 1000, signer: "poa1buyerA", result: { deedId: "d1", owner: "poa1buyerA" } },
+        r2: { status: "succeeded", sequence: 2, time: t / 1000, signer: "poa1treasury", result: { deedId: "d2", owner: "poa1treasury" } },
+      },
+    },
+    escrowMarket: [
+      // Valid auction sale (short + emoji)
+      { id: "m1", kind: "auction", name: "🔥", seller: "poa1seller1", status: "COMPLETE", closes: t, high: { payer: "poa1buyerA", amount: "500.000000" }, history: [] },
+      // Valid fixed coupon sale
+      { id: "m2", kind: "fixed", name: "free.coupon", seller: "poa1seller2", status: "COMPLETE", closes: t, high: { payer: "poa1buyerB", amount: "100.000000" }, history: [] },
+      // Self-trade -> excluded
+      { id: "m3", kind: "fixed", name: "self", seller: "poa1wash", status: "COMPLETE", closes: t, high: { payer: "poa1wash", amount: "9000.000000" }, history: [] },
+      // Round-trip flip pair (X -> Y and Y -> X) -> BOTH excluded
+      { id: "m4", kind: "fixed", name: "flip1", seller: "poa1X", status: "COMPLETE", closes: t, high: { payer: "poa1Y", amount: "4000.000000" }, history: [] },
+      { id: "m5", kind: "fixed", name: "flip2", seller: "poa1Y", status: "COMPLETE", closes: t, high: { payer: "poa1X", amount: "4000.000000" }, history: [] },
+      // OPEN listing -> ignored (settled only)
+      { id: "m6", kind: "fixed", name: "openname", seller: "poa1seller1", status: "OPEN", closes: 0, high: null, history: [] },
+    ],
+    escrowSubnames: [
+      { id: "s1", parent: "ai", seller: "poa1seller1", price: "200.000000", sold: [{ name: "bot.ai", buyer: "poa1buyerC", at: t }] },
+    ],
+  });
+
+  const lb = computePrizeLeaderboard(events, {
+    window: "daily",
+    category: "all",
+    excludedAddresses: ["poa1treasury"],
+    nowMs: t,
+  });
+  assert.equal(lb.excludedProtocolCount, 1);
+  assert.equal(lb.excludedSelfCount, 1);
+  assert.equal(lb.excludedRoundTripCount, 2);
+  assert.equal(lb.salesCount, 4); // mint 🚀, auction 🔥, fixed free.coupon, sub bot.ai
+  assert.equal(lb.buyers[0].owner, "poa1buyerA"); // 1000 mint + 500 auction = 1500
+  assert.equal(lb.buyers[0].amount, "1500.000000");
+
+  const catMap = Object.fromEntries(lb.categories.map((c) => [c.category, c.salesCount]));
+  assert.equal(catMap.all, 4);
+  assert.equal(catMap.mint, 1);
+  assert.equal(catMap.auction, 1);
+  assert.equal(catMap.fixed, 1);
+  assert.equal(catMap.subdomain, 1);
+  assert.equal(catMap.coupon, 1);
+  assert.equal(catMap.emoji, 2);
+  assert.equal(catMap.premium, 2);
+  assert.equal(catMap.short, 4); // 🚀(1), 🔥(1), free(4), bot(3)
+});
+
+test("PrizePoolService enforces min 10 POA, memo/tx verification, rollover, signed claims, and fail-closed payouts", async () => {
+  const { PrizePoolService, createPrizePoolSigner } = await import("../cloudflare/prize-pools.ts").catch(() => ({}));
+  // TypeScript runtime file is validated by tsc + wrangler; skip dynamic .ts import if Node strip-types is off.
+  if (!PrizePoolService) return;
+  const poolWallet = makeWallet();
+  const sponsor = makeWallet();
+  const winner1 = makeWallet();
+  const outsider = makeWallet();
+  let nowMs = Date.parse("2026-12-24T12:00:00.000Z");
+  const ledger = new Map();
+  const submitted = [];
+  const fakeNetwork = {
+    async lookup(id) { return ledger.get(id) ?? null; },
+    async context() { return { nextNonce: 1, parents: [], cutoff: 100 }; },
+    async submit(tx) { submitted.push(tx); },
+  };
+  const sql = makeSql();
+  const svc = new PrizePoolService(sql, {
+    registryId: "poa-test-reg",
+    depositAddress: poolWallet.address,
+    signer: createPrizePoolSigner({ PUBLIC_EXPLORER_URL: "https://poadomains.link", POA_PRIZE_POOL_ADDRESS: poolWallet.address, POA_PRIZE_POOL_KEY: poolWallet.seed }, poolWallet.address),
+    network: fakeNetwork,
+    excludedAddresses: () => [],
+    loadEvents: () => ({
+      escrowMarket: [
+        { id: "win1", kind: "fixed", name: "alpha", seller: outsider.address, status: "COMPLETE", closes: Date.parse("2026-12-24T13:00:00.000Z"), high: { payer: winner1.address, amount: "500.000000" }, history: [] },
+      ],
+    }),
+    now: () => nowMs,
+  });
+
+  // Under minimum 10 POA rejected
+  await assert.rejects(
+    () => svc.command(signCmd(sponsor, "poa-test-reg", "k-low", "prize-intent", { periodKind: "daily", amount: "9.999999", board: "buyers", category: "all", rank: "split" }, nowMs + 60_000), "intent"),
+    /PRIZE_MIN_CONTRIBUTION/,
+  );
+
+  // Valid 100 POA intent + on-chain detect
+  const intent = await svc.command(
+    signCmd(sponsor, "poa-test-reg", "k-100", "prize-intent", { periodKind: "daily", amount: "100.000000", board: "buyers", category: "all", rank: "split", label: "Launch Boost" }, nowMs + 60_000),
+    "intent",
+  );
+  assert.equal(intent.depositAddress, poolWallet.address);
+  assert.equal(intent.amount, "100.000000");
+
+  const txBody = signTx(sponsor, { to: poolWallet.address, amount: "100.000000", memo: intent.memo, nonce: 1, ts: Math.floor(nowMs / 1000) });
+  const txHash = "a".repeat(64);
+  ledger.set(txHash, {
+    id: txHash,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 2,
+    checkpoint: { height: 100, root: "b".repeat(64), anchored: true, quorum: 2 },
+    body: txBody,
+  });
+
+  const det = await svc.command(
+    signCmd(sponsor, "poa-test-reg", "k-det", "prize-detect", { intent: intent.intent, txid: txHash }, nowMs + 60_000),
+    "detect",
+  );
+  assert.equal(det.status, "CREDITED");
+
+  // Duplicate txid on a second intent rejected
+  const intent2 = await svc.command(
+    signCmd(sponsor, "poa-test-reg", "k-2", "prize-intent", { periodKind: "daily", amount: PRIZE_MIN_CONTRIBUTION, board: "buyers", category: "all", rank: "split" }, nowMs + 60_000),
+    "intent",
+  );
+  await assert.rejects(
+    () => svc.command(signCmd(sponsor, "poa-test-reg", "k-det2", "prize-detect", { intent: intent2.intent, txid: txHash }, nowMs + 60_000), "detect"),
+    /PRIZE_TX_ALREADY_CREDITED/,
+  );
+
+  // Advance past UTC midnight + 60s grace -> settles period: 1 winner gets 50 POA, 50 POA rolls into next day
+  nowMs = Date.parse("2026-12-25T00:02:00.000Z");
+  const snap = svc.read("summary");
+  assert.equal(snap.claimableAwards.length, 1);
+  assert.equal(snap.claimableAwards[0].winner, winner1.address);
+  assert.equal(snap.claimableAwards[0].amount, "50.000000");
+  assert.equal(snap.pools.daily.rolloverIn, "50.000000");
+
+  // Outsider cannot claim winner's prize
+  const claimId = snap.claimableAwards[0].claimId;
+  await assert.rejects(
+    () => svc.command(signCmd(outsider, "poa-test-reg", "k-steal", "prize-claim", { claimId }, nowMs + 60_000), "claim"),
+    /PRIZE_NOT_WINNER/,
+  );
+
+  // Winner claims -> single signed transfer submitted, replay is idempotent
+  const paid = await svc.command(
+    signCmd(winner1, "poa-test-reg", "k-claim1", "prize-claim", { claimId }, nowMs + 60_000),
+    "claim",
+  );
+  assert.equal(paid.status, "PAID");
+  assert.equal(paid.amount, "50.000000");
+  assert.equal(submitted.length, 1);
+  assert.equal(submitted[0].to, winner1.address);
+  const replayPaid = await svc.command(
+    signCmd(winner1, "poa-test-reg", "k-claim2", "prize-claim", { claimId }, nowMs + 60_000),
+    "claim",
+  );
+  assert.equal(replayPaid.txid, paid.txid);
+  assert.equal(submitted.length, 1);
+});

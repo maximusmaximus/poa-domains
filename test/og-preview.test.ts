@@ -752,7 +752,7 @@ test("Node reference server injects OG/X tags on /d/<name> and /p/<owner> and se
     const lbPage = await fetch(`${srv.url}/?tab=explore&explore=leaderboard`);
     assert.equal(lbPage.status, 200);
     const lbHtml = await lbPage.text();
-    assert.match(lbHtml, /<meta property="og:image" content="https:\/\/poadomains\.link\/og\/view\/explore-leaderboard\.png\?v=[0-9a-f]{10}" \/>/);
+    assert.match(lbHtml, /<meta property="og:image" content="https:\/\/poadomains\.link\/og\/view\/leaderboard\.png\?v=[0-9a-f]{10}" \/>/);
 
     const subOg = await fetch(`${srv.url}/og/view/listings-subdomains.png`);
     assert.equal(subOg.status, 200);
@@ -775,7 +775,8 @@ test("parseSiteTabView, parseOgViewSlug, and buildSiteTabOgPreview render unique
   assert.equal(parseSiteTabView("?tab=market&sub=coupons"), "listings-coupons");
   assert.equal(parseSiteTabView("?tab=auctions&auctions=upcoming"), "auctions-upcoming");
   assert.equal(parseSiteTabView("?tab=explore&explore=activity"), "explore-actions");
-  assert.equal(parseSiteTabView("?explore=leaderboard"), "explore-leaderboard");
+  assert.equal(parseSiteTabView("?explore=leaderboard"), "leaderboard");
+  assert.equal(parseSiteTabView("?tab=leaderboard"), "leaderboard");
   assert.equal(parseSiteTabView("?tab=manage&manage=subdomains"), "manage-subdomains");
   assert.equal(parseSiteTabView("?tab=manage&manage=listed&listed=auction"), "manage-listed-auction");
   assert.equal(parseSiteTabView("?tab=advanced"), "handoff");

@@ -13,4 +13,8 @@ interface __BaseEnv_Env {
   POA_ESCROW_SUBNAMES?: string;
   POA_ESCROW_PER_TX?: string;
   POA_ESCROW_DAILY?: string;
+  /** Optional dedicated PoA mainnet wallet for Daily/Weekly Leaderboard Prize Pools (separate from escrow.ts). */
+  POA_PRIZE_POOL_ADDRESS?: string;
+  /** Optional write-only Worker secret for outbound prize-pool claim payouts. */
+  POA_PRIZE_POOL_KEY?: string;
 }

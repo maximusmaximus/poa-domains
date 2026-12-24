@@ -16,6 +16,7 @@ export interface EdgeCacheRule {
     | "activity"
     | "escrow-capabilities"
     | "treasury"
+    | "prize-pools"
     | "network-status"
     | "page-preview"
     | "accounts"
@@ -147,6 +148,15 @@ const NETWORK_STATUS_RULE: EdgeCacheRule = Object.freeze({
   clientCacheControl: "no-cache",
 });
 
+const PRIZE_POOLS_RULE: EdgeCacheRule = Object.freeze({
+  id: "prize-pools",
+  freshMs: 12_000,
+  staleMs: 30_000,
+  staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
+  clientCacheControl: "public, max-age=10, stale-while-revalidate=30",
+});
+
 const PAGE_PREVIEW_RULE: EdgeCacheRule = Object.freeze({
   id: "page-preview",
   freshMs: 60_000, // 1 min fresh (zero DO hops for crawler bursts)
@@ -217,6 +227,16 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return url.search === "" ? ESCROW_CAPABILITIES_RULE : null;
     case "/v1/treasury":
       return url.search === "" ? TREASURY_RULE : null;
+    case "/v1/prize-pools":
+    case "/v1/prize-pools/summary":
+    case "/v1/prize-pools/history":
+    case "/v1/prize-pools/receipts": {
+      if (url.search === "") return PRIZE_POOLS_RULE;
+      if ((url.pathname === "/v1/prize-pools" || url.pathname === "/v1/prize-pools/summary") && url.searchParams.size === 1 && url.searchParams.has("category")) {
+        return PRIZE_POOLS_RULE;
+      }
+      return null;
+    }
     case "/v1/network-status":
       return url.search === "" ? NETWORK_STATUS_RULE : null;
     case "/v1/page-preview":

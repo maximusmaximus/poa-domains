@@ -293,6 +293,7 @@ export const OG_TAB_VIEW_SLUGS = [
   "listings-subdomains",
   "listings-coupons",
   "explore-names",
+  "leaderboard",
   "explore-leaderboard",
   "explore-actions",
   "explore-offers",
@@ -341,7 +342,7 @@ export function parseSiteTabView(search: string | URLSearchParams): OgTabViewSlu
   const hasLs = VALID_LISTED_SUBTABS.has(ls);
 
   const tab =
-    aliased === "auctions" || aliased === "market" || aliased === "explore" || aliased === "escrow" || aliased === "handoff"
+    aliased === "auctions" || aliased === "market" || aliased === "explore" || aliased === "leaderboard" || aliased === "escrow" || aliased === "handoff"
       ? aliased
       : !rawTab && hasAu
         ? "auctions"
@@ -354,9 +355,10 @@ export function parseSiteTabView(search: string | URLSearchParams): OgTabViewSlu
               : "find";
 
   if (tab === "find") return null;
+  if (tab === "leaderboard") return "leaderboard";
   if (tab === "auctions") return `auctions-${hasAu ? au : "current"}` as OgTabViewSlug;
   if (tab === "market") return `listings-${hasMk ? mk : "domains"}` as OgTabViewSlug;
-  if (tab === "explore") return `explore-${hasEx ? ex : "names"}` as OgTabViewSlug;
+  if (tab === "explore") return ex === "leaderboard" ? "leaderboard" : (`explore-${hasEx ? ex : "names"}` as OgTabViewSlug);
   if (tab === "escrow") {
     const m = hasMg ? mg : hasLs ? "listed" : "all";
     if (m === "listed") return `manage-listed-${hasLs ? ls : "sale"}` as OgTabViewSlug;
@@ -672,24 +674,25 @@ export function buildSiteTabOgPreview(
       footerRight = c.sequence > 0 ? `SEQUENCE #${c.sequence.toLocaleString("en-US")}` : "PERMANENT ON-CHAIN DEEDS";
       break;
     }
+    case "leaderboard":
     case "explore-leaderboard": {
-      queryPath = "/?tab=explore&explore=leaderboard";
-      headerLink = "poadomains.link · explore / leaderboard";
+      queryPath = "/?tab=leaderboard";
+      headerLink = "poadomains.link · leaderboard & prize pools";
       accent = "amber";
-      statusText = "EXPLORE · LEADERBOARD";
+      statusText = "LEADERBOARD · PRIZE POOLS";
       emoji = "🏆";
       heroTitle = "Leaderboard";
-      title = "Leaderboard · Explore · PoA domains";
+      title = "Leaderboard & Prize Pools · PoA domains";
       description =
         c.uniqueOwners > 0
-          ? `Rankings of top POA domain buyers, sellers, and ${c.uniqueOwners.toLocaleString("en-US")} permanent holders across ${c.activeCount.toLocaleString("en-US")} active names.`
-          : "Live rankings of top POA domain buyers, sellers, and domain holders on poadomains.link.";
+          ? `Daily & weekly POA prize pools and top buyers/sellers across ${c.activeCount.toLocaleString("en-US")} active names and ${c.uniqueOwners.toLocaleString("en-US")} permanent holders.`
+          : "Live daily & weekly POA prize pools and rankings of top buyers and sellers on poadomains.link.";
       if (c.uniqueOwners > 0) badges.push({ text: `${c.uniqueOwners.toLocaleString("en-US")} HOLDERS`, tone: "amber" });
       if (c.activeCount > 0) badges.push({ text: `${c.activeCount.toLocaleString("en-US")} ACTIVE NAMES`, tone: "cyan" });
-      badges.push({ text: "VOLUME · BUYERS · SELLERS", tone: "emerald" });
-      subtitle = "Top buyers, sellers, and permanent deed holders ranked by live POA volume and holdings.";
-      footerLeft = "POA DOMAINS RANKINGS";
-      footerRight = "LIVE MARKET & HOLDER STATS";
+      badges.push({ text: "50 / 30 / 20 PRIZE SPLIT", tone: "emerald" });
+      subtitle = "Top buyers, sellers, and combined volume across every sales category with escrow-verified daily & weekly prize pools.";
+      footerLeft = "POA DOMAINS LEADERBOARD";
+      footerRight = "DAILY & WEEKLY UTC POOLS";
       break;
     }
     case "explore-actions": {

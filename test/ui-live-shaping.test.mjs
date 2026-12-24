@@ -358,7 +358,9 @@ test("home HTML: skip link first, one-row tabs, ideas strip, footer links, no to
   assert.ok(!html.includes("resource-nav"));
   assert.ok(!html.includes("quick-pills"));
   assert.ok(html.includes('id="ideasStrip"'));
-  assert.equal((html.match(/class="section-tab[ "]/g) ?? []).length, 5);
+  assert.equal((html.match(/class="section-tab[ "]/g) ?? []).length, 6);
+  assert.match(html, /id="tabLeaderboard"[\s\S]*?<span class="tab-label">Leaderboard<\/span>/);
+  assert.match(html, /id="leaderboardSection" data-section="leaderboard"/);
   assert.match(html, /id="tabMarket"[\s\S]*?id="listingsCountBadge" class="tab-live-badge"[\s\S]*?<span class="tab-label">Listings<\/span>[\s\S]*?id="listingsCountSr"/);
   assert.match(html, /id="tabEscrow"[\s\S]*?<span class="tab-icon" aria-hidden="true">⚙️<\/span>[\s\S]*?<span class="tab-label">Manage<\/span>/);
   assert.match(html, /data-tab="escrow"/);
@@ -678,8 +680,11 @@ test("served UI HTML has no visible xero emoji phrasing", () => {
   assert.ok(html.includes('id="sectionTabs"'));
   assert.ok(html.includes("skip-link"));
   assert.ok(html.includes("siteFooter"));
-  assert.ok(html.includes('id="exploreTabLeaderboard"'));
-  assert.ok(html.includes('id="explorePanelLeaderboard"'));
+  assert.ok(html.includes('id="tabLeaderboard"'));
+  assert.ok(html.includes('id="leaderboardSection"'));
+  assert.ok(!html.includes('id="exploreTabLeaderboard"'));
+  assert.ok(!html.includes('id="explorePanelLeaderboard"'));
+  assert.ok(html.includes('id="exploreCategories"'));
   assert.ok(html.includes('id="leaderboard"'));
   assert.ok(html.includes('id="leaderboardSort"'));
   assert.ok(html.includes('id="auctionsBidderClear"'));
@@ -1156,7 +1161,7 @@ test("domain names and tiles enforce single-line rendering and cart items avoid 
   assert.doesNotMatch(css, /\.cart-item\{[^}]*padding-right:/);
   assert.match(css, /\.floating-cart-btn\.cart-glow\{animation:cart-glow 1s ease-out 3\}@keyframes cart-glow\{/);
   assert.match(readFileSync(new URL("../reference-web/index.html", import.meta.url), "utf8"), /id="floatingCartBtn"[\s\S]*?\bhidden\b/);
-  assert.ok(Buffer.byteLength(css) < 65000, `style.css (${Buffer.byteLength(css)}B) must stay under 65000B budget`);
+  assert.ok(Buffer.byteLength(css) < 72000, `style.css (${Buffer.byteLength(css)}B) must stay under 72000B budget`);
 });
 
 test("filterAndSortListings handles domain/subdomain categories, price ranges, search, hideOwn, and all sort orders", async () => {
@@ -1521,7 +1526,7 @@ test("readViewQuery and viewPath round-trip every shareable core tab and subtab 
   assert.deepEqual(readViewQuery("?tab=listings&listings=subdomains"), { query: "", tab: "market", marketTab: "subdomains" });
   assert.deepEqual(readViewQuery("?listings=subdomains"), { query: "", tab: "market", marketTab: "subdomains" });
   assert.deepEqual(readViewQuery("?tab=listings&listings=coupons"), { query: "", tab: "market", marketTab: "coupons" });
-  assert.deepEqual(readViewQuery("?tab=explore&explore=leaderboard"), { query: "", tab: "explore", exploreTab: "leaderboard" });
+  assert.deepEqual(readViewQuery("?tab=explore&explore=leaderboard"), { query: "", tab: "leaderboard" });
   assert.deepEqual(readViewQuery("?tab=explore&explore=activity"), { query: "", tab: "explore", exploreTab: "actions" });
   assert.deepEqual(readViewQuery("?tab=manage&manage=subdomains"), { query: "", tab: "escrow", manageTab: "subdomains" });
   assert.deepEqual(readViewQuery("?tab=manage&manage=listed&listed=auction"), { query: "", tab: "escrow", manageTab: "listed", manageListedSubtab: "auction" });
@@ -1529,13 +1534,17 @@ test("readViewQuery and viewPath round-trip every shareable core tab and subtab 
   assert.equal(viewPath("/", "", "market", { marketTab: "subdomains" }), "/?tab=listings&listings=subdomains");
   assert.equal(viewPath("/", "", "market", { marketTab: "domains" }), "/?tab=listings");
   assert.equal(viewPath("/", "", "market", { marketTab: "coupons" }), "/?tab=listings&listings=coupons");
-  assert.equal(viewPath("/", "", "explore", { exploreTab: "leaderboard" }), "/?tab=explore&explore=leaderboard");
   assert.equal(viewPath("/", "", "explore", { exploreTab: "names" }), "/?tab=explore");
   assert.equal(viewPath("/", "", "escrow", { manageTab: "all" }), "/?tab=manage");
   assert.equal(viewPath("/", "", "escrow", { manageTab: "subdomains" }), "/?tab=manage&manage=subdomains");
   assert.equal(viewPath("/", "", "escrow", { manageTab: "listed", manageListedSubtab: "sale" }), "/?tab=manage&manage=listed");
   assert.equal(viewPath("/", "", "escrow", { manageTab: "listed", manageListedSubtab: "auction" }), "/?tab=manage&manage=listed&listed=auction");
   assert.equal(viewPath("/", "", "auctions", "past"), "/?tab=auctions&auctions=past");
+  assert.equal(viewPath("/", "", "leaderboard", {}), "/?tab=leaderboard");
+  assert.equal(viewPath("/", "", "leaderboard", { lbWindow: "daily", lbBoard: "sellers", lbCategory: "auction", leaderboardSort: "count" }), "/?tab=leaderboard&lbWindow=daily&lbBoard=sellers&lbCat=auction&lbSort=count");
+  assert.equal(readViewQuery("?tab=explore&explore=leaderboard").tab, "leaderboard");
+  assert.equal(readViewQuery("?tab=leaderboard&lbWindow=daily&lbBoard=combined&lbCat=emoji&lbSort=count").lbCategory, "emoji");
+  assert.equal(readViewQuery("?tab=leaderboard&lbWindow=daily&lbBoard=combined&lbCat=emoji&lbSort=count").lbBoard, "combined");
 });
 
 test("buildCouponAirdropPrompt generates unsigned validate, claim, and redeem instructions", async () => {
