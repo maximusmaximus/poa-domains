@@ -6,7 +6,8 @@ export type FreshnessCause =
   | "http_age_stale"
   | "read_duration"
   | "as_of_expired"
-  | "unaligned_cut";
+  | "unaligned_cut"
+  | "cut_node_http";
 export interface FreshnessDetail {
   cause: FreshnessCause;
   staleAgeS?: number;
@@ -17,6 +18,8 @@ export interface DisplayReadiness {
   code: string | null; checkedAt: number; durationMs: number; slow: boolean;
   timing: ReadTiming | null;
   detail?: FreshnessDetail;
+  degradedCut?: boolean;
+  cutFailureCount?: number;
 }
 const REASONS: Record<string, string> = {
   ESCROW_NODE_TIMEOUT: "The public network read timed out. Payments stay held.",

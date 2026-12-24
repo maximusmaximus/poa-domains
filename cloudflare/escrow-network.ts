@@ -35,7 +35,83 @@ function isTimeoutError(e: unknown): boolean {
   return e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
 }
 function isTransientCutError(e: unknown): boolean {
-  return isTimeoutError(e) || (e instanceof Error && (e.message === "ESCROW_NODE_HTTP" || Boolean((e as { transientCut?: boolean }).transientCut)));
+  if (isTimeoutError(e)) return true;
+  if (!(e instanceof Error)) return false;
+  if (e.message === "ESCROW_NODE_HTTP") {
+    const info = e as { httpStatus?: number; retryAfterSeconds?: number; paused?: boolean };
+    // Never hammer an upstream that explicitly rate-limited, paused, or asked us to back off >= 2s.
+    if (info.httpStatus === 429 || info.paused === true) return false;
+    if (typeof info.retryAfterSeconds === "number" && info.retryAfterSeconds >= 2) return false;
+    return true;
+  }
+  return Boolean((e as { transientCut?: boolean }).transientCut);
+}
+function sanitizeUpstreamText(value: unknown, maxLen = 120): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.replace(/[\r\n\t]+/g, " ").trim().slice(0, maxLen);
+  return cleaned || undefined;
+}
+function isExplorerUnavailableError(e: unknown): boolean {
+  if (!(e instanceof Error)) return false;
+  if (e.message === "ESCROW_NODE_HTTP") {
+    const status = (e as { httpStatus?: number }).httpStatus;
+    return status === 503 || status === 429;
+  }
+  return e.message === "ESCROW_NETWORK_HELD" && Boolean((e as { transientCut?: boolean }).transientCut);
+}
+function logNodeHttp(path: string, status: number, err?: unknown): void {
+  const info = (err && typeof err === "object" ? err : {}) as {
+    retryAfterSeconds?: number;
+    upstreamError?: string;
+    paused?: boolean;
+    warming?: boolean;
+  };
+  console.error(JSON.stringify({
+    event: "escrow-node-http",
+    path: path.slice(0, 160),
+    status,
+    ...(typeof info.retryAfterSeconds === "number" ? { retryAfterSeconds: info.retryAfterSeconds } : {}),
+    ...(info.upstreamError ? { upstreamError: info.upstreamError } : {}),
+    ...(info.paused ? { paused: true } : {}),
+    ...(info.warming ? { warming: true } : {}),
+  }));
+}
+function unalignedCutError(reason: string, fields: Record<string, unknown>, heightAdvanced = false): Error {
+  console.error(JSON.stringify({ event: "escrow-unaligned-cut", reason, ...fields }));
+  return Object.assign(new Error("ESCROW_UNALIGNED_CUT"), { unalignedReason: reason, heightAdvanced });
+}
+function receiptCoversKnownBody(
+  id: string,
+  r: unknown,
+  knownBody: Transfer,
+  statusHeight: number,
+  cutoff: number | undefined,
+): boolean {
+  if (!r || typeof r !== "object" || Array.isArray(r)) return false;
+  const rec = r as Record<string, unknown>;
+  if (rec.txid !== id) return false;
+  if (rec.status !== "included") return false;
+  if (rec.checkpoint_covered !== true) return false;
+  if (rec.valid_in_open_window !== false) return false;
+  if (rec.type !== "transfer") return false;
+  if (rec.from !== knownBody.from) return false;
+  if (rec.to !== undefined && rec.to !== knownBody.to) return false;
+  if (rec.amount !== undefined && (typeof rec.amount !== "string" || (() => { try { return micros(rec.amount) !== micros(knownBody.amount); } catch { return true; } })())) return false;
+  if (rec.memo !== undefined && rec.memo !== knownBody.memo) return false;
+  if (rec.height !== undefined) {
+    try { if (integer(rec.height) > statusHeight) return false; } catch { return false; }
+  }
+  if (rec.ts !== undefined) {
+    try { if (integer(rec.ts) !== knownBody.ts) return false; } catch { return false; }
+  }
+  if (cutoff !== undefined && knownBody.ts > cutoff) return false;
+  try {
+    verifyTransfer(knownBody);
+    if (txid(knownBody) !== id) return false;
+  } catch {
+    return false;
+  }
+  return true;
 }
 export class PoaHttpNetwork implements Network {
   private lastHeight?: number;
@@ -117,10 +193,10 @@ export class PoaHttpNetwork implements Network {
     }
     if(r.status===401||r.status===403){await r.body?.cancel();throw new Error("ESCROW_NODE_AUTH");}
     if(!r.ok){
-      let warming=false;let paused=false;let retryAfterSeconds:number|undefined;
+      let warming=false;let paused=false;let retryAfterSeconds:number|undefined;let upstreamError:string|undefined;
       const ra=r.headers.get("retry-after");
       if(ra!==null&&/^\d+$/.test(ra)){const n=Number(ra);if(n>=1&&n<=3600)retryAfterSeconds=n;}
-      if(r.status===503&&r.body){
+      if((r.status===503||r.status===429)&&r.body){
         const reader=r.body.getReader();let sz=0;const parts:Uint8Array[]=[];
         try{
           while(sz<=2048){
@@ -132,23 +208,25 @@ export class PoaHttpNetwork implements Network {
             const buf=new Uint8Array(sz);let off=0;for(const part of parts){buf.set(part,off);off+=part.length;}
             const parsed=JSON.parse(new TextDecoder("utf-8").decode(buf)) as {error?:unknown;retry_after_seconds?:unknown};
             if(parsed&&typeof parsed==="object"){
+              upstreamError=sanitizeUpstreamText(parsed.error);
+              if(typeof parsed.retry_after_seconds==="number"&&Number.isInteger(parsed.retry_after_seconds)&&parsed.retry_after_seconds>=1&&parsed.retry_after_seconds<=3600){
+                retryAfterSeconds=parsed.retry_after_seconds;
+              }
               if(parsed.error==="warming"){
                 warming=true;
-                if(typeof parsed.retry_after_seconds==="number"&&Number.isInteger(parsed.retry_after_seconds)&&parsed.retry_after_seconds>=1&&parsed.retry_after_seconds<=3600){
-                  retryAfterSeconds=parsed.retry_after_seconds;
-                }
               }else if(typeof parsed.error==="string"&&/\bpaused\b/i.test(parsed.error)){
                 paused=true;
               }
             }
           }
-        }catch{ /* Bounded diagnostic peek only; never leak upstream text. */ }
+        }catch{ /* Bounded diagnostic peek only; never leak raw upstream body. */ }
         finally{reader.releaseLock();}
       }else{
         await r.body?.cancel();
       }
-      if(!suppressHttpLog)console.error(JSON.stringify({event:"escrow-node-http",path:path.slice(0,64),status:r.status}));
-      throw Object.assign(new Error("ESCROW_NODE_HTTP"),{httpStatus:r.status,warming,paused,retryAfterSeconds});
+      const err=Object.assign(new Error("ESCROW_NODE_HTTP"),{httpStatus:r.status,warming,paused,retryAfterSeconds,upstreamError});
+      if(!suppressHttpLog)logNodeHttp(path,r.status,err);
+      throw err;
     }
     const age=r.headers.get("age");
     if(age!==null&&(!/^\d+$/.test(age)||Number(age)>maxAgeSec)){
@@ -191,7 +269,7 @@ export class PoaHttpNetwork implements Network {
       if(fv!==null)return {value:fv,fallbackSkipped:false};
       if(primaryErr!==undefined){
         if(primaryErr instanceof Error&&primaryErr.message==="ESCROW_NODE_HTTP"){
-          console.error(JSON.stringify({event:"escrow-node-http",path:primaryPath.slice(0,64),status:(primaryErr as {httpStatus?:number}).httpStatus??0}));
+          logNodeHttp(primaryPath,(primaryErr as {httpStatus?:number}).httpStatus??0,primaryErr);
         }
         throw primaryErr;
       }
@@ -204,13 +282,13 @@ export class PoaHttpNetwork implements Network {
         console.error(JSON.stringify({event:"escrow-explorer-fallback-cooldown",reason:fbPaused?"paused_503":"timeout",ttlMs:CHAIN_EXPLORER_PAUSED_TTL_MS}));
         if(primaryErr!==undefined){
           if(primaryErr instanceof Error&&primaryErr.message==="ESCROW_NODE_HTTP"){
-            console.error(JSON.stringify({event:"escrow-node-http",path:primaryPath.slice(0,64),status:(primaryErr as {httpStatus?:number}).httpStatus??0}));
+            logNodeHttp(primaryPath,(primaryErr as {httpStatus?:number}).httpStatus??0,primaryErr);
           }
           throw primaryErr;
         }
       }
       if(fallbackErr instanceof Error&&fallbackErr.message==="ESCROW_NODE_HTTP"){
-        console.error(JSON.stringify({event:"escrow-node-http",path:fallbackPath.slice(0,64),status:(fallbackErr as {httpStatus?:number}).httpStatus??0}));
+        logNodeHttp(fallbackPath,(fallbackErr as {httpStatus?:number}).httpStatus??0,fallbackErr);
       }
       throw fallbackErr;
     }
@@ -459,6 +537,7 @@ export class PoaHttpNetwork implements Network {
         }
       }
       if(integer(s.epochs_closed)!==integer(f.open_epoch)){
+        console.error(JSON.stringify({event:"escrow-unaligned-cut",reason:"epoch_mismatch",statusEpochsClosed:integer(s.epochs_closed),factsOpenEpoch:integer(f.open_epoch)}));
         throw new FreshnessError("ESCROW_UNALIGNED_CUT",{cause:"unaligned_cut"});
       }
     }
@@ -506,7 +585,8 @@ export class PoaHttpNetwork implements Network {
     if(cutoff!==undefined){this.lastCutoff=cutoff;this.lastCutoffHeight=height;}
     const effectiveCutoff=cutoff!==undefined?cutoff:(this.lastCutoffHeight===height?this.lastCutoff:undefined);
     const root=hasStateRoot?s.state_root:(cutoff!==undefined?digest(["poa-checkpoint-cut/v1",CHAIN,height,cutoff]):"");
-    return {chain:f.chain_id,asOf,stale,height,root, ...(effectiveCutoff!==undefined?{cutoff:effectiveCutoff}:{}),
+    const rootKind:"state_root"|"synthetic_cutoff"|undefined=hasStateRoot?"state_root":(cutoff!==undefined?"synthetic_cutoff":undefined);
+    return {chain:f.chain_id,asOf,stale,height,root,...(rootKind?{rootKind}:{}), ...(effectiveCutoff!==undefined?{cutoff:effectiveCutoff}:{}),
       // Native transfers are documented fee-free; if exposed, a contrary node fee fails closed.
       fee:s.transfer_fee ?? "0.000000", ...(display?{readTiming:{...timing,totalMs:Math.max(0,this.clock()-started)}}:{})};
     } catch(error) {
@@ -516,16 +596,21 @@ export class PoaHttpNetwork implements Network {
   }
   async lookup(id:string):Promise<Observation|null> { return (await this.observe(id))?.o??null; }
   /** Lookup plus which receipt shape answered (legacy carries from/type and validity flags). */
-  private async observe(id:string, knownStatus?:Status):Promise<{o:Observation;legacy:boolean;receipt:any;explorer:any}|null> {
+  private async observe(
+    id:string,
+    knownStatus?:Status,
+    diag?:{receipt?:any;fallbackSkipped?:boolean},
+  ):Promise<{o:Observation;legacy:boolean;receipt:any;explorer:any}|null> {
     need(/^[0-9a-f]{64}$/.test(id),"ESCROW_TXID");
     // Query minepoa.com's authoritative receipt routes first (returning 404 when unseen and
     // {status:"rejected",...} for permanently rejected txs) so unseen/rejected txs never trigger
     // hanging 503/timeout probes against /api/explorer/tx/:id. When a non-rejected receipt exists,
     // any explorer failure still fails closed.
     const r=await this.getReceipt(id);
+    if(diag)diag.receipt=r;
     if(!r)return null;
     if(typeof r==="object"&&r!==null&&r.status==="rejected"&&r.checkpoint_covered!==true&&r.valid_in_open_window!==true&&(r.txid===undefined||r.txid===id)){
-      console.error(JSON.stringify({event:"escrow-receipt-rejected",txPrefix:id.slice(0,12),code:typeof r.code==="string"?r.code.slice(0,48):null}));
+      console.error(JSON.stringify({event:"escrow-receipt-rejected",txid:id,txPrefix:id.slice(0,12),code:typeof r.code==="string"?r.code.slice(0,48):null}));
       return null;
     }
     let t:any;
@@ -534,13 +619,25 @@ export class PoaHttpNetwork implements Network {
       const res=await this.getExplorer(`tx/${id}`);
       t=res.value;
       fallbackSkipped=res.fallbackSkipped;
+      if(diag)diag.fallbackSkipped=fallbackSkipped;
     }catch(error){
-      console.error(JSON.stringify({event:"escrow-explorer-miss",txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null,...(isTimeoutError(error)?{reason:"timeout"}:{})}));
+      const errInfo=(error&&typeof error==="object"?error:{}) as {httpStatus?:number;retryAfterSeconds?:number;upstreamError?:string};
+      console.error(JSON.stringify({
+        event:"escrow-explorer-miss",
+        txid:id,
+        txPrefix:id.slice(0,12),
+        receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",
+        code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null,
+        ...(typeof errInfo.httpStatus==="number"?{httpStatus:errInfo.httpStatus}:{}),
+        ...(typeof errInfo.retryAfterSeconds==="number"?{retryAfterSeconds:errInfo.retryAfterSeconds}:{}),
+        ...(errInfo.upstreamError?{upstreamError:errInfo.upstreamError}:{}),
+        ...(isTimeoutError(error)?{reason:"timeout"}:{}),
+      }));
       throw error;
     }
     if(!t){
       if(fallbackSkipped){
-        console.error(JSON.stringify({event:"escrow-explorer-miss",txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null,reason:"index_lag"}));
+        console.error(JSON.stringify({event:"escrow-explorer-miss",txid:id,txPrefix:id.slice(0,12),receiptStatus:typeof r==="object"&&r!==null&&typeof r.status==="string"?r.status.slice(0,32):"unknown",code:typeof r==="object"&&r!==null&&typeof r.code==="string"?r.code.slice(0,48):null,fallbackSkipped:true,reason:"index_lag"}));
         throw Object.assign(new Error("ESCROW_NETWORK_HELD"),{transientCut:true});
       }
       return null;
@@ -591,10 +688,17 @@ export class PoaHttpNetwork implements Network {
       return await fn();
     }
   }
-  async cut(wallet:string,ids:string[],status:Status):Promise<Cut> {
+  async cut(wallet:string,ids:string[],status:Status,knownBodies?:ReadonlyMap<string,Transfer>):Promise<Cut> {
     address(wallet);
     const b=await this.retryTransient(async()=>(await this.getExplorer(`address/${wallet}`)).value);
-    need(b?.address===wallet&&b.balance_as_of?.checkpoint_height===status.height,"ESCROW_UNALIGNED_CUT");
+    const addrHeight=b?.balance_as_of?.checkpoint_height;
+    if(b?.address!==wallet||addrHeight!==status.height){
+      throw unalignedCutError(
+        "address_height_mismatch",
+        {addressMatch:b?.address===wallet,addressHeight:addrHeight??null,statusHeight:status.height},
+        Number.isSafeInteger(addrHeight)&&addrHeight>status.height,
+      );
+    }
     let cutoff=status.cutoff!==undefined?integer(status.cutoff):(this.lastCutoffHeight===status.height?this.lastCutoff:undefined);
     let cutoffTried=cutoff!==undefined;
     if(this.openWindowHeight!==status.height){
@@ -605,6 +709,7 @@ export class PoaHttpNetwork implements Network {
     const coveredSet=new Set<string>();
     const uncachedIds:string[]=[];
     const seenUncached=new Set<string>();
+    const fallbackCovered:[string,number][]=[];
     for(const id of ids){
       const cachedHeight=cachedHeights.get(id);
       if(cachedHeight!==undefined&&cachedHeight<=status.height)coveredSet.add(id);
@@ -618,7 +723,28 @@ export class PoaHttpNetwork implements Network {
     for(let i=0;i<uncachedIds.length;i+=CUT_BATCH_SIZE){
       if(i>0&&this.clock()-cutStarted>CUT_TOTAL_TIMEOUT_MS)throw new Error("ESCROW_NETWORK_HELD");
       const batch=uncachedIds.slice(i,i+CUT_BATCH_SIZE);
-      const settled=await Promise.allSettled(batch.map(async id=>({id,seen:await this.retryTransient(()=>this.observe(id,status))})));
+      const settled=await Promise.allSettled(batch.map(async id=>{
+        const diag:{receipt?:any;fallbackSkipped?:boolean}={};
+        try{
+          return {id,seen:await this.retryTransient(()=>this.observe(id,status,diag)),receiptFallback:false};
+        }catch(err){
+          const knownBody=knownBodies?.get(id);
+          if(knownBody&&isExplorerUnavailableError(err)&&receiptCoversKnownBody(id,diag.receipt,knownBody,status.height,cutoff)){
+            const info=err as {httpStatus?:number;retryAfterSeconds?:number};
+            console.error(JSON.stringify({
+              event:"escrow-cut-receipt-fallback",
+              txid:id,
+              txPrefix:id.slice(0,12),
+              height:status.height,
+              ...(typeof info.httpStatus==="number"?{httpStatus:info.httpStatus}:{}),
+              ...(typeof info.retryAfterSeconds==="number"?{retryAfterSeconds:info.retryAfterSeconds}:{}),
+            }));
+            return {id,seen:null,receiptFallback:true};
+          }
+          if(err&&typeof err==="object")Object.assign(err,{txid:id});
+          throw err;
+        }
+      }));
       const batchNewlyCovered:[string,number][]=[];
       let firstFailure:unknown;let failed=false;
       try{
@@ -627,10 +753,17 @@ export class PoaHttpNetwork implements Network {
             if(!failed){failed=true;firstFailure=item.reason;}
             continue;
           }
-          const {id,seen}=item.value;
+          const {id,seen,receiptFallback}=item.value;
+          if(receiptFallback){
+            coveredSet.add(id);
+            fallbackCovered.push([id,status.height]);
+            continue;
+          }
           const o=seen?.o;
           if(o?.checkpoint){
-            need(o.checkpoint.height<=status.height,"ESCROW_UNALIGNED_CUT");
+            if(o.checkpoint.height>status.height){
+              throw unalignedCutError("tx_height_ahead",{txid:id,txHeight:o.checkpoint.height,statusHeight:status.height});
+            }
             coveredSet.add(id);
             batchNewlyCovered.push([id,o.checkpoint.height]);
           }
@@ -682,7 +815,27 @@ export class PoaHttpNetwork implements Network {
       if(failed)throw firstFailure;
     }
     const covered=[...coveredSet];
-    const after=await this.status();need(after.height===status.height&&after.root===status.root&&!after.stale,"ESCROW_UNALIGNED_CUT");
+    const after=await this.status();
+    if(after.stale||after.height!==status.height){
+      throw unalignedCutError(
+        after.stale?"post_cut_stale":"post_cut_height_changed",
+        {statusHeight:status.height,afterHeight:after.height,afterStale:after.stale},
+        !after.stale&&after.height>status.height,
+      );
+    }
+    const mixedSyntheticRoot=
+      (status.rootKind==="synthetic_cutoff"&&after.rootKind==="state_root")||
+      (status.rootKind==="state_root"&&after.rootKind==="synthetic_cutoff");
+    if(after.root!==status.root&&!mixedSyntheticRoot){
+      throw unalignedCutError("post_cut_root_mismatch",{
+        statusHeight:status.height,
+        afterHeight:after.height,
+        statusRootKind:status.rootKind??"unknown",
+        afterRootKind:after.rootKind??"unknown",
+      });
+    }
+    // Persist receipt-fallback covered heights only after post-cut alignment succeeds.
+    this.writeCovered(wallet,fallbackCovered);
     return {chain:CHAIN,height:status.height,root:status.root,balance:b.balance,covered};
   }
   async context(wallet:string, knownTxid?:string):Promise<Context> {

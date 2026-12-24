@@ -3885,3 +3885,200 @@ test("fresh(), networkRead(), and tick() emit sanitized hold diagnostics and nex
  assert.equal(nextEscrowAlarmDelayMs(false,1,4200),60_000);
  assert.equal(nextEscrowAlarmDelayMs(false,3,4200),120_000);
 });
+
+test("cut() receipt fallback verifies already-known covered transfers when explorer/tx returns 503/429, respects retry_after_seconds, and fails closed on contradictions",async()=>{
+ const W=policy.wallet;
+ const knownBody=signedV2(3,W,"10.000000","poadomains:known-fallback",1,CUTOFF_V2-50);
+ const id=txid(knownBody);
+ const validReceipt={txid:id,status:"included",from:knownBody.from,type:"transfer",valid_in_open_window:false,checkpoint_covered:true,source:"ledger"};
+ const makeNet=(opts:{
+  receipt?:any;
+  explorerStatus?:number;
+  explorerBody?:any;
+  explorerHeaders?:Record<string,string>;
+  afterStatus?:any;
+  firstStatus?:any;
+  addrHeight?:number;
+  coveredStore?:any;
+ })=>{
+  let explorerCalls=0;
+  let statusCalls=0;
+  const req=(async(input:any)=>{
+   const p=new URL(input).pathname;
+   if(p===`/chain/${CHAIN}/api/status`||p==="/api/status"){
+    statusCalls++;
+    const st=statusCalls===1?(opts.firstStatus??statusV2()):(opts.afterStatus??opts.firstStatus??statusV2());
+    return Response.json(st);
+   }
+   if(p===`/chain/${CHAIN}/api/network-facts`||p==="/api/network/facts"||p==="/api/network-facts"){
+    return Response.json(factsV2);
+   }
+   if(p===`/api/explorer/address/${W}`||p===`/chain/${CHAIN}/api/explorer/address/${W}`){
+    return Response.json({address:W,balance:"10.000000",balance_as_of:{checkpoint_height:opts.addrHeight??10},txs:[]});
+   }
+   if(p.startsWith("/api/explorer/tx/")){
+    explorerCalls++;
+    return Response.json(opts.explorerBody??{error:"origin busy — retry shortly",retry_after_seconds:60},{status:opts.explorerStatus??503,headers:opts.explorerHeaders});
+   }
+   if(p.startsWith(`/chain/${CHAIN}/api/explorer/tx/`)){
+    return Response.json({error:"This endpoint is temporarily paused."},{status:503});
+   }
+   if(p.startsWith(`/chain/${CHAIN}/api/receipt/`)||p.startsWith("/api/receipt/")){
+    return Response.json(opts.receipt??validReceipt);
+   }
+   return new Response("not found",{status:404});
+  }) as typeof fetch;
+  const net=new PoaHttpNetwork(()=>false,req,{engine:root,params:root},()=>NOW_V2,undefined,opts.coveredStore);
+  return {net,getExplorerCalls:()=>explorerCalls};
+ };
+
+ const logs:any[]=[];
+ const origErr=console.error;
+ console.error=(...args:any[])=>{try{logs.push(JSON.parse(String(args[0])));}catch{}};
+ try{
+  // 1) Happy path: 503 origin busy with retry_after_seconds:60 => single explorer call (no 200ms hammer),
+  //    receipt binds knownBody strictly, caches covered height after alignment, and logs full txid + upstreamError.
+  const cached:Array<[string,number]>=[];
+  const store={get:()=>new Map(),set:(_w:string,entries:[string,number][])=>{cached.push(...entries);}};
+  const ok=makeNet({coveredStore:store});
+  const st=await ok.net.status();
+  const cut=await ok.net.cut(W,[id],st,new Map([[id,knownBody]]));
+  assert.deepEqual(cut.covered,[id]);
+  assert.equal(ok.getExplorerCalls(),1,"must not hammer 200ms retry when retry_after_seconds>=2");
+  assert.deepEqual(cached,[[id,10]]);
+  const missLog=logs.find(x=>x.event==="escrow-explorer-miss"&&x.txid===id);
+  assert.ok(missLog,"logs untruncated txid on escrow-explorer-miss");
+  assert.equal(missLog.httpStatus,503);
+  assert.equal(missLog.retryAfterSeconds,60);
+  assert.match(String(missLog.upstreamError),/origin busy/);
+  assert.ok(logs.some(x=>x.event==="escrow-cut-receipt-fallback"&&x.txid===id));
+
+  // 2) HTTP 429 also skips 200ms retry and falls back cleanly for already-known covered body.
+  const ok429=makeNet({explorerStatus:429,explorerBody:{error:"rate limited"},explorerHeaders:{"retry-after":"30"}});
+  assert.deepEqual((await ok429.net.cut(W,[id],await ok429.net.status(),new Map([[id,knownBody]]))).covered,[id]);
+  assert.equal(ok429.getExplorerCalls(),1);
+
+  // 3) lookup() NEVER uses receipt-only fallback (still fails closed with ESCROW_NODE_HTTP).
+  await assert.rejects(makeNet({}).net.lookup(id),/ESCROW_NODE_HTTP/);
+
+  // 4) Missing knownBody OR every receipt/binding contradiction MUST fail closed with ESCROW_NODE_HTTP.
+  await assert.rejects(makeNet({}).net.cut(W,[id],await makeNet({}).net.status()),/ESCROW_NODE_HTTP/);
+  const badReceipts=[
+   {...validReceipt,txid:"f".repeat(64)},
+   {...validReceipt,status:"pending"},
+   {...validReceipt,checkpoint_covered:false},
+   {...validReceipt,valid_in_open_window:true},
+   {...validReceipt,type:"claim"},
+   {...validReceipt,from:who(4)},
+   {...validReceipt,to:who(4)},
+   {...validReceipt,amount:"99.000000"},
+   {...validReceipt,memo:"wrong-memo"},
+   {...validReceipt,height:11},
+   {...validReceipt,ts:knownBody.ts+1},
+  ];
+  for(const bad of badReceipts){
+   const n=makeNet({receipt:bad});
+   await assert.rejects(n.net.cut(W,[id],await n.net.status(),new Map([[id,knownBody]])),/ESCROW_NODE_HTTP/,JSON.stringify(bad));
+  }
+
+  // 5) Non-503/429 (e.g. 500 or 401) never falls back; post-cutoff knownBody never falls back.
+  const err401=makeNet({explorerStatus:401,explorerBody:{error:"unauthorized"}});
+  await assert.rejects(err401.net.cut(W,[id],await err401.net.status(),new Map([[id,knownBody]])),/ESCROW_NODE_AUTH/);
+  const postCutoff=signedV2(3,W,"10.000000","poadomains:after",2,CUTOFF_V2+10);
+  const postId=txid(postCutoff);
+  const postNet=makeNet({receipt:{...validReceipt,txid:postId}});
+  await assert.rejects(postNet.net.cut(W,[postId],{...await postNet.net.status(),cutoff:CUTOFF_V2},new Map([[postId,postCutoff]])),/ESCROW_NODE_HTTP/);
+
+  // 6) Mixed synthetic_cutoff (chain status) vs real state_root (/api/status) aligns at the same height,
+  //    while two disagreeing real state_roots still fail closed with logged reason post_cut_root_mismatch.
+  const mixed=makeNet({
+   firstStatus:{K:5,chain_id:CHAIN,checkpoint:{height:10,cutoff_ts:CUTOFF_V2},epochs_closed:157},
+   afterStatus:{K:5,chain_id:CHAIN,as_of:new Date(NOW_V2).toISOString(),stale:false,checkpoint_height:10,state_root:"a".repeat(64),epochs_closed:157},
+  });
+  const mCached:Array<[string,number]>=[];
+  let chainStatusCalls=0;
+  const mixedOk=new PoaHttpNetwork(()=>false,(async(input:any)=>{
+   const p=new URL(input).pathname;
+   if(p===`/chain/${CHAIN}/api/status`){
+    chainStatusCalls++;
+    if(chainStatusCalls===1)return Response.json({K:5,chain_id:CHAIN,checkpoint:{height:10,cutoff_ts:CUTOFF_V2},epochs_closed:157});
+    return Response.json({error:"origin busy"},{status:503});
+   }
+   if(p==="/api/status")return Response.json({K:5,chain_id:CHAIN,as_of:new Date(NOW_V2).toISOString(),stale:false,checkpoint_height:10,state_root:"a".repeat(64),epochs_closed:157});
+   if(p.includes("network-facts")||p.includes("network/facts"))return Response.json(factsV2);
+   if(p.includes(`/address/${W}`))return Response.json({address:W,balance:"10.000000",balance_as_of:{checkpoint_height:10},txs:[]});
+   if(p===`/api/explorer/tx/${id}`)return Response.json({error:"origin busy",retry_after_seconds:60},{status:503});
+   if(p.includes(`/explorer/tx/${id}`))return Response.json({error:"paused"},{status:503});
+   if(p.includes(`/receipt/${id}`))return Response.json(validReceipt);
+   return new Response("not found",{status:404});
+  }) as typeof fetch,{engine:root,params:root},()=>NOW_V2,undefined,{get:()=>new Map(),set:(_w:string,e:[string,number][])=>{mCached.push(...e);}});
+  const stSynth=await mixedOk.status();
+  assert.equal(stSynth.rootKind,"synthetic_cutoff");
+  assert.deepEqual((await mixedOk.cut(W,[id],stSynth,new Map([[id,knownBody]]))).covered,[id]);
+  assert.deepEqual(mCached,[[id,10]]);
+  void mixed;
+
+  const realMismatch=makeNet({
+   firstStatus:statusV2(),
+   afterStatus:{...statusV2(),state_root:"c".repeat(64)},
+  });
+  const mCached2:Array<[string,number]>=[];
+  const mismatchNet=new PoaHttpNetwork(()=>false,(async(input:any)=>{
+   const p=new URL(input).pathname;
+   if(p.includes("/api/status"))return Response.json({...statusV2(),state_root:"c".repeat(64)});
+   if(p.includes("network-facts")||p.includes("network/facts"))return Response.json(factsV2);
+   if(p.includes(`/address/${W}`))return Response.json({address:W,balance:"10.000000",balance_as_of:{checkpoint_height:10},txs:[]});
+   if(p===`/api/explorer/tx/${id}`)return Response.json({error:"origin busy",retry_after_seconds:60},{status:503});
+   if(p.includes(`/explorer/tx/${id}`))return Response.json({error:"paused"},{status:503});
+   if(p.includes(`/receipt/${id}`))return Response.json(validReceipt);
+   return new Response("not found",{status:404});
+  }) as typeof fetch,{engine:root,params:root},()=>NOW_V2,undefined,{get:()=>new Map(),set:(_w:string,e:[string,number][])=>{mCached2.push(...e);}});
+  const stReal={chain:CHAIN,asOf:NOW_V2,stale:false,height:10,root:"d".repeat(64),rootKind:"state_root" as const,fee:"0.000000",cutoff:CUTOFF_V2};
+  await assert.rejects(mismatchNet.cut(W,[id],stReal,new Map([[id,knownBody]])),/ESCROW_UNALIGNED_CUT/);
+  assert.deepEqual(mCached2,[],"must not persist fallback cache when post-cut root check fails");
+  assert.ok(logs.some(x=>x.event==="escrow-unaligned-cut"&&x.reason==="post_cut_root_mismatch"));
+  void realMismatch;
+ }finally{
+  console.error=origErr;
+ }
+});
+
+test("Escrow retries ESCROW_UNALIGNED_CUT once on checkpoint height advance and surfaces degraded cut() health in readiness()",async()=>{
+ const f=fixture();
+ const origCut=f.net.cut.bind(f.net);
+ const origStatus=f.net.status.bind(f.net);
+ let height=10;
+ f.net.status=async()=>({...(await origStatus()),height,root:height===10?root:"e".repeat(64),rootKind:"state_root"});
+
+ // 1) Single height advance during cut() retries once at the new height and succeeds with zero duplicate writes.
+ let cutCalls=0;
+ f.net.cut=async(w,ids,st)=>{
+  cutCalls++;
+  if(cutCalls===1){
+   height=11;
+   throw Object.assign(new Error("ESCROW_UNALIGNED_CUT"),{unalignedReason:"post_cut_height_changed",heightAdvanced:true});
+  }
+  return {...(await origCut(w,ids,st)),height:st.height,root:st.root};
+ };
+ await f.e.tick();
+ assert.equal(cutCalls,2,"re-read retry runs once when checkpoint advances");
+ assert.equal((await f.e.readiness()).held,false);
+
+ // 2) Two consecutive cut() ESCROW_NODE_HTTP failures surface degraded held readiness, then auto-clear on recovery.
+ f.net.cut=async()=>{throw new Error("ESCROW_NODE_HTTP");};
+ await assert.rejects(f.e.tick(),/ESCROW_NODE_HTTP/);
+ assert.equal((await f.e.readiness()).held,false,"single failure does not flip readiness held");
+ await assert.rejects(f.e.tick(),/ESCROW_NODE_HTTP/);
+ const deg=await f.e.readiness();
+ assert.equal(deg.held,true);
+ assert.equal(deg.degradedCut,true);
+ assert.equal(deg.cutFailureCount,2);
+ assert.equal(deg.detail?.cause,"cut_node_http");
+
+ f.net.cut=origCut;
+ f.net.status=origStatus;
+ await f.e.tick();
+ const recovered=await f.e.readiness();
+ assert.equal(recovered.held,false);
+ assert.equal(recovered.degradedCut,undefined);
+});
