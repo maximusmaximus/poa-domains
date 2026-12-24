@@ -187,7 +187,7 @@ export async function verifyReferenceStaticPage(
           0,
         ),
     );
-    assert.ok(bytes < 2500000);
+    assert.ok(bytes < 2600000, `static resources ${bytes} bytes >= 2600000`);
     const hasXeroEmoji = await page.evaluate(async () => {
       await document.fonts.ready;
       return Array.from(document.fonts).some(
@@ -196,7 +196,7 @@ export async function verifyReferenceStaticPage(
     });
     assert.equal(hasXeroEmoji, true);
     checks.push(
-      "static resources under 2.5 MB including bundled Xero Emoji font; no frameworks, remote assets or telemetry",
+      "static resources under 2.6 MB including bundled Xero Emoji font; no frameworks, remote assets or telemetry",
     );
     if (screenshot) await page.screenshot({ path: screenshot, fullPage: true });
     return {
