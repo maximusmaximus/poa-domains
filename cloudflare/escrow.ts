@@ -30,7 +30,7 @@ export interface Observation {
   checkpoint: { height: number; root: string; anchored: boolean; quorum: number } | null;
 }
 export interface Status {
-  chain: string; asOf: number; stale: boolean; height: number; root: string; fee: string; cutoff?: number; readTiming?: ReadTiming;
+  chain: string; asOf: number; stale: boolean; height: number; root: string; rootKind?: "state_root" | "synthetic_cutoff"; fee: string; cutoff?: number; readTiming?: ReadTiming;
 }
 export interface Context { nextNonce: number; parents: string[]; cutoff: number; }
 export interface Cut { chain: string; height: number; root: string; balance: string; covered: string[]; }
@@ -42,7 +42,8 @@ export interface Network {
   /** Optional incoming transfer txids to the escrow wallet, used to auto-credit open intents before reconciliation. */
   incoming?(wallet: string): Promise<string[]>;
   lookup(id: string): Promise<Observation | null>;
-  context(wallet: string, knownTxid?: string): Promise<Context>; cut(wallet: string, ids: string[], status: Status): Promise<Cut>;
+  context(wallet: string, knownTxid?: string): Promise<Context>;
+  cut(wallet: string, ids: string[], status: Status, knownBodies?: ReadonlyMap<string, Transfer>): Promise<Cut>;
   submit(body: Transfer): Promise<void>;
 }
 export interface TitleStore {
@@ -895,13 +896,52 @@ export class Escrow {
   private publicFresh?: { until: number; value: DisplayReadiness };
   private publicInflight?: Promise<DisplayReadiness>;
   private readinessEpoch = 0;
+  private cutHealth: { consecutiveHttpErrors: number; lastErrorAt: number; lastCode: string | null } = {
+    consecutiveHttpErrors: 0,
+    lastErrorAt: 0,
+    lastCode: null,
+  };
   private clearOptimisticReadiness(): void {
     this.readinessEpoch++;
     if (this.publicFresh && !this.publicFresh.value.held) this.publicFresh = undefined;
   }
+  private recordCutSuccess(): void {
+    if (this.cutHealth.consecutiveHttpErrors > 0) {
+      this.cutHealth = { consecutiveHttpErrors: 0, lastErrorAt: 0, lastCode: null };
+      if (this.publicFresh?.value.degradedCut) this.publicFresh = undefined;
+    }
+  }
+  private recordCutHttpFailure(code: string): void {
+    this.cutHealth = {
+      consecutiveHttpErrors: this.cutHealth.consecutiveHttpErrors + 1,
+      lastErrorAt: this.now(),
+      lastCode: code,
+    };
+    if (this.cutHealth.consecutiveHttpErrors >= 2) this.clearOptimisticReadiness();
+  }
+  private activeCutDegradation(): DisplayReadiness | null {
+    const { consecutiveHttpErrors, lastErrorAt, lastCode } = this.cutHealth;
+    if (consecutiveHttpErrors < 2 || this.now() - lastErrorAt > 180_000) return null;
+    const checkedAt = this.now();
+    return {
+      held: true,
+      reason: "Network freshness or verification is held. Upstream PoA explorer reads are failing; checkouts pause briefly until reads recover.",
+      asOf: null,
+      code: lastCode ?? "ESCROW_NODE_HTTP",
+      checkedAt,
+      durationMs: 0,
+      slow: true,
+      timing: null,
+      detail: { cause: "cut_node_http" },
+      degradedCut: true,
+      cutFailureCount: consecutiveHttpErrors,
+    };
+  }
   /** Display-only single flight. Its TTL starts at settlement, not request start.
    * Commands still call fresh() directly and never read either display field. */
   readiness(): Promise<DisplayReadiness> {
+    const degraded = this.activeCutDegradation();
+    if (degraded) return Promise.resolve(degraded);
     if (this.publicInflight) return this.publicInflight;
     if (this.publicFresh && this.publicFresh.until > this.now()) return Promise.resolve(this.publicFresh.value);
     const started = this.now(), epoch = this.readinessEpoch;
@@ -1087,14 +1127,81 @@ export class Escrow {
       return [p.txid];
     });
   }
+  private collectKnownBodies(s: State, extra?: readonly [string, Transfer][]): Map<string, Transfer> {
+    const map = new Map<string, Transfer>();
+    for (const [id, b] of Object.entries(s.credited)) map.set(id, b);
+    for (const [id, b] of Object.entries(s.uncredited ?? {})) map.set(id, b);
+    for (const p of Object.values(s.payments)) {
+      if (p.txid && p.body) map.set(p.txid, p.body);
+    }
+    if (extra) {
+      for (const [id, b] of extra) map.set(id, b);
+    }
+    return map;
+  }
+  private assertCutAligned(cut: Cut, status: Status, foldedHeight: number | undefined, phase: string): void {
+    if (cut.chain !== CHAIN || cut.height !== status.height || cut.root !== status.root) {
+      console.error(JSON.stringify({
+        event: "escrow-unaligned-cut",
+        reason: "cut_status_mismatch",
+        phase,
+        chainMatch: cut.chain === CHAIN,
+        cutHeight: cut.height,
+        statusHeight: status.height,
+        rootMatch: cut.root === status.root,
+      }));
+      need(false, "ESCROW_UNALIGNED_CUT");
+    }
+    if (foldedHeight !== undefined && cut.height < foldedHeight) {
+      console.error(JSON.stringify({
+        event: "escrow-unaligned-cut",
+        reason: "folded_height_regression",
+        phase,
+        cutHeight: cut.height,
+        foldedHeight,
+      }));
+      need(false, "ESCROW_UNALIGNED_CUT");
+    }
+  }
+  private async cutWithRetry(
+    ids: string[],
+    initialStatus: Status,
+    knownBodies: ReadonlyMap<string, Transfer>,
+    phase: string,
+  ): Promise<{ cut: Cut; status: Status }> {
+    const runOnce = async (st: Status): Promise<Cut> => {
+      try {
+        const cut = await this.networkRead(() => this.network.cut(this.policy.wallet, ids, st, knownBodies), phase);
+        this.recordCutSuccess();
+        return cut;
+      } catch (err) {
+        if (err instanceof Error && (err.message === "ESCROW_NODE_HTTP" || err.message === "ESCROW_NETWORK_HELD")) {
+          this.recordCutHttpFailure(err.message);
+        }
+        throw err;
+      }
+    };
+    try {
+      return { cut: await runOnce(initialStatus), status: initialStatus };
+    } catch (err) {
+      const advanced =
+        err instanceof Error &&
+        err.message === "ESCROW_UNALIGNED_CUT" &&
+        Boolean((err as { heightAdvanced?: boolean }).heightAdvanced);
+      if (!advanced) throw err;
+      const nextStatus = await this.fresh();
+      if (nextStatus.height <= initialStatus.height) throw err;
+      return { cut: await runOnce(nextStatus), status: nextStatus };
+    }
+  }
   private async reconcileAt(status:Status, sweepMode: "all" | "none" | { payer: string } = "all"): Promise<void> {
     if(sweepMode==="all") await this.sweepPendingDeposits();
     else if(sweepMode!=="none") await this.sweepPendingDeposits(sweepMode.payer);
     const s=this.peekState();
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),...this.activePaymentTxids(s,status)];
-    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status),"cut");
-    need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
-    if(s.folded)need(cut.height>=s.folded.height,"ESCROW_UNALIGNED_CUT");
+    const knownBodies=this.collectKnownBodies(s);
+    const {cut,status:effectiveStatus}=await this.cutWithRetry(ids,status,knownBodies,"cut");
+    this.assertCutAligned(cut,effectiveStatus,s.folded?.height,"reconcile");
     const idSet=new Set(ids);
     const coveredSet=new Set(cut.covered);
     need(coveredSet.size===cut.covered.length && cut.covered.every(id=>idSet.has(id)),"ESCROW_CUT");
@@ -1116,7 +1223,7 @@ export class Escrow {
       console.error(JSON.stringify({event:"escrow-unexplained-surplus",wallet:this.policy.wallet,height:cut.height,unexplainedMicros:String(unexplained),deltaMicros:String(unexplained-prevFloor)}));
     }
     if(!prev || cut.height>=prev.height){
-      this.writeSurplus({height:cut.height,root:cut.root,unexplainedMicros:String(unexplained),...(status.cutoff!==undefined?{cutoff:status.cutoff}:{}),observedAt:this.now()});
+      this.writeSurplus({height:cut.height,root:cut.root,unexplainedMicros:String(unexplained),...(effectiveStatus.cutoff!==undefined?{cutoff:effectiveStatus.cutoff}:{}),observedAt:this.now()});
     }
     invariant(s);
     if(!s.paused&&!s.halt&&this.journal.archive){
@@ -1299,8 +1406,8 @@ export class Escrow {
       await this.reconcileAt(status);
       const s = this.peekState();
       const ids = [...Object.keys(s.credited), ...Object.keys(s.uncredited ?? {}), ...this.activePaymentTxids(s, status)];
-      const cut = await this.networkRead(() => this.network.cut(this.policy.wallet, ids, status), "cut-compact");
-      need(cut.chain === CHAIN && cut.height === status.height && cut.root === status.root, "ESCROW_UNALIGNED_CUT");
+      const cut = await this.networkRead(() => this.network.cut(this.policy.wallet, ids, status, this.collectKnownBodies(s)), "cut-compact");
+      this.assertCutAligned(cut, status, undefined, "compact");
       return this.foldCoveredHistory(cut, true);
     });
   }
@@ -1328,9 +1435,8 @@ export class Escrow {
     need(!allIn.some(b=>b.from===o.body.from&&b.nonce===o.body.nonce)&&!Object.values(s.credited).some(b=>b.memo===o.body.memo)&&!this.hasArchivedDepositConflict(r.txid,o.body,true),"ESCROW_DEPOSIT_DUPLICATE");
     // Reconcile as if this one deposit were credited. Anything else unexplained keeps the halt.
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),r.txid,...Object.values(s.payments).flatMap(p=>p.txid?[p.txid]:[])];
-    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status),"cut");
-    need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
-    if(s.folded)need(cut.height>=s.folded.height,"ESCROW_UNALIGNED_CUT");
+    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status,this.collectKnownBodies(s,[[r.txid,o.body]])),"cut");
+    this.assertCutAligned(cut,status,s.folded?.height,"credit-reviewed");
     need(new Set(cut.covered).size===cut.covered.length && cut.covered.every(id=>ids.includes(id)) && cut.covered.includes(r.txid),"ESCROW_CUT");
     let expected=(s.folded?BigInt(s.folded.netMicros):0n)+micros(r.amount);
     for(const [id,b] of Object.entries(s.credited)) if(cut.covered.includes(id)) expected+=micros(b.amount);
@@ -1380,9 +1486,8 @@ export class Escrow {
     };
     const s=this.peekState(); checkWithBody(s);
     const ids=[...Object.keys(s.credited),...Object.keys(s.uncredited??{}),tx,...this.activePaymentTxids(s,status)];
-    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status),"cut");
-    need(cut.chain===CHAIN && cut.height===status.height && cut.root===status.root,"ESCROW_UNALIGNED_CUT");
-    if(s.folded)need(cut.height>=s.folded.height,"ESCROW_UNALIGNED_CUT");
+    const cut=await this.networkRead(()=>this.network.cut(this.policy.wallet,ids,status,this.collectKnownBodies(s,[[tx,o.body]])),"cut");
+    this.assertCutAligned(cut,status,s.folded?.height,"refund-uncredited");
     need(new Set(cut.covered).size===cut.covered.length && cut.covered.every(x=>ids.includes(x)),"ESCROW_CUT");
     const txCovered=cut.covered.includes(tx);
     let expected=(s.folded?BigInt(s.folded.netMicros):0n)+(txCovered?total:0n);
