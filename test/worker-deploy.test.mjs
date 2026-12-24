@@ -106,13 +106,13 @@ test("actual runner dry-run needs no credentials/network; approved deployment dr
     const path = args[args.indexOf("--config") + 1]; paths.push(path);
     const plan = JSON.parse(readFileSync(path, "utf8")); assert.equal(plan.keep_vars, true);
     assert.ok(Object.keys(plan.vars).every(k => !k.startsWith("POA_ESCROW_")));
-    assert.ok(Object.keys(options.env).every(k => !k.startsWith("POA_ESCROW_")));
+    assert.ok(Object.keys(options.env).every(k => !k.startsWith("POA_ESCROW_") && !k.startsWith("POA_PRIZE_POOL_")));
     assert.equal(options.env.GITHUB_TOKEN, undefined); calls.push(args); return { status: 0 };
   };
-  await runDeployment({ dryRun: true, env: {}, fetchImpl: async () => assert.fail("offline"), run });
+  await runDeployment({ dryRun: true, env: { POA_PRIZE_POOL_ADDRESS: "poa1dummy", POA_PRIZE_POOL_KEY: "dummy-not-a-key" }, fetchImpl: async () => assert.fail("offline"), run });
   assert.equal(calls.length, 1); assert.ok(calls[0].includes("--dry-run"));
   calls.length = 0;
-  await runDeployment({ dryRun: false, env: { ...env, DEPLOY_POSTCHECK_DELAY_MS: "0" }, fetchImpl: provider().fetchImpl, run });
+  await runDeployment({ dryRun: false, env: { ...env, POA_PRIZE_POOL_ADDRESS: "poa1dummy", POA_PRIZE_POOL_KEY: "dummy-not-a-key", DEPLOY_POSTCHECK_DELAY_MS: "0" }, fetchImpl: provider().fetchImpl, run });
   assert.equal(calls.length, 2); assert.ok(calls[0].includes("--dry-run")); assert.ok(!calls[1].includes("--dry-run"));
   assert.ok(paths.every(p => !existsSync(p)));
   await assert.rejects(runDeployment({ dryRun: false, env: { ...env, CLOUDFLARE_API_TOKEN: "" }, run }), /MISSING_CLOUDFLARE_API_TOKEN/);

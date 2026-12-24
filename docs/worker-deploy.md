@@ -209,9 +209,10 @@ Leaderboard Daily and Weekly Prize Pools live in dedicated SQLite tables inside 
 absent, `GET /v1/prize-pools` serves live rankings and categories in read-only mode
 (`configured: false`, `depositsEnabled: false`, `payoutsEnabled: false`).
 
-`scripts/worker-deploy.mjs` only strips/checks `POA_ESCROW_*` variables and uses `--keep-vars`, so
-`POA_PRIZE_POOL_ADDRESS` (`plain_text`) and `POA_PRIZE_POOL_KEY` (`secret_text`) are preserved
-automatically across gated deploys without modifying the escrow policy gate or `wrangler.jsonc`.
+`scripts/worker-deploy.mjs` strips both `POA_ESCROW_*` and `POA_PRIZE_POOL_*` from the Wrangler
+subprocess environment and uses `--keep-vars`, so `POA_PRIZE_POOL_ADDRESS` (`plain_text`) and
+`POA_PRIZE_POOL_KEY` (`secret_text`) are preserved automatically across gated deploys without
+modifying the escrow policy gate or `wrangler.jsonc`, and can never leak into a Wrangler child process.
 
 Checklist to activate live deposits and signed winner claim payouts:
 
@@ -239,3 +240,27 @@ Checklist to activate live deposits and signed winner claim payouts:
    wall, and confirm a claim receipt links cleanly to POAScan after the UTC window closes.
 6. **Emergency pause / disable:** Removing `POA_PRIZE_POOL_KEY` (via `npx wrangler secret delete POA_PRIZE_POOL_KEY --name poadomains-registry`)
    immediately halts outbound payouts while keeping all recorded contributions and rankings intact.
+
+## Setting `coupon` as primary name for `poa1GHpp...UP7N`
+
+The golden **POA** ticket avatar is already live on the `coupon` domain deed
+(`https://poadomains.link/v1/media/domain/coupon`, 282,358 bytes). However, account lookups such as
+`GET /v1/accounts/coupon` and `GET /v1/accounts/poa1GHppB8pYZ43gK8yBzR1RJhzfWjzrJn29q96ykwngUP7N`
+report `primaryName: null` and `hasAvatar: false` because `poa1GHpp...UP7N` has not yet bound
+`coupon` as its Main (primary) domain.
+
+Generate a fresh unsigned `setPrimaryName` intent packet (zero keys, read-only):
+
+```sh
+node scripts/prepare-coupon-primary.mjs
+```
+
+Sign the emitted `body` locally in the `poa1GHpp...UP7N` wallet (never paste a private key into chat
+or a script), submit the `{ body, signatures }` packet to `POST https://poadomains.link/v1/intents`,
+and verify:
+
+```sh
+curl -sS -H "x-poa-fresh: 1" https://poadomains.link/v1/accounts/coupon | jq '{primaryName,label,hasAvatar,accountAvatarUrl}'
+```
+
+Expect `primaryName: "coupon"`, `label: "COUPON"`, and `hasAvatar: true`.

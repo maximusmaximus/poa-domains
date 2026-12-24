@@ -299,6 +299,43 @@ when another bid has advanced the auction beyond version 1. There is still no
 automatic retry or signing service. HTTP MCP is live after its
 separately approved production deployment; see [MCP](MCP.md).
 
+### Lightweight registry stats (`GET /v1/stats`)
+
+`GET` / `HEAD /v1/stats` returns a compact, pre-aggregated registry snapshot (`schema: "poa-domains.stats.v1"`, typically ~9 KB vs 26+ MB `/v1/state`) built inside `PoaRegistry` with the exact same `AUDITED_REGISTRY` hiding rules as `/v1/state` and `/v1/activity`.
+
+- Query parameters: none permitted (`400 QUERY_NOT_ALLOWED` if any query string is supplied).
+- Caching & CORS: `access-control-allow-origin: *`, `cache-control: public, max-age=10, stale-while-revalidate=30`, edge SWR (`12s` fresh / `30s` stale / `300s` stale-if-error), weak ETag computed after stripping volatile `observedServerTime`.
+- Fields: `schema`, `sequence`, `stateHash`, `observedServerTime`, `totalActive`, `rootCount`, `subCount`, `activeCoupons`, `redeemedCoupons`, `uniqueHolders`, `uniqueUsers`, `marketParticipantsIncluded`, `mintCount`, `mintVolumeMicros`, `catCounts` (`word`, `single-emoji`, `multi-emoji`, `number`, `hybrid`, `subdomain`, `coupon`), `lenBuckets`, `actionMix`, `dailyMints`, `parentCounts`, `holderTiers`, `gini`, `nakamoto50`, `top1Share`, `top5Share`, `top10Share`, `avgPerHolder`, `medianPerHolder`, `topHolders` (top 25), `profileStats`, and public `primaryNames`.
+- The GitHub Pages analytics site (`https://maximusmaximus.github.io/poa-domains/stats/`) prefers `/v1/stats`, falling back to `/v1/state` and then the static archive only if unavailable.
+
+### Standalone leaderboard & prize pools (`/v1/prize-pools*`)
+
+Daily and Weekly leaderboard rankings and optional community prize pools live in isolated SQLite tables inside `PoaRegistry` (`cloudflare/prize-pools.ts`), leaving pinned `cloudflare/escrow.ts` (`POA_ESCROW_ENGINE_SHA256`) and domain-sale escrow funds untouched.
+
+Public read endpoints (`GET` / `HEAD`, `access-control-allow-origin: *`, `cache-control: public, max-age=10, stale-while-revalidate=30`, edge SWR):
+
+| Route | Result |
+| --- | --- |
+| `GET /v1/prize-pools[?category=CAT]` | Full snapshot: `configured`, `depositsEnabled`, `payoutsEnabled`, `depositAddress`, `minContribution` (`"10.000000"`), active `daily` & `weekly` pools, `leaderboards` (`daily`, `weekly`, `all`), `claimableAwards`, and `recentPayouts` |
+| `GET /v1/prize-pools/summary[?category=CAT]` | Summary view using the same optional `?category=` filter |
+| `GET /v1/prize-pools/history` | Up to 30 most recent settled UTC daily/weekly prize periods |
+| `GET /v1/prize-pools/receipts` | Up to 100 most recent `PAID`, `PAYING`, and `CLAIMABLE` award receipts with POAScan links |
+
+- **Categories (`?category=`):** `all`, `mint`, `fixed`, `auction`, `subdomain`, `coupon`, `emoji`, `premium`, `short`.
+- **Windows & split:** UTC daily (`00:00` UTC) and Monday weekly (`00:00` UTC) periods; default podium split is `50% / 30% / 20%` (`5000 / 3000 / 2000` bps) in exact integer micros, with unfilled slots rolling over into the next period.
+- **Anti-gaming exclusions:** settled sales only; excludes treasury, escrow, and prize-pool protocol addresses, self-trades, and opposing-direction round-trip flips within the same UTC window.
+- **Unconfigured mode:** when `POA_PRIZE_POOL_ADDRESS` or `POA_PRIZE_POOL_KEY` are unset, read routes return `200` with `configured: false`, `depositsEnabled: false`, and `payoutsEnabled: false`.
+
+Signed command endpoints (`POST`, strict `application/json`, `<= 65,536` bytes, no query string, no `Authorization` header, same-origin check, `cache-control: no-store`, body strictly `{ "command": ..., "signature": ... }`):
+
+| Route | Action | Purpose |
+| --- | --- | --- |
+| `POST /v1/prize-pools/intent` | `prize-intent` | Creates a deposit intent (`>= 10.000000 POA`) bound to period, optional board/category/rank target, and sponsor label |
+| `POST /v1/prize-pools/detect` | `prize-detect` | Verifies an on-chain finality-anchored deposit transfer against an existing intent |
+| `POST /v1/prize-pools/claim` | `prize-claim` | Submits a winner's signed claim for a `CLAIMABLE` award (atomic `CLAIMABLE -> PAYING` lock before broadcast) |
+
+See [worker-deploy.md](worker-deploy.md#dailyweekly-prize-pool-wallet-setup) for provisioning the dedicated prize-pool wallet bindings.
+
 ## Discovery
 
 The Worker publishes [OpenAPI 3.1](https://poadomains.link/openapi.json),
