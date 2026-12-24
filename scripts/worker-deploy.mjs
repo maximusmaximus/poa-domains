@@ -260,6 +260,15 @@ export function checkoutPlan(expected, liveBindings) {
 // Text diff +163 / -23 lines, all node-side light-ledger code ("light-on-step1"): a light ledger that adopted a newer signed checkpoint re-anchors its
 // serve, bake and close walks at that checkpoint, an explicit seed that is refused now throws instead of walking unseeded, and stripped older emission
 // bodies re-read their verified file for the covered-grade window check. Exports used here, tx types, transfer body and receipt shapes unchanged.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (612817 bytes, Last-Modified 2026-12-23T23:43:39Z) hashed on the box on Dec 23 2026 while
+// network-facts on minepoa.com and minepoa.org advertised engine fc30f12c… / params b1521508… (unchanged). /api/release current is still v0.165.0-restart-a
+// (txid eecce60c…, engine/client d0af9405, params b1521508): the engine was served before a new release manifest was published.
+// Structural diff against the d0af9405 surface snapshot: 0 breaking, 1 review (checkpointVerify gained an optional trailing params argument), 9 informational
+// (new exports _grsStats, blobForReanchor, gradeRecoveryDropSet, storedRowGrades; new optional params keys cp_quorum, cp_signers, cp_signers_from_height,
+// grade_recovery_drop_pairs, grade_recovery_slot_from_epoch, none of which are in the live params).
+// Text diff +71 / -9 lines, all node-side ledger/checkpoint code: an incremental state-blob builder for light restarts (blobForReanchor), a gated
+// grade-recovery rule that ignores covered grades that never consumed their nonce slot, and an optional pinned checkpoint-signer list for checkpoint
+// quorum. Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
 // Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
@@ -292,6 +301,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "265e4ba5cd6b4b0f31f2e5e0c703239b082f971d048126f926dba6e5e1b37788": true,
   "0aa46cf293a1d83d3e2421b2c5aaec00f3b26bec3dc11cb23fe1c4b6d6232482": true,
   "d0af9405a7b00871be3e8aa9eac81f1be099e82b73f9250f96312fa871850e9f": true,
+  "fc30f12c33f828935e8fdfad7de40b4559016b9ed20b00f29e111da95e151c25": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
