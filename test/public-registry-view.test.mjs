@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {Engine} from '../dist/src/engine.js';
 import {mainnetConfig} from '../dist/src/config.js';
 import {ManualClock} from '../dist/src/clock.js';
-import {publicRegistryRoute,publicActivityState,publicDomainAvatarDeed,publicOwnerProfile,publicPagePreview,publicUiState,publicSitemapNames,publicSubdomainsPage,streamPublicStateResponse,streamPublicUiStateResponse,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
+import {publicRegistryRoute,publicActivityState,publicRegistryStats,publicDomainAvatarDeed,publicOwnerProfile,publicPagePreview,publicUiState,publicSitemapNames,publicSubdomainsPage,streamPublicStateResponse,streamPublicUiStateResponse,HIDDEN,AUDITED_REGISTRY,unavailableKey} from '../dist/public-registry-view.mjs';
 import {publicNameUnavailable,registryUnit} from '../reference-web/shared.js';
 import {original,auditedEngine,get} from './fixtures/audited-engine.mjs';
 const collections=['names','deeds','auctions','offers','balances','credits','nonces','receipts','requests','bids'];
@@ -208,4 +208,72 @@ test('Engine derives accurate per-domain commit history without altering stateHa
  assert.deepEqual(byDomain.names,['maxi','sub.maxi']);
  assert.equal(publicOwnerProfile(eng,'unregisterednope').owner,null);
  assert.throws(()=>publicOwnerProfile(audited,'nexus'),/PUBLIC_RECORD_WITHHELD/);
+});
+
+test('publicRegistryStats pre-aggregates exact counts, respects audited withholding, and unions extra market users',async()=>{
+ const {generateKeyPairSync}=await import('node:crypto');
+ const {nativePrincipal,signBody}=await import('../dist/src/auth.js');
+ const {buildMetadataWitness}=await import('../dist/src/interface.js');
+ const {buildProfileWitness}=await import('../dist/src/profile.js');
+ const {poaNewNamePriceMicros}=await import('../dist/src/new-name-prices.js');
+ const mk=()=>{const k=generateKeyPairSync('ed25519').privateKey;return {key:k,id:nativePrincipal(k)};};
+ const issuer=mk(),treasury=mk(),alice=mk(),bob=mk(),marketOnly=mk();
+ let now=1795762600;
+ const eng=new Engine(mainnetConfig(issuer.id,treasury.id,[alice.id,bob.id]),{now:()=>now});
+ const sign=(who,action,params,reqId)=>signBody({
+  domain:'poa-domains.local.intent.v1',revision:eng.config.revision,chainId:eng.config.chainId,
+  genesisHash:eng.config.genesisHash,registryId:eng.registryId,policyHash:eng.policyHash,normalizationHash:eng.config.normalizationHash,
+  signer:who.id,coSigners:[],requestId:reqId,nonce:eng.nextNonce(who.id),notBefore:0,deadline:now+3600,
+  maxTotal:'0',maxNetworkFee:'0',action,params,
+ },[who.key]);
+ // Register word root, single-emoji premium root, subdomain, profile + primary
+ const rWord=eng.submitEscrowIssue(sign(alice,'issueFromTreasury',{name:'alpha',asset:'POA',price:poaNewNamePriceMicros('standard'),expectedDeedId:null,expectedVersion:0,metadata:buildMetadataWitness('alpha')},'st-word'));
+ assert.equal(rWord.status,'succeeded');
+ now+=60;
+ const rEmoji=eng.submitEscrowIssue(sign(bob,'issueFromTreasury',{name:'🔥',asset:'POA',price:poaNewNamePriceMicros('premium'),expectedDeedId:null,expectedVersion:0,metadata:buildMetadataWitness('🔥')},'st-emoji'));
+ assert.equal(rEmoji.status,'succeeded');
+ now+=60;
+ const dWord=eng.snapshot().deeds[rWord.result.deedId];
+ assert.equal(eng.submit(sign(alice,'setMetadata',{name:'alpha',expectedDeedId:dWord.id,expectedVersion:dWord.version,metadata:buildProfileWitness({name:'alpha',rightsHash:dWord.rightsHash,poa:alice.id,description:'Builder bio',image:'https://example.com/a.jpg'})},'st-meta')).status,'succeeded');
+ now+=60;
+ const dWord2=eng.snapshot().deeds[rWord.result.deedId];
+ assert.equal(eng.submit(sign(alice,'setPrimaryName',{name:'alpha',expectedDeedId:dWord2.id,expectedVersion:dWord2.version},'st-prim')).status,'succeeded');
+ now+=60;
+ const dWord3=eng.snapshot().deeds[rWord.result.deedId];
+ assert.equal(eng.submitEscrowIssue(sign(bob,'issueSubname',{name:'app.alpha',parentDeedId:dWord3.id,parentOwnerVersion:dWord3.ownerVersion,asset:'POA',price:'50000000',expectedGeneration:1,metadata:buildMetadataWitness('app.alpha',{kind:'permanent'},dWord3.id)},'st-sub')).status,'succeeded');
+
+ const stats=publicRegistryStats(eng,{extraUsers:[marketOnly.id,alice.id],marketParticipantsIncluded:true});
+ assert.equal(stats.schema,'poa-domains.stats.v1');
+ assert.equal(stats.sequence,eng.sequence);
+ assert.equal(stats.totalActive,3);
+ assert.equal(stats.rootCount,2);
+ assert.equal(stats.subCount,1);
+ assert.equal(stats.catCounts.word,1);
+ assert.equal(stats.catCounts['single-emoji'],1);
+ assert.equal(stats.catCounts.subdomain,1);
+ assert.equal(stats.lenBuckets['1'],1);
+ assert.equal(stats.lenBuckets['5-8'],1);
+ assert.equal(stats.uniqueHolders,2);
+ assert.equal(stats.uniqueUsers,3);
+ assert.equal(stats.marketParticipantsIncluded,true);
+ assert.equal(stats.mintCount,2);
+ assert.equal(stats.mintVolumeMicros,'1100000000');
+ assert.equal(stats.profileStats.withProfile,1);
+ assert.equal(stats.profileStats.withBio,1);
+ assert.equal(stats.profileStats.withImage,1);
+ assert.equal(stats.profileStats.withWallets,1);
+ assert.equal(stats.profileStats.withPrimary,1);
+ assert.deepEqual(stats.primaryNames,{[alice.id]:'alpha'});
+ assert.deepEqual(stats.parentCounts,[['alpha',1]]);
+ assert.equal(stats.topHolders.length,2);
+
+ // Audited registry withholds all hidden records from /v1/stats
+ const audited=auditedEngine();
+ const hiddenStats=publicRegistryStats(audited);
+ assert.equal(hiddenStats.totalActive,0);
+ assert.equal(hiddenStats.uniqueHolders,0);
+ assert.equal(hiddenStats.uniqueUsers,0);
+ assert.equal(hiddenStats.mintCount,0);
+ assert.deepEqual(hiddenStats.primaryNames,{});
+ assert.deepEqual(hiddenStats.parentCounts,[]);
 });

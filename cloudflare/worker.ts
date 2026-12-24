@@ -515,6 +515,7 @@ const gateway = {
       const isStreamReadPath =
         u.pathname === "/v1/state" ||
         u.pathname === "/v1/ui-state" ||
+        u.pathname === "/v1/stats" ||
         u.pathname === "/v1/sitemap-names" ||
         /^\/v1\/names\/[^/]+\/subdomains$/.test(u.pathname);
       if (isStreamReadPath) {

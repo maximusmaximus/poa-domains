@@ -3,10 +3,10 @@
  * Uses live committed registry + paginated escrow market/subname feeds with optional
  * /v1/prize-pools ledger overlay (falls back gracefully to client-computed live rankings).
  */
-import { ui as st } from "./ui-state.js?v=56549b349b6a";
-import { el, add } from "./ui-core.js?v=56549b349b6a";
-import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=56549b349b6a";
-import { copyText } from "./ui-copy.js?v=56549b349b6a";
+import { ui as st } from "./ui-state.js?v=7f836119130b";
+import { el, add } from "./ui-core.js?v=7f836119130b";
+import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=7f836119130b";
+import { copyText } from "./ui-copy.js?v=7f836119130b";
 import {
   isPoaAddress,
   poaAmount,
@@ -14,7 +14,7 @@ import {
   poaToMicros,
   primaryNameForOwner,
   shortenPoaAddress,
-} from "./shared.js?v=56549b349b6a";
+} from "./shared.js?v=7f836119130b";
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
@@ -383,7 +383,7 @@ export function renderExploreCategoryStrip(state = st.latestState, escrowMarket 
     btn.type = "button";
     btn.addEventListener("click", () => {
       st.lbCategory = c.category;
-      import("./ui-router.js?v=56549b349b6a").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
+      import("./ui-router.js?v=7f836119130b").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
     });
     add(btn, "span", c.label, "cat-summary-label");
     add(btn, "strong", `${c.salesCount.toLocaleString("en-US")} · ${fmtMicros(c.volumeMicros)}`, "cat-summary-val");
