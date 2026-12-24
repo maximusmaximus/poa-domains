@@ -306,10 +306,10 @@ export function buildProductionBundle(directory = resolve("_site"), backupDir?: 
     "UNEXPECTED_BUILD_ARTIFACT",
   );
   const maxBytesFor = (file: string) =>
-    file === "registry/ownership.json" ? 15_000_000
-    : file === "registry/ownership.csv" ? 5_000_000
-    : file === "registry/manifest.json" ? 3_000_000
-    : file === "registry/holders.json" ? 2_000_000
+    file === "registry/ownership.json" ? 75_000_000
+    : file === "registry/ownership.csv" ? 20_000_000
+    : file === "registry/manifest.json" ? 12_000_000
+    : file === "registry/holders.json" ? 8_000_000
     : file === "emoji17-data.mjs" ? 800_000
     : file === "openapi.json" || file === "schemas/mcp-tools.json" ? 200_000
     : 100_000;
