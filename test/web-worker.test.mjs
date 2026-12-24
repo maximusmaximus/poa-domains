@@ -1480,3 +1480,38 @@ test("emoji deep links emit pure-ASCII /og/dx/ cards, unify cache keys across en
   const robots = await (await handleWebRequest(new Request("https://poadomains.link/robots.txt"), env, ctx, mockCache)).text();
   assert.match(robots, /^User-agent: Twitterbot\nAllow: \/$/m);
 });
+
+test("edge cache caches /v1/stats with CORS, rejects query params, and keeps ETag stable across observedServerTime", async () => {
+  const statsUrl = new URL("https://poadomains.link/v1/stats");
+  const statsRule = edgeCachePolicy(statsUrl, new Request(statsUrl));
+  assert.equal(statsRule?.id, "stats");
+  assert.equal(edgeCachePolicy(new URL("https://poadomains.link/v1/stats?foo=1"), new Request("https://poadomains.link/v1/stats?foo=1")), null);
+
+  const store = new Map();
+  const mockCache = {
+    async match(req) { const r = store.get(req.url); return r ? r.clone() : undefined; },
+    async put(req, res) { store.set(req.url, res.clone()); },
+  };
+  let calls = 0;
+  let clock = 1_798_000_000_000;
+  const pending = [];
+  const ctx = { waitUntil(p) { pending.push(p); } };
+  const origin = async () => {
+    calls++;
+    return Response.json({ schema: "poa-domains.stats.v1", sequence: 42, observedServerTime: clock, totalActive: 100 });
+  };
+
+  const r1 = await fetchWithEdgeCache(new Request(statsUrl, { headers: { Origin: "https://maximusmaximus.github.io" } }), statsUrl, statsRule, origin, { cache: mockCache, ctx, now: () => clock });
+  await Promise.all(pending.splice(0));
+  assert.equal(r1.status, 200);
+  assert.equal(r1.headers.get("access-control-allow-origin"), "*");
+  assert.equal(r1.headers.get("x-edge-cache"), "MISS");
+  const etag1 = r1.headers.get("etag");
+
+  clock += 60_000; // past freshMs + staleMs, only observedServerTime changed
+  const r2 = await fetchWithEdgeCache(new Request(statsUrl, { headers: { "if-none-match": etag1 } }), statsUrl, statsRule, origin, { cache: mockCache, ctx, now: () => clock });
+  await Promise.all(pending.splice(0));
+  assert.equal(r2.status, 304);
+  assert.equal(r2.headers.get("etag"), etag1);
+  assert.equal(calls, 2);
+});

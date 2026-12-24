@@ -1,6 +1,8 @@
 import {
   AUDITED_REGISTRY,
+  buildPublicRegistryStatsBase,
   hiddenName,
+  type PublicRegistryStatsBase,
   publicActivityState,
   publicAccountAvatarDeed,
   publicAccountLookup,
@@ -130,6 +132,7 @@ export class PoaRegistry extends DurableObject<Env> {
   private principals!: Record<string, string>;
   private pendingProtocolBackups: Array<Pick<ProvisionedProtocolDomain, "packet" | "receipt">> = [];
   private cachedSitemapNames?: { sequence: number; body: Uint8Array };
+  private cachedStats?: { sequence: number; escrowAddress: string | null; base: PublicRegistryStatsBase };
   private cachedSiteActiveCount?: {
     sequence: number;
     count: number;
@@ -142,6 +145,7 @@ export class PoaRegistry extends DurableObject<Env> {
   };
   #clearReadCaches(): void {
     this.cachedSitemapNames = undefined;
+    this.cachedStats = undefined;
     this.cachedSiteActiveCount = undefined;
   }
   constructor(ctx: DurableObjectState, env: Env) {
@@ -1712,6 +1716,40 @@ export class PoaRegistry extends DurableObject<Env> {
       if (u.pathname === "/v1/ui-state") {
         need(u.search === "", "QUERY_NOT_ALLOWED");
         return streamPublicUiStateResponse(e, request.method);
+      }
+      if (u.pathname === "/v1/stats") {
+        need(u.search === "", "QUERY_NOT_ALLOWED");
+        const escrowAddress = validPoaAddr(this.env.POA_ESCROW_ADDRESS);
+        if (
+          !this.cachedStats ||
+          this.cachedStats.sequence !== e.sequence ||
+          this.cachedStats.escrowAddress !== escrowAddress
+        ) {
+          this.cachedStats = {
+            sequence: e.sequence,
+            escrowAddress,
+            base: buildPublicRegistryStatsBase(e, { escrowAddress, treasuryAddress: e.config.treasury }),
+          };
+        }
+        const allUsers = new Set(this.cachedStats.base.registryUsers);
+        let marketParticipantsIncluded = false;
+        if (String(this.env.POA_ESCROW_ENABLED) === "true") {
+          try {
+            const es = this.escrow().peekState();
+            for (const a of Object.values(es.auctions)) {
+              if (a.seller) allUsers.add(a.seller);
+              if (a.high?.payer) allUsers.add(a.high.payer);
+            }
+            marketParticipantsIncluded = true;
+          } catch {}
+        }
+        const payload = {
+          ...this.cachedStats.base.payload,
+          observedServerTime: e.observedTime(),
+          uniqueUsers: allUsers.size,
+          marketParticipantsIncluded,
+        };
+        return jsonBytesResponse(200, UTF8_ENC.encode(JSON.stringify(payload)), request.method);
       }
       if (u.pathname === "/v1/sitemap-names") {
         need(u.search === "", "QUERY_NOT_ALLOWED");

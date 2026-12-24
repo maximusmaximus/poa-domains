@@ -79,6 +79,36 @@ export function mountEscrow({ base = "", capability, registryId, section, domain
         error.uncertain = b.accepted === "unknown";
         throw error;
     } return b; };
+    const fetchAllMarket = async () => {
+        const byId = new Map();
+        let cursor = "";
+        for (let pageIdx = 0; pageIdx < 50; pageIdx++) {
+            const qs = new URLSearchParams({ limit: "100", sort: "closes", order: "asc" });
+            if (cursor) qs.set("cursor", cursor);
+            let page;
+            try {
+                page = await request("/v1/escrow/market?" + qs.toString());
+            }
+            catch (err) {
+                if (pageIdx === 0) throw err;
+                return market.length ? market : [...byId.values()];
+            }
+            if (!page || !Array.isArray(page.items)) {
+                if (pageIdx === 0) throw Error("POA market unavailable");
+                return market.length ? market : [...byId.values()];
+            }
+            for (const item of page.items) {
+                if (item && typeof item.id === "string") byId.set(item.id, item);
+                else if (item) byId.set(`idx-${byId.size}`, item);
+            }
+            if (!page.hasMore || !page.nextCursor || page.items.length === 0)
+                return [...byId.values()];
+            if (page.nextCursor === cursor)
+                return market.length ? market : [...byId.values()];
+            cursor = page.nextCursor;
+        }
+        return market.length ? market : [...byId.values()];
+    };
     const publicAddress = () => { const a = payer.value.trim(); if (!/^poa1[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a))
         throw Error("Enter your public poa1 address, not a key"); return a; };
     const prepare = (action, params, extra = "") => { try {
@@ -320,8 +350,7 @@ export function mountEscrow({ base = "", capability, registryId, section, domain
                 return;
             }
             summary.textContent = `Escrow: ${caps.address} · Per payment ${caps.limits.perTransaction} POA · Per day ${caps.limits.daily} POA`;
-            const v = await request("/v1/escrow/market");
-            market = v.items;
+            market = await fetchAllMarket();
             drawMarket();
             if (currentName)
                 await domainView(currentName);

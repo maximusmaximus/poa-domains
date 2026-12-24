@@ -1570,7 +1570,7 @@ test("buildCouponAirdropPrompt generates unsigned validate, claim, and redeem in
   assert.doesNotMatch(customPrompt, /<MY_POA_ADDRESS>/);
 });
 
-test("Explore UI and agent-readiness paginate /v1/escrow/market across cursor pages", async () => {
+test("Explore UI, standalone escrow view, and agent-readiness paginate /v1/escrow/market across cursor pages", async () => {
   const { readFileSync } = await import("node:fs");
   const pollJs = readFileSync(new URL("../reference-web/ui-poll.js", import.meta.url), "utf8");
   assert.match(pollJs, /\/v1\/escrow\/market\?/);
@@ -1578,6 +1578,13 @@ test("Explore UI and agent-readiness paginate /v1/escrow/market across cursor pa
   assert.match(pollJs, /hasMore/);
   assert.match(pollJs, /nextCursor/);
   assert.doesNotMatch(pollJs, /H\(\)\+"\/v1\/escrow\/market"/);
+
+  const escrowJs = readFileSync(new URL("../reference-web/escrow.js", import.meta.url), "utf8");
+  assert.match(escrowJs, /\/v1\/escrow\/market\?/);
+  assert.match(escrowJs, /limit:\s*"100"/);
+  assert.match(escrowJs, /hasMore/);
+  assert.match(escrowJs, /nextCursor/);
+  assert.doesNotMatch(escrowJs, /request\(["']\/v1\/escrow\/market["']\)/);
 
   const agentTs = readFileSync(new URL("../cloudflare/agent-readiness-http.ts", import.meta.url), "utf8");
   assert.match(agentTs, /\/v1\/escrow\/market\?/);

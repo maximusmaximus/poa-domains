@@ -200,3 +200,42 @@ It needs fresh network reads, so it only works after the repin.
 fee (`feeBps`). When the variable is set, the next gated deploy writes only that binding and post-checks
 it. A live binding without the matching environment value is refused before any deploy; turning it off
 again is a separate reviewed change.
+
+## Daily/Weekly Prize Pool wallet setup
+
+Leaderboard Daily and Weekly Prize Pools live in dedicated SQLite tables inside `PoaRegistry`
+(`cloudflare/prize-pools.ts`), completely isolated from pinned `cloudflare/escrow.ts`
+(`POA_ESCROW_ENGINE_SHA256`) and domain-sale escrow funds. When the prize-pool wallet bindings are
+absent, `GET /v1/prize-pools` serves live rankings and categories in read-only mode
+(`configured: false`, `depositsEnabled: false`, `payoutsEnabled: false`).
+
+`scripts/worker-deploy.mjs` only strips/checks `POA_ESCROW_*` variables and uses `--keep-vars`, so
+`POA_PRIZE_POOL_ADDRESS` (`plain_text`) and `POA_PRIZE_POOL_KEY` (`secret_text`) are preserved
+automatically across gated deploys without modifying the escrow policy gate or `wrangler.jsonc`.
+
+Checklist to activate live deposits and signed winner claim payouts:
+
+1. **Generate a dedicated PoA mainnet wallet** exclusively for leaderboard prize pools. Do **not**
+   reuse the domains treasury wallet or `POA_ESCROW_ADDRESS`. Back up its recovery material offline.
+2. **Set the public wallet address** as a plaintext Worker variable on `poadomains-registry`
+   (Cloudflare Dashboard → Workers & Pages → `poadomains-registry` → Settings → Variables and Secrets):
+   - Name: `POA_PRIZE_POOL_ADDRESS`
+   - Type: `Text` (`plain_text`)
+   - Value: `poa1<dedicated-prize-pool-address>`
+3. **Set the signing key as a write-only Worker secret** (never commit or paste into chat/files):
+   ```sh
+   npx wrangler secret put POA_PRIZE_POOL_KEY --name poadomains-registry
+   ```
+   (Confirm the CLI prompts interactively and only targets `poadomains-registry`. Ensure `POA_API_TOKEN`
+   remains set for authenticated `minepoa.com` finality reads/submits.)
+4. **Verify live activation** (read-only):
+   ```sh
+   curl -sS -H "x-poa-fresh: 1" https://poadomains.link/v1/prize-pools | jq '{configured,depositsEnabled,payoutsEnabled,depositAddress,minContribution}'
+   ```
+   Expect `configured: true`, `depositsEnabled: true`, `payoutsEnabled: true`, and your dedicated
+   `poa1...` `depositAddress`.
+5. **Run a small canary contribution (optional):** Send a minimum `10.000000 POA` contribution via the
+   agent prompt on `https://poadomains.link/?tab=leaderboard`, confirm it appears on the public sponsor
+   wall, and confirm a claim receipt links cleanly to POAScan after the UTC window closes.
+6. **Emergency pause / disable:** Removing `POA_PRIZE_POOL_KEY` (via `npx wrangler secret delete POA_PRIZE_POOL_KEY --name poadomains-registry`)
+   immediately halts outbound payouts while keeping all recorded contributions and rankings intact.

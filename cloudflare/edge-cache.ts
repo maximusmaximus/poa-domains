@@ -9,6 +9,7 @@ export interface EdgeCacheRule {
     | "capabilities"
     | "state"
     | "ui-state"
+    | "stats"
     | "sitemap-names"
     | "subdomains"
     | "market"
@@ -74,6 +75,15 @@ const UI_STATE_RULE: EdgeCacheRule = Object.freeze({
   staleIfErrorMs: 300_000,
   staleIfSlowMs: 4_000,
   clientCacheControl: "no-cache",
+});
+
+const STATS_RULE: EdgeCacheRule = Object.freeze({
+  id: "stats",
+  freshMs: 12_000,
+  staleMs: 30_000,
+  staleIfErrorMs: 300_000,
+  staleIfSlowMs: 2_500,
+  clientCacheControl: "public, max-age=10, stale-while-revalidate=30",
 });
 
 const SITEMAP_NAMES_RULE: EdgeCacheRule = Object.freeze({
@@ -212,6 +222,8 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return url.search === "" ? STATE_RULE : null;
     case "/v1/ui-state":
       return url.search === "" ? UI_STATE_RULE : null;
+    case "/v1/stats":
+      return url.search === "" ? STATS_RULE : null;
     case "/v1/sitemap-names":
       return url.search === "" ? SITEMAP_NAMES_RULE : null;
     case "/v1/escrow/market": {
@@ -308,6 +320,7 @@ export async function computeEdgeEtag(rule: EdgeCacheRule, body: ArrayBuffer): P
   }
   let hashBytes: Uint8Array = new Uint8Array(body);
   if (
+    rule.id === "stats" ||
     rule.id === "market" ||
     rule.id === "subnames" ||
     rule.id === "subdomains" ||

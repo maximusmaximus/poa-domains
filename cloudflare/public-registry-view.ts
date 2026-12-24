@@ -1633,3 +1633,395 @@ export function publicAccountAvatarDeed(e: Engine, rawQuery: string, requestId =
   }
   return { status: 200, jsonText: JSON.stringify({ deed: primaryDeed }) };
 }
+
+const STATS_ASCII_RE = /^[a-z0-9]+$/;
+const STATS_DIGITS_RE = /^[0-9]+$/;
+const STATS_LETTERS_RE = /^[a-z]+$/;
+const STATS_HAS_ASCII_RE = /[a-z0-9]/;
+const STATS_STD_MINT_MICROS = 100_000_000n;
+const STATS_PREM_MINT_MICROS = 1_000_000_000n;
+const statsSegmenter =
+  typeof Intl?.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+
+function statsGraphemeLen(str: string): number {
+  if (!str) return 0;
+  if (statsSegmenter) {
+    let n = 0;
+    for (const _ of statsSegmenter.segment(str)) n++;
+    return n;
+  }
+  return [...str].length;
+}
+
+function classifyStatsName(name: string): {
+  category: "word" | "single-emoji" | "multi-emoji" | "number" | "hybrid" | "subdomain" | "coupon";
+  isSub: boolean;
+  parent: string | null;
+  rootLen: number;
+  tier: "standard" | "premium";
+} {
+  if (name.includes(".")) {
+    const dot = name.indexOf(".");
+    const child = name.slice(0, dot);
+    const parent = name.slice(dot + 1);
+    if (parent === "coupon") return { category: "coupon", isSub: true, parent, rootLen: 0, tier: "standard" };
+    return { category: "subdomain", isSub: true, parent, rootLen: statsGraphemeLen(child), tier: "standard" };
+  }
+  const len = statsGraphemeLen(name);
+  if (STATS_LETTERS_RE.test(name)) return { category: "word", isSub: false, parent: null, rootLen: len, tier: "standard" };
+  if (STATS_DIGITS_RE.test(name)) return { category: "number", isSub: false, parent: null, rootLen: len, tier: "standard" };
+  if (STATS_ASCII_RE.test(name)) return { category: "hybrid", isSub: false, parent: null, rootLen: len, tier: "standard" };
+  if (!STATS_HAS_ASCII_RE.test(name)) {
+    return len === 1
+      ? { category: "single-emoji", isSub: false, parent: null, rootLen: 1, tier: "premium" }
+      : { category: "multi-emoji", isSub: false, parent: null, rootLen: len, tier: "standard" };
+  }
+  return { category: "hybrid", isSub: false, parent: null, rootLen: len, tier: "standard" };
+}
+
+function extractStatsProfile(deed: any): Record<string, any> | null {
+  if (!deed || !Array.isArray(deed.metadata) || !deed.metadata.length) return null;
+  const rawReset = Number(deed.profileResetAt);
+  const resetAt = Number.isSafeInteger(rawReset) && rawReset > 0 ? Math.min(rawReset, deed.metadata.length) : 0;
+  for (let i = deed.metadata.length - 1; i >= resetAt; i--) {
+    const doc = deed.metadata[i]?.document;
+    if (doc && doc.schema === PROFILE_SCHEMA_V1) return doc;
+  }
+  return null;
+}
+
+function computeStatsGini(counts: number[]): number {
+  const arr = counts.filter((n) => n > 0).sort((a, b) => a - b);
+  const n = arr.length;
+  if (n <= 1) return 0;
+  let sum = 0;
+  let weighted = 0;
+  for (let i = 0; i < n; i++) {
+    sum += arr[i]!;
+    weighted += (i + 1) * arr[i]!;
+  }
+  if (!sum) return 0;
+  return Math.max(0, Math.min(1, (2 * weighted) / (n * sum) - (n + 1) / n));
+}
+
+function statsMedianNum(nums: number[]): number {
+  if (!nums.length) return 0;
+  const s = [...nums].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+}
+
+export interface PublicRegistryStatsPayload {
+  schema: "poa-domains.stats.v1";
+  sequence: number;
+  stateHash: string;
+  observedServerTime: number;
+  totalActive: number;
+  rootCount: number;
+  subCount: number;
+  activeCoupons: number;
+  redeemedCoupons: number;
+  uniqueHolders: number;
+  uniqueUsers: number;
+  marketParticipantsIncluded: boolean;
+  mintCount: number;
+  mintVolumeMicros: string;
+  catCounts: Record<"word" | "single-emoji" | "multi-emoji" | "number" | "hybrid" | "subdomain" | "coupon", number>;
+  lenBuckets: Record<"1" | "2" | "3" | "4" | "5-8" | "9-15" | "16+", number>;
+  actionMix: [string, number][];
+  dailyMints: Array<{ day: string; roots: number; emoji: number; subs: number; coupons: number; total: number }>;
+  parentCounts: [string, number][];
+  holderTiers: Array<{ label: string; count: number }>;
+  gini: number;
+  nakamoto50: number;
+  top1Share: number;
+  top5Share: number;
+  top10Share: number;
+  avgPerHolder: number;
+  medianPerHolder: number;
+  topHolders: Array<{ owner: string; total: number; roots: number; subs: number; profiles: number }>;
+  profileStats: {
+    withProfile: number;
+    withBio: number;
+    withImage: number;
+    withWallets: number;
+    withRecords: number;
+    withPrimary: number;
+    totalMetaVersions: number;
+    maxMetaVersions: number;
+  };
+  primaryNames: Record<string, string>;
+}
+
+export interface PublicRegistryStatsBase {
+  payload: Omit<PublicRegistryStatsPayload, "observedServerTime" | "uniqueUsers" | "marketParticipantsIncluded">;
+  registryUsers: Set<string>;
+}
+
+/**
+ * Zero-clone pre-aggregated projection for GET /v1/stats (~10-20 KB vs 26+ MB /v1/state).
+ * Applies the exact same AUDITED_REGISTRY hiding policy as /v1/state and /v1/activity.
+ */
+export function buildPublicRegistryStatsBase(
+  e: Engine,
+  options: { escrowAddress?: string | null; treasuryAddress?: string | null } = {},
+): PublicRegistryStatsBase {
+  const raw = e.peekState();
+  const audited = e.registryId === AUDITED_REGISTRY;
+  const treasuryPublic = audited ? hasPublicProtocolDomains(e) : false;
+  const treasuryAddr = options.treasuryAddress ?? e.config.treasury ?? null;
+  const escrowAddr = options.escrowAddress ?? null;
+
+  const primaryNames: Record<string, string> = {};
+  if (raw.primaryNames) {
+    for (const owner of Object.keys(raw.primaryNames)) {
+      const pName = resolvePublicPrimaryName(e, raw, owner, audited);
+      if (pName) primaryNames[owner] = pName;
+    }
+  }
+
+  const catCounts: PublicRegistryStatsPayload["catCounts"] = {
+    word: 0,
+    "single-emoji": 0,
+    "multi-emoji": 0,
+    number: 0,
+    hybrid: 0,
+    subdomain: 0,
+    coupon: 0,
+  };
+  const lenBuckets: PublicRegistryStatsPayload["lenBuckets"] = {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5-8": 0,
+    "9-15": 0,
+    "16+": 0,
+  };
+  const parentCounts = new Map<string, number>();
+  const holderMap = new Map<string, { owner: string; total: number; roots: number; subs: number; profiles: number }>();
+  const registryUsers = new Set<string>();
+  const retiredCoupons = new Set<string>();
+  const profileStats = {
+    withProfile: 0,
+    withBio: 0,
+    withImage: 0,
+    withWallets: 0,
+    withRecords: 0,
+    withPrimary: 0,
+    totalMetaVersions: 0,
+    maxMetaVersions: 0,
+  };
+  let totalActive = 0;
+  let rootCount = 0;
+  let subCount = 0;
+  let activeCoupons = 0;
+
+  for (const [name, entry] of Object.entries(raw.names || {})) {
+    const activeDeed = entry?.activeId ? raw.deeds?.[entry.activeId] : null;
+    if (activeDeed && !activeDeed.retired) {
+      if (!isPublicDeedForView(e, activeDeed, audited)) continue;
+      totalActive++;
+      const info = classifyStatsName(name);
+      catCounts[info.category] = (catCounts[info.category] || 0) + 1;
+      if (info.isSub) {
+        subCount++;
+        if (info.parent === "coupon") activeCoupons++;
+        if (info.parent) parentCounts.set(info.parent, (parentCounts.get(info.parent) || 0) + 1);
+      } else {
+        rootCount++;
+        const l = info.rootLen;
+        if (l <= 1) lenBuckets["1"]++;
+        else if (l === 2) lenBuckets["2"]++;
+        else if (l === 3) lenBuckets["3"]++;
+        else if (l === 4) lenBuckets["4"]++;
+        else if (l <= 8) lenBuckets["5-8"]++;
+        else if (l <= 15) lenBuckets["9-15"]++;
+        else lenBuckets["16+"]++;
+      }
+
+      const owner = String(activeDeed.owner || "");
+      registryUsers.add(owner);
+      let h = holderMap.get(owner);
+      if (!h) {
+        h = { owner, total: 0, roots: 0, subs: 0, profiles: 0 };
+        holderMap.set(owner, h);
+      }
+      h.total++;
+      if (info.isSub) h.subs++;
+      else h.roots++;
+
+      if (primaryNames[owner] === name) profileStats.withPrimary++;
+      const metaLen = Array.isArray(activeDeed.metadata) ? activeDeed.metadata.length : 0;
+      profileStats.totalMetaVersions += metaLen;
+      if (metaLen > profileStats.maxMetaVersions) profileStats.maxMetaVersions = metaLen;
+      if (activeDeed.records && typeof activeDeed.records === "object" && Object.keys(activeDeed.records).length > 0) {
+        profileStats.withRecords++;
+      }
+      const prof = extractStatsProfile(activeDeed);
+      if (prof) {
+        profileStats.withProfile++;
+        h.profiles++;
+        const desc = String(prof.description || "").trim();
+        if (desc && !/^PoA Domains metadata for\b/i.test(desc)) profileStats.withBio++;
+        if (String(prof.image || "").trim()) profileStats.withImage++;
+        if (prof.poa || prof.btc || prof.eth) profileStats.withWallets++;
+      }
+    } else if (name.endsWith(".coupon") && (!audited || !hiddenReference(name))) {
+      retiredCoupons.add(name);
+    }
+  }
+
+  for (const deed of Object.values(raw.deeds || {})) {
+    if (deed?.retired && typeof deed.name === "string" && deed.name.endsWith(".coupon")) {
+      if (!isPublicDeedForView(e, deed, audited)) continue;
+      retiredCoupons.add(deed.name);
+    }
+  }
+
+  const actionMix = new Map<string, number>();
+  const dailyMints = new Map<string, { day: string; roots: number; emoji: number; subs: number; coupons: number; total: number }>();
+  const seenMintDeedIds = new Set<string>();
+  let mintCount = 0;
+  let mintVolumeRaw = 0n;
+
+  const receiptEntries = Object.entries(raw.receipts || {})
+    .filter(([k, r]) => {
+      if (!r || r.status !== "succeeded") return false;
+      if (!audited) return true;
+      return isPublicProtocolReceipt(e, r, raw.deeds, treasuryPublic) || (!hiddenReference(k) && !hiddenReference(r));
+    })
+    .sort(([, a], [, b]) => Number(a?.sequence || 0) - Number(b?.sequence || 0));
+
+  for (const [, r] of receiptEntries) {
+    if (r.signer) registryUsers.add(String(r.signer));
+    const res = (r.result || {}) as Record<string, any>;
+    const act =
+      (r as any).action ||
+      (res.deedId && !res.name && !res.auctionId && res.owner === r.signer
+        ? "register"
+        : res.cid
+          ? "profile"
+          : res.primary !== undefined
+            ? "primary"
+            : "other");
+    actionMix.set(String(act), (actionMix.get(String(act)) || 0) + 1);
+
+    const deedId = res.deedId;
+    const tMs = Number(r.time || 0) * 1000;
+    if (typeof deedId === "string" && deedId && !seenMintDeedIds.has(deedId)) {
+      const deed = raw.deeds?.[deedId];
+      if (deed && deed.name && isPublicDeedForView(e, deed, audited)) {
+        seenMintDeedIds.add(deedId);
+        const info = classifyStatsName(deed.name);
+        if (Number.isFinite(tMs) && tMs > 0) {
+          const day = new Date(tMs).toISOString().slice(0, 10);
+          let b = dailyMints.get(day);
+          if (!b) {
+            b = { day, roots: 0, emoji: 0, subs: 0, coupons: 0, total: 0 };
+            dailyMints.set(day, b);
+          }
+          if (info.category === "coupon") b.coupons++;
+          else if (info.isSub) b.subs++;
+          else if (info.category === "single-emoji") b.emoji++;
+          else b.roots++;
+          b.total++;
+        }
+        if (
+          !deed.parentId &&
+          typeof res.owner === "string" &&
+          res.name === undefined &&
+          res.auctionId === undefined &&
+          r.signer === res.owner &&
+          (!escrowAddr || r.signer !== escrowAddr) &&
+          (!treasuryAddr || r.signer !== treasuryAddr)
+        ) {
+          mintCount++;
+          mintVolumeRaw += info.tier === "premium" ? STATS_PREM_MINT_MICROS : STATS_STD_MINT_MICROS;
+        }
+      }
+    }
+  }
+
+  const holders = [...holderMap.values()].sort((a, b) => b.total - a.total || a.owner.localeCompare(b.owner));
+  const gini = computeStatsGini(holders.map((h) => h.total));
+  let cum = 0;
+  let nakamoto50 = 0;
+  for (const h of holders) {
+    cum += h.total;
+    nakamoto50++;
+    if (cum >= totalActive * 0.5) break;
+  }
+  const sumTop = (k: number) => holders.slice(0, k).reduce((acc, h) => acc + h.total, 0);
+  const holderTiers = [
+    { label: "1 domain", count: 0 },
+    { label: "2 – 5 domains", count: 0 },
+    { label: "6 – 20 domains", count: 0 },
+    { label: "21 – 100 domains", count: 0 },
+    { label: "100+ domains (whales)", count: 0 },
+  ];
+  for (const h of holders) {
+    if (h.total === 1) holderTiers[0]!.count++;
+    else if (h.total <= 5) holderTiers[1]!.count++;
+    else if (h.total <= 20) holderTiers[2]!.count++;
+    else if (h.total <= 100) holderTiers[3]!.count++;
+    else holderTiers[4]!.count++;
+  }
+
+  return {
+    payload: {
+      schema: "poa-domains.stats.v1",
+      sequence: raw.sequence,
+      stateHash: e.stateHash(),
+      totalActive,
+      rootCount,
+      subCount,
+      activeCoupons,
+      redeemedCoupons: retiredCoupons.size,
+      uniqueHolders: holders.length,
+      mintCount,
+      mintVolumeMicros: mintVolumeRaw.toString(),
+      catCounts,
+      lenBuckets,
+      actionMix: [...actionMix.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8),
+      dailyMints: [...dailyMints.values()].sort((a, b) => a.day.localeCompare(b.day)),
+      parentCounts: [...parentCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+      holderTiers,
+      gini,
+      nakamoto50,
+      top1Share: sumTop(1),
+      top5Share: sumTop(5),
+      top10Share: sumTop(10),
+      avgPerHolder: holders.length ? totalActive / holders.length : 0,
+      medianPerHolder: statsMedianNum(holders.map((h) => h.total)),
+      topHolders: holders.slice(0, 25),
+      profileStats,
+      primaryNames,
+    },
+    registryUsers,
+  };
+}
+
+export function publicRegistryStats(
+  e: Engine,
+  options: {
+    escrowAddress?: string | null;
+    treasuryAddress?: string | null;
+    extraUsers?: Iterable<string>;
+    marketParticipantsIncluded?: boolean;
+  } = {},
+): PublicRegistryStatsPayload {
+  const base = buildPublicRegistryStatsBase(e, options);
+  const allUsers = new Set(base.registryUsers);
+  if (options.extraUsers) {
+    for (const addr of options.extraUsers) {
+      if (addr) allUsers.add(addr);
+    }
+  }
+  return {
+    ...base.payload,
+    observedServerTime: e.observedTime(),
+    uniqueUsers: allUsers.size,
+    marketParticipantsIncluded: Boolean(options.marketParticipantsIncluded),
+  };
+}
