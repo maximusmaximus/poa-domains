@@ -506,7 +506,7 @@ export async function runDeployment({ dryRun, env = process.env, fetchImpl = fet
     // No PoA private key, policy override, GitHub token, or named Wrangler environment
     // can leak into the child. GitHub environment production is NOT Wrangler --env.
     for (const key of Object.keys(childEnv))
-      if (key.startsWith("POA_ESCROW_") || ["GITHUB_TOKEN", "WRANGLER_ENV"].includes(key)) delete childEnv[key];
+      if (key.startsWith("POA_ESCROW_") || key.startsWith("POA_PRIZE_POOL_") || ["GITHUB_TOKEN", "WRANGLER_ENV"].includes(key)) delete childEnv[key];
     const execute = isDry => {
       const result = run(process.execPath, wranglerArgs(path, isDry), { cwd: root, env: childEnv, stdio: "inherit" });
       if (result.error || result.status !== 0) fail("WRANGLER_COMMAND_FAILED");
