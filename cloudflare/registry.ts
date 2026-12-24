@@ -24,7 +24,7 @@ import {
   parseLiveQuoteTarget,
 } from "../src/registry-reads.js";
 import { sanitizeErrorForLog } from "./escrow-http.js";
-import { marketView, publicCommand, subnameView, waitTimeTelemetry } from "./escrow-public.js";
+import { marketPage, marketView, publicCommand, subnameView, waitTimeTelemetry } from "./escrow-public.js";
 import { escrowPacketBlocked, registryTitles, STANDARD_POA_AUCTION_MS } from "./escrow-titles.js";
 import { backupCommittedProfile } from "./profiles-storage.js";
 import { validPoaAddr } from "./treasury.js";
@@ -870,12 +870,12 @@ export class PoaRegistry extends DurableObject<Env> {
     if(path==="intent")return escrow.depositView(query.id!,query.txid);
     if(path==="market"||path==="domain"){
       const es=escrow.peekState();
-      const base={items:marketView(es,path==="domain"?query.name:undefined,escrow.instantSettlement(),STANDARD_POA_AUCTION_MS),serverTime:Date.now()};
       if(path==="market"){
+        const page=marketPage(es,query,Date.now(),escrow.instantSettlement(),STANDARD_POA_AUCTION_MS);
         const snap=this.engine.peekState();
-        return {...base,telemetry:{waitTime:waitTimeTelemetry(es,{treasury:this.engine.config.treasury,receipts:snap.receipts})}};
+        return {...page,telemetry:{waitTime:waitTimeTelemetry(es,{treasury:this.engine.config.treasury,receipts:snap.receipts})}};
       }
-      return base;
+      return {items:marketView(es,query.name,escrow.instantSettlement(),STANDARD_POA_AUCTION_MS),serverTime:Date.now()};
     }
     if(path==="subnames")return {items:subnameView(escrow.peekState(),query.parent,(l)=>escrow.isSubListingLive(l)),serverTime:Date.now()};
     need(false,"ESCROW_ROUTE");

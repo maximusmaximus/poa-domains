@@ -203,7 +203,7 @@ export async function mcpHttp(
           try {
             return await env.REGISTRY.getByName(SINGLETON).escrowRead(part, { ...query });
           } catch (error) {
-            const code = error instanceof Fault ? error.code : error instanceof Error && /^ESCROW_[A-Z_]+$/.test(error.message) ? error.message : "ESCROW_UNAVAILABLE";
+            const code = error instanceof Fault ? error.code : error instanceof Error && (/^ESCROW_[A-Z_]+$/.test(error.message) || Object.hasOwn(ERROR_CATALOGUE, error.message)) ? error.message : "ESCROW_UNAVAILABLE";
             throw Object.assign(new Fault(code), { detail: errorEnvelope(code, requestId) });
           }
         }

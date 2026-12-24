@@ -130,7 +130,7 @@
     },
     {
       "name": "list_poa_auctions",
-      "description": "List live, queued (first-bid start), closed POA auctions and fixed-price POA listings, with reserve, high bid, strict >10% minimumNextBid, closes, window, quiet, awaitingFirstBid, autoSettle (zero-handover automatic settlement) and history. Optional filters: name, status, kind, phase."
+      "description": "Browse and page live, queued (first-bid start), closed POA auctions and fixed-price POA listings, with reserve, high bid, strict >10% minimumNextBid, closes, window, quiet, awaitingFirstBid, autoSettle (zero-handover automatic settlement) and history. Optional filters: name, status, kind, phase, tier (standard|premium), minPrice, maxPrice (POA decimal strings), closesBefore (unix seconds, live auctions only), since (sequence number for deltas). Sorting: sort (closes|price|created, default closes with queued closes=0 last), order (asc|desc, default asc). Paging: limit (1-100, default 50), cursor; returns nextCursor, hasMore and sequence."
     },
     {
       "name": "get_escrow_intent",
