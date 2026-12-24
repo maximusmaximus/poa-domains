@@ -49,6 +49,7 @@ export function buildReferenceBundle(directory: string) {
     "ideas-generator.js",
     "ui-copy.js",
     "ui-help.js",
+    "ui-leaderboard.js",
     "ui-maintenance.js",
     "ui-manage.js",
     "ui-motion.js",

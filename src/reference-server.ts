@@ -177,6 +177,24 @@ export async function startReferenceServer(
         }
         return send(503, { code: "ESCROW_DISABLED", accepted: false });
       }
+      if ((u.pathname === "/v1/prize-pools" || u.pathname === "/v1/prize-pools/summary") && (req.method === "GET" || req.method === "HEAD")) {
+        res.setHeader("access-control-allow-origin", "*");
+        return send(200, {
+          schema: "poa-domains.prize-pools.v1",
+          serverTime: Date.now(),
+          configured: false,
+          depositsEnabled: false,
+          payoutsEnabled: false,
+          depositAddress: null,
+          minContribution: "10.000000",
+          pools: {
+            daily: { kind: "daily", grandTotal: "0.000000", communityTotal: "0.000000", rolloverIn: "0.000000", contributorCount: 0, sponsors: [] },
+            weekly: { kind: "weekly", grandTotal: "0.000000", communityTotal: "0.000000", rolloverIn: "0.000000", contributorCount: 0, sponsors: [] },
+          },
+          claimableAwards: [],
+          recentPayouts: [],
+        });
+      }
       if (u.pathname.startsWith("/og/")) {
         if (req.method !== "GET" && req.method !== "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
         const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
