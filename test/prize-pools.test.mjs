@@ -90,7 +90,7 @@ test("UTC period bounds and exact 50/30/20 podium split conserve dust and roll o
   assert.equal(partial.rolloverMicros, 50_000_000n);
 });
 
-test("computePrizeLeaderboard enforces all 9 categories and excludes protocol, self-trades, and round-trip flips", () => {
+test("computePrizeLeaderboard enforces all 9 categories and excludes protocol, self-trades, and round-trip flips", async () => {
   const t = Date.parse("2026-12-24T12:00:00.000Z");
   const events = extractSettledSaleEvents({
     state: {
@@ -120,6 +120,19 @@ test("computePrizeLeaderboard enforces all 9 categories and excludes protocol, s
       { id: "s1", parent: "ai", seller: "poa1seller1", price: "200.000000", sold: [{ name: "bot.ai", buyer: "poa1buyerC", at: t }] },
     ],
   });
+
+  const { decimal } = await import("../cloudflare/escrow-codec.ts").catch(() => ({ decimal: (n) => `${n / 1_000_000n}.${String(n % 1_000_000n).padStart(6, "0")}` }));
+  const rawMicrosFormatted = extractSettledSaleEvents({
+    escrowMarket: [
+      { id: "m-raw", kind: "auction", name: "bots", seller: "poa1seller1", status: "COMPLETE", closes: t, high: { payer: "poa1buyerA", amount: decimal(BigInt("121000002")) }, history: [] },
+    ],
+    escrowSubnames: [
+      { id: "s-raw", parent: "ai", seller: "poa1seller1", price: decimal(BigInt("200000000")), sold: [{ name: "raw.ai", buyer: "poa1buyerB", at: t }] },
+    ],
+  });
+  assert.equal(rawMicrosFormatted.length, 2);
+  assert.equal(rawMicrosFormatted[0].amountMicros, 121_000_002n);
+  assert.equal(rawMicrosFormatted[1].amountMicros, 200_000_000n);
 
   const lb = computePrizeLeaderboard(events, {
     window: "daily",
