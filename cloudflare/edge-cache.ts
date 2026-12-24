@@ -183,6 +183,13 @@ const MEDIA_DOMAIN_RULE: EdgeCacheRule = Object.freeze({
 
 const STORED_AT_HEADER = "x-poa-edge-at";
 const EXPOSE_HEADERS = "ETag, X-Edge-Cache, X-Edge-Age";
+// Kept in sync with MARKET_QUERY_KEYS in cloudflare/escrow-public.ts (tested in test/web-worker.test.mjs)
+// without pulling escrow runtime code into the stateless poadomains-web edge bundle.
+const MARKET_CACHE_KEYS = new Set([
+  "name", "status", "kind", "phase",
+  "sort", "order", "minPrice", "maxPrice",
+  "closesBefore", "tier", "limit", "cursor", "since",
+]);
 
 /** Returns the edge caching rule for a request, or null if it MUST bypass edge cache. */
 export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | null {
@@ -197,8 +204,13 @@ export function edgeCachePolicy(url: URL, request: Request): EdgeCacheRule | nul
       return url.search === "" ? UI_STATE_RULE : null;
     case "/v1/sitemap-names":
       return url.search === "" ? SITEMAP_NAMES_RULE : null;
-    case "/v1/escrow/market":
-      return url.search === "" ? MARKET_RULE : null;
+    case "/v1/escrow/market": {
+      if (url.search === "") return MARKET_RULE;
+      for (const key of url.searchParams.keys()) {
+        if (!MARKET_CACHE_KEYS.has(key)) return null;
+      }
+      return MARKET_RULE;
+    }
     case "/v1/escrow/subnames":
       return url.search === "" ? SUBNAMES_RULE : null;
     case "/v1/escrow/capabilities":
