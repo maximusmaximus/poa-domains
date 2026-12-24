@@ -1009,7 +1009,7 @@ try {
     });
   });
 
-  await pageFooter.route("**/v1/escrow/market", async (route) => {
+  await pageFooter.route("**/v1/escrow/market*", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -2475,7 +2475,7 @@ try {
         }),
       }),
     );
-    await pageGeom.route("**/v1/escrow/market", (r) =>
+    await pageGeom.route("**/v1/escrow/market*", (r) =>
       r.fulfill({
         status: 200,
         contentType: "application/json",
@@ -2907,7 +2907,7 @@ try {
     const tickerErrors = [];
     pageTicker.on("pageerror", (e) => tickerErrors.push(e.message));
     await pageTicker.route("https://**", (r) => r.abort());
-    await pageTicker.route("**/v1/escrow/market", (r) =>
+    await pageTicker.route("**/v1/escrow/market*", (r) =>
       r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [staleDoneAuction], serverTime: Date.now() }) }),
     );
     await pageTicker.goto(h.url);
@@ -3194,7 +3194,7 @@ try {
     const mobTickerErrors = [];
     pageMobTicker.on("pageerror", (e) => mobTickerErrors.push(e.message));
     await pageMobTicker.route("https://**", (r) => r.abort());
-    await pageMobTicker.route("**/v1/escrow/market", (r) =>
+    await pageMobTicker.route("**/v1/escrow/market*", (r) =>
       r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [staleDoneAuction], serverTime: Date.now() }) }),
     );
     await pageMobTicker.goto(h.url);
@@ -3499,6 +3499,27 @@ try {
     const lbErrors = [];
     pageLb.on("pageerror", (e) => lbErrors.push(e.message));
     await pageLb.route("https://**", (r) => r.abort());
+    // Regression guard for PR #127 pagination: return items across 2 cursor pages so the UI must follow nextCursor.
+    const allLbItems = h.escrowMarket.items;
+    let sawPage2 = false;
+    await pageLb.route("**/v1/escrow/market*", async (route) => {
+      const reqUrl = new URL(route.request().url());
+      const cur = reqUrl.searchParams.get("cursor");
+      if (cur === "p2") {
+        sawPage2 = true;
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ serverTime: nowMs, items: allLbItems.slice(2), total: allLbItems.length, hasMore: false, nextCursor: null }),
+        });
+      } else {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ serverTime: nowMs, items: allLbItems.slice(0, 2), total: allLbItems.length, hasMore: true, nextCursor: "p2" }),
+        });
+      }
+    });
     await pageLb.goto(`${h.url}/?tab=explore`);
     await pageLb.waitForFunction(() => document.body.dataset.registryStatus === "ready");
     await pageLb.locator("#termsAgreeBtn").click();
@@ -3556,6 +3577,7 @@ try {
     await expect(pageLb.locator("#ownerMain")).toBeVisible();
     assert.equal(new URL(pageLb.url()).pathname, `/p/${lbSellerVol}`);
 
+    assert.equal(sawPage2, true, "Explore & Leaderboard must paginate /v1/escrow/market via nextCursor");
     assert.deepEqual(lbErrors, []);
     await ctxLb.close();
 
@@ -4023,7 +4045,7 @@ try {
     const polErrors = [];
     pagePol.on("pageerror", (e) => polErrors.push(e.message));
     await pagePol.route("https://**", (r) => r.abort());
-    await pagePol.route("**/v1/escrow/market", async (route) => {
+    await pagePol.route("**/v1/escrow/market*", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -4904,7 +4926,7 @@ try {
       const pageAc = await ctxAc.newPage();
       const acErrs = [];
       pageAc.on("pageerror", (e) => acErrs.push(e.message));
-      await pageAc.route("**/v1/escrow/market", (r) => r.fulfill({
+      await pageAc.route("**/v1/escrow/market*", (r) => r.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({

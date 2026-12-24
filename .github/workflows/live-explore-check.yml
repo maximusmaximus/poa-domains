@@ -1,0 +1,80 @@
+name: live-explore-check
+
+on:
+  schedule:
+    - cron: "25 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify-live-explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Verify live Explore market pagination, CORS, freshness, and deployed bundles
+        run: |
+          node --input-type=module <<'EOF'
+          const origin = "https://poadomains.link";
+          const pagesOrigin = "https://maximusmaximus.github.io";
+
+          const byId = new Map();
+          let cursor = null;
+          let reportedTotal = null;
+          let marketSeq = null;
+          for (let i = 0; i < 50; i++) {
+            const qs = new URLSearchParams({ limit: "100", sort: "closes", order: "asc" });
+            if (cursor) qs.set("cursor", cursor);
+            const res = await fetch(`${origin}/v1/escrow/market?${qs.toString()}`, {
+              headers: { Origin: pagesOrigin },
+            });
+            if (res.status !== 200) throw new Error(`market page ${i} returned ${res.status}`);
+            const acao = res.headers.get("access-control-allow-origin");
+            if (acao !== "*") throw new Error(`market page ${i} missing ACAO=*, got ${acao}`);
+            const data = await res.json();
+            if (!Array.isArray(data?.items)) throw new Error(`market page ${i} missing items array`);
+            if (typeof data.total === "number") reportedTotal = data.total;
+            if (typeof data.sequence === "number") marketSeq = data.sequence;
+            for (const item of data.items) {
+              if (item?.id) byId.set(item.id, item);
+            }
+            if (!data.hasMore || !data.nextCursor || data.items.length === 0) break;
+            if (data.nextCursor === cursor) throw new Error("market pagination cursor repeated");
+            cursor = data.nextCursor;
+          }
+          if (reportedTotal !== null && byId.size < reportedTotal) {
+            throw new Error(`market pagination incomplete: loaded ${byId.size} of ${reportedTotal}`);
+          }
+
+          const [actRes, uiRes, pollRes, statsRes] = await Promise.all([
+            fetch(`${origin}/v1/activity?limit=1`),
+            fetch(`${origin}/v1/ui-state`),
+            fetch(`${origin}/ui-poll.js`),
+            fetch(`${pagesOrigin}/poa-domains/stats/app.js`),
+          ]);
+          for (const [label, r] of [["activity", actRes], ["ui-state", uiRes], ["ui-poll.js", pollRes], ["stats/app.js", statsRes]]) {
+            if (r.status !== 200) throw new Error(`${label} returned ${r.status}`);
+          }
+          const act = await actRes.json();
+          const ui = await uiRes.json();
+          const actSeq = Number(act?.sequence ?? -1);
+          const uiSeq = Number(ui?.state?.sequence ?? ui?.sequence ?? -1);
+          if (actSeq >= 0 && uiSeq >= 0 && Math.abs(actSeq - uiSeq) > 10) {
+            throw new Error(`ui-state sequence drift too large: ui=${uiSeq}, activity=${actSeq}`);
+          }
+          const pollJs = await pollRes.text();
+          for (const token of ['limit:"100"', "nextCursor", "hasMore"]) {
+            if (!pollJs.includes(token)) throw new Error(`live ui-poll.js missing pagination token: ${token}`);
+          }
+          const statsJs = await statsRes.text();
+          for (const token of ["fetchAllMarket", "pollForUpdates"]) {
+            if (!statsJs.includes(token)) throw new Error(`live stats/app.js missing token: ${token}`);
+          }
+          console.log(JSON.stringify({ ok: true, marketItems: byId.size, reportedTotal, marketSeq, uiSeq, actSeq }));
+          EOF

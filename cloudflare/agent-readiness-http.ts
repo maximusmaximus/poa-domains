@@ -113,12 +113,27 @@ export async function readEscrowSnapshot(
     const data: any = await res.json();
     return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
   };
-  const mRes = await fetchEscrow(new Request(new URL("/v1/escrow/market", origin), { method: "GET" }));
+  const byId = new Map<string, any>();
+  let cursor: string | null = null;
+  for (let pageIdx = 0; pageIdx < 50; pageIdx++) {
+    const qs = new URLSearchParams({ limit: "100", sort: "closes", order: "asc" });
+    if (cursor) qs.set("cursor", cursor);
+    const mRes = await fetchEscrow(new Request(new URL(`/v1/escrow/market?${qs.toString()}`, origin), { method: "GET" }));
+    if (!mRes || mRes.status !== 200) break;
+    const data: any = await mRes.json();
+    const items = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      byId.set(typeof item?.id === "string" ? item.id : `idx-${pageIdx}-${i}`, item);
+    }
+    if (!data?.hasMore || typeof data?.nextCursor !== "string" || !data.nextCursor || items.length === 0 || data.nextCursor === cursor) break;
+    cursor = data.nextCursor;
+  }
   const sRes =
     kind === "d"
       ? await fetchEscrow(new Request(new URL("/v1/escrow/subnames?parent=" + encodeURIComponent(segment), origin), { method: "GET" }))
       : null;
-  return { market: await toItems(mRes), subnames: await toItems(sRes) };
+  return { market: [...byId.values()], subnames: await toItems(sRes) };
 }
 
 export async function handleNegotiablePage(
