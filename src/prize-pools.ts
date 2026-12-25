@@ -382,7 +382,8 @@ export function extractSettledSaleEvents(input: ExtractSaleEventsInput): SaleEve
     const name = String(deed?.name || "");
     const traits = nameTraits(name);
     let tier: "standard" | "premium" = traits.isSingleEmoji ? "premium" : "standard";
-    if (name) {
+    // Under emoji17-full, only single-emoji root names can be premium; skip full normalization for pure ASCII/subdomains.
+    if (name && traits.isEmoji && !traits.isSubdomain) {
       try {
         tier = normalizeName(name, "emoji17-full").tier === "premium" ? "premium" : "standard";
       } catch {

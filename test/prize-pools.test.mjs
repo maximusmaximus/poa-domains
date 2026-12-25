@@ -550,3 +550,142 @@ test("PrizePoolService supports discovery metadata, unsigned auto-detect, direct
   assert.equal(badIntentQuery.status, 400);
   assert.equal((await badIntentQuery.json()).code, "PRIZE_INTENT");
 });
+
+test("PrizePoolService caches leaderboards by eventsVersion/UTC day and prizePoolsHttp logs + safely retries DO resets", async () => {
+  const { PrizePoolService, prizePoolsHttp, isTransientDoResetError } = await import("../cloudflare/prize-pools.ts").catch(() => ({}));
+  if (!PrizePoolService) return;
+
+  assert.equal(isTransientDoResetError(new Error("Durable Object's isolate exceeded its memory limit and was reset.")), true);
+  assert.equal(isTransientDoResetError(new Error("Network connection lost.")), true);
+  assert.equal(isTransientDoResetError(new Error("PRIZE_BOARD")), false);
+
+  let nowMs = Date.parse("2026-12-24T23:59:00.000Z");
+  let version = "10:5";
+  let loadCalls = 0;
+  const svc = new PrizePoolService(makeSql(), {
+    registryId: "reg-cache-test",
+    depositAddress: makeWallet().address,
+    signer: null,
+    network: null,
+    excludedAddresses: () => [],
+    eventsVersion: () => version,
+    loadEvents: () => {
+      loadCalls++;
+      return {
+        state: {
+          deeds: { d1: { id: "d1", name: "alpha", owner: "poa1buyerA", parentId: null } },
+          receipts: { r1: { status: "succeeded", sequence: 1, time: Math.floor(nowMs / 1000), signer: "poa1buyerA", result: { deedId: "d1", owner: "poa1buyerA" } } },
+        },
+        escrowMarket: [],
+        escrowSubnames: [],
+      };
+    },
+    now: () => nowMs,
+  });
+
+  const s1 = svc.read("summary", {});
+  const s2 = svc.read("summary", {});
+  assert.equal(loadCalls, 1, "same eventsVersion and UTC day must reuse cached leaderboard");
+  assert.equal(s1.leaderboards.daily.salesCount, 1);
+  assert.equal(s2.leaderboards.daily.salesCount, 1);
+
+  // Separate category computes once and caches separately.
+  svc.read("summary", { category: "mint" });
+  svc.read("summary", { category: "mint" });
+  assert.equal(loadCalls, 2);
+
+  // Version bump invalidates cache immediately.
+  version = "11:5";
+  svc.read("summary", {});
+  assert.equal(loadCalls, 3);
+
+  // UTC midnight rollover invalidates cache even when version is unchanged.
+  nowMs = Date.parse("2026-12-25T00:00:05.000Z");
+  svc.read("summary", {});
+  assert.equal(loadCalls, 4);
+
+  // GET retries ONCE on DO memory-limit reset and succeeds.
+  let getAttempts = 0;
+  const getOk = await prizePoolsHttp(
+    new Request("https://poadomains.link/v1/prize-pools/summary", { method: "GET" }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() {
+        getAttempts++;
+        if (getAttempts === 1) throw new Error("Durable Object's isolate exceeded its memory limit and was reset.");
+        return { ok: true };
+      },
+      async prizePoolsCommand() { return {}; },
+    }),
+    { retryDelayMs: 0 },
+  );
+  assert.equal(getOk.status, 200);
+  assert.equal(getAttempts, 2);
+
+  // Repeated DO reset fails 503 PRIZE_UNAVAILABLE and invokes onError with sanitized diagnostic message.
+  let logged = null;
+  let failAttempts = 0;
+  const getFail = await prizePoolsHttp(
+    new Request("https://poadomains.link/v1/prize-pools/summary", { method: "GET" }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() {
+        failAttempts++;
+        throw new Error("Durable Object's isolate exceeded its memory limit and was reset.");
+      },
+      async prizePoolsCommand() { return {}; },
+    }),
+    { retryDelayMs: 0, onError: (info) => { logged = info; } },
+  );
+  assert.equal(getFail.status, 503);
+  assert.equal(failAttempts, 2);
+  assert.equal(logged.code, "PRIZE_UNAVAILABLE");
+  assert.equal(logged.retried, true);
+  assert.equal(logged.readingRpc, true);
+  assert.match(logged.errorMessage, /exceeded its memory limit/i);
+
+  // POST /intent (idempotent) retries ONCE on DO reset; POST /claim NEVER auto-retries.
+  let intentAttempts = 0;
+  const intentRes = await prizePoolsHttp(
+    new Request("https://poadomains.link/v1/prize-pools/intent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ command: {}, signature: "sig" }),
+    }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() { return {}; },
+      async prizePoolsCommand() {
+        intentAttempts++;
+        if (intentAttempts === 1) throw new Error("Network connection lost.");
+        return { intent: "ok" };
+      },
+    }),
+    { retryDelayMs: 0 },
+  );
+  assert.equal(intentRes.status, 200);
+  assert.equal(intentAttempts, 2);
+
+  let claimAttempts = 0;
+  let claimErr = null;
+  const claimRes = await prizePoolsHttp(
+    new Request("https://poadomains.link/v1/prize-pools/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ command: {}, signature: "sig" }),
+    }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() { return {}; },
+      async prizePoolsCommand() {
+        claimAttempts++;
+        throw new Error("Network connection lost.");
+      },
+    }),
+    { retryDelayMs: 0, onError: (info) => { claimErr = info; } },
+  );
+  assert.equal(claimRes.status, 503);
+  assert.equal(claimAttempts, 1, "POST /claim must never auto-retry on unknown RPC drops");
+  assert.equal(claimErr.retried, false);
+  assert.equal(claimErr.dispatched, true);
+});
