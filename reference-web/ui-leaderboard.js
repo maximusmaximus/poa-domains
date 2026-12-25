@@ -3,18 +3,16 @@
  * Uses live committed registry + paginated escrow market/subname feeds with optional
  * /v1/prize-pools ledger overlay (falls back gracefully to client-computed live rankings).
  */
-import { ui as st } from "./ui-state.js?v=2b81355f2c55";
-import { el, add } from "./ui-core.js?v=2b81355f2c55";
-import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=2b81355f2c55";
-import { copyText } from "./ui-copy.js?v=2b81355f2c55";
+import { ui as st } from "./ui-state.js?v=c4687b97ede0";
+import { el, add } from "./ui-core.js?v=c4687b97ede0";
+import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=c4687b97ede0";
+import { copyText } from "./ui-copy.js?v=c4687b97ede0";
 import {
   isPoaAddress,
   poaAmount,
   poaShort,
   poaToMicros,
-  primaryNameForOwner,
-  shortenPoaAddress,
-} from "./shared.js?v=2b81355f2c55";
+} from "./shared.js?v=c4687b97ede0";
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
@@ -623,7 +621,7 @@ function renderPoolCard(wrap, kind, pool, api, state, focus = null) {
     for (const s of visible) {
       const row = add(spWrap, "div", "", "prize-card-sponsor");
       const left = add(row, "div", "", "prize-card-sponsor-left");
-      ownerLink(left, s.contributor, primaryNameForOwner(state, s.contributor));
+      ownerLink(left, s.contributor);
       const b = s.board || "buyers";
       const c = s.category || "all";
       const r = String(s.rank || "split");
@@ -662,23 +660,8 @@ function renderPoolCard(wrap, kind, pool, api, state, focus = null) {
   addBtn.type = "button";
   addBtn.addEventListener("click", () => openContributeForPool(contributeKey));
   if (api?.depositAddress) {
-    const poolPrimary = primaryNameForOwner(state, api.depositAddress);
-    if (poolPrimary) {
-      const pWrap = add(foot, "span", "Pool: ", "muted prize-pool-link");
-      ownerLink(pWrap, api.depositAddress, poolPrimary);
-      if (api.depositPoascanUrl) {
-        const txA = add(pWrap, "a", " ↗", "muted prize-pool-link");
-        txA.href = api.depositPoascanUrl;
-        txA.target = "_blank";
-        txA.rel = "noopener noreferrer";
-        txA.title = `View ${api.depositAddress} on POAScan`;
-      }
-    } else if (api.depositPoascanUrl) {
-      const a = add(foot, "a", `Pool: ${shortenPoaAddress(api.depositAddress)} ↗`, "muted prize-pool-link");
-      a.href = api.depositPoascanUrl;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-    }
+    const pWrap = add(foot, "span", "Pool: ", "muted prize-pool-link");
+    ownerLink(pWrap, api.depositAddress);
   } else {
     add(foot, "span", api?.disabledReason || "Wallet pending setup (rankings live)", "muted prize-pool-status");
   }
@@ -694,7 +677,7 @@ export function renderExploreCategoryStrip(state = st.latestState, escrowMarket 
     btn.type = "button";
     btn.addEventListener("click", () => {
       st.lbCategory = c.category;
-      import("./ui-router.js?v=2b81355f2c55").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
+      import("./ui-router.js?v=c4687b97ede0").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
     });
     add(btn, "span", c.label, "cat-summary-label");
     add(btn, "strong", `${c.salesCount.toLocaleString("en-US")} · ${fmtMicros(c.volumeMicros)}`, "cat-summary-val");
@@ -828,7 +811,7 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
         const main = add(top, "div", "", "action-row-main");
         const right = add(top, "div", "", "action-row-right");
         add(main, "span", MEDALS[idx] ?? `#${idx + 1}`, "action-seq");
-        ownerLink(main, f.owner, primaryNameForOwner(state, f.owner));
+        ownerLink(main, f.owner);
         add(right, "span", sort === "count" ? `${f.count} ${f.count === 1 ? "domain" : "domains"}` : f.amountLabel, "action-amount");
         const foot = add(li, "div", "", "action-row-foot");
         const desc = sort === "count"
@@ -872,7 +855,7 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
         const row = add(list, "div", "", "prize-wall-row");
         const left = add(row, "div", "");
         add(left, "span", `${MEDALS[c.rank - 1] ?? `#${c.rank}`} `);
-        ownerLink(left, c.winner, primaryNameForOwner(state, c.winner));
+        ownerLink(left, c.winner);
         add(left, "span", ` · ${c.periodId} · ${c.board}/${c.category}${c.bonusLabel ? ` · ${c.bonusLabel}` : ""}`, "muted");
         const right = add(row, "div", "", "prize-wall-right");
         add(right, "strong", `${poaShort(c.amount)} POA`);
@@ -902,7 +885,7 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
       for (const s of sponsors) {
         const row = add(list, "div", "", "prize-wall-row");
         const left = add(row, "div", "");
-        ownerLink(left, s.contributor, primaryNameForOwner(state, s.contributor));
+        ownerLink(left, s.contributor);
         const tag = `${s.pool} · ${s.board}/${s.category} · ${s.rank === "split" ? "50/30/20" : `#${s.rank}`}`;
         add(left, "span", ` · ${s.label ? `${s.label} — ` : ""}${tag}`, "muted");
         const right = add(row, "div", "", "prize-wall-right");
@@ -930,7 +913,7 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
         const row = add(list, "div", "", "prize-wall-row");
         const left = add(row, "div", "");
         add(left, "span", `${MEDALS[p.rank - 1] ?? `#${p.rank}`} `);
-        ownerLink(left, p.winner, primaryNameForOwner(state, p.winner));
+        ownerLink(left, p.winner);
         add(left, "span", ` · ${p.periodId}`, "muted");
         const right = add(row, "div", "", "prize-wall-right");
         add(right, "strong", `${poaShort(p.amount)} POA`);

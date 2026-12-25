@@ -753,6 +753,12 @@ test('owner profile, domain page, ownerLink primary rendering, and Manage main-d
   assert.equal(profLinksA.length, 1);
   assert.equal(profLinksA[0].href, '/p/nebula');
   assert.equal(profLinksA[0].textContent, shortenPoaAddress(ownerA));
+  // Passing primary domain label explicitly must still render full avatar + domain tile + address + copy button
+  const passedPrimaryBox = makeNode('p');
+  routerMod.ownerLink(passedPrimaryBox, ownerA, 'nebula');
+  assert.equal(findAll(passedPrimaryBox, (n) => n.classList?.contains('domain-header-avatar')).length, 1);
+  assert.equal(findAll(passedPrimaryBox, (n) => n.tagName === 'A' && n.classList?.contains('owner-primary-link')).length, 1);
+  assert.equal(findAll(passedPrimaryBox, (n) => n.tagName === 'A' && n.classList?.contains('owner-addr-link')).length, 1);
   const principalBox = makeNode('p');
   coreMod.appendPrincipal(principalBox, ownerB);
   const domLinksB = findAll(principalBox, (n) => n.tagName === 'A' && n.classList?.contains('owner-primary-link'));
