@@ -181,10 +181,27 @@ export async function startReferenceServer(
         res.setHeader("access-control-allow-origin", "*");
         return send(200, {
           schema: "poa-domains.prize-pools.v1",
+          registryId: engine.registryId,
+          chainId: "poa-mainnet-1",
           serverTime: Date.now(),
           configured: false,
           depositsEnabled: false,
           payoutsEnabled: false,
+          disabledReason: "POA_PRIZE_POOL_ADDRESS is not configured on this server yet.",
+          commandDomain: "poa-domains.escrow.v1",
+          expiresUnit: "unix_ms",
+          memoFormat: "poa-prize:<intentId>",
+          directMemoFormat: "prize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]]",
+          directMemoExample: "prize:daily:combined:all:split:POA HOMIES ANNON",
+          memoMaxBytes: 160,
+          detectRequired: false,
+          endpoints: {
+            intent: "/v1/prize-pools/intent",
+            intentStatus: "/v1/prize-pools/intent?id=<intentId>",
+            check: "/v1/prize-pools/check?txid=<txid>",
+            detect: "/v1/prize-pools/detect",
+            claim: "/v1/prize-pools/claim",
+          },
           depositAddress: null,
           minContribution: "10.000000",
           pools: {

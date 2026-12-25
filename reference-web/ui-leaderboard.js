@@ -3,10 +3,10 @@
  * Uses live committed registry + paginated escrow market/subname feeds with optional
  * /v1/prize-pools ledger overlay (falls back gracefully to client-computed live rankings).
  */
-import { ui as st } from "./ui-state.js?v=7f836119130b";
-import { el, add } from "./ui-core.js?v=7f836119130b";
-import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=7f836119130b";
-import { copyText } from "./ui-copy.js?v=7f836119130b";
+import { ui as st } from "./ui-state.js?v=9e6b9a216d0f";
+import { el, add } from "./ui-core.js?v=9e6b9a216d0f";
+import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=9e6b9a216d0f";
+import { copyText } from "./ui-copy.js?v=9e6b9a216d0f";
 import {
   isPoaAddress,
   poaAmount,
@@ -14,7 +14,7 @@ import {
   poaToMicros,
   primaryNameForOwner,
   shortenPoaAddress,
-} from "./shared.js?v=7f836119130b";
+} from "./shared.js?v=9e6b9a216d0f";
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
@@ -254,11 +254,30 @@ export function computeClientLeaderboard({ state, escrowMarket = [], escrowSubna
   };
 }
 
+const MAINNET_REGISTRY_ID = "4c27c2d05c20f03e3ca1dfe90bb2cea4eb24c57b72a6a5d4074dbf15b6bbbed3";
+const memoEncoder = new TextEncoder();
+
+function resolveRegistryId() {
+  return st.prizePools?.registryId || st.cap?.registryId || st.escrowCaps?.registryId || MAINNET_REGISTRY_ID;
+}
+
+function buildDirectMemo({ periodKind, board, category, rank, label }) {
+  const cleanLabel = String(label || "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 64);
+  const base = `prize:${periodKind}:${board}:${category}:${rank}`;
+  if (!cleanLabel) return base;
+  let trimmed = cleanLabel;
+  while (trimmed && memoEncoder.encode(`${base}:${trimmed}`).byteLength > 160) {
+    trimmed = trimmed.slice(0, -1).trim();
+  }
+  return trimmed ? `${base}:${trimmed}` : base;
+}
+
 function buildContributePrompt({ periodKind, amount, board, category, rank, label, poolAddr }) {
   const origin = st.demo ? "https://poadomains.link" : (st.base || location.origin);
-  const regId = st.cap?.registryId || "poa-mainnet-registry-v1";
+  const regId = resolveRegistryId();
   const expires = Date.now() + 10 * 60_000;
   const key = `prize-${Date.now().toString(36)}`;
+  const directMemo = buildDirectMemo({ periodKind, board, category, rank, label });
   const cmd = {
     domain: "poa-domains.escrow.v1",
     chainId: "poa-mainnet-1",
@@ -272,19 +291,25 @@ function buildContributePrompt({ periodKind, amount, board, category, rank, labe
   return [
     `Contribute ${amount} POA to the ${periodKind.toUpperCase()} PoA Domains Prize Pool${label ? ` ("${label}")` : ""}.`,
     `Board: ${board} · Category: ${category} · Target: ${rank === "split" ? "50/30/20 Podium Split" : `Rank #${rank}`}.`,
-    `1. Verify live pool status & address via GET ${origin}/v1/prize-pools${poolAddr ? ` (expected deposit address: ${poolAddr})` : ""}.`,
-    `2. Sign this command locally (NEVER share your private key!) and POST {"command": ..., "signature": "<base58>"} to POST ${origin}/v1/prize-pools/intent:`,
+    "",
+    `Option A — Recommended (1 step, zero pre-intent or detect signature needed):`,
+    `1. Verify live pool status & address via GET ${origin}/v1/prize-pools${poolAddr ? ` (expected deposit address: ${poolAddr})` : ""}. Only proceed when depositsEnabled is true.`,
+    `2. Send EXACTLY ${amount} POA on poa-mainnet-1 to depositAddress with memo:`,
+    `   ${directMemo}`,
+    `3. Once finalized, verify/credit immediately (unsigned): GET ${origin}/v1/prize-pools/check?txid=<txid>`,
+    "",
+    `Option B — Optional signed prize-intent flow (command.expires is Unix milliseconds / unix_ms):`,
+    `POST {"command": ..., "signature": "<base58>"} to ${origin}/v1/prize-pools/intent (NEVER share your private key!):`,
     "```json",
     JSON.stringify(cmd, null, 2),
     "```",
-    `3. Send EXACTLY ${amount} POA on poa-mainnet-1 to depositAddress with the returned memo (poa-prize:<intentId>).`,
-    `4. Once finalized, sign {"action":"prize-detect","params":{"intent":"<intentId>","txid":"<txid>"}} and POST to ${origin}/v1/prize-pools/detect.`,
+    `After sending with memo poa-prize:<intentId>, trigger unsigned verification via GET ${origin}/v1/prize-pools/intent?id=<intentId>&txid=<txid> (no prize-detect signature required).`,
   ].join("\n");
 }
 
 function buildClaimPrompt(claim) {
   const origin = st.demo ? "https://poadomains.link" : (st.base || location.origin);
-  const regId = st.cap?.registryId || "poa-mainnet-registry-v1";
+  const regId = resolveRegistryId();
   const cmd = {
     domain: "poa-domains.escrow.v1",
     chainId: "poa-mainnet-1",
@@ -297,7 +322,7 @@ function buildClaimPrompt(claim) {
   };
   return [
     `Claim my ${claim.amount} POA prize (Rank #${claim.rank} · ${claim.periodId} · ${claim.board}/${claim.category}).`,
-    "Sign locally (NEVER reveal your private key!) and POST {\"command\": ..., \"signature\": \"<base58>\"} to " + `${origin}/v1/prize-pools/claim:`,
+    "Sign locally (NEVER reveal your private key! command.expires is Unix milliseconds / unix_ms) and POST {\"command\": ..., \"signature\": \"<base58>\"} to " + `${origin}/v1/prize-pools/claim:`,
     "```json",
     JSON.stringify(cmd, null, 2),
     "```",
@@ -369,7 +394,7 @@ function renderPoolCard(wrap, kind, pool, api) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
   } else {
-    add(foot, "span", "Wallet pending setup (rankings live)", "muted prize-pool-status");
+    add(foot, "span", api?.disabledReason || "Wallet pending setup (rankings live)", "muted prize-pool-status");
   }
 }
 
@@ -383,7 +408,7 @@ export function renderExploreCategoryStrip(state = st.latestState, escrowMarket 
     btn.type = "button";
     btn.addEventListener("click", () => {
       st.lbCategory = c.category;
-      import("./ui-router.js?v=7f836119130b").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
+      import("./ui-router.js?v=9e6b9a216d0f").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
     });
     add(btn, "span", c.label, "cat-summary-label");
     add(btn, "strong", `${c.salesCount.toLocaleString("en-US")} · ${fmtMicros(c.volumeMicros)}`, "cat-summary-val");
@@ -453,6 +478,20 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
     poolsWrap.replaceChildren();
     renderPoolCard(poolsWrap, "daily", api?.pools?.daily, api);
     renderPoolCard(poolsWrap, "weekly", api?.pools?.weekly, api);
+  }
+  const genBtn = el("prizeGenerateBtn");
+  const statusEl = el("prizeContributeStatus");
+  const depositsOff = !st.demo && Boolean(api) && api.depositsEnabled === false;
+  if (genBtn) {
+    genBtn.disabled = depositsOff;
+    genBtn.title = depositsOff ? (api?.disabledReason || "Prize pool deposits are disabled until POA_PRIZE_POOL_ADDRESS is configured.") : "";
+  }
+  if (statusEl) {
+    if (depositsOff) {
+      statusEl.textContent = `⏳ Deposits paused — ${api?.disabledReason || "prize pool wallet not configured yet."} Live rankings are active.`;
+    } else if (statusEl.textContent.startsWith("⏳ Deposits paused")) {
+      statusEl.textContent = "";
+    }
   }
 
   // Pool estimate for active window top 3 (community 50/30/20 preview)
@@ -631,6 +670,11 @@ export function wireLeaderboard() {
   const genBtn = el("prizeGenerateBtn");
   const statusEl = el("prizeContributeStatus");
   genBtn?.addEventListener("click", async () => {
+    const api = st.prizePools || null;
+    if (!st.demo && api && api.depositsEnabled === false) {
+      if (statusEl) statusEl.textContent = `⏳ Deposits paused — ${api.disabledReason || "prize pool wallet not configured yet."}`;
+      return;
+    }
     const periodKind = el("prizePeriodInput")?.value === "daily" ? "daily" : "weekly";
     const rawAmt = String(el("prizeAmountInput")?.value || "10").trim();
     const board = el("prizeBoardInput")?.value || "buyers";

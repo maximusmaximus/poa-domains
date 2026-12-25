@@ -316,22 +316,25 @@ Public read endpoints (`GET` / `HEAD`, `access-control-allow-origin: *`, `cache-
 
 | Route | Result |
 | --- | --- |
-| `GET /v1/prize-pools[?category=CAT]` | Full snapshot: `configured`, `depositsEnabled`, `payoutsEnabled`, `depositAddress`, `minContribution` (`"10.000000"`), active `daily` & `weekly` pools, `leaderboards` (`daily`, `weekly`, `all`), `claimableAwards`, and `recentPayouts` |
-| `GET /v1/prize-pools/summary[?category=CAT]` | Summary view using the same optional `?category=` filter |
+| `GET /v1/prize-pools[?category=CAT]` | Full snapshot: `registryId`, `chainId`, `configured`, `depositsEnabled`, `payoutsEnabled`, `disabledReason`, `commandDomain`, `expiresUnit` (`"unix_ms"`), `memoFormat`, `directMemoFormat`, `directMemoExample`, `memoMaxBytes` (`160`), `detectRequired` (`false`), `endpoints`, `depositAddress`, `minContribution` (`"10.000000"`), active `daily` & `weekly` pools, `leaderboards` (`daily`, `weekly`, `all`), `claimableAwards`, and `recentPayouts` |
+| `GET /v1/prize-pools/summary[?category=CAT]` | Summary view using the same optional `?category=` filter and discovery metadata |
 | `GET /v1/prize-pools/history` | Up to 30 most recent settled UTC daily/weekly prize periods |
 | `GET /v1/prize-pools/receipts` | Up to 100 most recent `PAID`, `PAYING`, and `CLAIMABLE` award receipts with POAScan links |
+| `GET /v1/prize-pools/intent?id=<intentId>[&txid=<txid>]` | Uncached (`no-store`) unsigned intent status; when `txid` is passed for a `PENDING` intent, verifies and credits the finalized deposit without requiring a `prize-detect` signature |
+| `GET /v1/prize-pools/check?txid=<txid>` | Uncached (`no-store`) unsigned deposit check & auto-credit for either `poa-prize:<intentId>` intents or 1-step direct memos |
 
+- **1-step direct memo (recommended when `depositsEnabled: true`):** send `>= 10.000000 POA` to `depositAddress` with memo `prize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]]` (e.g., `prize:daily:combined:all:split:POA HOMIES ANNON`, max `160` bytes). No pre-registered `prize-intent` or `prize-detect` signature is required; finalized transfers are credited on `GET /v1/prize-pools/check?txid=<txid>` or via throttled incoming auto-sweep.
 - **Categories (`?category=`):** `all`, `mint`, `fixed`, `auction`, `subdomain`, `coupon`, `emoji`, `premium`, `short`.
 - **Windows & split:** UTC daily (`00:00` UTC) and Monday weekly (`00:00` UTC) periods; default podium split is `50% / 30% / 20%` (`5000 / 3000 / 2000` bps) in exact integer micros, with unfilled slots rolling over into the next period.
 - **Anti-gaming exclusions:** settled sales only; excludes treasury, escrow, and prize-pool protocol addresses, self-trades, and opposing-direction round-trip flips within the same UTC window.
-- **Unconfigured mode:** when `POA_PRIZE_POOL_ADDRESS` or `POA_PRIZE_POOL_KEY` are unset, read routes return `200` with `configured: false`, `depositsEnabled: false`, and `payoutsEnabled: false`.
+- **Unconfigured mode:** when `POA_PRIZE_POOL_ADDRESS` or `POA_PRIZE_POOL_KEY` are unset, read routes return `200` with `configured: false`, `depositsEnabled: false`, `payoutsEnabled: false`, and `disabledReason`; `POST /v1/prize-pools/intent` returns non-retryable `409 PRIZE_POOL_NOT_CONFIGURED`.
 
-Signed command endpoints (`POST`, strict `application/json`, `<= 65,536` bytes, no query string, no `Authorization` header, same-origin check, `cache-control: no-store`, body strictly `{ "command": ..., "signature": ... }`):
+Signed command endpoints (`POST`, strict `application/json`, `<= 65,536` bytes, no query string, no `Authorization` header, same-origin check, `cache-control: no-store`, body strictly `{ "command": ..., "signature": ... }`, `command.expires` in **Unix milliseconds `unix_ms`**):
 
 | Route | Action | Purpose |
 | --- | --- | --- |
 | `POST /v1/prize-pools/intent` | `prize-intent` | Creates a deposit intent (`>= 10.000000 POA`) bound to period, optional board/category/rank target, and sponsor label |
-| `POST /v1/prize-pools/detect` | `prize-detect` | Verifies an on-chain finality-anchored deposit transfer against an existing intent |
+| `POST /v1/prize-pools/detect` | `prize-detect` | Optional signed verification of an on-chain finality-anchored deposit transfer against an existing intent (unsigned `GET /intent?id=&txid=` and `GET /check?txid=` also work) |
 | `POST /v1/prize-pools/claim` | `prize-claim` | Submits a winner's signed claim for a `CLAIMABLE` award (atomic `CLAIMABLE -> PAYING` lock before broadcast) |
 
 See [worker-deploy.md](worker-deploy.md#dailyweekly-prize-pool-wallet-setup) for provisioning the dedicated prize-pool wallet bindings.
