@@ -1004,7 +1004,7 @@ export class PoaRegistry extends DurableObject<Env> {
   async escrowCommand(packet:string,endpoint:string):Promise<unknown>{
     need(String(this.env.POA_ESCROW_ENABLED)==="true","ESCROW_DISABLED");
     try{
-      const result=await publicCommand(()=>this.escrow(),packet,this.engine.registryId,endpoint,Date.now(),String(this.env.POA_ESCROW_NETWORK_WRITES)==="approved-v1"&&!!this.env.POA_ESCROW_KEY&&(this.env.ESCROW_ADMIN_TOKEN?.length??0)>=32);
+      const result=await publicCommand(()=>this.escrow(),packet,this.engine.registryId,endpoint,Date.now(),String(this.env.POA_ESCROW_NETWORK_WRITES)==="approved-v1"&&!!this.env.POA_ESCROW_KEY&&(this.env.ESCROW_ADMIN_TOKEN?.length??0)>=32,this.ctx.storage.sql);
       if(result.action!=="view"&&String(this.env.POA_ESCROW_NETWORK_WRITES)==="approved-v1"){
         this.alarmHoldStreak=0;
         if(this.escrow().hasActiveWork(this.engine.config.treasury))await this.ctx.storage.setAlarm(Date.now()+1000);

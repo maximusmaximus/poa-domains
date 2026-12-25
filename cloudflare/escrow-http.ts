@@ -102,7 +102,7 @@ export async function escrowHttp(request:Request,env:PublicEnv,rpc:()=>PublicRpc
       }catch{ /* Diagnostic callback must never alter the HTTP error envelope. */ }
     }
     const message=unknown
-      ?"Keep the exact signed request. Query your signed account; do not create a new request key or payment."
+      ?"Outcome unknown: do not send a new payment. Replay the exact signed packet if unexpired, or query signed POST /v1/escrow/account with params:{key:\"<command.key>\"} and check /v1/names/<name>. Because issue orders are atomic, only sign a fresh key after confirming no deed, debit, or committed record exists."
       :readUnavailable
         ?"Escrow read is temporarily unavailable. Retry this read shortly."
         :escrowPreflightMessage(code,registryCode);
