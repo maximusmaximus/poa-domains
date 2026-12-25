@@ -474,7 +474,7 @@ const messages:Record<string,string> = {
  PRIZE_TX_ALREADY_CREDITED:'This transaction has already been credited to a prize pool.',
  PRIZE_TX_AMOUNT:'On-chain transfer amount must exactly match the signed prize contribution intent.',
  PRIZE_TX_MEMO:'On-chain transfer memo must exactly match the memo returned by prize-intent.',
- PRIZE_TX_NOT_FINAL:'Transaction is not yet finalized on a quorum-anchored PoA checkpoint. Retry once finalized.',
+ PRIZE_TX_NOT_FINAL:'Transaction is not yet finalized on PoA (requires K=5 peer attestations or a quorum-anchored checkpoint). Retry once finalized.',
  PRIZE_TX_RECIPIENT:'On-chain transfer recipient must match the configured prize pool deposit address.',
  PRIZE_TX_SENDER:'On-chain transfer sender must match the signed contributor address.',
  PRIZE_UNAVAILABLE:'Prize pool service is temporarily unavailable. Retry shortly.',

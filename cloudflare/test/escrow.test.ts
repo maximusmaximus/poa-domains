@@ -4108,3 +4108,74 @@ test("Escrow retries ESCROW_UNALIGNED_CUT once on checkpoint height advance and 
  assert.equal(recovered.held,false);
  assert.equal(recovered.degradedCut,undefined);
 });
+
+test("compact fallback /api/receipt lookup derives checkpoint from ts<cutoff or per-tx checkpointed without inventing open-window coverage",async()=>{
+ const W=policy.wallet;
+ const before=signedV2(3,W,"10.000000","poadomains:cp-before",1,CUTOFF_V2-30);
+ const after=signedV2(3,W,"10.000000","poadomains:cp-after",2,CUTOFF_V2+30);
+ const tie=signedV2(3,W,"10.000000","poadomains:cp-tie",3,CUTOFF_V2);
+ const explicitNoCutoff=signedV2(3,W,"10.000000","poadomains:cp-explicit",4,CUTOFF_V2+5);
+ const contradicted=signedV2(3,W,"10.000000","poadomains:cp-contradicted",5,CUTOFF_V2+60);
+
+ let statusHits=0;
+ let includeCutoff=true;
+ const routes:Record<string,any>={
+  "/api/network/facts":factsV2,
+  [`/api/explorer/tx/${txid(before)}`]:explorerV2(before),
+  [`/api/receipt/${txid(before)}`]:receiptV2(txid(before)),
+  [`/api/explorer/tx/${txid(after)}`]:explorerV2(after),
+  [`/api/receipt/${txid(after)}`]:receiptV2(txid(after)),
+  [`/api/explorer/tx/${txid(tie)}`]:explorerV2(tie),
+  [`/api/receipt/${txid(tie)}`]:receiptV2(txid(tie)),
+  [`/api/explorer/tx/${txid(explicitNoCutoff)}`]:explorerV2(explicitNoCutoff,{checkpointed:{height:10}}),
+  [`/api/receipt/${txid(explicitNoCutoff)}`]:receiptV2(txid(explicitNoCutoff)),
+  [`/api/explorer/tx/${txid(contradicted)}`]:explorerV2(contradicted,{checkpointed:{height:10}}),
+  [`/api/receipt/${txid(contradicted)}`]:receiptV2(txid(contradicted)),
+ };
+ const request=(async(input:any)=>{
+  const p=new URL(String(input)).pathname;
+  if(p.startsWith(`/chain/${CHAIN}/api/`)&&!p.endsWith("/status")&&!p.endsWith("/network-facts"))return Response.json({error:"paused"},{status:503});
+  if(p===`/chain/${CHAIN}/api/status`||p==="/api/status"){statusHits++;return Response.json(statusV2(includeCutoff?CUTOFF_V2:null));}
+  if(p===`/chain/${CHAIN}/api/network-facts`)return Response.json(factsV2);
+  const b=routes[p];
+  return Response.json(b??null,{status:b?200:404});
+ }) as typeof fetch;
+
+ let now=NOW_V2;
+ const net=new PoaHttpNetwork(()=>false,request,{engine:root,params:root},()=>now);
+
+ // 1) Pre-cutoff peer-final tx gets checkpoint populated via compact /api/receipt fallback.
+ const oBefore=await net.lookup(txid(before));
+ assert.equal(oBefore?.valid,true);
+ assert.equal(oBefore?.checkpoint?.height,10);
+ assert.equal(oBefore?.checkpoint?.root,root);
+ assert.equal(oBefore?.checkpoint?.anchored,true);
+ assert.equal(oBefore?.checkpoint?.quorum,5);
+ assert.equal(statusHits,1);
+
+ // 2) Post-cutoff open-window tx keeps checkpoint=null and reuses cached status within 30s (no extra status probe).
+ now+=5_000;
+ const oAfter=await net.lookup(txid(after));
+ assert.equal(oAfter?.valid,true);
+ assert.equal(oAfter?.attestations,5);
+ assert.equal(oAfter?.checkpoint,null);
+ assert.equal(statusHits,1,"must reuse fresh status cutoff within 30s");
+
+ // 3) Same-second tie without explicit checkpointed keeps checkpoint=null.
+ const oTie=await net.lookup(txid(tie));
+ assert.equal(oTie?.valid,true);
+ assert.equal(oTie?.checkpoint,null);
+
+ // 4) Contradictory checkpointed:{height:10} with body.ts > cutoff keeps checkpoint=null.
+ const oContra=await net.lookup(txid(contradicted));
+ assert.equal(oContra?.valid,true);
+ assert.equal(oContra?.checkpoint,null);
+
+ // 5) Explicit per-tx checkpointed:{height:10} derives checkpoint even when status omits cutoff.
+ includeCutoff=false;
+ const netNoCutoff=new PoaHttpNetwork(()=>false,request,{engine:root,params:root},()=>now);
+ const oExplicit=await netNoCutoff.lookup(txid(explicitNoCutoff));
+ assert.equal(oExplicit?.valid,true);
+ assert.equal(oExplicit?.checkpoint?.height,10);
+ assert.equal(oExplicit?.checkpoint?.anchored,true);
+});
