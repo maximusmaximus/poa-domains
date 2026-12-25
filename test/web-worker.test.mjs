@@ -1515,3 +1515,114 @@ test("edge cache caches /v1/stats with CORS, rejects query params, and keeps ETa
   assert.equal(r2.headers.get("etag"), etag1);
   assert.equal(calls, 2);
 });
+
+test("prize pool share URLs inject tailored OG/X meta tags, resolve sponsor primary domains, and serve /og/pool/<slug>.png", async () => {
+  const sponsor = "poa15kUYz7V59rd1zY12bp1Kvnx5HWjYhTeS6o74uu9KUXCC";
+  const poolAddr = "poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi";
+  const calls = [];
+  const store = new Map();
+  const mockCache = {
+    async match(req) { const r = store.get(req.url); return r ? r.clone() : undefined; },
+    async put(req, res) { store.set(req.url, res.clone()); },
+  };
+  const pending = [];
+  const ctx = { waitUntil(p) { pending.push(p); } };
+  const env = {
+    BACKEND_HOST: "poadomains-registry.example.workers.dev",
+    PUBLIC_EXPLORER_URL: "https://poadomains.link",
+    REGISTRY_API: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        calls.push(u.pathname + u.search);
+        if (u.pathname === "/v1/page-preview" && u.searchParams.get("kind") === "site") {
+          return Response.json({ preview: true, kind: "site", activeCount: 540, uniqueOwners: 120, sequence: 99 });
+        }
+        if (u.pathname === "/v1/page-preview" && u.searchParams.get("kind") === "p") {
+          const who = u.searchParams.get("name");
+          if (who === sponsor) {
+            return Response.json({
+              preview: true,
+              kind: "p",
+              owner: sponsor,
+              state: { names: { ai: { activeId: "d1" } }, deeds: { d1: { id: "d1", name: "ai", owner: sponsor, retired: false } } },
+            });
+          }
+          return Response.json({ preview: true, kind: "p", owner: who, state: { names: {}, deeds: {} } });
+        }
+        if (u.pathname === "/v1/prize-pools") {
+          return Response.json({
+            configured: true,
+            depositsEnabled: true,
+            depositAddress: poolAddr,
+            minContribution: "10.000000",
+            pools: {
+              daily: {
+                kind: "daily",
+                periodId: "daily:2026-12-25",
+                communityTotal: "0.000000",
+                namedBonuses: "10000.000000",
+                grandTotal: "10000.000000",
+                contributorCount: 1,
+                sponsors: [{ contributor: sponsor, amount: "10000.000000", board: "combined", category: "all", rank: "split", label: "POA HOMIES" }],
+              },
+              weekly: {
+                kind: "weekly",
+                periodId: "weekly:2026-12-21",
+                communityTotal: "0.000000",
+                namedBonuses: "0.000000",
+                grandTotal: "0.000000",
+                contributorCount: 0,
+                sponsors: [],
+              },
+            },
+          });
+        }
+        return Response.json({ ok: true });
+      },
+    },
+    ASSETS: {
+      async fetch() {
+        return new Response("<!doctype html><html><head><title>PoA domains</title></head><body>ok</body></html>", {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        });
+      },
+    },
+  };
+
+  const htmlRes = await handleWebRequest(
+    new Request("https://poadomains.link/?tab=leaderboard&pool=daily-combined-all-split"),
+    env,
+    ctx,
+    mockCache,
+  );
+  await Promise.all(pending.splice(0));
+  assert.equal(htmlRes.status, 200);
+  const html = await htmlRes.text();
+  assert.match(html, /<title>Daily Combined All Sales Prize Pool \(10,000 POA\) · PoA domains<\/title>/);
+  assert.match(html, /property="og:image" content="https:\/\/poadomains\.link\/og\/pool\/daily-combined-all-split\.png\?v=[0-9a-f]{10}"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /AI \(10,000 POA\)/);
+
+  const imgRes = await handleWebRequest(
+    new Request("https://poadomains.link/og/pool/daily-combined-all-split.png"),
+    env,
+    ctx,
+    mockCache,
+  );
+  await Promise.all(pending.splice(0));
+  assert.equal(imgRes.status, 200);
+  assert.equal(imgRes.headers.get("content-type"), "image/png");
+  const bytes = new Uint8Array(await imgRes.arrayBuffer());
+  assert.equal(bytes[0], 0x89);
+  assert.equal(bytes[1], 0x50);
+  assert.ok(calls.includes("/v1/prize-pools"));
+
+  const badRes = await handleWebRequest(
+    new Request("https://poadomains.link/og/pool/invalid-pool.png"),
+    env,
+    ctx,
+    mockCache,
+  );
+  assert.equal(badRes.status, 404);
+});

@@ -422,6 +422,13 @@ const gateway = {
           if (reply.status >= 500) return { __previewError: true };
           return reply.status === 200 ? JSON.parse(reply.jsonText) : null;
         };
+        const readPrizePools = async () => {
+          const stub = env.REGISTRY.getByName(SINGLETON) as {
+            prizePoolsRead?: (path: string, query: Record<string, string>) => Promise<unknown>;
+          };
+          if (typeof stub.prizePoolsRead !== "function") return null;
+          return await stub.prizePoolsRead("", {}).catch(() => null);
+        };
         const ogDeps = {
           security: SECURITY,
           fail,
@@ -429,6 +436,7 @@ const gateway = {
           readState: readPublicState,
           readName,
           readEscrow: readEscrowAll,
+          readPrizePools,
           readPagePreview,
           readMediaByCid,
           readDomainAvatar,
@@ -454,6 +462,7 @@ const gateway = {
               (req) => escrowHttp(req, env, () => env.REGISTRY.getByName(SINGLETON)),
             ),
           readEscrowAll,
+          readPrizePools,
           readPagePreview,
           publicOrigin: env.PUBLIC_EXPLORER_URL,
           onOgSpec: (spec) => {

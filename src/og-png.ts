@@ -26,15 +26,33 @@ export interface OgBadge {
   tone: "primary" | "muted" | "emerald" | "amber" | "cyan";
 }
 
+export const POA_EMOJI_BANNER_GLYPHS = ["🅿️", "🅾️", "🅰️", "Ⓜ️"] as const;
+
+export interface OgPrizePanelRow {
+  label: string;
+  sub?: string;
+  amount: string;
+  frac: number;
+  tone: "gold" | "silver" | "bronze" | "cyan" | "emerald";
+}
+
+export interface OgPrizePanel {
+  title: string;
+  rows: OgPrizePanelRow[];
+  foot?: string;
+}
+
 export interface OgRenderCard {
   accent: OgAccent;
   statusText: string;
   headerLink?: string;
+  brandBanner?: "poa-emoji";
   eyebrow?: string;
   heroRuns: OgHeroRun[];
   heroCaption?: string;
   badges: OgBadge[];
   subtitle: string;
+  prizePanel?: OgPrizePanel;
   footerLeft: string;
   footerRight: string;
 }
@@ -1422,6 +1440,138 @@ function layoutBadges(
   return out;
 }
 
+const POA_BANNER_ITEMS: ReadonlyArray<
+  | { kind: "emoji"; glyph: string; fallback: string; bg: Color; border: Color }
+  | { kind: "tile"; letter: string; gapBefore?: number }
+> = [
+  { kind: "emoji", glyph: "🅿️", fallback: "P", bg: { r: 28, g: 126, b: 214 }, border: { r: 100, g: 181, b: 246 } },
+  { kind: "emoji", glyph: "🅾️", fallback: "O", bg: { r: 214, g: 48, b: 49 }, border: { r: 255, g: 118, b: 117 } },
+  { kind: "emoji", glyph: "🅰️", fallback: "A", bg: { r: 214, g: 48, b: 49 }, border: { r: 255, g: 118, b: 117 } },
+  { kind: "tile", letter: "D", gapBefore: 6 },
+  { kind: "emoji", glyph: "🅾️", fallback: "O", bg: { r: 214, g: 48, b: 49 }, border: { r: 255, g: 118, b: 117 } },
+  { kind: "emoji", glyph: "Ⓜ️", fallback: "M", bg: { r: 28, g: 126, b: 214 }, border: { r: 100, g: 181, b: 246 } },
+  { kind: "emoji", glyph: "🅰️", fallback: "A", bg: { r: 214, g: 48, b: 49 }, border: { r: 255, g: 118, b: 117 } },
+  { kind: "tile", letter: "I" },
+  { kind: "tile", letter: "N" },
+  { kind: "tile", letter: "S" },
+];
+
+function drawPoaEmojiBanner(
+  canvas: Canvas,
+  startX: number,
+  y: number,
+  theme: (typeof ACCENTS)[OgAccent],
+  emojis?: ReadonlyMap<string, RgbaImage>,
+): number {
+  const tileSize = 40;
+  const gap = 5;
+  let cx = startX;
+  for (let i = 0; i < POA_BANNER_ITEMS.length; i++) {
+    const item = POA_BANNER_ITEMS[i]!;
+    if (item.kind === "tile" && item.gapBefore) cx += item.gapBefore;
+    if (item.kind === "emoji") {
+      const img = emojis?.get(item.glyph) ?? null;
+      if (img) {
+        canvas.blitRgba(img, cx, y, tileSize, tileSize);
+      } else {
+        canvas.fillRoundRect(cx, y, tileSize, tileSize, 9, item.bg, 1, {
+          color: item.border,
+          width: 1.5,
+          alpha: 0.9,
+        });
+        const lw = measureTextWidth(item.fallback, 24, 0.02);
+        canvas.drawText(item.fallback, cx + (tileSize - lw) / 2, y + 8, 24, WHITE, { weight: 0.095, tracking: 0.02 });
+      }
+    } else {
+      canvas.fillRoundRect(cx, y, tileSize, tileSize, 9, { r: 14, g: 44, b: 62 }, 0.98, {
+        color: theme.pillBorder,
+        width: 1.6,
+        alpha: 0.88,
+      });
+      const lw = measureTextWidth(item.letter, 23, 0.02);
+      canvas.drawText(item.letter, cx + (tileSize - lw) / 2, y + 9, 23, WHITE, { weight: 0.09, tracking: 0.02 });
+    }
+    cx += tileSize + (i < POA_BANNER_ITEMS.length - 1 ? gap : 0);
+  }
+  return cx - startX;
+}
+
+function prizeToneColors(tone: OgPrizePanelRow["tone"]): { bar: Color; label: Color; glow: Color } {
+  if (tone === "gold") return { bar: { r: 251, g: 191, b: 36 }, label: { r: 254, g: 240, b: 138 }, glow: { r: 245, g: 158, b: 11 } };
+  if (tone === "silver") return { bar: { r: 203, g: 213, b: 225 }, label: { r: 226, g: 232, b: 240 }, glow: { r: 148, g: 163, b: 184 } };
+  if (tone === "bronze") return { bar: { r: 249, g: 115, b: 22 }, label: { r: 254, g: 215, b: 170 }, glow: { r: 234, g: 88, b: 12 } };
+  if (tone === "emerald") return { bar: { r: 52, g: 211, b: 153 }, label: { r: 167, g: 243, b: 208 }, glow: { r: 16, g: 185, b: 129 } };
+  return { bar: { r: 56, g: 196, b: 222 }, label: { r: 162, g: 242, b: 255 }, glow: { r: 34, g: 211, b: 238 } };
+}
+
+function drawPrizePanel(
+  canvas: Canvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  panel: OgPrizePanel,
+  theme: (typeof ACCENTS)[OgAccent],
+): void {
+  canvas.fillRoundRect(x, y, w, h, 22, { r: 13, g: 29, b: 44 }, 0.96, {
+    color: theme.pillBorder,
+    width: 1.8,
+    alpha: 0.72,
+  });
+  canvas.fillHLine(x + 26, y + 2, w - 52, theme.highlight, 0.65);
+
+  const px = x + 28;
+  const innerW = w - 56;
+  const titleText = truncateTextToWidth(panel.title.toUpperCase(), 16, innerW, 0.085);
+  canvas.drawText(titleText, px, y + 24, 16, theme.pillText, { weight: 0.075, tracking: 0.085 });
+  canvas.fillHLine(px, y + 52, innerW, CARD_BORDER, 0.85);
+
+  const footText = (panel.foot ?? "").trim();
+  const footReserve = footText ? 48 : 18;
+  const rowsTop = y + 70;
+  const rowsAvail = Math.max(120, h - 70 - footReserve);
+  const rows = panel.rows.slice(0, 4);
+  const rowCount = Math.max(1, rows.length);
+  const rowStep = Math.floor(rowsAvail / rowCount);
+  const hasAnySub = rows.some((r) => Boolean(r.sub));
+  const barH = rowCount === 1 ? 22 : hasAnySub ? 12 : 14;
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]!;
+    const tc = prizeToneColors(r.tone);
+    const ry = rowsTop + i * rowStep + (rowCount === 1 ? Math.floor((rowsAvail - 96) / 2) : 4);
+    const amtText = truncateTextToWidth(r.amount, 19, Math.round(innerW * 0.48), 0.03);
+    const amtW = measureTextWidth(amtText, 19, 0.03);
+    const labelMaxW = Math.max(80, innerW - amtW - 14);
+    const lblText = truncateTextToWidth(r.label.toUpperCase(), 17, labelMaxW, 0.055);
+
+    canvas.drawText(lblText, px, ry, 17, tc.label, { weight: 0.075, tracking: 0.055 });
+    canvas.drawText(amtText, px + innerW - amtW, ry - 1, 19, WHITE, { weight: 0.072, tracking: 0.03 });
+
+    const barY = ry + 28;
+    canvas.fillRoundRect(px, barY, innerW, barH, Math.round(barH / 2), { r: 21, g: 44, b: 62 }, 0.96, {
+      color: { r: 46, g: 82, b: 106 },
+      width: 1,
+      alpha: 0.6,
+    });
+    const frac = Math.max(0, Math.min(1, Number.isFinite(r.frac) ? r.frac : 0));
+    if (frac > 0) {
+      const fillW = Math.max(barH + 6, Math.round(innerW * frac));
+      canvas.fillRoundRect(px, barY, Math.min(innerW, fillW), barH, Math.round(barH / 2), tc.bar, 0.96);
+    }
+    if (r.sub) {
+      const subTxt = truncateTextToWidth(r.sub, 14, innerW, 0.025);
+      canvas.drawText(subTxt, px, barY + barH + 9, 14, MUTED, { weight: 0.052, tracking: 0.025 });
+    }
+  }
+
+  if (footText) {
+    canvas.fillHLine(px, y + h - 42, innerW, CARD_BORDER, 0.72);
+    const ft = truncateTextToWidth(footText.toUpperCase(), 14, innerW, 0.07);
+    canvas.drawText(ft, px, y + h - 28, 14, SUBTLE, { weight: 0.068, tracking: 0.07 });
+  }
+}
+
 export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Uint8Array {
   const canvas = new Canvas(OG_WIDTH, OG_HEIGHT);
   const theme = ACCENTS[card.accent] ?? ACCENTS.cyan;
@@ -1445,22 +1595,27 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
   const rightX = cardX + cardW - 52;
   const contentW = rightX - padX;
 
-  // Header left: Brand badge + POA DOMAINS
+  // Header left: Either signature POADOMAINS emoji banner or classic Brand badge + POA DOMAINS
   const logoY = cardY + 34;
-  canvas.fillRoundRect(padX, logoY, 44, 44, 12, { r: 16, g: 64, b: 84 }, 1, {
-    color: theme.pillBorder,
-    width: 1.5,
-    alpha: 0.9,
-  });
-  canvas.drawText("P", padX + 12, logoY + 8, 28, theme.pillText, { weight: 0.085 });
-  canvas.fillCircle(padX + 35, logoY + 11, 3.6, { r: 251, g: 191, b: 36 }, 1);
-  const brandW = canvas.drawText("POA DOMAINS", padX + 60, logoY + 11, 24, WHITE, { weight: 0.072, tracking: 0.09 });
+  let brandW = 0;
+  if (card.brandBanner === "poa-emoji") {
+    brandW = drawPoaEmojiBanner(canvas, padX, logoY + 2, theme, assets?.emojis);
+  } else {
+    canvas.fillRoundRect(padX, logoY, 44, 44, 12, { r: 16, g: 64, b: 84 }, 1, {
+      color: theme.pillBorder,
+      width: 1.5,
+      alpha: 0.9,
+    });
+    canvas.drawText("P", padX + 12, logoY + 8, 28, theme.pillText, { weight: 0.085 });
+    canvas.fillCircle(padX + 35, logoY + 11, 3.6, { r: 251, g: 191, b: 36 }, 1);
+    brandW = 60 + canvas.drawText("POA DOMAINS", padX + 60, logoY + 11, 24, WHITE, { weight: 0.072, tracking: 0.09 });
+  }
 
   // Header right: Direct domain link (right-justified cleanly across from logo)
   const headerLinkRaw = (card.headerLink ?? "").trim();
   if (headerLinkRaw) {
     const linkSize = 21;
-    const linkMaxW = Math.max(160, rightX - (padX + 60 + brandW + 32));
+    const linkMaxW = Math.max(160, rightX - (padX + brandW + 28));
     const linkText = truncateTextToWidth(headerLinkRaw, linkSize, linkMaxW, 0.024);
     const linkW = measureTextWidth(linkText, linkSize, 0.024);
     canvas.drawText(linkText, rightX - linkW, logoY + 13, linkSize, WHITE, {
@@ -1470,23 +1625,34 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
     });
   }
 
-  // Body area directly under POA DOMAINS logo
+  // Body area directly under header banner
   const bodyTop = cardY + 112;
   const divY = cardY + cardH - 64;
   const bodyBottom = divY - 26;
   const bodyH = bodyBottom - bodyTop;
 
   const avatar = assets?.avatar && assets.avatar.width > 0 && assets.avatar.height > 0 ? assets.avatar : null;
+  const prizePanel = card.prizePanel && card.prizePanel.rows.length > 0 ? card.prizePanel : null;
   const isSingleEmojiOnly =
-    card.heroRuns.length === 1 && card.heroRuns[0]!.kind === "emoji" && Boolean(card.heroCaption);
-  const hasLeftSquare = Boolean(avatar) || isSingleEmojiOnly;
+    !prizePanel && card.heroRuns.length === 1 && card.heroRuns[0]!.kind === "emoji" && Boolean(card.heroCaption);
+  const hasLeftSquare = !prizePanel && (Boolean(avatar) || isSingleEmojiOnly);
 
   let colX = padX;
   let colMaxW = contentW;
   let stackTop = bodyTop;
   let stackMaxH = bodyH;
 
-  if (hasLeftSquare) {
+  if (prizePanel) {
+    const panelW = 416;
+    const panelGap = 36;
+    const panelX = rightX - panelW;
+    const panelY = bodyTop + 4;
+    const panelH = bodyH - 8;
+    drawPrizePanel(canvas, panelX, panelY, panelW, panelH, prizePanel, theme);
+    colMaxW = panelX - padX - panelGap;
+    stackTop = panelY;
+    stackMaxH = panelH;
+  } else if (hasLeftSquare) {
     // Perfectly fit square media directly under the POA DOMAINS logo on the left
     const sqSize = Math.min(312, bodyH);
     const sqX = padX;
@@ -1523,14 +1689,15 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
   // Right column (or full-width left-justified body when no left square):
   // Clean left-justified stack: Status pill -> Domain hero -> Badges -> Subtitle/Bio
   const hasEmojiMap = Boolean(assets?.emojis && assets.emojis.size > 0);
+  const isTightLeft = hasLeftSquare || Boolean(prizePanel);
   const statusLabel = card.statusText.trim().toUpperCase();
-  const statusSize = hasLeftSquare ? 17 : 18;
-  const statusPillH = hasLeftSquare ? 36 : 38;
+  const statusSize = isTightLeft ? 17 : 18;
+  const statusPillH = isTightLeft ? 36 : 38;
   const statusTextW = statusLabel ? measureTextWidth(statusLabel, statusSize, 0.07) : 0;
   const statusPillW = statusLabel ? Math.min(colMaxW, Math.round(statusTextW + 48)) : 0;
 
   // Measure hero block
-  let heroSize = hasLeftSquare ? 94 : 114;
+  let heroSize = isTightLeft ? 88 : 114;
   let heroBlockH = 0;
   let captionStr = "";
   let singleEmojiSubline = false;
@@ -1548,7 +1715,7 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
     }
     heroBlockH = Math.round(heroSize * 0.96);
   } else {
-    const minHero = hasLeftSquare ? 40 : 44;
+    const minHero = isTightLeft ? 40 : 44;
     while (heroSize > minHero && measureHeroRuns(card.heroRuns, heroSize, hasEmojiMap) > colMaxW) {
       heroSize -= 4;
     }
@@ -1556,17 +1723,17 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
   }
 
   // Measure badges (wrapping up to 2 clean left-justified rows)
-  const badgeFontSize = hasLeftSquare ? 17 : 19;
-  const badgeH = hasLeftSquare ? 38 : 42;
+  const badgeFontSize = isTightLeft ? 17 : 19;
+  const badgeH = isTightLeft ? 38 : 42;
   const placedBadges = layoutBadges(card.badges, colX, colMaxW, badgeFontSize, badgeH, 2);
   const badgesBlockH = placedBadges.length ? placedBadges[placedBadges.length - 1]!.yOffset + badgeH : 0;
 
   // Measure subtitle (1-2 clean wrapped lines)
-  const subFontSize = hasLeftSquare ? 21 : 23;
-  const subLineStep = hasLeftSquare ? 29 : 32;
-  const gapAfterStatus = statusLabel ? (hasLeftSquare ? 14 : 18) : 0;
-  const gapAfterHero = placedBadges.length ? (hasLeftSquare ? 18 : 22) : 0;
-  const gapAfterBadges = card.subtitle.trim() ? (hasLeftSquare ? 18 : 22) : 0;
+  const subFontSize = isTightLeft ? 21 : 23;
+  const subLineStep = isTightLeft ? 29 : 32;
+  const gapAfterStatus = statusLabel ? (isTightLeft ? 14 : 18) : 0;
+  const gapAfterHero = placedBadges.length ? (isTightLeft ? 16 : 22) : 0;
+  const gapAfterBadges = card.subtitle.trim() ? (isTightLeft ? 16 : 22) : 0;
   const baseStackNoSub =
     (statusLabel ? statusPillH : 0) + gapAfterStatus + heroBlockH + gapAfterHero + badgesBlockH + gapAfterBadges;
   const maxSubLines = baseStackNoSub + subLineStep * 2 <= stackMaxH + 8 ? 2 : 1;
@@ -1632,11 +1799,12 @@ export function renderOgCardPng(card: OgRenderCard, assets?: OgRenderAssets): Ui
     );
   } else {
     let cx = colX;
+    const heroMaxRight = colX + colMaxW;
     const totalW = measureHeroRuns(card.heroRuns, heroSize, hasEmojiMap);
     const overflow = totalW > colMaxW;
     for (let i = 0; i < card.heroRuns.length; i++) {
       const run = card.heroRuns[i]!;
-      const remain = rightX - cx;
+      const remain = heroMaxRight - cx;
       if (remain <= 24) break;
       if (run.kind === "text") {
         const txt = overflow ? truncateTextToWidth(run.value, heroSize, remain, 0.025) : run.value;

@@ -3,10 +3,10 @@
  * Uses live committed registry + paginated escrow market/subname feeds with optional
  * /v1/prize-pools ledger overlay (falls back gracefully to client-computed live rankings).
  */
-import { ui as st } from "./ui-state.js?v=5310cd2ebc59";
-import { el, add } from "./ui-core.js?v=5310cd2ebc59";
-import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=5310cd2ebc59";
-import { copyText } from "./ui-copy.js?v=5310cd2ebc59";
+import { ui as st } from "./ui-state.js?v=2b81355f2c55";
+import { el, add } from "./ui-core.js?v=2b81355f2c55";
+import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=2b81355f2c55";
+import { copyText } from "./ui-copy.js?v=2b81355f2c55";
 import {
   isPoaAddress,
   poaAmount,
@@ -14,7 +14,7 @@ import {
   poaToMicros,
   primaryNameForOwner,
   shortenPoaAddress,
-} from "./shared.js?v=5310cd2ebc59";
+} from "./shared.js?v=2b81355f2c55";
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
@@ -335,6 +335,62 @@ const expandedSponsorCards = new Set();
 const boardLabel = (b) => b === "sellers" ? "Sellers" : b === "combined" ? "Combined" : "Buyers";
 const rankLabel = (r) => r === "split" ? "50/30/20" : `#${r}`;
 const catShortLabel = (cat) => (LB_CATEGORIES.find(([k]) => k === cat)?.[1] || cat).replace(/^[^\p{L}\p{N}]+\s*/u, "");
+const POOL_SLUG_RE = /^(daily|weekly)(?:-(buyers|sellers|combined)-(all|mint|fixed|auction|subdomain|coupon|emoji|premium|short)-(split|1|2|3))?$/;
+
+export function parsePoolSlug(raw) {
+  const clean = String(raw ?? "").trim().toLowerCase();
+  const m = POOL_SLUG_RE.exec(clean);
+  if (!m) return null;
+  if (!m[2]) return { slug: m[1], kind: m[1], board: null, category: null, rank: null, isOverview: true };
+  return { slug: clean, kind: m[1], board: m[2], category: m[3], rank: m[4], isOverview: false };
+}
+
+export function formatPoolSlug(kind, board, category, rank) {
+  const k = kind === "daily" ? "daily" : "weekly";
+  if (!board || !category || !rank) return k;
+  const candidate = `${k}-${String(board).toLowerCase()}-${String(category).toLowerCase()}-${String(rank).toLowerCase()}`;
+  return POOL_SLUG_RE.test(candidate) ? candidate : k;
+}
+
+function poolShareUrl(slug) {
+  const base = st.demo ? "https://poadomains.link" : location.origin;
+  return `${base}/?tab=leaderboard&pool=${encodeURIComponent(slug)}`;
+}
+
+function focusPool(slug) {
+  st.lbPool = slug;
+  writeViewURL(location.pathname, { replace: false });
+  renderLeaderboardView();
+}
+
+function addSharePoolButton(parent, slug, labelText, small = false) {
+  const btn = add(parent, "button", "🔗", `secondary small prize-share-btn${small ? " is-chip" : ""}`);
+  btn.type = "button";
+  const a11y = `Share ${labelText} link with X.com preview`;
+  btn.setAttribute("aria-label", a11y);
+  btn.title = a11y;
+  btn.dataset.poolShare = slug;
+  let resetTimer = null;
+  btn.addEventListener("click", async (ev) => {
+    ev.stopPropagation();
+    const url = poolShareUrl(slug);
+    if (!st.demo && typeof fetch === "function") {
+      // Trigger SSR metadata read so the edge pre-warms the exact versioned /og/pool/<slug>.png?v=<hash> graphic.
+      fetch(url, { method: "GET", credentials: "omit", headers: { accept: "text/html" } }).catch(() => {});
+    }
+    const res = await copyText(url);
+    btn.textContent = res.ok ? "✅" : "⚠️";
+    btn.title = res.ok ? `Copied ${url} (X.com preview ready)` : "Copy failed";
+    btn.setAttribute("aria-label", res.ok ? `Copied ${labelText} link` : `Failed to copy ${labelText} link`);
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      btn.textContent = "🔗";
+      btn.title = a11y;
+      btn.setAttribute("aria-label", a11y);
+    }, 1800);
+  });
+  return btn;
+}
 
 export function buildOpenPoolOptions(api) {
   const options = [];
@@ -477,49 +533,92 @@ function updateCountdowns() {
   }
 }
 
-function renderPoolCard(wrap, kind, pool, api, state) {
-  const card = add(wrap, "article", "", "card prize-pool-card");
-  const head = add(card, "div", "", "prize-pool-head");
-  add(head, "h4", kind === "daily" ? "☀️ Daily Prize Pool (UTC)" : "📅 Weekly Prize Pool (UTC)", "prize-pool-title");
-  const cd = add(head, "span", "", "prize-countdown");
-  cd.id = kind === "daily" ? "lbDailyCountdown" : "lbWeeklyCountdown";
+function renderPoolCard(wrap, kind, pool, api, state, focus = null) {
+  const card = add(wrap, "article", "", `card prize-pool-card${focus ? " is-focused" : ""}`);
+  const isTargeted = Boolean(focus && !focus.isOverview);
+  const shareSlug = focus ? focus.slug : kind;
+  const shareLabel = isTargeted
+    ? `${kind === "daily" ? "Daily" : "Weekly"} ${boardLabel(focus.board)} ${catShortLabel(focus.category)} ${rankLabel(focus.rank)} prize pool`
+    : `${kind === "daily" ? "Daily" : "Weekly"} prize pool`;
 
-  const totalMicros = parseM(pool?.grandTotal ?? "0");
+  const head = add(card, "div", "", "prize-pool-head");
+  const titleText = isTargeted
+    ? `${kind === "daily" ? "☀️ Daily" : "📅 Weekly"} · ${boardLabel(focus.board)} · ${catShortLabel(focus.category)} · ${rankLabel(focus.rank)}`
+    : (kind === "daily" ? "☀️ Daily Prize Pool (UTC)" : "📅 Weekly Prize Pool (UTC)");
+  if (focus) {
+    add(head, "h4", titleText, "prize-pool-title");
+  } else {
+    const h = add(head, "h4", "", "prize-pool-title");
+    const tBtn = add(h, "button", titleText, "prize-pool-title-btn");
+    tBtn.type = "button";
+    tBtn.title = `Open focused ${kind} prize pool view`;
+    tBtn.addEventListener("click", () => focusPool(kind));
+  }
+  const headRight = add(head, "div", "", "prize-pool-head-actions");
+  const cd = add(headRight, "span", "", "prize-countdown");
+  cd.id = kind === "daily" ? "lbDailyCountdown" : "lbWeeklyCountdown";
+  addSharePoolButton(headRight, shareSlug, shareLabel);
+
+  if (isTargeted) {
+    add(card, "span", "🎯 Targeted Bonus Pool", "prize-focus-badge");
+  }
+
+  const allSponsorRows = Array.isArray(pool?.sponsors)
+    ? [...pool.sponsors].sort((a, b) => Number(b.at || 0) - Number(a.at || 0))
+    : [];
+  const sponsorRows = isTargeted
+    ? allSponsorRows.filter(
+        (s) =>
+          (s.board || "buyers") === focus.board &&
+          (s.category || "all") === focus.category &&
+          String(s.rank || "split") === focus.rank,
+      )
+    : allSponsorRows;
+
+  const targetedMicros = sponsorRows.reduce((sum, s) => sum + parseM(s.amount ?? "0"), 0n);
+  const totalMicros = isTargeted ? targetedMicros : parseM(pool?.grandTotal ?? "0");
   const commMicros = parseM(pool?.communityTotal ?? "0");
   const bonusMicros = parseM(pool?.namedBonuses ?? "0");
-  const rollMicros = parseM(pool?.rolloverIn ?? "0");
+  const rollMicros = isTargeted ? 0n : parseM(pool?.rolloverIn ?? "0");
   add(card, "div", fmtMicros(totalMicros), "prize-pool-total");
   const meta = [];
   if (rollMicros > 0n) meta.push(`includes ${fmtMicros(rollMicros)} rollover`);
   meta.push(`min ${api?.minContribution ? poaShort(api.minContribution) : "10"} POA`);
-  const sponsorRows = Array.isArray(pool?.sponsors)
-    ? [...pool.sponsors].sort((a, b) => Number(b.at || 0) - Number(a.at || 0))
-    : [];
-  const sponsorCount = Number(pool?.contributorCount || new Set(sponsorRows.map((s) => s.contributor)).size || 0);
+  const sponsorCount = isTargeted
+    ? new Set(sponsorRows.map((s) => s.contributor)).size
+    : Number(pool?.contributorCount || new Set(sponsorRows.map((s) => s.contributor)).size || 0);
   meta.push(`${sponsorCount} ${sponsorCount === 1 ? "sponsor" : "sponsors"}`);
   add(card, "p", meta.join(" · "), "muted prize-pool-meta");
 
   const splitRow = add(card, "div", "", "prize-split-row");
-  const s1 = (commMicros * SPLIT_BPS[0]) / 10_000n;
-  const s2 = (commMicros * SPLIT_BPS[1]) / 10_000n;
-  const s3 = commMicros - s1 - s2;
-  for (const [rank, pct, amt] of [[0, "50%", s1], [1, "30%", s2], [2, "20%", s3]]) {
+  if (isTargeted && focus.rank !== "split") {
     const pill = add(splitRow, "div", "", "prize-split-pill");
-    add(pill, "span", `${MEDALS[rank]} ${pct}`, "prize-split-label");
-    add(pill, "strong", fmtMicros(amt), "prize-split-amt");
+    const rIdx = Math.max(0, Math.min(2, Number(focus.rank) - 1));
+    add(pill, "span", `${MEDALS[rIdx] ?? `#${focus.rank}`} Rank #${focus.rank} · 100%`, "prize-split-label");
+    add(pill, "strong", fmtMicros(totalMicros), "prize-split-amt");
+  } else {
+    const splitBase = isTargeted ? totalMicros : commMicros;
+    const s1 = (splitBase * SPLIT_BPS[0]) / 10_000n;
+    const s2 = (splitBase * SPLIT_BPS[1]) / 10_000n;
+    const s3 = splitBase - s1 - s2;
+    for (const [rank, pct, amt] of [[0, "50%", s1], [1, "30%", s2], [2, "20%", s3]]) {
+      const pill = add(splitRow, "div", "", "prize-split-pill");
+      add(pill, "span", `${MEDALS[rank]} ${pct}`, "prize-split-label");
+      add(pill, "strong", fmtMicros(amt), "prize-split-amt");
+    }
   }
-  if (bonusMicros > 0n) {
+  if (!isTargeted && bonusMicros > 0n) {
     add(card, "p", `Main Buyers Pool: ${fmtMicros(commMicros)} · Active Bonus Pools: ${fmtMicros(bonusMicros)}`, "prize-pool-sub");
   }
 
-  // Per-pool clear Sponsor list with attached primary domains + quick "Add" lock button
+  // Per-pool clear Sponsor list with attached primary domains + share + quick "Add" lock button
   const spWrap = add(card, "div", "", "prize-card-sponsors");
   const spHead = add(spWrap, "div", "", "prize-card-sponsors-head");
   add(spHead, "span", `🤝 Sponsors (${sponsorRows.length})`);
   if (!sponsorRows.length) {
     add(spWrap, "p", "No sponsors yet — be the first to fund this pool!", "muted prize-pool-meta");
   } else {
-    const expanded = expandedSponsorCards.has(kind);
+    const expanded = Boolean(focus) || expandedSponsorCards.has(kind);
     const visible = expanded ? sponsorRows : sponsorRows.slice(0, 5);
     for (const s of visible) {
       const row = add(spWrap, "div", "", "prize-card-sponsor");
@@ -538,13 +637,15 @@ function renderPoolCard(wrap, kind, pool, api, state) {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
       }
+      const rowSlug = formatPoolSlug(kind, b, c, r);
+      addSharePoolButton(right, rowSlug, `${kind === "daily" ? "Daily" : "Weekly"} ${targetText} pool`, true);
       const poolKey = `${kind}|${b}|${c}|${r}`;
       const topUp = add(right, "button", "➕ Add", "secondary small prize-add-chip");
       topUp.type = "button";
       topUp.title = `Add POA to ${targetText}`;
       topUp.addEventListener("click", () => openContributeForPool(poolKey));
     }
-    if (sponsorRows.length > 5) {
+    if (!focus && sponsorRows.length > 5) {
       const more = add(spWrap, "button", expanded ? "Show less ▴" : `Show all ${sponsorRows.length} sponsors ▾`, "secondary small");
       more.type = "button";
       more.addEventListener("click", () => {
@@ -556,9 +657,10 @@ function renderPoolCard(wrap, kind, pool, api, state) {
   }
 
   const foot = add(card, "div", "", "prize-pool-foot");
-  const addBtn = add(foot, "button", "➕ Contribute / Add Prize", "secondary small");
+  const contributeKey = isTargeted ? `${kind}|${focus.board}|${focus.category}|${focus.rank}` : `${kind}|buyers|all|split`;
+  const addBtn = add(foot, "button", isTargeted ? "➕ Add to this pool" : "➕ Contribute / Add Prize", "secondary small");
   addBtn.type = "button";
-  addBtn.addEventListener("click", () => openContributeForPool(`${kind}|buyers|all|split`));
+  addBtn.addEventListener("click", () => openContributeForPool(contributeKey));
   if (api?.depositAddress) {
     const poolPrimary = primaryNameForOwner(state, api.depositAddress);
     if (poolPrimary) {
@@ -592,7 +694,7 @@ export function renderExploreCategoryStrip(state = st.latestState, escrowMarket 
     btn.type = "button";
     btn.addEventListener("click", () => {
       st.lbCategory = c.category;
-      import("./ui-router.js?v=5310cd2ebc59").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
+      import("./ui-router.js?v=2b81355f2c55").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
     });
     add(btn, "span", c.label, "cat-summary-label");
     add(btn, "strong", `${c.salesCount.toLocaleString("en-US")} · ${fmtMicros(c.volumeMicros)}`, "cat-summary-val");
@@ -604,11 +706,17 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
   const lbWrap = el("leaderboard");
   if ((!section && !lbWrap) || !state) return;
 
-  const win = st.lbWindow || "weekly";
-  const board = st.lbBoard || "buyers";
-  const cat = st.lbCategory || "all";
+  const focusedPool = parsePoolSlug(st.lbPool);
+  const win = focusedPool ? focusedPool.kind : (st.lbWindow || "weekly");
+  const board = focusedPool && !focusedPool.isOverview ? focusedPool.board : (st.lbBoard || "buyers");
+  const cat = focusedPool && !focusedPool.isOverview ? focusedPool.category : (st.lbCategory || "all");
   const sort = st.leaderboardSort || "volume";
   const api = st.prizePools || null;
+  if (typeof document !== "undefined" && st.activeSectionTab === "leaderboard") {
+    document.title = focusedPool
+      ? `${focusedPool.kind === "daily" ? "Daily" : "Weekly"}${focusedPool.isOverview ? "" : ` ${boardLabel(focusedPool.board)} ${catShortLabel(focusedPool.category)}`} Prize Pool · PoA domains`
+      : "Leaderboard & Prize Pools · PoA domains";
+  }
 
   for (const b of section?.querySelectorAll?.("[data-lb-window]") ?? []) {
     const active = b.getAttribute("data-lb-window") === win;
@@ -642,6 +750,7 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
       add(btn, "span", c.label);
       add(btn, "span", ` ${c.salesCount}`, "muted");
       btn.addEventListener("click", () => {
+        st.lbPool = "";
         st.lbCategory = c.category;
         writeViewURL(location.pathname, { replace: false });
         renderLeaderboardView(state, escrowMarket, escrowSubnames);
@@ -656,12 +765,26 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
     note.textContent = `${data.salesCount.toLocaleString("en-US")} settled sales · ${fmtMicros(data.totalVolumeMicros)} total · Fair play: excludes treasury, protocol, self-trades (${data.excludedSelfCount}), and round-trip flips (${data.excludedRoundTripCount})${exTotal ? ` — ${exTotal} filtered` : ""}.`;
   }
 
-  // Prize Pool cards (Daily + Weekly)
+  // Prize Pool cards (Daily + Weekly, or focused single-pool view with Back button)
   const poolsWrap = el("lbPrizePools");
   if (poolsWrap) {
     poolsWrap.replaceChildren();
-    renderPoolCard(poolsWrap, "daily", api?.pools?.daily, api, state);
-    renderPoolCard(poolsWrap, "weekly", api?.pools?.weekly, api, state);
+    poolsWrap.classList.toggle("is-single-pool", Boolean(focusedPool));
+    if (focusedPool) {
+      const backRow = add(poolsWrap, "div", "", "prize-back-row");
+      const backBtn = add(backRow, "button", "← Back to all pools", "secondary small prize-back-btn");
+      backBtn.type = "button";
+      backBtn.id = "prizeBackToAllBtn";
+      backBtn.addEventListener("click", () => {
+        st.lbPool = "";
+        writeViewURL(location.pathname, { replace: false });
+        renderLeaderboardView(state, escrowMarket, escrowSubnames);
+      });
+      renderPoolCard(poolsWrap, focusedPool.kind, api?.pools?.[focusedPool.kind], api, state, focusedPool);
+    } else {
+      renderPoolCard(poolsWrap, "daily", api?.pools?.daily, api, state);
+      renderPoolCard(poolsWrap, "weekly", api?.pools?.weekly, api, state);
+    }
   }
   syncPoolTargetSelect(api);
   const genBtn = el("prizeGenerateBtn");
@@ -831,6 +954,7 @@ export function wireLeaderboard() {
 
   for (const b of section.querySelectorAll("[data-lb-window]")) {
     b.addEventListener("click", () => {
+      st.lbPool = "";
       st.lbWindow = b.getAttribute("data-lb-window") || "weekly";
       writeViewURL(location.pathname, { replace: false });
       renderLeaderboardView();
@@ -838,6 +962,7 @@ export function wireLeaderboard() {
   }
   for (const b of section.querySelectorAll("[data-lb-board]")) {
     b.addEventListener("click", () => {
+      st.lbPool = "";
       st.lbBoard = b.getAttribute("data-lb-board") || "buyers";
       writeViewURL(location.pathname, { replace: false });
       renderLeaderboardView();

@@ -5,15 +5,20 @@ import { decodeImage, decodePng, renderOgCardPng, type OgRenderAssets, type Rgba
 import {
   buildDomainOgPreview,
   buildOwnerOgPreview,
+  buildPrizePoolOgPreview,
   buildSiteOgPreview,
   buildSiteTabOgPreview,
+  collectPrizePoolLookupAddresses,
   decodeOgHexSegment,
   decodeUrlSegmentSafe,
+  extractPrimaryNameFromPreview,
   notoEmojiPngUrl,
   ogEntityImagePath,
   parseOgViewSlug,
+  parsePrizePoolSlug,
   type OgEscrowSnapshot,
   type OgPreviewSpec,
+  type ParsedPrizePoolSlug,
 } from "../src/og-preview.js";
 import { etagMatches, type EdgeCacheContext, type EdgeCacheLike } from "./edge-cache.js";
 
@@ -46,6 +51,7 @@ export interface OgDeps {
   readState: () => Promise<any>;
   readName: (encodedSegment: string) => Promise<{ status: number; body: any } | null>;
   readEscrow?: () => Promise<OgEscrowSnapshot | null>;
+  readPrizePools?: () => Promise<any | null>;
   readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>;
   /** Zero-DO cache-only snapshot fallback used when /v1/page-preview transiently times out or fails with 5xx. */
   readCachedFallback?: () => Promise<{ state: any; escrow: OgEscrowSnapshot | null } | null>;
@@ -445,6 +451,47 @@ export async function warmOgImage(
   } catch {}
 }
 
+/** Best-effort lookup of primary domain labels for top sponsors + deposit wallet (bounded, never fails closed). */
+export async function resolvePrizePoolSponsorNames(
+  parsed: ParsedPrizePoolSlug,
+  statePayload: any,
+  prizePoolsPayload: any,
+  readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>,
+  timeoutMs = 1500,
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (!readPagePreview || !prizePoolsPayload) return out;
+  const addrs = collectPrizePoolLookupAddresses(parsed, prizePoolsPayload).filter(
+    (addr) => !extractPrimaryNameFromPreview(addr, statePayload),
+  );
+  if (!addrs.length) return out;
+  const bound = typeof timeoutMs === "number" && timeoutMs > 0 ? timeoutMs : 0;
+  await Promise.all(
+    addrs.map(async (addr) => {
+      try {
+        const p = Promise.resolve().then(() => readPagePreview("p", addr));
+        let data: any = null;
+        if (bound > 0) {
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          try {
+            data = await Promise.race([
+              p,
+              new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), bound); }),
+            ]);
+          } finally {
+            if (timer !== undefined) clearTimeout(timer);
+          }
+        } else {
+          data = await p;
+        }
+        const primary = extractPrimaryNameFromPreview(addr, data);
+        if (primary) out.set(addr, primary);
+      } catch {}
+    }),
+  );
+  return out;
+}
+
 export async function handleOgImageRequest(
   request: Request,
   u: URL,
@@ -457,10 +504,12 @@ export async function handleOgImageRequest(
 
   const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
   const viewMatch = /^\/og\/view\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
+  const poolMatch = /^\/og\/pool\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
   const hexMatch = /^\/og\/(d|p)x\/([0-9a-f]+?)(?:\.png)?$/i.exec(u.pathname);
   const entityMatch = /^\/og\/(d|p)\/([^/]+?)(?:\.png)?$/.exec(u.pathname);
   const tabSlug = viewMatch ? parseOgViewSlug(viewMatch[1]!) : null;
-  if (!siteMatch && !tabSlug && !hexMatch && !entityMatch) {
+  const poolSlug = poolMatch ? parsePrizePoolSlug(poolMatch[1]!) : null;
+  if (!siteMatch && !tabSlug && !poolSlug && !hexMatch && !entityMatch) {
     return deps.fail(404, { code: "NOT_FOUND" });
   }
 
@@ -488,6 +537,8 @@ export async function handleOgImageRequest(
     canonicalCachePath = ogEntityImagePath("p", entitySegment.trim());
   } else if (siteMatch) {
     canonicalCachePath = "/og/site.png";
+  } else if (poolSlug) {
+    canonicalCachePath = `/og/pool/${poolSlug.slug}.png`;
   } else if (tabSlug) {
     canonicalCachePath = `/og/view/${tabSlug}.png`;
   }
@@ -525,6 +576,20 @@ export async function handleOgImageRequest(
     const preview = deps.readPagePreview ? await deps.readPagePreview("site").catch(() => null) : null;
     const statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
     spec = buildSiteOgPreview("home", statePayload, origin);
+  } else if (poolSlug) {
+    const [preview, prizePools] = await Promise.all([
+      deps.readPagePreview ? deps.readPagePreview("site").catch(() => null) : Promise.resolve(null),
+      deps.readPrizePools ? deps.readPrizePools().catch(() => null) : Promise.resolve(null),
+    ]);
+    const statePayload = preview && preview.preview === true ? preview : await deps.readState().catch(() => null);
+    const sponsorNames = await resolvePrizePoolSponsorNames(
+      poolSlug,
+      statePayload,
+      prizePools,
+      deps.readPagePreview,
+      deps.previewTimeoutMs,
+    );
+    spec = buildPrizePoolOgPreview(poolSlug, statePayload, prizePools, origin, sponsorNames);
   } else if (tabSlug) {
     const [preview, escrow] = await Promise.all([
       deps.readPagePreview ? deps.readPagePreview("site").catch(() => null) : Promise.resolve(null),

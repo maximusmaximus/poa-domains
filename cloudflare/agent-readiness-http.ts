@@ -13,15 +13,17 @@ import {
 } from "../src/agent-readiness.js";
 import { API_ORIGIN } from "../src/api-contract.js";
 import {
+  buildPrizePoolOgPreview,
   buildSiteOgPreview,
   buildSiteTabOgPreview,
   decodeUrlSegmentSafe,
   injectOgMetaIntoHtml,
+  parsePrizePoolSlug,
   parseSiteTabView,
   type OgEscrowSnapshot,
   type OgPreviewSpec,
 } from "../src/og-preview.js";
-import { resolveDomainOgSpec, resolveOwnerOgSpec } from "./og-http.js";
+import { resolveDomainOgSpec, resolveOwnerOgSpec, resolvePrizePoolSponsorNames } from "./og-http.js";
 
 export interface AgentStaticDeps {
   security: Record<string, string>;
@@ -37,6 +39,7 @@ export interface NegotiablePageDeps {
   readName: (encodedSegment: string) => Promise<{ status: number; body: any } | null>;
   readEscrow?: (segment: string, kind: "d" | "p") => Promise<{ market?: any[]; subnames?: any[] } | null>;
   readEscrowAll?: () => Promise<OgEscrowSnapshot | null>;
+  readPrizePools?: () => Promise<any | null>;
   readPagePreview?: (kind: "site" | "d" | "p", segment?: string) => Promise<any | null>;
   readCachedFallback?: () => Promise<{ state: any; escrow: OgEscrowSnapshot | null } | null>;
   previewTimeoutMs?: number;
@@ -173,7 +176,9 @@ export async function handleNegotiablePage(
     }
     let statePayload: any = null;
     let escrowSnapshot: OgEscrowSnapshot | null = null;
+    let prizePoolsPayload: any = null;
     const tabSlug = u.pathname === "/" ? parseSiteTabView(u.searchParams) : null;
+    const poolSlug = u.pathname === "/" && tabSlug === "leaderboard" ? parsePrizePoolSlug(u.searchParams.get("pool")) : null;
     if (u.pathname === "/") {
       const bound = typeof deps.previewTimeoutMs === "number" && deps.previewTimeoutMs > 0 ? deps.previewTimeoutMs : 0;
       const timed = async <T,>(p: Promise<T>): Promise<{ ok: true; val: T } | { ok: false }> => {
@@ -195,9 +200,10 @@ export async function handleNegotiablePage(
           if (timer !== undefined) clearTimeout(timer);
         }
       };
-      const [previewRes, escrowRes] = await Promise.all([
+      const [previewRes, escrowRes, prizeRes] = await Promise.all([
         deps.readPagePreview ? timed(deps.readPagePreview("site")) : Promise.resolve({ ok: true as const, val: null }),
-        tabSlug && deps.readEscrowAll ? timed(deps.readEscrowAll()) : Promise.resolve({ ok: true as const, val: null }),
+        tabSlug && !poolSlug && deps.readEscrowAll ? timed(deps.readEscrowAll()) : Promise.resolve({ ok: true as const, val: null }),
+        poolSlug && deps.readPrizePools ? timed(deps.readPrizePools()) : Promise.resolve({ ok: true as const, val: null }),
       ]);
       const preview = previewRes.ok ? previewRes.val : null;
       const previewFailed =
@@ -212,13 +218,25 @@ export async function handleNegotiablePage(
         statePayload = await deps.readState().catch(() => null);
       }
       if (escrowRes.ok && escrowRes.val) escrowSnapshot = escrowRes.val;
+      if (prizeRes.ok && prizeRes.val) prizePoolsPayload = prizeRes.val;
     }
+    const sponsorNames = poolSlug
+      ? await resolvePrizePoolSponsorNames(
+          poolSlug,
+          statePayload,
+          prizePoolsPayload,
+          deps.readPagePreview,
+          deps.previewTimeoutMs,
+        )
+      : undefined;
     const spec =
       u.pathname === "/terms"
         ? buildSiteOgPreview("terms", null, deps.publicOrigin || API_ORIGIN)
-        : tabSlug
-          ? buildSiteTabOgPreview(tabSlug, statePayload, escrowSnapshot, deps.publicOrigin || API_ORIGIN)
-          : buildSiteOgPreview("home", statePayload, deps.publicOrigin || API_ORIGIN);
+        : poolSlug
+          ? buildPrizePoolOgPreview(poolSlug, statePayload, prizePoolsPayload, deps.publicOrigin || API_ORIGIN, sponsorNames)
+          : tabSlug
+            ? buildSiteTabOgPreview(tabSlug, statePayload, escrowSnapshot, deps.publicOrigin || API_ORIGIN)
+            : buildSiteOgPreview("home", statePayload, deps.publicOrigin || API_ORIGIN);
     deps.onOgSpec?.(spec);
     headers.delete("content-length");
     return new Response(injectOgMetaIntoHtml(html, spec), {
