@@ -3,10 +3,10 @@
  * Uses live committed registry + paginated escrow market/subname feeds with optional
  * /v1/prize-pools ledger overlay (falls back gracefully to client-computed live rankings).
  */
-import { ui as st } from "./ui-state.js?v=9e6b9a216d0f";
-import { el, add } from "./ui-core.js?v=9e6b9a216d0f";
-import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=9e6b9a216d0f";
-import { copyText } from "./ui-copy.js?v=9e6b9a216d0f";
+import { ui as st } from "./ui-state.js?v=5310cd2ebc59";
+import { el, add } from "./ui-core.js?v=5310cd2ebc59";
+import { nameLink, ownerLink, writeViewURL } from "./ui-router.js?v=5310cd2ebc59";
+import { copyText } from "./ui-copy.js?v=5310cd2ebc59";
 import {
   isPoaAddress,
   poaAmount,
@@ -14,7 +14,7 @@ import {
   poaToMicros,
   primaryNameForOwner,
   shortenPoaAddress,
-} from "./shared.js?v=9e6b9a216d0f";
+} from "./shared.js?v=5310cd2ebc59";
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
@@ -330,6 +330,134 @@ function buildClaimPrompt(claim) {
 }
 
 let countdownTimer = null;
+const expandedSponsorCards = new Set();
+
+const boardLabel = (b) => b === "sellers" ? "Sellers" : b === "combined" ? "Combined" : "Buyers";
+const rankLabel = (r) => r === "split" ? "50/30/20" : `#${r}`;
+const catShortLabel = (cat) => (LB_CATEGORIES.find(([k]) => k === cat)?.[1] || cat).replace(/^[^\p{L}\p{N}]+\s*/u, "");
+
+export function buildOpenPoolOptions(api) {
+  const options = [];
+  for (const kind of ["daily", "weekly"]) {
+    const pool = api?.pools?.[kind];
+    const commAmt = fmtMicros(parseM(pool?.communityTotal ?? "0"));
+    const mainSponsors = (pool?.sponsors || []).filter(
+      (s) => (s.board || "buyers") === "buyers" && (s.category || "all") === "all" && (s.rank || "split") === "split",
+    );
+    const mainCount = new Set(mainSponsors.map((s) => s.contributor)).size;
+    const prefix = kind === "daily" ? "☀️ Daily" : "📅 Weekly";
+    options.push({
+      key: `${kind}|buyers|all|split`,
+      periodKind: kind,
+      board: "buyers",
+      category: "all",
+      rank: "split",
+      isMain: true,
+      totalMicros: parseM(pool?.communityTotal ?? "0"),
+      sponsorCount: mainCount,
+      label: `${prefix} · Main Buyers Pool (all · 50/30/20) — ${commAmt}${mainCount ? ` · ${mainCount} ${mainCount === 1 ? "sponsor" : "sponsors"}` : ""}`,
+    });
+
+    const bonusMap = new Map();
+    for (const s of pool?.sponsors || []) {
+      const board = s.board || "buyers";
+      const category = s.category || "all";
+      const rank = String(s.rank || "split");
+      if (board === "buyers" && category === "all" && rank === "split") continue;
+      const key = `${kind}|${board}|${category}|${rank}`;
+      let group = bonusMap.get(key);
+      if (!group) {
+        group = { key, periodKind: kind, board, category, rank, isMain: false, totalMicros: 0n, contributors: new Set(), labels: [] };
+        bonusMap.set(key, group);
+      }
+      group.totalMicros += parseM(s.amount ?? "0");
+      if (s.contributor) group.contributors.add(s.contributor);
+      if (s.label && !group.labels.includes(s.label)) group.labels.push(s.label);
+    }
+    for (const g of bonusMap.values()) {
+      const tag = g.labels.length ? ` ("${g.labels[0]}")` : "";
+      const c = g.contributors.size;
+      options.push({
+        key: g.key,
+        periodKind: g.periodKind,
+        board: g.board,
+        category: g.category,
+        rank: g.rank,
+        isMain: false,
+        totalMicros: g.totalMicros,
+        sponsorCount: c,
+        label: `🔥 ${kind === "daily" ? "Daily" : "Weekly"} · ${boardLabel(g.board)} · ${catShortLabel(g.category)} · ${rankLabel(g.rank)}${tag} — ${fmtMicros(g.totalMicros)} · ${c} ${c === 1 ? "sponsor" : "sponsors"}`,
+      });
+    }
+  }
+  return options;
+}
+
+function applyPoolTargetSelection(key, validKeys) {
+  const targetSel = el("prizeTargetPoolInput");
+  const periodSel = el("prizePeriodInput");
+  const boardSel = el("prizeBoardInput");
+  const catSel = el("prizeCategoryInput");
+  const rankSel = el("prizeRankInput");
+  const noteEl = el("prizePoolSelectionNote");
+  const resolved = key && key !== "custom" && (!validKeys || validKeys.has(key)) ? key : "custom";
+  st.prizeTargetPool = resolved;
+  if (targetSel && targetSel.value !== resolved) targetSel.value = resolved;
+  const locked = resolved !== "custom";
+  if (locked) {
+    const [periodKind, board, category, rank] = resolved.split("|");
+    if (periodSel) periodSel.value = periodKind || "daily";
+    if (boardSel) boardSel.value = board || "buyers";
+    if (catSel) catSel.value = category || "all";
+    if (rankSel) rankSel.value = rank || "split";
+  }
+  for (const ctl of [periodSel, boardSel, catSel, rankSel]) {
+    if (!ctl) continue;
+    ctl.disabled = locked;
+    ctl.setAttribute("aria-disabled", locked ? "true" : "false");
+    ctl.closest?.("label")?.classList?.toggle("is-locked", locked);
+  }
+  if (noteEl) {
+    noteEl.textContent = locked
+      ? "🔒 Adding to an existing live pool — Pool, Board, Category, and Award Target are locked to this pot. Select \"Create new / custom bonus pool…\" to change them."
+      : "✨ Creating a new bonus pool target — customize Pool, Board, Category, and Award Target below before the UTC period closes.";
+  }
+}
+
+function openContributeForPool(poolKey) {
+  const opts = buildOpenPoolOptions(st.prizePools || null);
+  const valid = new Set(opts.map((o) => o.key));
+  syncPoolTargetSelect(st.prizePools || null);
+  applyPoolTargetSelection(valid.has(poolKey) ? poolKey : "custom", valid);
+  const det = el("prizeContributeDetails");
+  if (det) {
+    det.open = true;
+    det.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function syncPoolTargetSelect(api) {
+  const sel = el("prizeTargetPoolInput");
+  if (!sel) return;
+  const opts = buildOpenPoolOptions(api);
+  const valid = new Set(opts.map((o) => o.key));
+  const desired = st.prizeTargetPool && st.prizeTargetPool !== "custom" && valid.has(st.prizeTargetPool)
+    ? st.prizeTargetPool
+    : (st.prizeTargetPool === "custom" ? "custom" : "custom");
+  sel.replaceChildren();
+  for (const o of opts) {
+    const opt = document.createElement("option");
+    opt.value = o.key;
+    opt.textContent = o.label;
+    sel.append(opt);
+  }
+  const customOpt = document.createElement("option");
+  customOpt.value = "custom";
+  customOpt.textContent = "➕ Create new / custom bonus pool…";
+  sel.append(customOpt);
+  sel.value = desired;
+  applyPoolTargetSelection(desired, valid);
+}
 
 function updateCountdowns() {
   const nowMs = Date.now();
@@ -349,7 +477,7 @@ function updateCountdowns() {
   }
 }
 
-function renderPoolCard(wrap, kind, pool, api) {
+function renderPoolCard(wrap, kind, pool, api, state) {
   const card = add(wrap, "article", "", "card prize-pool-card");
   const head = add(card, "div", "", "prize-pool-head");
   add(head, "h4", kind === "daily" ? "☀️ Daily Prize Pool (UTC)" : "📅 Weekly Prize Pool (UTC)", "prize-pool-title");
@@ -358,12 +486,17 @@ function renderPoolCard(wrap, kind, pool, api) {
 
   const totalMicros = parseM(pool?.grandTotal ?? "0");
   const commMicros = parseM(pool?.communityTotal ?? "0");
+  const bonusMicros = parseM(pool?.namedBonuses ?? "0");
   const rollMicros = parseM(pool?.rolloverIn ?? "0");
   add(card, "div", fmtMicros(totalMicros), "prize-pool-total");
   const meta = [];
   if (rollMicros > 0n) meta.push(`includes ${fmtMicros(rollMicros)} rollover`);
   meta.push(`min ${api?.minContribution ? poaShort(api.minContribution) : "10"} POA`);
-  meta.push(`${Number(pool?.contributorCount || 0)} ${Number(pool?.contributorCount || 0) === 1 ? "sponsor" : "sponsors"}`);
+  const sponsorRows = Array.isArray(pool?.sponsors)
+    ? [...pool.sponsors].sort((a, b) => Number(b.at || 0) - Number(a.at || 0))
+    : [];
+  const sponsorCount = Number(pool?.contributorCount || new Set(sponsorRows.map((s) => s.contributor)).size || 0);
+  meta.push(`${sponsorCount} ${sponsorCount === 1 ? "sponsor" : "sponsors"}`);
   add(card, "p", meta.join(" · "), "muted prize-pool-meta");
 
   const splitRow = add(card, "div", "", "prize-split-row");
@@ -375,24 +508,75 @@ function renderPoolCard(wrap, kind, pool, api) {
     add(pill, "span", `${MEDALS[rank]} ${pct}`, "prize-split-label");
     add(pill, "strong", fmtMicros(amt), "prize-split-amt");
   }
+  if (bonusMicros > 0n) {
+    add(card, "p", `Main Buyers Pool: ${fmtMicros(commMicros)} · Active Bonus Pools: ${fmtMicros(bonusMicros)}`, "prize-pool-sub");
+  }
+
+  // Per-pool clear Sponsor list with attached primary domains + quick "Add" lock button
+  const spWrap = add(card, "div", "", "prize-card-sponsors");
+  const spHead = add(spWrap, "div", "", "prize-card-sponsors-head");
+  add(spHead, "span", `🤝 Sponsors (${sponsorRows.length})`);
+  if (!sponsorRows.length) {
+    add(spWrap, "p", "No sponsors yet — be the first to fund this pool!", "muted prize-pool-meta");
+  } else {
+    const expanded = expandedSponsorCards.has(kind);
+    const visible = expanded ? sponsorRows : sponsorRows.slice(0, 5);
+    for (const s of visible) {
+      const row = add(spWrap, "div", "", "prize-card-sponsor");
+      const left = add(row, "div", "", "prize-card-sponsor-left");
+      ownerLink(left, s.contributor, primaryNameForOwner(state, s.contributor));
+      const b = s.board || "buyers";
+      const c = s.category || "all";
+      const r = String(s.rank || "split");
+      const targetText = `${boardLabel(b)} · ${catShortLabel(c)} · ${rankLabel(r)}`;
+      add(left, "span", s.label ? `${s.label} · ${targetText}` : targetText, "prize-card-sponsor-meta");
+      const right = add(row, "div", "", "prize-card-sponsor-right");
+      add(right, "strong", fmtMicros(parseM(s.amount ?? "0")));
+      if (s.poascanUrl) {
+        const a = add(right, "a", "tx ↗", "muted");
+        a.href = s.poascanUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      const poolKey = `${kind}|${b}|${c}|${r}`;
+      const topUp = add(right, "button", "➕ Add", "secondary small prize-add-chip");
+      topUp.type = "button";
+      topUp.title = `Add POA to ${targetText}`;
+      topUp.addEventListener("click", () => openContributeForPool(poolKey));
+    }
+    if (sponsorRows.length > 5) {
+      const more = add(spWrap, "button", expanded ? "Show less ▴" : `Show all ${sponsorRows.length} sponsors ▾`, "secondary small");
+      more.type = "button";
+      more.addEventListener("click", () => {
+        if (expandedSponsorCards.has(kind)) expandedSponsorCards.delete(kind);
+        else expandedSponsorCards.add(kind);
+        renderLeaderboardView();
+      });
+    }
+  }
 
   const foot = add(card, "div", "", "prize-pool-foot");
   const addBtn = add(foot, "button", "➕ Contribute / Add Prize", "secondary small");
   addBtn.type = "button";
-  addBtn.addEventListener("click", () => {
-    const pSel = el("prizePeriodInput");
-    if (pSel) pSel.value = kind;
-    const det = el("prizeContributeDetails");
-    if (det) {
-      det.open = true;
-      det.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  addBtn.addEventListener("click", () => openContributeForPool(`${kind}|buyers|all|split`));
+  if (api?.depositAddress) {
+    const poolPrimary = primaryNameForOwner(state, api.depositAddress);
+    if (poolPrimary) {
+      const pWrap = add(foot, "span", "Pool: ", "muted prize-pool-link");
+      ownerLink(pWrap, api.depositAddress, poolPrimary);
+      if (api.depositPoascanUrl) {
+        const txA = add(pWrap, "a", " ↗", "muted prize-pool-link");
+        txA.href = api.depositPoascanUrl;
+        txA.target = "_blank";
+        txA.rel = "noopener noreferrer";
+        txA.title = `View ${api.depositAddress} on POAScan`;
+      }
+    } else if (api.depositPoascanUrl) {
+      const a = add(foot, "a", `Pool: ${shortenPoaAddress(api.depositAddress)} ↗`, "muted prize-pool-link");
+      a.href = api.depositPoascanUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
     }
-  });
-  if (api?.depositPoascanUrl && api?.depositAddress) {
-    const a = add(foot, "a", `Pool: ${shortenPoaAddress(api.depositAddress)} ↗`, "muted prize-pool-link");
-    a.href = api.depositPoascanUrl;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
   } else {
     add(foot, "span", api?.disabledReason || "Wallet pending setup (rankings live)", "muted prize-pool-status");
   }
@@ -408,7 +592,7 @@ export function renderExploreCategoryStrip(state = st.latestState, escrowMarket 
     btn.type = "button";
     btn.addEventListener("click", () => {
       st.lbCategory = c.category;
-      import("./ui-router.js?v=9e6b9a216d0f").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
+      import("./ui-router.js?v=5310cd2ebc59").then(({ setSectionTab }) => setSectionTab("leaderboard", true));
     });
     add(btn, "span", c.label, "cat-summary-label");
     add(btn, "strong", `${c.salesCount.toLocaleString("en-US")} · ${fmtMicros(c.volumeMicros)}`, "cat-summary-val");
@@ -476,9 +660,10 @@ export function renderLeaderboardView(state = st.latestState, escrowMarket = st.
   const poolsWrap = el("lbPrizePools");
   if (poolsWrap) {
     poolsWrap.replaceChildren();
-    renderPoolCard(poolsWrap, "daily", api?.pools?.daily, api);
-    renderPoolCard(poolsWrap, "weekly", api?.pools?.weekly, api);
+    renderPoolCard(poolsWrap, "daily", api?.pools?.daily, api, state);
+    renderPoolCard(poolsWrap, "weekly", api?.pools?.weekly, api, state);
   }
+  syncPoolTargetSelect(api);
   const genBtn = el("prizeGenerateBtn");
   const statusEl = el("prizeContributeStatus");
   const depositsOff = !st.demo && Boolean(api) && api.depositsEnabled === false;
@@ -665,6 +850,12 @@ export function wireLeaderboard() {
       renderLeaderboardView();
     });
   }
+
+  const targetSel = el("prizeTargetPoolInput");
+  targetSel?.addEventListener("change", () => {
+    const opts = buildOpenPoolOptions(st.prizePools || null);
+    applyPoolTargetSelection(targetSel.value, new Set(opts.map((o) => o.key)));
+  });
 
   // Contribute / Add Prize unsigned agent prompt builder
   const genBtn = el("prizeGenerateBtn");
