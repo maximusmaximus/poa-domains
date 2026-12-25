@@ -569,12 +569,17 @@ test("Leaderboard UI HTML, CSS budget, per-card sponsor domains, and live-pool s
   const css = readFileSync("reference-web/style.css", "utf8");
   const lb = readFileSync("reference-web/ui-leaderboard.js", "utf8");
   assert.ok(Buffer.byteLength(css) < 72000, `style.css (${Buffer.byteLength(css)}B) must stay under 72000B`);
+  assert.ok(!html.includes('id="leaderboardCopyLink"'), "overlapping top-right Copy link button should be removed");
   assert.ok(html.includes('id="prizeTargetPoolInput"'));
   assert.ok(html.includes('id="prizePoolSelectionNote"'));
   assert.ok(css.includes(".prize-card-sponsor"));
   assert.ok(css.includes(".prize-form-grid label.is-locked"));
   assert.ok(lb.includes("export function buildOpenPoolOptions"));
-  assert.ok(lb.includes("ownerLink(left, s.contributor, primaryNameForOwner(state, s.contributor))"));
+  assert.ok(lb.includes("ownerLink(left, s.contributor);"));
+  assert.ok(lb.includes("ownerLink(main, f.owner);"));
+  assert.ok(lb.includes("ownerLink(pWrap, api.depositAddress);"));
+  assert.ok(!lb.includes("ownerLink(left, s.contributor, primaryNameForOwner"));
+  assert.ok(!lb.includes("ownerLink(main, f.owner, primaryNameForOwner"));
   assert.ok(lb.includes("openContributeForPool(poolKey)"));
 });
 
