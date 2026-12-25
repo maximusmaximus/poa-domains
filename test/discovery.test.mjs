@@ -128,6 +128,13 @@ test("all actual registry, gateway and discovery API methods appear exactly once
       "POST",
       "/v1/escrow/" + p,
     ]),
+    ["GET", "/v1/prize-pools"],
+    ["HEAD", "/v1/prize-pools"],
+    ...["summary", "history", "receipts", "intent", "check"].flatMap((p) => [
+      ["GET", "/v1/prize-pools/" + p],
+      ["HEAD", "/v1/prize-pools/" + p],
+    ]),
+    ...["intent", "detect", "claim"].map((p) => ["POST", "/v1/prize-pools/" + p]),
     ...["escrow", "coupons", "backup", "restore"].map((p) => ["POST", "/v1/admin/" + p]),
     ...[...DISCOVERY_PATHS, "/agent-cart-v2.schema.json"].flatMap((p) => [
       ["GET", p],
@@ -154,13 +161,16 @@ test("all actual registry, gateway and discovery API methods appear exactly once
           ),
         );
   const worker = readFileSync("cloudflare/worker.ts", "utf8"),
-    escrow = readFileSync("cloudflare/escrow-http.ts", "utf8");
+    escrow = readFileSync("cloudflare/escrow-http.ts", "utf8"),
+    prizePools = readFileSync("cloudflare/prize-pools.ts", "utf8");
   for (const [, p] of GATEWAY_ROUTES)
     assert.ok(
       worker.includes(p) ||
         escrow.includes(p) ||
         (p.startsWith("/v1/escrow/") &&
-          escrow.includes(JSON.stringify(p.split("/").at(-1)))),
+          escrow.includes(JSON.stringify(p.split("/").at(-1)))) ||
+        (p.startsWith("/v1/prize-pools/") &&
+          prizePools.includes(JSON.stringify(p.split("/").at(-1)))),
       p,
     );
   assert.equal(spec.paths["/mcp"].post.responses["202"].content, undefined);

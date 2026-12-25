@@ -64,6 +64,13 @@ export const GATEWAY_ROUTES = Object.freeze([
     "POST",
     "/v1/escrow/" + p,
   ]),
+  ["GET", "/v1/prize-pools"],
+  ["HEAD", "/v1/prize-pools"],
+  ...["summary", "history", "receipts", "intent", "check"].flatMap((p) => [
+    ["GET", "/v1/prize-pools/" + p],
+    ["HEAD", "/v1/prize-pools/" + p],
+  ]),
+  ...["intent", "detect", "claim"].map((p) => ["POST", "/v1/prize-pools/" + p]),
   ...["escrow", "coupons", "backup", "restore"].map((p) => ["POST", "/v1/admin/" + p]),
 ]);
 export const PUBLIC_HTTP_ROUTES = Object.freeze([
@@ -253,6 +260,21 @@ function params(method: string, path: string): any[] {
       parameter("id", "query", ID, true),
       parameter("txid", "query", ID),
     );
+  if (path === "/v1/prize-pools" || path === "/v1/prize-pools/summary")
+    list.push(
+      parameter("category", "query", {
+        enum: ["all", "mint", "fixed", "auction", "subdomain", "coupon", "emoji", "premium", "short"],
+      }, false, "Optional sales category filter for daily, weekly, and all-time rankings."),
+    );
+  if (path === "/v1/prize-pools/intent")
+    list.push(
+      parameter("id", "query", ID, true, "64-hex prize contribution intent ID."),
+      parameter("txid", "query", ID, false, "Optional 64-hex finalized deposit txid to verify and credit without a prize-detect signature."),
+    );
+  if (path === "/v1/prize-pools/check")
+    list.push(
+      parameter("txid", "query", ID, true, "64-hex finalized deposit txid matching either poa-prize:<intentId> or direct memo prize:<daily|weekly>[:<board>[:<category>[:<split|1|2|3>[:<label>]]]]."),
+    );
   return list;
 }
 export function openApiDocument(): any {
@@ -261,6 +283,7 @@ export function openApiDocument(): any {
     const template = path!.replace(/:([a-zA-Z]+)/g, "{$1}"),
       verb = method!.toLowerCase();
     const isEscrow = path!.startsWith("/v1/escrow/"),
+      isPrizePool = path === "/v1/prize-pools" || path!.startsWith("/v1/prize-pools/"),
       admin = path!.startsWith("/v1/admin/"),
       discovery =
         DISCOVERY_PATHS.includes(path!) ||
@@ -274,18 +297,22 @@ export function openApiDocument(): any {
             ? "operator"
             : isEscrow
               ? "escrow"
-              : path === "/mcp"
-                ? "mcp"
-                : "registry",
+              : isPrizePool
+                ? "prize-pools"
+                : path === "/mcp"
+                  ? "mcp"
+                  : "registry",
       ],
       summary: method + " " + template,
       description: admin
         ? "Operator-only; no browser/agent spending permission. Restore is loopback-only, never the live singleton."
         : isEscrow
           ? "Separate signed escrow protocol, not a registry intent. Read capabilities first; preserve the exact command/signature on UNKNOWN."
-          : path === "/mcp"
-            ? "Stateless Streamable HTTP; JSON responses, no GET stream/session. Origin/Sec-Fetch-Site forbidden; initialize negotiates 2025-11-25. Tool arguments come from the same published MCP catalog."
-            : "Application registry, not native-chain naming/finality. Signed writes require explicit approval; never send private keys.",
+          : isPrizePool
+            ? "Isolated Daily/Weekly Leaderboard Prize Pools ledger. Read /v1/prize-pools first for depositsEnabled, disabledReason, registryId, expiresUnit (unix_ms), and 1-step direct memo grammar."
+            : path === "/mcp"
+              ? "Stateless Streamable HTTP; JSON responses, no GET stream/session. Origin/Sec-Fetch-Site forbidden; initialize negotiates 2025-11-25. Tool arguments come from the same published MCP catalog."
+              : "Application registry, not native-chain naming/finality. Signed writes require explicit approval; never send private keys.",
       parameters: params(method!, path!),
       responses: {
         "200": response(
@@ -293,7 +320,7 @@ export function openApiDocument(): any {
         ),
         default: { $ref: "#/components/responses/ErrorResponse" },
       },
-      "x-browser-writes": isEscrow
+      "x-browser-writes": isEscrow || (isPrizePool && method === "POST")
         ? "Exact same-origin signed command only; never keys"
         : "forbidden",
     };
@@ -545,7 +572,7 @@ export function openApiDocument(): any {
         operation.description +=
           " Preview is side-effect-free, never acceptance.";
     }
-    if (method === "POST" && isEscrow) {
+    if (method === "POST" && (isEscrow || isPrizePool)) {
       operation.requestBody = {
         required: true,
         content: { "application/json": { schema: ref("EscrowSignedCommand") } },
@@ -556,6 +583,22 @@ export function openApiDocument(): any {
         schema: "#/components/schemas/EscrowSignedCommand",
       };
       operation["x-max-body-bytes"] = 65536;
+    }
+    if (isPrizePool && path === "/v1/prize-pools/check" && (verb === "get" || verb === "head")) {
+      operation.description =
+        "Uncached (no-store) unsigned deposit verification and auto-credit endpoint. Accepts finalized transfers matching either poa-prize:<intentId> or the 1-step direct memo grammar prize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]] (max 160 bytes, min 10.000000 POA).";
+    }
+    if (isPrizePool && path === "/v1/prize-pools/intent" && (verb === "get" || verb === "head")) {
+      operation.description =
+        "Uncached (no-store) unsigned intent status lookup. Pass optional ?txid=<64-hex> on a PENDING intent to verify and credit a finalized deposit without signing prize-detect.";
+    }
+    if (isPrizePool && path === "/v1/prize-pools/intent" && verb === "post") {
+      operation.description =
+        "Create a signed prize-intent deposit record (command.expires in unix_ms, domain poa-domains.escrow.v1). Returns non-retryable 409 PRIZE_POOL_NOT_CONFIGURED while depositsEnabled is false. For 1-step contributions when depositsEnabled is true, send directly with memo prize:<daily|weekly>[:<board>[:<category>[:<split|1|2|3>[:<label>]]]] instead.";
+    }
+    if (isPrizePool && (verb === "get" || verb === "head") && (path === "/v1/prize-pools" || path === "/v1/prize-pools/summary")) {
+      operation.description =
+        "Leaderboard rankings (daily/weekly/all, 9 categories) plus prize-pool discovery metadata: registryId, chainId, configured, depositsEnabled, payoutsEnabled, disabledReason, commandDomain, expiresUnit (unix_ms), memoFormat, directMemoFormat, directMemoExample, memoMaxBytes (160), detectRequired (false), and endpoints.";
     }
     if (admin) {
       operation.security = path!.endsWith("restore")
@@ -873,7 +916,9 @@ export function discoveryDocuments(): Record<
         API_ORIGIN +
         "/agent-cart-v2.schema.json)\n- [Escrow status](" +
         API_ORIGIN +
-        "/v1/escrow/capabilities): POA checkout status (enabled/paused/held), escrow address, limits and new-name prices. Live & queued first-bid POA auctions and signed escrow commands are also available over Remote MCP (`get_escrow_capabilities`, `list_poa_auctions`, `get_escrow_intent`, `submit_escrow_command`, prompt `bid_on_poa_auction`).\n- [Public Domain Profiles (v1)](" +
+        "/v1/escrow/capabilities): POA checkout status (enabled/paused/held), escrow address, limits and new-name prices. Live & queued first-bid POA auctions and signed escrow commands are also available over Remote MCP (`get_escrow_capabilities`, `list_poa_auctions`, `get_escrow_intent`, `submit_escrow_command`, prompt `bid_on_poa_auction`).\n- [Leaderboard & Prize Pools](" +
+        API_ORIGIN +
+        "/v1/prize-pools): Read daily/weekly/all rankings across 9 categories plus live `depositsEnabled`, `disabledReason`, `registryId`, `expiresUnit: \"unix_ms\"`, `detectRequired: false`, and `endpoints`. Unconfigured pools return non-retryable `409 PRIZE_POOL_NOT_CONFIGURED` on `POST /v1/prize-pools/intent`. When `depositsEnabled` is `true`, recommended 1-step contribution sends `>= 10.000000 POA` directly to `depositAddress` with memo `prize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]]` (max 160 bytes; e.g. `prize:daily:combined:all:split:POA HOMIES ANNON`) — no pre-registered `prize-intent` or `prize-detect` signature required. Unsigned instant verification (`cache-control: no-store`): `GET /v1/prize-pools/check?txid=<txid>` and `GET /v1/prize-pools/intent?id=<intentId>[&txid=<txid>]`.\n- [Public Domain Profiles (v1)](" +
         API_ORIGIN +
         "/v1/media/upload): Read profiles via MCP get_domain_profile, validate/build poa-domains.profile.v1 witnesses via build_profile_witness (POA/BTC/ETH addresses, <=2,000-char / 40-line multi-line Markdown or safe MDX bio using real \\n newlines, https/ipfs image), upload PNG/JPG/WebP/GIF avatars <= 5 MB via POST /v1/media/upload, then sign and submit setMetadata. All profile fields are public, backed up to R2, and pinned to IPFS.\n- [Default / Main Domain Address](https://poadomains.link/mcp): Owners can bind one held domain to their public key as their default domain address via signed action `setPrimaryName` (params `{name, expectedDeedId, expectedVersion}`, or `{name:null, expectedDeedId:null, expectedVersion:0}` to clear) and inspect reverse resolution via MCP `get_owner_profile` or `state.primaryNames`. Transferring a domain automatically resets its attached profile fields/records (archived as history) and clears any default-domain binding on it.\n- [Terms & Signed Agent Agreement](" +
         API_ORIGIN +

@@ -205,9 +205,9 @@ try {
   });
   h.payload.state.sequence++;
   await p.clock.fastForward(12000);
+  await expect.poll(() => blipped).toBe(true);
   await p.clock.fastForward(1000);
   await expect(p.locator('#registryError')).toBeHidden();
-  assert.equal(blipped,true);
   await expect(p.locator('#freshness')).toContainText(String(h.payload.state.sequence));
  });
 } finally { await browser.close(); }
