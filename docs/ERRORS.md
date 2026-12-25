@@ -1372,7 +1372,7 @@ HTTP 400; retryable: false. On-chain transfer memo must exactly match the memo r
 
 ## PRIZE_TX_NOT_FINAL
 
-HTTP 409; retryable: true. Transaction is not yet finalized on a quorum-anchored PoA checkpoint. Retry once finalized.
+HTTP 409; retryable: true. Transaction is not yet finalized on PoA (requires K=5 peer attestations or a quorum-anchored checkpoint). Retry once finalized.
 
 ## PRIZE_TX_RECIPIENT
 

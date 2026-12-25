@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { base58 } from "../dist/src/native-crypto.js";
 import { canonical } from "../dist/src/core.js";
@@ -48,6 +48,11 @@ function signTx(wallet, { to, amount, memo, nonce, ts }) {
   const body = { type: "transfer", cid: "poa-mainnet-1", from: wallet.address, to, amount, memo, nonce, parents: [], ts };
   const sig = base58(sign(null, Buffer.from(canonical(body)), wallet.privateKey));
   return { ...body, sig };
+}
+
+function txHashOf(body) {
+  const { sig: _sig, ...unsigned } = body;
+  return createHash("sha256").update(canonical(unsigned)).digest("hex");
 }
 
 function makeSql() {
@@ -208,13 +213,13 @@ test("PrizePoolService enforces min 10 POA, memo/tx verification, rollover, sign
   assert.equal(intent.amount, "100.000000");
 
   const txBody = signTx(sponsor, { to: poolWallet.address, amount: "100.000000", memo: intent.memo, nonce: 1, ts: Math.floor(nowMs / 1000) });
-  const txHash = "a".repeat(64);
+  const txHash = txHashOf(txBody);
   ledger.set(txHash, {
     id: txHash,
     chain: "poa-mainnet-1",
     valid: true,
-    attestations: 2,
-    checkpoint: { height: 100, root: "b".repeat(64), anchored: true, quorum: 2 },
+    attestations: 5,
+    checkpoint: { height: 100, root: "b".repeat(64), anchored: true, quorum: 5 },
     body: txBody,
   });
 
@@ -401,14 +406,15 @@ test("PrizePoolService supports discovery metadata, unsigned auto-detect, direct
   assert.equal(liveSummary.disabledReason, null);
 
   // 1-step direct memo credit via unsigned GET /check?txid=
-  const directTxId = "1".repeat(64);
+  const directBody = signTx(sponsor, { to: poolWallet.address, amount: "10000.000000", memo: PRIZE_DIRECT_MEMO_EXAMPLE, nonce: 1, ts: Math.floor(nowMs / 1000) });
+  const directTxId = txHashOf(directBody);
   ledger.set(directTxId, {
     id: directTxId,
     chain: "poa-mainnet-1",
     valid: true,
     attestations: 5,
     checkpoint: { height: 200, root: "c".repeat(64), anchored: true, quorum: 5 },
-    body: signTx(sponsor, { to: poolWallet.address, amount: "10000.000000", memo: PRIZE_DIRECT_MEMO_EXAMPLE, nonce: 1, ts: Math.floor(nowMs / 1000) }),
+    body: directBody,
   });
   const checked = await svc.readAsync("check", { txid: directTxId });
   assert.equal(checked.mode, "direct");
@@ -423,47 +429,51 @@ test("PrizePoolService supports discovery metadata, unsigned auto-detect, direct
   assert.equal(checkedAgain.alreadyCredited, true);
 
   // Rejections on direct memos: under min, non-final, wrong recipient, invalid memo
-  const lowTx = "2".repeat(64);
+  const lowBody = signTx(sponsor, { to: poolWallet.address, amount: "9.999999", memo: "prize:daily", nonce: 2, ts: Math.floor(nowMs / 1000) });
+  const lowTx = txHashOf(lowBody);
   ledger.set(lowTx, {
     id: lowTx,
     chain: "poa-mainnet-1",
     valid: true,
     attestations: 5,
     checkpoint: { height: 201, root: "c".repeat(64), anchored: true, quorum: 5 },
-    body: signTx(sponsor, { to: poolWallet.address, amount: "9.999999", memo: "prize:daily", nonce: 2, ts: Math.floor(nowMs / 1000) }),
+    body: lowBody,
   });
   await assert.rejects(() => svc.readAsync("check", { txid: lowTx }), /PRIZE_MIN_CONTRIBUTION/);
 
-  const unfinalTx = "3".repeat(64);
+  const unfinalBody = signTx(sponsor, { to: poolWallet.address, amount: "50.000000", memo: "prize:daily", nonce: 3, ts: Math.floor(nowMs / 1000) });
+  const unfinalTx = txHashOf(unfinalBody);
   ledger.set(unfinalTx, {
     id: unfinalTx,
     chain: "poa-mainnet-1",
     valid: true,
     attestations: 2,
     checkpoint: { height: 201, root: "c".repeat(64), anchored: false, quorum: 5 },
-    body: signTx(sponsor, { to: poolWallet.address, amount: "50.000000", memo: "prize:daily", nonce: 3, ts: Math.floor(nowMs / 1000) }),
+    body: unfinalBody,
   });
   await assert.rejects(() => svc.readAsync("check", { txid: unfinalTx }), /PRIZE_TX_NOT_FINAL/);
 
-  const wrongToTx = "4".repeat(64);
+  const wrongToBody = signTx(sponsor, { to: outsider.address, amount: "50.000000", memo: "prize:daily", nonce: 4, ts: Math.floor(nowMs / 1000) });
+  const wrongToTx = txHashOf(wrongToBody);
   ledger.set(wrongToTx, {
     id: wrongToTx,
     chain: "poa-mainnet-1",
     valid: true,
     attestations: 5,
     checkpoint: { height: 201, root: "c".repeat(64), anchored: true, quorum: 5 },
-    body: signTx(sponsor, { to: outsider.address, amount: "50.000000", memo: "prize:daily", nonce: 4, ts: Math.floor(nowMs / 1000) }),
+    body: wrongToBody,
   });
   await assert.rejects(() => svc.readAsync("check", { txid: wrongToTx }), /PRIZE_TX_RECIPIENT/);
 
-  const badMemoTx = "5".repeat(64);
+  const badMemoBody = signTx(sponsor, { to: poolWallet.address, amount: "50.000000", memo: "hello world", nonce: 5, ts: Math.floor(nowMs / 1000) });
+  const badMemoTx = txHashOf(badMemoBody);
   ledger.set(badMemoTx, {
     id: badMemoTx,
     chain: "poa-mainnet-1",
     valid: true,
     attestations: 5,
     checkpoint: { height: 201, root: "c".repeat(64), anchored: true, quorum: 5 },
-    body: signTx(sponsor, { to: poolWallet.address, amount: "50.000000", memo: "hello world", nonce: 5, ts: Math.floor(nowMs / 1000) }),
+    body: badMemoBody,
   });
   await assert.rejects(() => svc.readAsync("check", { txid: badMemoTx }), /PRIZE_TX_MEMO/);
 
@@ -476,28 +486,30 @@ test("PrizePoolService supports discovery metadata, unsigned auto-detect, direct
   assert.equal(intentStatus.status, "PENDING");
   assert.equal(intentStatus.expiresUnit, "unix_ms");
 
-  const intentTx = "6".repeat(64);
+  const intentBody = signTx(sponsor, { to: poolWallet.address, amount: "25.000000", memo: intent.memo, nonce: 6, ts: Math.floor(nowMs / 1000) });
+  const intentTx = txHashOf(intentBody);
   ledger.set(intentTx, {
     id: intentTx,
     chain: "poa-mainnet-1",
     valid: true,
     attestations: 5,
     checkpoint: { height: 202, root: "c".repeat(64), anchored: true, quorum: 5 },
-    body: signTx(sponsor, { to: poolWallet.address, amount: "25.000000", memo: intent.memo, nonce: 6, ts: Math.floor(nowMs / 1000) }),
+    body: intentBody,
   });
   const intentCredited = await svc.readAsync("intent", { id: intent.intent, txid: intentTx });
   assert.equal(intentCredited.status, "CREDITED");
   assert.equal(intentCredited.mode, "intent");
 
   // Auto-sweep credits incoming direct transfer, throttles repeat calls, and tolerates upstream errors
-  const sweepTx = "7".repeat(64);
+  const sweepBody = signTx(sponsor, { to: poolWallet.address, amount: "100.000000", memo: "prize:weekly:buyers:emoji:1:Sweep", nonce: 7, ts: Math.floor(nowMs / 1000) });
+  const sweepTx = txHashOf(sweepBody);
   ledger.set(sweepTx, {
     id: sweepTx,
     chain: "poa-mainnet-1",
     valid: true,
     attestations: 5,
     checkpoint: { height: 203, root: "c".repeat(64), anchored: true, quorum: 5 },
-    body: signTx(sponsor, { to: poolWallet.address, amount: "100.000000", memo: "prize:weekly:buyers:emoji:1:Sweep", nonce: 7, ts: Math.floor(nowMs / 1000) }),
+    body: sweepBody,
   });
   incomingList = [badMemoTx, unfinalTx, sweepTx];
   const afterSweep = await svc.readAsync("");
@@ -688,4 +700,112 @@ test("PrizePoolService caches leaderboards by eventsVersion/UTC day and prizePoo
   assert.equal(claimAttempts, 1, "POST /claim must never auto-retry on unknown RPC drops");
   assert.equal(claimErr.retried, false);
   assert.equal(claimErr.dispatched, true);
+});
+
+test("PrizePoolService matches Escrow K=5 finality (open-window peer-final or checkpoint-anchored) and enforces txid binding", async () => {
+  const { PrizePoolService } = await import("../cloudflare/prize-pools.ts").catch(() => ({}));
+  if (!PrizePoolService) return;
+
+  const poolWallet = makeWallet();
+  const sponsor = makeWallet();
+  let nowMs = Date.parse("2026-12-25T03:00:00.000Z");
+  const ledger = new Map();
+  let incomingList = [];
+  const sql = makeSql();
+  const svc = new PrizePoolService(sql, {
+    registryId: "reg-finality",
+    depositAddress: poolWallet.address,
+    signer: null,
+    network: {
+      async lookup(id) { return ledger.get(id) ?? null; },
+      async context() { return { nextNonce: 1, parents: [], cutoff: 100 }; },
+      async submit() {},
+      async incoming() { return incomingList; },
+    },
+    excludedAddresses: () => [],
+    loadEvents: () => ({}),
+    now: () => nowMs,
+  });
+
+  // 1) Open-window K=5 peer-final transfer (checkpoint === null, atts === 8) credits immediately via prize-detect
+  const intent = await svc.command(
+    signCmd(sponsor, "reg-finality", "k-open", "prize-intent", { periodKind: "daily", amount: "10000.000000", board: "combined", category: "all", rank: "split", label: "POA HOMIES ANNON" }, nowMs + 60_000),
+    "intent",
+  );
+  const openBody = signTx(sponsor, { to: poolWallet.address, amount: "10000.000000", memo: intent.memo, nonce: 1, ts: Math.floor(nowMs / 1000) });
+  const openTxId = txHashOf(openBody);
+  ledger.set(openTxId, {
+    id: openTxId,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 8,
+    checkpoint: null,
+    body: openBody,
+  });
+  const det = await svc.command(
+    signCmd(sponsor, "reg-finality", "k-open-det", "prize-detect", { intent: intent.intent, txid: openTxId }, nowMs + 60_000),
+    "detect",
+  );
+  assert.equal(det.status, "CREDITED");
+  assert.equal(det.amount, "10000.000000");
+  const openRow = sql.exec("SELECT height FROM prize_pool_contributions WHERE txid = ?", openTxId).one();
+  assert.equal(openRow.height, 0);
+
+  // 2) Open-window K=5 direct transfer credits immediately via auto-sweep too
+  const sweepOpenBody = signTx(sponsor, { to: poolWallet.address, amount: "25.000000", memo: "prize:daily:buyers:all:split:OpenWindow", nonce: 2, ts: Math.floor(nowMs / 1000) });
+  const sweepOpenId = txHashOf(sweepOpenBody);
+  ledger.set(sweepOpenId, {
+    id: sweepOpenId,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 5,
+    checkpoint: null,
+    body: sweepOpenBody,
+  });
+  incomingList = [sweepOpenId];
+  const afterSweep = await svc.readAsync("");
+  assert.equal(afterSweep.pools.daily.grandTotal, "10025.000000");
+
+  // 3) Quorum-anchored K=5 checkpoint transfer credits even when attestations < 5, storing checkpoint height
+  const cpBody = signTx(sponsor, { to: poolWallet.address, amount: "50.000000", memo: "prize:daily:buyers:all:split:Checkpointed", nonce: 3, ts: Math.floor(nowMs / 1000) });
+  const cpTxId = txHashOf(cpBody);
+  ledger.set(cpTxId, {
+    id: cpTxId,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 2,
+    checkpoint: { height: 3971084, root: "d".repeat(64), anchored: true, quorum: 5 },
+    body: cpBody,
+  });
+  const cpCred = await svc.readAsync("check", { txid: cpTxId });
+  assert.equal(cpCred.status, "CREDITED");
+  assert.equal(sql.exec("SELECT height FROM prize_pool_contributions WHERE txid = ?", cpTxId).one().height, 3971084);
+
+  // 4) Rejections: atts < 5 without anchored K=5 checkpoint, valid=false, quorum < 5, and mismatched txid(body)
+  const lowAttsBody = signTx(sponsor, { to: poolWallet.address, amount: "20.000000", memo: "prize:daily", nonce: 4, ts: Math.floor(nowMs / 1000) });
+  const lowAttsId = txHashOf(lowAttsBody);
+  ledger.set(lowAttsId, { id: lowAttsId, chain: "poa-mainnet-1", valid: true, attestations: 4, checkpoint: null, body: lowAttsBody });
+  await assert.rejects(() => svc.readAsync("check", { txid: lowAttsId }), /PRIZE_TX_NOT_FINAL/);
+
+  const badQuorumBody = signTx(sponsor, { to: poolWallet.address, amount: "20.000000", memo: "prize:daily", nonce: 5, ts: Math.floor(nowMs / 1000) });
+  const badQuorumId = txHashOf(badQuorumBody);
+  ledger.set(badQuorumId, {
+    id: badQuorumId,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 2,
+    checkpoint: { height: 3971084, root: "d".repeat(64), anchored: true, quorum: 2 },
+    body: badQuorumBody,
+  });
+  await assert.rejects(() => svc.readAsync("check", { txid: badQuorumId }), /PRIZE_TX_NOT_FINAL/);
+
+  const invalidFlagBody = signTx(sponsor, { to: poolWallet.address, amount: "20.000000", memo: "prize:daily", nonce: 6, ts: Math.floor(nowMs / 1000) });
+  const invalidFlagId = txHashOf(invalidFlagBody);
+  ledger.set(invalidFlagId, { id: invalidFlagId, chain: "poa-mainnet-1", valid: false, attestations: 8, checkpoint: null, body: invalidFlagBody });
+  await assert.rejects(() => svc.readAsync("check", { txid: invalidFlagId }), /PRIZE_TX_NOT_FINAL/);
+
+  const bogusHash = "e".repeat(64);
+  const mismatchBody = signTx(sponsor, { to: poolWallet.address, amount: "20.000000", memo: "prize:daily", nonce: 7, ts: Math.floor(nowMs / 1000) });
+  ledger.set(bogusHash, { id: bogusHash, chain: "poa-mainnet-1", valid: true, attestations: 8, checkpoint: null, body: mismatchBody });
+  await assert.rejects(() => svc.readAsync("check", { txid: bogusHash }), /ESCROW_TX_BINDING/);
 });

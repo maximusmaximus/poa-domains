@@ -26,6 +26,8 @@ const DISPLAY_TOTAL_TIMEOUT_MS = 8500;
 const CUT_BATCH_SIZE = 3;
 /** Hard wall-clock ceiling on cut() so cold-cache reconciliation never hangs past HTTP/DO deadlines. */
 const CUT_TOTAL_TIMEOUT_MS = 20_000;
+/** Reuse fresh status cutoff/root during compact fallback-receipt lookup() within 30s to avoid redundant status probes. */
+const LOOKUP_STATUS_CACHE_MS = 30_000;
 export interface CoveredTxCache {
   get(wallet: string, ids: readonly string[]): Map<string, number>;
   set(wallet: string, entries: readonly [string, number][]): void;
@@ -117,6 +119,8 @@ export class PoaHttpNetwork implements Network {
   private lastHeight?: number;
   private lastCutoff?: number;
   private lastCutoffHeight?: number;
+  private lastRoot?: string;
+  private lastStatusAt = 0;
   private primaryStatusSlowUntil = 0;
   private primaryFactsSlowUntil = 0;
   private primaryReceiptSlowUntil = 0;
@@ -158,6 +162,8 @@ export class PoaHttpNetwork implements Network {
     this.openWindowAtHeight.clear();
     this.openWindowHeight=undefined;
     this.lastCutoffHeight=undefined;
+    this.lastRoot=undefined;
+    this.lastStatusAt=0;
     this.coveredStore?.clear?.();
   }
   /** PoA now requires an account token on most chain routes. Sent only as a header to the fixed
@@ -585,6 +591,8 @@ export class PoaHttpNetwork implements Network {
     if(cutoff!==undefined){this.lastCutoff=cutoff;this.lastCutoffHeight=height;}
     const effectiveCutoff=cutoff!==undefined?cutoff:(this.lastCutoffHeight===height?this.lastCutoff:undefined);
     const root=hasStateRoot?s.state_root:(cutoff!==undefined?digest(["poa-checkpoint-cut/v1",CHAIN,height,cutoff]):"");
+    this.lastRoot=/^[0-9a-f]{64}$/.test(root)?root:undefined;
+    this.lastStatusAt=observedAt;
     const rootKind:"state_root"|"synthetic_cutoff"|undefined=hasStateRoot?"state_root":(cutoff!==undefined?"synthetic_cutoff":undefined);
     return {chain:f.chain_id,asOf,stale,height,root,...(rootKind?{rootKind}:{}), ...(effectiveCutoff!==undefined?{cutoff:effectiveCutoff}:{}),
       // Native transfers are documented fee-free; if exposed, a contrary node fee fails closed.
@@ -656,16 +664,48 @@ export class PoaHttpNetwork implements Network {
     if(t.amount!==undefined)need(typeof t.amount==="string"&&micros(t.amount)===micros(t.body.amount),"ESCROW_RECEIPT_BINDING");
     if(t.memo!==undefined)need(t.memo===t.body.memo,"ESCROW_RECEIPT_BINDING");
     const attestations=integer(t.atts);
+    const legacyValid=r.valid_in_open_window===true||r.checkpoint_covered===true;
+    // New receipt shape: only an explorer-final record with peer-final attestations counts.
+    const explorerFinal=(t.final===1||t.final===true)&&attestations>=PEER_FINAL_ATTESTATIONS;
     let checkpoint:Observation["checkpoint"]=null;
     if(r.checkpoint_covered===true){
       // Explicit node-trust mode: receipt coverage + a matching current checkpoint cut.
       // This is not independent quorum/anchor proof verification and must not be called that.
       const s=knownStatus??await this.status(),height=t.finality?.height??t.checkpointed?.height??t.checkpoint_height;
       if(Number.isSafeInteger(height)&&height>=0&&height<=s.height&&!s.stale)checkpoint={height:s.height,root:s.root,anchored:true,quorum:5};
+    }else if(!legacy&&knownStatus===undefined&&r.status==="included"&&explorerFinal){
+      // Compact /api/receipt/:id omits checkpoint_covered; on standalone lookup(), derive checkpoint
+      // status from explicit per-tx `checkpointed.height` or verified `body.ts < status.cutoff`
+      // (matching cut()'s pinned-engine predicate) without inventing coverage when status/cutoff is
+      // unavailable, ambiguous (ts === cutoff), or contradicted (checkpointed && ts > cutoff).
+      const explicitCp=t.checkpointed!==undefined&&t.checkpointed!==null;
+      const cpHeight=explicitCp&&typeof t.checkpointed==="object"&&Number.isSafeInteger(t.checkpointed.height)&&t.checkpointed.height>=0
+        ?t.checkpointed.height:undefined;
+      const ts=integer(t.body.ts,1);
+      const cachedFresh=this.lastHeight!==undefined&&this.lastRoot!==undefined&&this.lastStatusAt>0&&
+        this.clock()-this.lastStatusAt<=LOOKUP_STATUS_CACHE_MS;
+      const cachedCutoff=cachedFresh&&this.lastCutoffHeight===this.lastHeight?this.lastCutoff:undefined;
+      if(cachedFresh&&(cpHeight!==undefined||cachedCutoff!==undefined)){
+        const byCheckpoint=cpHeight!==undefined&&cpHeight<=this.lastHeight!;
+        const afterCutoff=cachedCutoff!==undefined&&ts>cachedCutoff;
+        const byCutoff=cachedCutoff!==undefined&&ts<cachedCutoff;
+        if(!(byCheckpoint&&afterCutoff)&&(byCheckpoint||byCutoff)){
+          checkpoint={height:this.lastHeight!,root:this.lastRoot!,anchored:true,quorum:5};
+        }
+      }else if(cpHeight!==undefined||!cachedFresh){
+        try{
+          const s=await this.status();
+          const byCheckpoint=cpHeight!==undefined&&cpHeight<=s.height;
+          const afterCutoff=s.cutoff!==undefined&&ts>s.cutoff;
+          const byCutoff=s.cutoff!==undefined&&ts<s.cutoff;
+          if(!s.stale&&/^[0-9a-f]{64}$/.test(s.root)&&!(byCheckpoint&&afterCutoff)&&(byCheckpoint||byCutoff)){
+            checkpoint={height:s.height,root:s.root,anchored:true,quorum:5};
+          }
+        }catch{
+          // Best-effort checkpoint enrichment on compact fallback receipt: preserve peer-final lookup().
+        }
+      }
     }
-    const legacyValid=r.valid_in_open_window===true||r.checkpoint_covered===true;
-    // New receipt shape: only an explorer-final record with peer-final attestations counts.
-    const explorerFinal=(t.final===1||t.final===true)&&attestations>=PEER_FINAL_ATTESTATIONS;
     return {o:{id,body:t.body,chain:t.body.cid,valid:r.status==="included"&&(legacyValid||explorerFinal),
       attestations,checkpoint},legacy,receipt:r,explorer:t};
   }

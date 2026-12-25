@@ -56,6 +56,7 @@ const POASCAN_TX_URL = (id: string) => `https://poascan.io/tx/${encodeURICompone
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const MAX_BODY_BYTES = 65_536;
 const INTENT_TTL_MS = 24 * 60 * 60 * 1000;
+const PRIZE_FINAL_ATTESTATIONS = 5;
 const SWEEP_INTERVAL_MS = 30_000;
 const MAX_SWEEP_LOOKUPS = 8;
 const SWEEP_SKIP_MAX = 256;
@@ -403,22 +404,32 @@ export class PrizePoolService {
       need(false, "PRIZE_TX_ALREADY_CREDITED");
     }
 
+    const hasAnchoredCheckpoint = Boolean(
+      obs?.checkpoint?.anchored === true &&
+        obs.checkpoint.quorum === PRIZE_FINAL_ATTESTATIONS &&
+        Number.isSafeInteger(obs.checkpoint.height) &&
+        obs.checkpoint.height >= 0 &&
+        HEX64_RE.test(obs.checkpoint.root),
+    );
+    const hasPeerFinality = Boolean(
+      obs && Number.isSafeInteger(obs.attestations) && obs.attestations >= PRIZE_FINAL_ATTESTATIONS,
+    );
     need(
       Boolean(
         obs &&
-          obs.valid &&
+          obs.valid === true &&
           obs.chain === CHAIN &&
           obs.body &&
-          obs.checkpoint &&
-          obs.checkpoint.anchored &&
-          obs.attestations >= obs.checkpoint.quorum,
+          (hasPeerFinality || hasAnchoredCheckpoint),
       ),
       "PRIZE_TX_NOT_FINAL",
     );
     const body = obs!.body;
     verifyTransfer(body, CHAIN);
+    need(obs!.id === txId && txid(body) === txId, "ESCROW_TX_BINDING");
     need(body.to === this.cfg.depositAddress, "PRIZE_TX_RECIPIENT");
     const paidMicros = parsePoaMicrosStrict(body.amount);
+    const observedHeight = hasAnchoredCheckpoint ? obs!.checkpoint!.height : 0;
 
     let intentRow = opts.intent ?? null;
     if (!intentRow && typeof body.memo === "string" && body.memo.startsWith("poa-prize:")) {
@@ -473,7 +484,7 @@ export class PrizePoolService {
         latestIntent!.category,
         latestIntent!.target_rank,
         latestIntent!.sponsor_label,
-        obs!.checkpoint!.height,
+        observedHeight,
         nowMs,
       );
       this.sql.exec(
@@ -519,7 +530,7 @@ export class PrizePoolService {
       direct!.category,
       direct!.rank,
       direct!.label,
-      obs!.checkpoint!.height,
+      observedHeight,
       nowMs,
     );
     return {

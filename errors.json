@@ -2044,7 +2044,7 @@
     {
       "code": "PRIZE_TX_NOT_FINAL",
       "httpStatus": 409,
-      "message": "Transaction is not yet finalized on a quorum-anchored PoA checkpoint. Retry once finalized.",
+      "message": "Transaction is not yet finalized on PoA (requires K=5 peer attestations or a quorum-anchored checkpoint). Retry once finalized.",
       "retryable": true
     },
     {

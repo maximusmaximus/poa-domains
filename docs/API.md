@@ -334,7 +334,7 @@ Signed command endpoints (`POST`, strict `application/json`, `<= 65,536` bytes, 
 | Route | Action | Purpose |
 | --- | --- | --- |
 | `POST /v1/prize-pools/intent` | `prize-intent` | Creates a deposit intent (`>= 10.000000 POA`) bound to period, optional board/category/rank target, and sponsor label |
-| `POST /v1/prize-pools/detect` | `prize-detect` | Optional signed verification of an on-chain finality-anchored deposit transfer against an existing intent (unsigned `GET /intent?id=&txid=` and `GET /check?txid=` also work) |
+| `POST /v1/prize-pools/detect` | `prize-detect` | Optional signed verification of an on-chain finalized (K=5 peer-final or checkpoint-anchored) deposit transfer against an existing intent (unsigned `GET /intent?id=&txid=` and `GET /check?txid=` also work) |
 | `POST /v1/prize-pools/claim` | `prize-claim` | Submits a winner's signed claim for a `CLAIMABLE` award (atomic `CLAIMABLE -> PAYING` lock before broadcast) |
 
 See [worker-deploy.md](worker-deploy.md#dailyweekly-prize-pool-wallet-setup) for provisioning the dedicated prize-pool wallet bindings.
