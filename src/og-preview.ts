@@ -4,7 +4,15 @@ import { API_ORIGIN } from "./api-contract.js";
 import { principal } from "./auth.js";
 import { EMOJI17_TEST_ROWS, normalizeName } from "./names.js";
 import { POA_NEW_NAME_PRICES } from "./new-name-prices.js";
-import { OG_HEIGHT, OG_WIDTH, type OgBadge, type OgHeroRun, type OgRenderCard } from "./og-png.js";
+import {
+  OG_HEIGHT,
+  OG_WIDTH,
+  POA_EMOJI_BANNER_GLYPHS,
+  type OgBadge,
+  type OgHeroRun,
+  type OgPrizePanelRow,
+  type OgRenderCard,
+} from "./og-png.js";
 import { PROFILE_SCHEMA_V1, stripProfileMarkdown } from "./profile.js";
 import { DEFAULT_RESERVED_NAMES } from "./reserved.js";
 
@@ -886,10 +894,12 @@ export function buildSiteTabOgPreview(
     }
   }
 
+  const isLeaderboard = slug === "leaderboard" || slug === "explore-leaderboard";
   const card: OgRenderCard = {
     accent,
     statusText,
     headerLink,
+    ...(isLeaderboard ? { brandBanner: "poa-emoji" as const } : {}),
     heroRuns: [
       { kind: "emoji", value: emoji },
       { kind: "text", value: heroTitle },
@@ -907,6 +917,7 @@ export function buildSiteTabOgPreview(
     description,
     badges: card.badges,
     footerRight,
+    ...(isLeaderboard ? { brandBanner: "poa-emoji" } : {}),
   });
   const imagePath = `/og/view/${slug}.png?v=${version}`;
   return {
@@ -919,7 +930,396 @@ export function buildSiteTabOgPreview(
     imageAlt: `${heroTitle} — PoA domains`,
     version,
     card,
-    emojiGraphemes: [emoji],
+    emojiGraphemes: isLeaderboard ? [...POA_EMOJI_BANNER_GLYPHS, emoji] : [emoji],
+    avatarDomain: null,
+    avatarImageUri: null,
+  };
+}
+
+export type PrizePoolKind = "daily" | "weekly";
+export type PrizePoolBoard = "buyers" | "sellers" | "combined";
+export type PrizePoolCategory = "all" | "mint" | "fixed" | "auction" | "subdomain" | "coupon" | "emoji" | "premium" | "short";
+export type PrizePoolRank = "split" | "1" | "2" | "3";
+
+export interface ParsedPrizePoolSlug {
+  slug: string;
+  kind: PrizePoolKind;
+  board: PrizePoolBoard | null;
+  category: PrizePoolCategory | null;
+  rank: PrizePoolRank | null;
+  isOverview: boolean;
+}
+
+const POOL_SLUG_RE =
+  /^(daily|weekly)(?:-(buyers|sellers|combined)-(all|mint|fixed|auction|subdomain|coupon|emoji|premium|short)-(split|1|2|3))?$/;
+
+const POOL_BOARD_LABELS: Record<PrizePoolBoard, string> = {
+  buyers: "Buyers",
+  sellers: "Sellers",
+  combined: "Combined",
+};
+
+const POOL_CAT_LABELS: Record<PrizePoolCategory, string> = {
+  all: "All Sales",
+  mint: "New Mints",
+  fixed: "Fixed Sales",
+  auction: "Auctions",
+  subdomain: "Subdomains",
+  coupon: "Coupons",
+  emoji: "Emoji",
+  premium: "1-Emoji",
+  short: "Short (<=4)",
+};
+
+const POOL_SPLIT_BPS = [5000n, 3000n, 2000n] as const;
+
+export function parsePrizePoolSlug(raw: string | null | undefined): ParsedPrizePoolSlug | null {
+  const clean = String(raw ?? "").trim().toLowerCase();
+  if (!clean) return null;
+  const m = POOL_SLUG_RE.exec(clean);
+  if (!m) return null;
+  const kind = m[1] as PrizePoolKind;
+  if (!m[2]) {
+    return { slug: kind, kind, board: null, category: null, rank: null, isOverview: true };
+  }
+  const board = m[2] as PrizePoolBoard;
+  const category = m[3] as PrizePoolCategory;
+  const rank = m[4] as PrizePoolRank;
+  return { slug: `${kind}-${board}-${category}-${rank}`, kind, board, category, rank, isOverview: false };
+}
+
+export function formatPrizePoolSlug(
+  kind: string,
+  board?: string | null,
+  category?: string | null,
+  rank?: string | null,
+): string {
+  const k = kind === "daily" ? "daily" : "weekly";
+  if (!board || !category || !rank) return k;
+  const parsed = parsePrizePoolSlug(`${k}-${board}-${category}-${rank}`);
+  return parsed ? parsed.slug : k;
+}
+
+function shortPoolAddr(addr: string): string {
+  const s = String(addr || "").trim();
+  return s.length > 14 ? `${s.slice(0, 8)}...${s.slice(-4)}` : s;
+}
+
+/** Collects up to 3 top unique sponsor addresses plus depositAddress for lightweight primary-domain lookup. */
+export function collectPrizePoolLookupAddresses(
+  parsed: ParsedPrizePoolSlug,
+  prizePoolsPayload?: any,
+): string[] {
+  const pool = prizePoolsPayload?.pools?.[parsed.kind];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const addAddr = (v: unknown) => {
+    const s = typeof v === "string" ? v.trim() : "";
+    if (!s || seen.has(s)) return;
+    seen.add(s);
+    out.push(s);
+  };
+  const sponsors: any[] = Array.isArray(pool?.sponsors) ? pool.sponsors : [];
+  const filtered = parsed.isOverview
+    ? sponsors
+    : sponsors.filter(
+        (s) =>
+          (s?.board || "buyers") === parsed.board &&
+          (s?.category || "all") === parsed.category &&
+          String(s?.rank || "split") === parsed.rank,
+      );
+  const bySponsor = new Map<string, bigint>();
+  for (const s of filtered) {
+    const addr = typeof s?.contributor === "string" ? s.contributor.trim() : "";
+    if (!addr) continue;
+    bySponsor.set(addr, (bySponsor.get(addr) ?? 0n) + poaMicrosSafe(s?.amount));
+  }
+  const ranked = [...bySponsor.entries()].sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : a[0].localeCompare(b[0])));
+  for (const [addr] of ranked.slice(0, 3)) addAddr(addr);
+  if (prizePoolsPayload?.depositAddress) addAddr(prizePoolsPayload.depositAddress);
+  return out;
+}
+
+/** Extracts an owner's primary domain label from a /v1/page-preview?kind=p response or full state snapshot. */
+export function extractPrimaryNameFromPreview(owner: string, payload: any): string | null {
+  if (!owner || !payload || typeof payload !== "object") return null;
+  if (typeof payload.primary === "string" && payload.primary.trim()) return payload.primary.trim();
+  if (typeof payload.primaryName === "string" && payload.primaryName.trim()) return payload.primaryName.trim();
+  const state = unwrapState(payload);
+  const direct = state?.primaryNames?.[owner];
+  if (typeof direct === "string" && direct.trim()) return direct.trim();
+  if (state?.names && state?.deeds) {
+    let best: string | null = null;
+    for (const [name, entry] of Object.entries<any>(state.names)) {
+      const deed = entry?.activeId ? state.deeds[entry.activeId] : null;
+      if (!deed || deed.retired || deed.owner !== owner) continue;
+      if (best === null || name.length < best.length || (name.length === best.length && name < best)) best = name;
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
+export function buildPrizePoolOgPreview(
+  slugOrParsed: string | ParsedPrizePoolSlug,
+  statePayload?: any,
+  prizePoolsPayload?: any,
+  origin?: string,
+  resolvedNames?: ReadonlyMap<string, string> | Record<string, string>,
+): OgPreviewSpec {
+  const parsed = typeof slugOrParsed === "string" ? parsePrizePoolSlug(slugOrParsed) : slugOrParsed;
+  const baseOrigin = normalizeOrigin(origin);
+  if (!parsed) {
+    return buildSiteTabOgPreview("leaderboard", statePayload, null, baseOrigin);
+  }
+
+  const lookupPrimary = (addr: string): string | null => {
+    if (!addr) return null;
+    if (resolvedNames) {
+      const hit = resolvedNames instanceof Map
+        ? resolvedNames.get(addr)
+        : (resolvedNames as Record<string, string>)[addr];
+      if (typeof hit === "string" && hit.trim()) return hit.trim();
+    }
+    return extractPrimaryNameFromPreview(addr, statePayload);
+  };
+
+  const pool = prizePoolsPayload?.pools?.[parsed.kind] ?? null;
+  const periodId = typeof pool?.periodId === "string" && pool.periodId ? pool.periodId : `${parsed.kind}`;
+  const periodTag = periodId.includes(":") ? periodId.split(":")[1]!.toUpperCase() : parsed.kind.toUpperCase();
+  const minMicros = poaMicrosSafe(prizePoolsPayload?.minContribution ?? "10");
+  const minStr = formatMicrosShort(minMicros > 0n ? minMicros : 10_000_000n);
+  const poolWallet = typeof prizePoolsPayload?.depositAddress === "string" ? prizePoolsPayload.depositAddress.trim() : "";
+  const poolPrimary = poolWallet ? lookupPrimary(poolWallet) : null;
+  const poolFootLabel = poolPrimary ? `POOL: ${poolPrimary.toUpperCase()} · MIN ${minStr} POA` : `DIRECT MEMO · MIN ${minStr} POA`;
+
+  const allSponsors: any[] = Array.isArray(pool?.sponsors) ? pool.sponsors : [];
+  const matchingSponsors = parsed.isOverview
+    ? allSponsors
+    : allSponsors.filter(
+        (s) =>
+          (s?.board || "buyers") === parsed.board &&
+          (s?.category || "all") === parsed.category &&
+          String(s?.rank || "split") === parsed.rank,
+      );
+
+  const sponsorTotals = new Map<string, bigint>();
+  const sponsorLabels: string[] = [];
+  let matchingMicros = 0n;
+  for (const s of matchingSponsors) {
+    const amt = poaMicrosSafe(s?.amount);
+    matchingMicros += amt;
+    const addr = typeof s?.contributor === "string" ? s.contributor.trim() : "";
+    if (addr) sponsorTotals.set(addr, (sponsorTotals.get(addr) ?? 0n) + amt);
+    const lbl = typeof s?.label === "string" ? s.label.trim().slice(0, 40) : "";
+    if (lbl && !sponsorLabels.includes(lbl)) sponsorLabels.push(lbl);
+  }
+  const rankedSponsors = [...sponsorTotals.entries()].sort((a, b) =>
+    b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : a[0].localeCompare(b[0]),
+  );
+
+  const grandMicros = parsed.isOverview ? poaMicrosSafe(pool?.grandTotal ?? matchingMicros.toString()) : matchingMicros;
+  const commMicros = poaMicrosSafe(pool?.communityTotal ?? "0");
+  const bonusMicros = poaMicrosSafe(pool?.namedBonuses ?? "0");
+  const sponsorCount = parsed.isOverview
+    ? Math.max(Number(pool?.contributorCount || 0) || 0, rankedSponsors.length)
+    : rankedSponsors.length;
+  const totalStr = `${formatMicrosShort(grandMicros)} POA`;
+
+  const kindLabel = parsed.kind === "daily" ? "Daily" : "Weekly";
+  const kindEmoji = parsed.kind === "daily" ? "☀️" : "📅";
+  const resetNote = parsed.kind === "daily" ? "Resets daily at 00:00 UTC" : "Resets Mondays at 00:00 UTC";
+
+  let statusText: string;
+  let title: string;
+  let headerLink: string;
+  let panelTitle: string;
+  let panelRows: OgPrizePanelRow[];
+  const badges: OgBadge[] = [];
+
+  if (parsed.isOverview) {
+    statusText = `${kindLabel.toUpperCase()} PRIZE POOL · ${periodTag} UTC`;
+    title = `${kindLabel} Prize Pool (${totalStr}) · PoA domains`;
+    headerLink = `poadomains.link · ${parsed.kind} pool`;
+    if (commMicros === 0n && bonusMicros > 0n) {
+      panelTitle = "ACTIVE BONUS POOLS";
+      const groups = new Map<string, { board: PrizePoolBoard; category: PrizePoolCategory; rank: PrizePoolRank; total: bigint; sponsors: Set<string>; label: string }>();
+      for (const s of allSponsors) {
+        const b = (s?.board || "buyers") as PrizePoolBoard;
+        const c = (s?.category || "all") as PrizePoolCategory;
+        const r = String(s?.rank || "split") as PrizePoolRank;
+        const k = `${b}|${c}|${r}`;
+        let g = groups.get(k);
+        if (!g) {
+          g = { board: b, category: c, rank: r, total: 0n, sponsors: new Set(), label: "" };
+          groups.set(k, g);
+        }
+        g.total += poaMicrosSafe(s?.amount);
+        if (s?.contributor) g.sponsors.add(String(s.contributor));
+        if (!g.label && typeof s?.label === "string" && s.label.trim()) g.label = s.label.trim().slice(0, 32);
+      }
+      const sortedGroups = [...groups.values()].sort((a, b) => (b.total > a.total ? 1 : b.total < a.total ? -1 : 0));
+      const maxG = sortedGroups[0]?.total ?? 1n;
+      const tones: OgPrizePanelRow["tone"][] = ["gold", "cyan", "emerald", "bronze"];
+      if (sortedGroups.length === 1) {
+        const g = sortedGroups[0]!;
+        if (g.rank === "split") {
+          const s1 = (g.total * POOL_SPLIT_BPS[0]) / 10_000n;
+          const s2 = (g.total * POOL_SPLIT_BPS[1]) / 10_000n;
+          const s3 = g.total - s1 - s2;
+          panelTitle = `${POOL_BOARD_LABELS[g.board].toUpperCase()} · ${POOL_CAT_LABELS[g.category].toUpperCase()} SPLIT`;
+          panelRows = [
+            { label: "1ST · 50%", amount: `${formatMicrosShort(s1)} POA`, frac: 1, tone: "gold" },
+            { label: "2ND · 30%", amount: `${formatMicrosShort(s2)} POA`, frac: 0.6, tone: "silver" },
+            { label: "3RD · 20%", amount: `${formatMicrosShort(s3)} POA`, frac: 0.4, tone: "bronze" },
+          ];
+        } else {
+          panelTitle = `${POOL_BOARD_LABELS[g.board].toUpperCase()} · RANK #${g.rank} BONUS`;
+          panelRows = [
+            {
+              label: `RANK #${g.rank} · 100%`,
+              sub: g.label || `${g.sponsors.size} ${g.sponsors.size === 1 ? "sponsor" : "sponsors"}`,
+              amount: `${formatMicrosShort(g.total)} POA`,
+              frac: 1,
+              tone: "gold",
+            },
+          ];
+        }
+      } else {
+        panelRows = sortedGroups.slice(0, 3).map((g, i) => ({
+          label: `${POOL_BOARD_LABELS[g.board]} · ${POOL_CAT_LABELS[g.category]}`,
+          sub: `${g.rank === "split" ? "50/30/20 split" : `Rank #${g.rank}`} · ${g.sponsors.size} ${g.sponsors.size === 1 ? "sponsor" : "sponsors"}`,
+          amount: `${formatMicrosShort(g.total)} POA`,
+          frac: maxG > 0n ? Number((g.total * 1000n) / maxG) / 1000 : 0,
+          tone: tones[i] ?? "cyan",
+        }));
+      }
+    } else {
+      panelTitle = bonusMicros > 0n ? "MAIN POOL 50 / 30 / 20 SPLIT" : "50 / 30 / 20 PODIUM SPLIT";
+      const s1 = (commMicros * POOL_SPLIT_BPS[0]) / 10_000n;
+      const s2 = (commMicros * POOL_SPLIT_BPS[1]) / 10_000n;
+      const s3 = commMicros - s1 - s2;
+      panelRows = [
+        { label: "1ST · 50%", amount: `${formatMicrosShort(s1)} POA`, frac: s1 > 0n ? 1 : 0, tone: "gold" },
+        { label: "2ND · 30%", amount: `${formatMicrosShort(s2)} POA`, frac: s2 > 0n ? 0.6 : 0, tone: "silver" },
+        { label: "3RD · 20%", amount: `${formatMicrosShort(s3)} POA`, frac: s3 > 0n ? 0.4 : 0, tone: "bronze" },
+      ];
+    }
+    badges.push({
+      text: `${sponsorCount} ${sponsorCount === 1 ? "SPONSOR" : "SPONSORS"}`,
+      tone: sponsorCount > 0 ? "emerald" : "muted",
+    });
+    if (bonusMicros > 0n && commMicros > 0n) {
+      badges.push({ text: `${formatMicrosShort(bonusMicros)} BONUS`, tone: "cyan" });
+    } else if (bonusMicros > 0n) {
+      badges.push({ text: "BONUS POOL LIVE", tone: "amber" });
+    } else {
+      badges.push({ text: "50 / 30 / 20 SPLIT", tone: "amber" });
+    }
+  } else {
+    const bLbl = POOL_BOARD_LABELS[parsed.board!];
+    const cLbl = POOL_CAT_LABELS[parsed.category!];
+    const rLbl = parsed.rank === "split" ? "50/30/20" : `Rank #${parsed.rank}`;
+    statusText = `${kindLabel.toUpperCase()} · ${bLbl.toUpperCase()} · ${cLbl.toUpperCase()} · ${rLbl.toUpperCase()}`;
+    title = `${kindLabel} ${bLbl} ${cLbl} Prize Pool (${totalStr}) · PoA domains`;
+    headerLink = `poadomains.link · ${parsed.kind} bonus`;
+    if (parsed.rank === "split") {
+      const s1 = (grandMicros * POOL_SPLIT_BPS[0]) / 10_000n;
+      const s2 = (grandMicros * POOL_SPLIT_BPS[1]) / 10_000n;
+      const s3 = grandMicros - s1 - s2;
+      panelTitle = "50 / 30 / 20 PODIUM SPLIT";
+      panelRows = [
+        { label: "1ST · 50%", amount: `${formatMicrosShort(s1)} POA`, frac: s1 > 0n ? 1 : 0, tone: "gold" },
+        { label: "2ND · 30%", amount: `${formatMicrosShort(s2)} POA`, frac: s2 > 0n ? 0.6 : 0, tone: "silver" },
+        { label: "3RD · 20%", amount: `${formatMicrosShort(s3)} POA`, frac: s3 > 0n ? 0.4 : 0, tone: "bronze" },
+      ];
+    } else {
+      panelTitle = `100% RANK #${parsed.rank} AWARD`;
+      panelRows = [
+        {
+          label: `RANK #${parsed.rank} · 100%`,
+          sub: `${bLbl} · ${cLbl} (${periodTag} UTC)`,
+          amount: totalStr,
+          frac: grandMicros > 0n ? 1 : 0,
+          tone: parsed.rank === "1" ? "gold" : parsed.rank === "2" ? "silver" : "bronze",
+        },
+      ];
+    }
+    badges.push({
+      text: `${sponsorCount} ${sponsorCount === 1 ? "SPONSOR" : "SPONSORS"}`,
+      tone: sponsorCount > 0 ? "emerald" : "muted",
+    });
+    badges.push({ text: parsed.rank === "split" ? "50 / 30 / 20 SPLIT" : `RANK #${parsed.rank} BONUS`, tone: "amber" });
+  }
+
+  if (rankedSponsors.length > 0) {
+    const firstAddr = rankedSponsors[0]![0];
+    const firstLabel = lookupPrimary(firstAddr)?.toUpperCase() || shortPoolAddr(firstAddr).toUpperCase();
+    badges.push({
+      text: rankedSponsors.length > 1 ? `LED BY ${firstLabel} +${rankedSponsors.length - 1}` : `BY ${firstLabel}`,
+      tone: "cyan",
+    });
+  } else {
+    badges.push({ text: `MIN ${minStr} POA`, tone: "cyan" });
+  }
+
+  const sponsorPreviewList = rankedSponsors.slice(0, 2).map(([addr, amt]) => {
+    const name = lookupPrimary(addr);
+    return `${name ? name.toUpperCase() : shortPoolAddr(addr)} (${formatMicrosShort(amt)} POA)`;
+  });
+  const subtitle = sponsorPreviewList.length
+    ? `Funded by ${sponsorPreviewList.join(", ")}${rankedSponsors.length > 2 ? ` +${rankedSponsors.length - 2} more` : ""}. ${resetNote}.`
+    : `No sponsors yet — be the first to fund this pool. ${resetNote}.`;
+
+  const description = sponsorPreviewList.length
+    ? `${totalStr} live in the ${kindLabel}${parsed.isOverview ? "" : ` ${POOL_BOARD_LABELS[parsed.board!]} ${POOL_CAT_LABELS[parsed.category!]}`} PoA Domains prize pool (${sponsorCount} ${sponsorCount === 1 ? "sponsor" : "sponsors"}: ${sponsorPreviewList.join(", ")}). ${resetNote}.`
+    : `${kindLabel} PoA Domains prize pool on poadomains.link — escrow-verified payouts, min ${minStr} POA. ${resetNote}.`;
+
+  const heroEmoji = parsed.isOverview ? kindEmoji : "🔥";
+  const card: OgRenderCard = {
+    accent: parsed.kind === "daily" ? "amber" : "cyan",
+    statusText,
+    headerLink,
+    brandBanner: "poa-emoji",
+    heroRuns: [
+      { kind: "emoji", value: heroEmoji },
+      { kind: "text", value: totalStr },
+    ],
+    badges: badges.slice(0, 4),
+    subtitle,
+    prizePanel: {
+      title: panelTitle,
+      rows: panelRows,
+      foot: poolFootLabel,
+    },
+    footerLeft: `${kindLabel.toUpperCase()} POOL · ${periodTag} UTC`,
+    footerRight: prizePoolsPayload?.depositsEnabled === false ? "RANKINGS LIVE · DEPOSITS PAUSED" : "ESCROW-VERIFIED PRIZE PAYOUTS",
+  };
+
+  const version = computeVersionHash({
+    kind: "prize-pool",
+    slug: parsed.slug,
+    periodId,
+    totalStr,
+    sponsorCount,
+    sponsorPreviewList,
+    panelRows,
+    poolFootLabel,
+    footerRight: card.footerRight,
+  });
+  const queryPath = `/?tab=leaderboard&pool=${encodeURIComponent(parsed.slug)}`;
+  const imagePath = `/og/pool/${parsed.slug}.png?v=${version}`;
+  return {
+    kind: "site",
+    title,
+    description,
+    canonicalUrl: `${baseOrigin}${queryPath}`,
+    imagePath,
+    imageUrl: `${baseOrigin}${imagePath}`,
+    imageAlt: `${title} — PoA domains`,
+    version,
+    card,
+    emojiGraphemes: [...POA_EMOJI_BANNER_GLYPHS, heroEmoji],
     avatarDomain: null,
     avatarImageUri: null,
   };

@@ -23,7 +23,7 @@ import { buildTermsInfo, TERMS_HASH, TERMS_VERSION, verifyTermsAgreement } from 
 import { buildActivityFeed, parseActivityQuery } from "./activity.js";
 import { parseMcpJSON } from "./mcp-json.js";
 import { API_ORIGIN } from "./api-contract.js";
-import { buildDomainOgPreview, buildOwnerOgPreview, buildSiteOgPreview, buildSiteTabOgPreview, decodeOgHexSegment, decodeUrlSegmentSafe, injectOgMetaIntoHtml, parseOgViewSlug, parseSiteTabView } from "./og-preview.js";
+import { buildDomainOgPreview, buildOwnerOgPreview, buildPrizePoolOgPreview, buildSiteOgPreview, buildSiteTabOgPreview, decodeOgHexSegment, decodeUrlSegmentSafe, injectOgMetaIntoHtml, parseOgViewSlug, parsePrizePoolSlug, parseSiteTabView } from "./og-preview.js";
 import { renderOgCardPng } from "./og-png.js";
 const files: Record<string, [string, string]> = {
   "/icon.svg": ["icon.svg", "image/svg+xml"],
@@ -216,10 +216,12 @@ export async function startReferenceServer(
         if (req.method !== "GET" && req.method !== "HEAD") return send(405, { code: "METHOD_NOT_ALLOWED" });
         const siteMatch = /^\/og\/site(?:\.png)?$/.exec(u.pathname);
         const viewMatch = /^\/og\/view\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
+        const poolMatch = /^\/og\/pool\/([a-z0-9-]+?)(?:\.png)?$/.exec(u.pathname);
         const hexMatch = /^\/og\/(d|p)x\/([0-9a-f]+?)(?:\.png)?$/i.exec(u.pathname);
         const entityMatch = /^\/og\/(d|p)\/([^/]+?)(?:\.png)?$/.exec(u.pathname);
         const tabSlug = viewMatch ? parseOgViewSlug(viewMatch[1]!) : null;
-        if (!siteMatch && !tabSlug && !hexMatch && !entityMatch) return send(404, { code: "NOT_FOUND" });
+        const poolSlug = poolMatch ? parsePrizePoolSlug(poolMatch[1]!) : null;
+        if (!siteMatch && !tabSlug && !poolSlug && !hexMatch && !entityMatch) return send(404, { code: "NOT_FOUND" });
         const publicOrigin = options.publicUrl || API_ORIGIN;
         let statePayload: any = null;
         try {
@@ -229,6 +231,8 @@ export async function startReferenceServer(
         let spec;
         if (siteMatch) {
           spec = buildSiteOgPreview("home", statePayload, publicOrigin);
+        } else if (poolSlug) {
+          spec = buildPrizePoolOgPreview(poolSlug, statePayload, null, publicOrigin);
         } else if (tabSlug) {
           spec = buildSiteTabOgPreview(tabSlug, statePayload, null, publicOrigin);
         } else {
@@ -316,12 +320,15 @@ export async function startReferenceServer(
                 } catch {}
               }
               const tabSlug = u.pathname === "/" ? parseSiteTabView(u.searchParams) : null;
+              const poolSlug = u.pathname === "/" && tabSlug === "leaderboard" ? parsePrizePoolSlug(u.searchParams.get("pool")) : null;
               spec =
                 u.pathname === "/terms"
                   ? buildSiteOgPreview("terms", null, publicOrigin)
-                  : tabSlug
-                    ? buildSiteTabOgPreview(tabSlug, statePayload, null, publicOrigin)
-                    : buildSiteOgPreview("home", statePayload, publicOrigin);
+                  : poolSlug
+                    ? buildPrizePoolOgPreview(poolSlug, statePayload, null, publicOrigin)
+                    : tabSlug
+                      ? buildSiteTabOgPreview(tabSlug, statePayload, null, publicOrigin)
+                      : buildSiteOgPreview("home", statePayload, publicOrigin);
             } else {
               const segment = decodeUrlSegmentSafe(deepMatch![2]!);
               const { statePayload, nameLookup } = readStateAndName(segment);

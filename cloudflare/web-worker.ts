@@ -198,6 +198,7 @@ export async function handleWebRequest(
       ]);
       return { market: toItems(mData), subnames: toItems(sData) };
     };
+    const readPrizePools = () => readCachedRegistryJson("/v1/prize-pools").catch(() => null);
     const readName = async (encoded: string) => {
       const res = await fetchRegistry(
         new Request(new URL("/v1/names/" + encoded, origin), {
@@ -239,6 +240,7 @@ export async function handleWebRequest(
       readState: readPublicState,
       readName,
       readEscrow: readEscrowAll,
+      readPrizePools,
       readPagePreview,
       readCachedFallback,
       previewTimeoutMs: PAGE_PREVIEW_OG_TIMEOUT_MS,
@@ -288,6 +290,7 @@ export async function handleWebRequest(
       readEscrow: (segment, kind) =>
         readEscrowSnapshot(true, origin, segment, kind, fetchRegistry),
       readEscrowAll,
+      readPrizePools,
       readPagePreview,
       readCachedFallback,
       previewTimeoutMs: PAGE_PREVIEW_HTML_TIMEOUT_MS,

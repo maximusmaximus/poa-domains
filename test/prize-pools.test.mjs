@@ -824,3 +824,155 @@ test("PrizePoolService matches Escrow K=5 finality (open-window peer-final or ch
   ledger.set(bogusHash, { id: bogusHash, chain: "poa-mainnet-1", valid: true, attestations: 8, checkpoint: null, body: mismatchBody });
   await assert.rejects(() => svc.readAsync("check", { txid: bogusHash }), /ESCROW_TX_BINDING/);
 });
+
+test("prize pool share slugs, POADOMAINS emoji banner OG preview specs, PNG rendering, and URL routing", async () => {
+  const { readFileSync } = await import("node:fs");
+  const {
+    buildPrizePoolOgPreview,
+    buildSiteTabOgPreview,
+    collectPrizePoolLookupAddresses,
+    extractPrimaryNameFromPreview,
+    formatPrizePoolSlug,
+    parsePrizePoolSlug,
+  } = await import("../dist/src/og-preview.js");
+  const { POA_EMOJI_BANNER_GLYPHS, renderOgCardPng } = await import("../dist/src/og-png.js");
+  const { readViewQuery, viewPath } = await import("../reference-web/shared.js");
+
+  assert.deepEqual(parsePrizePoolSlug("daily"), {
+    slug: "daily",
+    kind: "daily",
+    board: null,
+    category: null,
+    rank: null,
+    isOverview: true,
+  });
+  assert.deepEqual(parsePrizePoolSlug("daily-combined-all-split"), {
+    slug: "daily-combined-all-split",
+    kind: "daily",
+    board: "combined",
+    category: "all",
+    rank: "split",
+    isOverview: false,
+  });
+  assert.equal(parsePrizePoolSlug("daily-invalid-all-split"), null);
+  assert.equal(parsePrizePoolSlug("../../etc/passwd"), null);
+  assert.equal(formatPrizePoolSlug("weekly", "sellers", "emoji", "1"), "weekly-sellers-emoji-1");
+  assert.equal(formatPrizePoolSlug("daily"), "daily");
+
+  // URL round-trip for ?tab=leaderboard&pool=...
+  const q1 = readViewQuery("?tab=leaderboard&pool=daily-combined-all-split");
+  assert.equal(q1.tab, "leaderboard");
+  assert.equal(q1.lbPool, "daily-combined-all-split");
+  assert.equal(viewPath("/", "", "leaderboard", q1), "/?tab=leaderboard&pool=daily-combined-all-split");
+  const qBad = readViewQuery("?tab=leaderboard&pool=bogus");
+  assert.equal(qBad.lbPool, undefined);
+
+  const s1 = "poa15kUYz7V59rd1zY12bp1Kvnx5HWjYhTeS6o74uu9KUXCC";
+  const s2 = "poa178pF6hBNWV4WZmMvKyr7gr6j7RwidLzMX56YmaovwCJL";
+  const poolAddr = "poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi";
+  const prizePayload = {
+    configured: true,
+    depositsEnabled: true,
+    minContribution: "10.000000",
+    depositAddress: poolAddr,
+    serverTime: 1798175159222,
+    pools: {
+      daily: {
+        kind: "daily",
+        periodId: "daily:2026-12-25",
+        remainingMs: 68040778,
+        communityTotal: "0.000000",
+        namedBonuses: "16900.000000",
+        grandTotal: "16900.000000",
+        contributorCount: 2,
+        sponsors: [
+          { contributor: s1, amount: "10000.000000", board: "combined", category: "all", rank: "split", label: "POA HOMIES ANNON" },
+          { contributor: s2, amount: "6900.000000", board: "combined", category: "all", rank: "split", label: "Bonus Top Up" },
+        ],
+      },
+      weekly: {
+        kind: "weekly",
+        periodId: "weekly:2026-12-21",
+        remainingMs: 100000,
+        communityTotal: "0.000000",
+        namedBonuses: "0.000000",
+        grandTotal: "0.000000",
+        contributorCount: 0,
+        sponsors: [],
+      },
+    },
+  };
+
+  assert.deepEqual(collectPrizePoolLookupAddresses(parsePrizePoolSlug("daily"), prizePayload), [s1, s2, poolAddr]);
+  assert.equal(extractPrimaryNameFromPreview(s1, { primary: "ai" }), "ai");
+  assert.equal(
+    extractPrimaryNameFromPreview(s1, { state: { names: { ai: { activeId: "d1" } }, deeds: { d1: { name: "ai", owner: s1, retired: false } } } }),
+    "ai",
+  );
+
+  const names = new Map([[s1, "ai"], [poolAddr, "prizepool"]]);
+  const dailySpec = buildPrizePoolOgPreview("daily", null, prizePayload, "https://poadomains.link", names);
+  assert.equal(dailySpec.card.brandBanner, "poa-emoji");
+  assert.ok(dailySpec.emojiGraphemes.length <= 8);
+  for (const g of POA_EMOJI_BANNER_GLYPHS) assert.ok(dailySpec.emojiGraphemes.includes(g));
+  assert.match(dailySpec.imageUrl, /^https:\/\/poadomains\.link\/og\/pool\/daily\.png\?v=[0-9a-f]{10}$/);
+  assert.equal(dailySpec.canonicalUrl, "https://poadomains.link/?tab=leaderboard&pool=daily");
+  assert.equal(dailySpec.card.prizePanel?.rows.length, 3);
+  assert.equal(dailySpec.card.prizePanel?.rows[0]?.amount, "8,450 POA");
+  assert.match(dailySpec.card.prizePanel?.foot ?? "", /POOL: PRIZEPOOL/);
+  assert.match(dailySpec.description, /AI \(10,000 POA\)/);
+
+  // Version hash stays stable when only volatile clocks move
+  const laterPayload = {
+    ...prizePayload,
+    serverTime: prizePayload.serverTime + 99_999,
+    pools: { ...prizePayload.pools, daily: { ...prizePayload.pools.daily, remainingMs: 12_345 } },
+  };
+  assert.equal(
+    buildPrizePoolOgPreview("daily", null, laterPayload, "https://poadomains.link", names).version,
+    dailySpec.version,
+  );
+
+  // Single-rank bonus pool renders 100% single row
+  const rank1Payload = {
+    ...prizePayload,
+    pools: {
+      ...prizePayload.pools,
+      weekly: {
+        ...prizePayload.pools.weekly,
+        namedBonuses: "500.000000",
+        grandTotal: "500.000000",
+        sponsors: [{ contributor: s1, amount: "500.000000", board: "sellers", category: "emoji", rank: "1" }],
+      },
+    },
+  };
+  const r1Spec = buildPrizePoolOgPreview("weekly-sellers-emoji-1", null, rank1Payload, "https://poadomains.link", names);
+  assert.equal(r1Spec.card.prizePanel?.rows.length, 1);
+  assert.equal(r1Spec.card.prizePanel?.rows[0]?.amount, "500 POA");
+  assert.match(r1Spec.title, /500 POA/);
+
+  // Empty weekly pool renders cleanly without crash
+  const weeklySpec = buildPrizePoolOgPreview("weekly", null, prizePayload, "https://poadomains.link", names);
+  assert.match(weeklySpec.card.subtitle, /No sponsors yet/);
+  const weeklyPng = renderOgCardPng(weeklySpec.card);
+  assert.equal(weeklyPng[0], 0x89);
+  assert.equal(weeklyPng[1], 0x50);
+  const dailyPng = renderOgCardPng(dailySpec.card);
+  assert.ok(dailyPng.byteLength > 20_000);
+
+  // Leaderboard tab card also carries the POADOMAINS emoji banner
+  const lbTabSpec = buildSiteTabOgPreview("leaderboard", { activeCount: 540, uniqueOwners: 120 }, null, "https://poadomains.link");
+  assert.equal(lbTabSpec.card.brandBanner, "poa-emoji");
+  for (const g of POA_EMOJI_BANNER_GLYPHS) assert.ok(lbTabSpec.emojiGraphemes.includes(g));
+  const lbTabPng = renderOgCardPng(lbTabSpec.card);
+  assert.ok(lbTabPng.byteLength > 20_000);
+
+  // UI bundle wires share buttons, pre-warm fetch, focused view, and back button within CSS budget
+  const lbSrc = readFileSync(new URL("../reference-web/ui-leaderboard.js", import.meta.url), "utf8");
+  assert.match(lbSrc, /addSharePoolButton/);
+  assert.match(lbSrc, /← Back to all pools/);
+  assert.match(lbSrc, /is-single-pool/);
+  assert.match(lbSrc, /Targeted Bonus Pool/);
+  const cssBytes = Buffer.byteLength(readFileSync(new URL("../reference-web/style.css", import.meta.url), "utf8"), "utf8");
+  assert.ok(cssBytes < 72_000, `style.css ${cssBytes} must stay under 72,000 bytes`);
+});
