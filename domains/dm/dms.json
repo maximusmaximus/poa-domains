@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidg3e7b3rzvhk4exbpy3j4l7lqpqpgjdct3jg4sbi4bxgpu34ugua",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidg3e7b3rzvhk4exbpy3j4l7lqpqpgjdct3jg4sbi4bxgpu34ugua",
+    "description": "PoA Domains metadata for dms",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "20d7350bb3e28dd2e6f836e61dc7df33bdf0aefec05a92c078fed8a59a279123",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/dm/dms.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidg3e7b3rzvhk4exbpy3j4l7lqpqpgjdct3jg4sbi4bxgpu34ugua",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidg3e7b3rzvhk4exbpy3j4l7lqpqpgjdct3jg4sbi4bxgpu34ugua",
+      "document": {
+        "description": "PoA Domains metadata for dms",
+        "name": "dms",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dms",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

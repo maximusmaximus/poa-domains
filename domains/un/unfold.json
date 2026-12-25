@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifq75ukd46wpcminf3vgmuhkfrjzvqkbylmkdljvziunuftoo2dny",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifq75ukd46wpcminf3vgmuhkfrjzvqkbylmkdljvziunuftoo2dny",
+    "description": "PoA Domains: unfold",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "db5b794162cedfbdba087d98b68f889f503fbecf0d29763e08ca3599b0c2fc6c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/un/unfold.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifq75ukd46wpcminf3vgmuhkfrjzvqkbylmkdljvziunuftoo2dny",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifq75ukd46wpcminf3vgmuhkfrjzvqkbylmkdljvziunuftoo2dny",
+      "document": {
+        "description": "PoA Domains: unfold",
+        "name": "unfold",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "unfold",
+  "owner": "poa18c7iyz1z1BQNQntHZE5Whu9uom7q6PUVr4Ly1JK8aEQ4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

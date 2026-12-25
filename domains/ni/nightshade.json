@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreietf6hslez6c4ycvkvoo6znfzv36qi5kfnksmvs67qn5mjkqx45k4",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreietf6hslez6c4ycvkvoo6znfzv36qi5kfnksmvs67qn5mjkqx45k4",
+    "description": "PoA Domains: nightshade",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c2ad3644dc6a2d344b7f457fa3b00e07074cd51a5bc8d592eb95a9b8ff1d2bb9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ni/nightshade.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreietf6hslez6c4ycvkvoo6znfzv36qi5kfnksmvs67qn5mjkqx45k4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreietf6hslez6c4ycvkvoo6znfzv36qi5kfnksmvs67qn5mjkqx45k4",
+      "document": {
+        "description": "PoA Domains: nightshade",
+        "name": "nightshade",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nightshade",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

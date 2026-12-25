@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib6lppy4f6yzcuqmsd5mofezy3ndeyxdno7tpb3xzmyor6ce7u7pe",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib6lppy4f6yzcuqmsd5mofezy3ndeyxdno7tpb3xzmyor6ce7u7pe",
+    "description": "PoA Domains: pureshave",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cd871c4c4de0887d4e721e17e496f763c0ae5b4826a5c90bf4147da45d995117",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pu/pureshave.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib6lppy4f6yzcuqmsd5mofezy3ndeyxdno7tpb3xzmyor6ce7u7pe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib6lppy4f6yzcuqmsd5mofezy3ndeyxdno7tpb3xzmyor6ce7u7pe",
+      "document": {
+        "description": "PoA Domains: pureshave",
+        "name": "pureshave",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "pureshave",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

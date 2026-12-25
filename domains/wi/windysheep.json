@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigc22tl2gprv4qdbgyb7hfh65e63lqbqztiyxiktstor5wt2mt6e4",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigc22tl2gprv4qdbgyb7hfh65e63lqbqztiyxiktstor5wt2mt6e4",
+    "description": "PoA Domains: windysheep",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e7048214ad5ef9aacee62ca3e4d26fc72a877fe45495ff299c3ecefa6f2e4167",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wi/windysheep.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigc22tl2gprv4qdbgyb7hfh65e63lqbqztiyxiktstor5wt2mt6e4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigc22tl2gprv4qdbgyb7hfh65e63lqbqztiyxiktstor5wt2mt6e4",
+      "document": {
+        "description": "PoA Domains: windysheep",
+        "name": "windysheep",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "windysheep",
+  "owner": "poa18c7iyz1z1BQNQntHZE5Whu9uom7q6PUVr4Ly1JK8aEQ4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

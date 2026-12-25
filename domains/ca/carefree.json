@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifgzjntc6u6j2qfop4eofptm54dlh5v7sxpaasalm5ittho2bgzcu",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifgzjntc6u6j2qfop4eofptm54dlh5v7sxpaasalm5ittho2bgzcu",
+    "description": "PoA Domains: carefree",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bf45932ef32f0f4501cd7e70a2eb9e44973623cd1596d6d5e39afb9cc1922e7f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/carefree.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifgzjntc6u6j2qfop4eofptm54dlh5v7sxpaasalm5ittho2bgzcu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifgzjntc6u6j2qfop4eofptm54dlh5v7sxpaasalm5ittho2bgzcu",
+      "document": {
+        "description": "PoA Domains: carefree",
+        "name": "carefree",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "carefree",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

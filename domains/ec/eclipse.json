@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicyedltv6nx6kaq54lg4im3itdbfz6kmpe2bp2lh35osgyzigw2ra",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicyedltv6nx6kaq54lg4im3itdbfz6kmpe2bp2lh35osgyzigw2ra",
+    "description": "PoA Domains metadata for eclipse",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a13a5e30781969b2e97ceb37857c1856f32e8ccfa4af1d197b4beb215ced515a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ec/eclipse.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicyedltv6nx6kaq54lg4im3itdbfz6kmpe2bp2lh35osgyzigw2ra",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicyedltv6nx6kaq54lg4im3itdbfz6kmpe2bp2lh35osgyzigw2ra",
+      "document": {
+        "description": "PoA Domains metadata for eclipse",
+        "name": "eclipse",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "eclipse",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

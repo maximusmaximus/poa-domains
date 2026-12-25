@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicuzepnrnlwnrvrivuexbipqp3fcugjmtmzsxwvg45mznchiijkx4",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicuzepnrnlwnrvrivuexbipqp3fcugjmtmzsxwvg45mznchiijkx4",
+    "description": "PoA Domains: hillymat",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5ba4a0ce0b4c3d2f1c19d22bcc5e16414609eb1aaa532a21bd958171b250f4fc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/hi/hillymat.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicuzepnrnlwnrvrivuexbipqp3fcugjmtmzsxwvg45mznchiijkx4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicuzepnrnlwnrvrivuexbipqp3fcugjmtmzsxwvg45mznchiijkx4",
+      "document": {
+        "description": "PoA Domains: hillymat",
+        "name": "hillymat",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hillymat",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

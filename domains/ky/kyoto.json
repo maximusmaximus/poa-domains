@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib7suax3uhu2vwbqtuvnzj3axo5bxhw72o7vuoofcsprkcyvgye2m",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib7suax3uhu2vwbqtuvnzj3axo5bxhw72o7vuoofcsprkcyvgye2m",
+    "description": "PoA Domains metadata for kyoto",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "64d81093f3cdb550fdcfaaf0dda1a4468971cee7d74643f6d3fe6f5c65ef3695",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ky/kyoto.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib7suax3uhu2vwbqtuvnzj3axo5bxhw72o7vuoofcsprkcyvgye2m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib7suax3uhu2vwbqtuvnzj3axo5bxhw72o7vuoofcsprkcyvgye2m",
+      "document": {
+        "description": "PoA Domains metadata for kyoto",
+        "name": "kyoto",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kyoto",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

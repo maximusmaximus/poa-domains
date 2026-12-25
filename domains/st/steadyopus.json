@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicbzowgmy3ahbfe5wuvp4gcqnezxne3iew5bnu7z5ynsllad7xyoq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicbzowgmy3ahbfe5wuvp4gcqnezxne3iew5bnu7z5ynsllad7xyoq",
+    "description": "PoA Domains: steadyopus",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e0b41438a89c8137bb07d4918d725213e59e2613f6a70da3bc7a81ebca18fc5d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/steadyopus.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicbzowgmy3ahbfe5wuvp4gcqnezxne3iew5bnu7z5ynsllad7xyoq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicbzowgmy3ahbfe5wuvp4gcqnezxne3iew5bnu7z5ynsllad7xyoq",
+      "document": {
+        "description": "PoA Domains: steadyopus",
+        "name": "steadyopus",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "steadyopus",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

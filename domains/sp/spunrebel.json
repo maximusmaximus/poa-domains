@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihsoki4dpgw2ztbozffkj6htfygtgoje4urbnjbleosnbrizsw4ee",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihsoki4dpgw2ztbozffkj6htfygtgoje4urbnjbleosnbrizsw4ee",
+    "description": "PoA Domains: spunrebel",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "89febd88db62c14bcabb8e0501a4f857f914a8016436adbbe5ea0e65e2a5e093",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/spunrebel.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihsoki4dpgw2ztbozffkj6htfygtgoje4urbnjbleosnbrizsw4ee",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihsoki4dpgw2ztbozffkj6htfygtgoje4urbnjbleosnbrizsw4ee",
+      "document": {
+        "description": "PoA Domains: spunrebel",
+        "name": "spunrebel",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spunrebel",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

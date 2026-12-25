@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiauo5kanncrstoowqmkezf5ol4rwetgvyai66tvg777wtczlr6msy",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiauo5kanncrstoowqmkezf5ol4rwetgvyai66tvg777wtczlr6msy",
+    "description": "PoA Domains metadata for clap",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "861c046bc62a701a464966d72ad66f842411a3bf00762437de6c4d1f33055543",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cl/clap.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiauo5kanncrstoowqmkezf5ol4rwetgvyai66tvg777wtczlr6msy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiauo5kanncrstoowqmkezf5ol4rwetgvyai66tvg777wtczlr6msy",
+      "document": {
+        "description": "PoA Domains metadata for clap",
+        "name": "clap",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "clap",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

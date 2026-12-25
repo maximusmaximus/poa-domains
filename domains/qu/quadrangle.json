@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicfpnta3j3kjee7ivbspqv2ficbul7zkbgnqulcud2kyliund4kay",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicfpnta3j3kjee7ivbspqv2ficbul7zkbgnqulcud2kyliund4kay",
+    "description": "PoA Domains: quadrangle",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "59b38994ec2fbe5ca375460efedcd833b27e09626bb3a2492e03a3c80ff06fa2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/qu/quadrangle.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicfpnta3j3kjee7ivbspqv2ficbul7zkbgnqulcud2kyliund4kay",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicfpnta3j3kjee7ivbspqv2ficbul7zkbgnqulcud2kyliund4kay",
+      "document": {
+        "description": "PoA Domains: quadrangle",
+        "name": "quadrangle",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "quadrangle",
+  "owner": "poa19zutbFNfL6RWGWUmDWRgkWSBx43wwmyqkDaDSPR3Shg4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

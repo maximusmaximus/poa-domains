@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidv3w3b2asqqz4p3dgsgh7cjpfdhz5323x4xafkjhamhcxhgl4boe",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidv3w3b2asqqz4p3dgsgh7cjpfdhz5323x4xafkjhamhcxhgl4boe",
+    "description": "PoA Domains: crystalpalace",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "59b2fd4c4d7bb42f7f3ca840e2b852c67ad9a4809b40c8adea46eb7b25e4d092",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cr/crystalpalace.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidv3w3b2asqqz4p3dgsgh7cjpfdhz5323x4xafkjhamhcxhgl4boe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidv3w3b2asqqz4p3dgsgh7cjpfdhz5323x4xafkjhamhcxhgl4boe",
+      "document": {
+        "description": "PoA Domains: crystalpalace",
+        "name": "crystalpalace",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "crystalpalace",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibq6j4wtoyges6xqvbtharfl6vizqpl7vbzynqchwwtjscomwj7dm",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibq6j4wtoyges6xqvbtharfl6vizqpl7vbzynqchwwtjscomwj7dm",
+    "description": "PoA Domains: jollycase",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b5109ec488f856f760c24287def4c24c7d4720c95e68007427a570a3858de161",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/jo/jollycase.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibq6j4wtoyges6xqvbtharfl6vizqpl7vbzynqchwwtjscomwj7dm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibq6j4wtoyges6xqvbtharfl6vizqpl7vbzynqchwwtjscomwj7dm",
+      "document": {
+        "description": "PoA Domains: jollycase",
+        "name": "jollycase",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jollycase",
+  "owner": "poa16MfMkyhkNeCNv4ZsLm1g7vQ3HCEmZdM3fPEEEqk4bN6U",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

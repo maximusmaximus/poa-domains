@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidezkmjoe72h3ng4mcpkj5irfrmtzxoqoxcwawy2z3okjfbxxlxgq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidezkmjoe72h3ng4mcpkj5irfrmtzxoqoxcwawy2z3okjfbxxlxgq",
+    "description": "PoA Domains: ruddypotato",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4c3859f94641c31bbec2805a96bdec10bd94065a44625b2121314fa33fc02f86",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/ruddypotato.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidezkmjoe72h3ng4mcpkj5irfrmtzxoqoxcwawy2z3okjfbxxlxgq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidezkmjoe72h3ng4mcpkj5irfrmtzxoqoxcwawy2z3okjfbxxlxgq",
+      "document": {
+        "description": "PoA Domains: ruddypotato",
+        "name": "ruddypotato",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "ruddypotato",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

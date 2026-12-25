@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifxfjtf7ehvjxic7q2xbwp5z3jbm47d7vv5x3dbj4jfaodb7bee5u",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifxfjtf7ehvjxic7q2xbwp5z3jbm47d7vv5x3dbj4jfaodb7bee5u",
+    "description": "PoA Domains: windymute",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "48cb40d70c668e995d9606312fd5d49183a835db29b4d2786b87d60e603c6f9e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wi/windymute.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifxfjtf7ehvjxic7q2xbwp5z3jbm47d7vv5x3dbj4jfaodb7bee5u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifxfjtf7ehvjxic7q2xbwp5z3jbm47d7vv5x3dbj4jfaodb7bee5u",
+      "document": {
+        "description": "PoA Domains: windymute",
+        "name": "windymute",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "windymute",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

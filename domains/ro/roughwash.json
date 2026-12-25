@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicjh4zt3pthq7wqatot7xeux6sx5j64hi2nlroyxmeuxsnwxdqrwq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicjh4zt3pthq7wqatot7xeux6sx5j64hi2nlroyxmeuxsnwxdqrwq",
+    "description": "PoA Domains: roughwash",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "5e9a6cd4c27ff8cc444026221272466cd84a752539a41946b730d528de241a97",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/roughwash.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicjh4zt3pthq7wqatot7xeux6sx5j64hi2nlroyxmeuxsnwxdqrwq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicjh4zt3pthq7wqatot7xeux6sx5j64hi2nlroyxmeuxsnwxdqrwq",
+      "document": {
+        "description": "PoA Domains: roughwash",
+        "name": "roughwash",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "roughwash",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

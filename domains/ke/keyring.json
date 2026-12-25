@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidzj5yppgfx5aa7mtt4uxnzvuy3wesllauu7uk72kxox2rrbqpezq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidzj5yppgfx5aa7mtt4uxnzvuy3wesllauu7uk72kxox2rrbqpezq",
+    "description": "PoA Domains metadata for keyring",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b2a65dd97f1899ca9bf425c8ab85901a32e2769e6c3a438a84a8c3a8eb565e16",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ke/keyring.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidzj5yppgfx5aa7mtt4uxnzvuy3wesllauu7uk72kxox2rrbqpezq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidzj5yppgfx5aa7mtt4uxnzvuy3wesllauu7uk72kxox2rrbqpezq",
+      "document": {
+        "description": "PoA Domains metadata for keyring",
+        "name": "keyring",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "keyring",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

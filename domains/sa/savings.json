@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihh2msfpinmeny5avol7rotvecxqbce6oa37elgyplrre4xldbz4m",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihh2msfpinmeny5avol7rotvecxqbce6oa37elgyplrre4xldbz4m",
+    "description": "PoA Domains metadata for savings",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "250ad1d17479fe6ea09289809ce5ad0da4f2d0735293a27f1c08fe182ecb05e6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/savings.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihh2msfpinmeny5avol7rotvecxqbce6oa37elgyplrre4xldbz4m",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihh2msfpinmeny5avol7rotvecxqbce6oa37elgyplrre4xldbz4m",
+      "document": {
+        "description": "PoA Domains metadata for savings",
+        "name": "savings",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "savings",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

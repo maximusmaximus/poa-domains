@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidtw56ttkmar6aoy3cjkkwcm4rfb5zrobmlb37rehvu7oicrsrosm",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidtw56ttkmar6aoy3cjkkwcm4rfb5zrobmlb37rehvu7oicrsrosm",
+    "description": "PoA Domains: bronzeswing",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b9c095aa606382b7353eaff3f2960dd56e3d88470e4d47eec9a41c7f156ba9dd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/br/bronzeswing.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidtw56ttkmar6aoy3cjkkwcm4rfb5zrobmlb37rehvu7oicrsrosm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidtw56ttkmar6aoy3cjkkwcm4rfb5zrobmlb37rehvu7oicrsrosm",
+      "document": {
+        "description": "PoA Domains: bronzeswing",
+        "name": "bronzeswing",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bronzeswing",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

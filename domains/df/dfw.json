@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidosfszoquguxlf7w2ywcij2zznt6rm4jukdzfopzgqdewkohhjqy",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidosfszoquguxlf7w2ywcij2zznt6rm4jukdzfopzgqdewkohhjqy",
+    "description": "PoA Domains metadata for dfw",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "3fd7f4ce0afba35d5a69e4475b9851eb83a20651d2f2136ad1d8180c17b963d5",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/df/dfw.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidosfszoquguxlf7w2ywcij2zznt6rm4jukdzfopzgqdewkohhjqy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidosfszoquguxlf7w2ywcij2zznt6rm4jukdzfopzgqdewkohhjqy",
+      "document": {
+        "description": "PoA Domains metadata for dfw",
+        "name": "dfw",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dfw",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

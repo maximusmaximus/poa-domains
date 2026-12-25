@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicfjorxyoza6lmvoc7gpqu5f5wa4bxr3d3ozmbsoo3hjomxtsptke",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicfjorxyoza6lmvoc7gpqu5f5wa4bxr3d3ozmbsoo3hjomxtsptke",
+    "description": "PoA Domains: fancymoss",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d340a01658b33791eaf364ac64b8a7163a785e435af72c2d3550b7eefbaa0196",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fa/fancymoss.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicfjorxyoza6lmvoc7gpqu5f5wa4bxr3d3ozmbsoo3hjomxtsptke",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicfjorxyoza6lmvoc7gpqu5f5wa4bxr3d3ozmbsoo3hjomxtsptke",
+      "document": {
+        "description": "PoA Domains: fancymoss",
+        "name": "fancymoss",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "fancymoss",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

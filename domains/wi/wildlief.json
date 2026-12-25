@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib3pncdzc5piwnrdmewsxyob3ndpv4oiqwdhajzwnbsr7md3gj3sq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib3pncdzc5piwnrdmewsxyob3ndpv4oiqwdhajzwnbsr7md3gj3sq",
+    "description": "PoA Domains: wildlief",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f9086009973628ae3e2ece4dcb4514aefa690e9cf6bc6b4d9d44012ebcbfa20e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wi/wildlief.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib3pncdzc5piwnrdmewsxyob3ndpv4oiqwdhajzwnbsr7md3gj3sq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib3pncdzc5piwnrdmewsxyob3ndpv4oiqwdhajzwnbsr7md3gj3sq",
+      "document": {
+        "description": "PoA Domains: wildlief",
+        "name": "wildlief",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wildlief",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

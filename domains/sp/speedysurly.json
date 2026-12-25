@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiblxhr4sohei5jqkvlakk3yshbsncwhzk3lue4zlabveykdqud2vu",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiblxhr4sohei5jqkvlakk3yshbsncwhzk3lue4zlabveykdqud2vu",
+    "description": "PoA Domains: speedysurly",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "dca9ecfe0c5fd38a9499fe80600736151388e169de87842c102de448d14cf28b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/speedysurly.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiblxhr4sohei5jqkvlakk3yshbsncwhzk3lue4zlabveykdqud2vu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiblxhr4sohei5jqkvlakk3yshbsncwhzk3lue4zlabveykdqud2vu",
+      "document": {
+        "description": "PoA Domains: speedysurly",
+        "name": "speedysurly",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "speedysurly",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

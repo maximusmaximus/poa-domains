@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreieq4jubh3bsjkdutexuhgeyw73zhc4kixazlyuclhbcyjv76h7yhi",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreieq4jubh3bsjkdutexuhgeyw73zhc4kixazlyuclhbcyjv76h7yhi",
+    "description": "PoA Domains: staccati",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cb66e5c6c6036c9894696f83e6e4e558d0538d7d3e3e00fd211f3142d12781c3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/staccati.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreieq4jubh3bsjkdutexuhgeyw73zhc4kixazlyuclhbcyjv76h7yhi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreieq4jubh3bsjkdutexuhgeyw73zhc4kixazlyuclhbcyjv76h7yhi",
+      "document": {
+        "description": "PoA Domains: staccati",
+        "name": "staccati",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "staccati",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

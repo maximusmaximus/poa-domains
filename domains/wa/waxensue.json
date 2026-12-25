@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreif3htcj54kqv5kozemmhpvdhiw7ek33gpbybecbhgy3mnihgagmra",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreif3htcj54kqv5kozemmhpvdhiw7ek33gpbybecbhgy3mnihgagmra",
+    "description": "PoA Domains: waxensue",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e59724a603cd48e4079635d68ca4bd2d74005e3de3ea38eeaf8fb3f1d0b651b7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wa/waxensue.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreif3htcj54kqv5kozemmhpvdhiw7ek33gpbybecbhgy3mnihgagmra",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreif3htcj54kqv5kozemmhpvdhiw7ek33gpbybecbhgy3mnihgagmra",
+      "document": {
+        "description": "PoA Domains: waxensue",
+        "name": "waxensue",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "waxensue",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

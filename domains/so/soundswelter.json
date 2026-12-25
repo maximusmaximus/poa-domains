@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifg7th2h5er3kf36aopgcesy5boe7eciamj22za7ojolxsy2euyaq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifg7th2h5er3kf36aopgcesy5boe7eciamj22za7ojolxsy2euyaq",
+    "description": "PoA Domains: soundswelter",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "54a6f1b6b261b6b4cce70c24c082cf96d615f8d8ca32ca02d8d301d6d70a810d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/so/soundswelter.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifg7th2h5er3kf36aopgcesy5boe7eciamj22za7ojolxsy2euyaq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifg7th2h5er3kf36aopgcesy5boe7eciamj22za7ojolxsy2euyaq",
+      "document": {
+        "description": "PoA Domains: soundswelter",
+        "name": "soundswelter",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "soundswelter",
+  "owner": "poa1DSV3UYG3eWNZkvZopGWqQNonbMAJvHTvnRpgYjFxtqgM",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

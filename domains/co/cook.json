@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiekrk7a4ff4xw7qxstvyq5qygo4fyxojmgpmvohzoxkpqxkcrrjpi",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiekrk7a4ff4xw7qxstvyq5qygo4fyxojmgpmvohzoxkpqxkcrrjpi",
+    "description": "PoA Domains metadata for cook",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bcad9ee03b89595f09a437c25520b6917b0a7e72cce87c833e525c8661a127f9",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cook.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiekrk7a4ff4xw7qxstvyq5qygo4fyxojmgpmvohzoxkpqxkcrrjpi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiekrk7a4ff4xw7qxstvyq5qygo4fyxojmgpmvohzoxkpqxkcrrjpi",
+      "document": {
+        "description": "PoA Domains metadata for cook",
+        "name": "cook",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cook",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

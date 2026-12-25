@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihmohpmy7et2uopckd6xglm5rjxgaeytpdo2yxojgqycd6cslmjxe",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihmohpmy7et2uopckd6xglm5rjxgaeytpdo2yxojgqycd6cslmjxe",
+    "description": "PoA Domains metadata for cashflow",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a90a0d4954f5524be81e8c4d63f3a1168cbfb1fe9fa33454ae04454e4e4b98ae",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/cashflow.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihmohpmy7et2uopckd6xglm5rjxgaeytpdo2yxojgqycd6cslmjxe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihmohpmy7et2uopckd6xglm5rjxgaeytpdo2yxojgqycd6cslmjxe",
+      "document": {
+        "description": "PoA Domains metadata for cashflow",
+        "name": "cashflow",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cashflow",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

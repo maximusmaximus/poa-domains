@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibdqvszmimcgkxhob4ze4z6z6z6g2nrs3whva742kavlxzimm6fva",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibdqvszmimcgkxhob4ze4z6z6z6g2nrs3whva742kavlxzimm6fva",
+    "description": "PoA Domains: dryporch",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6136f3af4a4715229beddbd6564992b753bf38299f2047180e9bd80ea61c44eb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/dr/dryporch.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibdqvszmimcgkxhob4ze4z6z6z6g2nrs3whva742kavlxzimm6fva",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibdqvszmimcgkxhob4ze4z6z6z6g2nrs3whva742kavlxzimm6fva",
+      "document": {
+        "description": "PoA Domains: dryporch",
+        "name": "dryporch",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dryporch",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

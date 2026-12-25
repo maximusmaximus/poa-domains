@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigkgunja24b2bhobttfhsykqp6q44r3jfvbn2dhb3h5lmxqgnaqvy",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigkgunja24b2bhobttfhsykqp6q44r3jfvbn2dhb3h5lmxqgnaqvy",
+    "description": "PoA Domains: gasp",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b0f547559965ba7990b7cb7f28cd6841f7237780d63144d0cde8fe6787479323",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ga/gasp.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigkgunja24b2bhobttfhsykqp6q44r3jfvbn2dhb3h5lmxqgnaqvy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigkgunja24b2bhobttfhsykqp6q44r3jfvbn2dhb3h5lmxqgnaqvy",
+      "document": {
+        "description": "PoA Domains: gasp",
+        "name": "gasp",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gasp",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

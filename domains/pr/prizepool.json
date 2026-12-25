@@ -1,0 +1,73 @@
+{
+  "activeCid": "bafkreidwoge4di3mzhlyouukm2nbeus67ulfpuwxtx3cwckqrjkxwvsk7e",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidwoge4di3mzhlyouukm2nbeus67ulfpuwxtx3cwckqrjkxwvsk7e",
+    "description": "<Callout title=\"Official PoA Domains Prize Pool\" tone=\"tip\">\nThis wallet holds live **Daily & Weekly Leaderboard Prize Pools** for [poadomains.link/?tab=leaderboard](https://poadomains.link/?tab=leaderboard) — isolated from domain escrow funds.\n</Callout>\n\n<Grid cols={3}>\n<Card title=\"Daily Pool\">\n<Badge tone=\"gold\">00:00 UTC</Badge>\nResets nightly. Default split: **50% / 30% / 20%**.\n</Card>\n<Card title=\"Weekly Pool\">\n<Badge tone=\"gold\">Mon 00:00 UTC</Badge>\nRuns 7 days. Unfilled podium slots roll over.\n</Card>\n<Card title=\"Min Sponsor\">\n<Badge>10 POA</Badge>\nAdd to live pools or launch a targeted bonus.\n</Card>\n</Grid>\n\n## Contribute in 1 Step\nSend **>= 10.000000 POA** to `poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi` with memo:\n```\nprize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]]\n```\nNo pre-intent or detect signature needed. Verify immediately: `/v1/prize-pools/check?txid=<txid>`.\n\n## Fair Play & Categories\n- **Boards:** Buyers, Sellers, Combined across **9 categories** (All, New Mints, Fixed, Auctions, Subdomains, Coupons, Emoji, 1-Emoji, Short).\n- **Anti-gaming:** Settled sales only; excludes treasury, escrow, pool, self-trades, and round-trip flips.\n\n## Claiming Prizes\n1. After a UTC window closes (+60s grace), winners appear under **Claimable Prize Awards**.\n2. Sign `prize-claim` locally and POST to `/v1/prize-pools/claim` — never share private keys.\n\n<Divider />\n<Link href=\"https://poadomains.link/?tab=leaderboard\">Live Leaderboard</Link> <Link href=\"https://poascan.io/address/poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi\">POAScan Pool Wallet</Link> <Link href=\"https://poadomains.link/v1/prize-pools\">Prize Pool API</Link>",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": "poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi",
+    "schema": "poa-domains.profile.v1",
+    "version": 1
+  },
+  "deedId": "4e5d49428a7cc207a4fc1a6b4078389f9cc78ffeb30f039414b8b8ba05822830",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/prizepool.json",
+  "generation": 1,
+  "isPrimary": true,
+  "kind": "root",
+  "latestCid": "bafkreidwoge4di3mzhlyouukm2nbeus67ulfpuwxtx3cwckqrjkxwvsk7e",
+  "lock": null,
+  "metadataCount": 2,
+  "metadataHistory": [
+    {
+      "archived": true,
+      "cid": "bafkreifqvwfwrunax5rrmdnpg5dsyoz2t44mef34t2xiecllounoxue75m",
+      "document": {
+        "description": "PoA Domains metadata for prizepool",
+        "name": "prizepool",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    },
+    {
+      "archived": false,
+      "cid": "bafkreidwoge4di3mzhlyouukm2nbeus67ulfpuwxtx3cwckqrjkxwvsk7e",
+      "document": {
+        "btc": null,
+        "description": "<Callout title=\"Official PoA Domains Prize Pool\" tone=\"tip\">\nThis wallet holds live **Daily & Weekly Leaderboard Prize Pools** for [poadomains.link/?tab=leaderboard](https://poadomains.link/?tab=leaderboard) — isolated from domain escrow funds.\n</Callout>\n\n<Grid cols={3}>\n<Card title=\"Daily Pool\">\n<Badge tone=\"gold\">00:00 UTC</Badge>\nResets nightly. Default split: **50% / 30% / 20%**.\n</Card>\n<Card title=\"Weekly Pool\">\n<Badge tone=\"gold\">Mon 00:00 UTC</Badge>\nRuns 7 days. Unfilled podium slots roll over.\n</Card>\n<Card title=\"Min Sponsor\">\n<Badge>10 POA</Badge>\nAdd to live pools or launch a targeted bonus.\n</Card>\n</Grid>\n\n## Contribute in 1 Step\nSend **>= 10.000000 POA** to `poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi` with memo:\n```\nprize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]]\n```\nNo pre-intent or detect signature needed. Verify immediately: `/v1/prize-pools/check?txid=<txid>`.\n\n## Fair Play & Categories\n- **Boards:** Buyers, Sellers, Combined across **9 categories** (All, New Mints, Fixed, Auctions, Subdomains, Coupons, Emoji, 1-Emoji, Short).\n- **Anti-gaming:** Settled sales only; excludes treasury, escrow, pool, self-trades, and round-trip flips.\n\n## Claiming Prizes\n1. After a UTC window closes (+60s grace), winners appear under **Claimable Prize Awards**.\n2. Sign `prize-claim` locally and POST to `/v1/prize-pools/claim` — never share private keys.\n\n<Divider />\n<Link href=\"https://poadomains.link/?tab=leaderboard\">Live Leaderboard</Link> <Link href=\"https://poascan.io/address/poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi\">POAScan Pool Wallet</Link> <Link href=\"https://poadomains.link/v1/prize-pools\">Prize Pool API</Link>",
+        "eth": null,
+        "image": null,
+        "name": "prizepool",
+        "poa": "poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.profile.v1",
+        "version": 1
+      },
+      "version": 2
+    }
+  ],
+  "name": "prizepool",
+  "owner": "poa1AmK96rvAK5c3NXrwToA3Kpf19MuPgu4cZJguN8gKMLJi",
+  "ownerVersion": 2,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 1,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 3
+}

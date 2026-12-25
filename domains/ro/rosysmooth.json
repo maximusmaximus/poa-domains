@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibklozy2yaoeut5n632gdvtz6stj3gqyr37yd56s5mwvb2oaetr7e",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibklozy2yaoeut5n632gdvtz6stj3gqyr37yd56s5mwvb2oaetr7e",
+    "description": "PoA Domains: rosysmooth",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "009ad5e0f0b0b59ad169f20fb280c32bf415732f402a2b6ba01ddb2526bd4763",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/rosysmooth.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibklozy2yaoeut5n632gdvtz6stj3gqyr37yd56s5mwvb2oaetr7e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibklozy2yaoeut5n632gdvtz6stj3gqyr37yd56s5mwvb2oaetr7e",
+      "document": {
+        "description": "PoA Domains: rosysmooth",
+        "name": "rosysmooth",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rosysmooth",
+  "owner": "poa16czqnLRZtCkt2RgUQueXkcirJeNtowgWbVG4icjnwedR",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihts56p5b5ukggfzkm7gvgweey43crjprwlxxpnavfurc4ibkwjry",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihts56p5b5ukggfzkm7gvgweey43crjprwlxxpnavfurc4ibkwjry",
+    "description": "PoA Domains: rusticlaurel",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "257ed1626fe3050ad55af5901031cff3e83ec3ebf2f5e4d8e88240085983e4e6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/rusticlaurel.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihts56p5b5ukggfzkm7gvgweey43crjprwlxxpnavfurc4ibkwjry",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihts56p5b5ukggfzkm7gvgweey43crjprwlxxpnavfurc4ibkwjry",
+      "document": {
+        "description": "PoA Domains: rusticlaurel",
+        "name": "rusticlaurel",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rusticlaurel",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

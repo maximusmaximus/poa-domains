@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiencpf3grta2kjojqps4omncitpyuo2gilgifqmmspjqaofxbooge",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiencpf3grta2kjojqps4omncitpyuo2gilgifqmmspjqaofxbooge",
+    "description": "PoA Domains: starmauve",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6bc182f6aebc6b565d3ec233b215cab8ee42389dada868e880d164c558c2521f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/starmauve.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiencpf3grta2kjojqps4omncitpyuo2gilgifqmmspjqaofxbooge",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiencpf3grta2kjojqps4omncitpyuo2gilgifqmmspjqaofxbooge",
+      "document": {
+        "description": "PoA Domains: starmauve",
+        "name": "starmauve",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "starmauve",
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

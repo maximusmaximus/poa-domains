@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigw7eunjykcuaf5rnuugd5gjczqlbgievy642ke4gzhwx5rpvcqli",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigw7eunjykcuaf5rnuugd5gjczqlbgievy642ke4gzhwx5rpvcqli",
+    "description": "PoA Domains: embark",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ecb8a1205e827c847f0eed398b85cefdcc396527bc9d99e34e810d885c92d9c6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/em/embark.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigw7eunjykcuaf5rnuugd5gjczqlbgievy642ke4gzhwx5rpvcqli",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigw7eunjykcuaf5rnuugd5gjczqlbgievy642ke4gzhwx5rpvcqli",
+      "document": {
+        "description": "PoA Domains: embark",
+        "name": "embark",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "embark",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

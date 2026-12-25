@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiggvk5jmnwygazaebievilzvqhohd64hi5beu3yaixquodjkx2jdu",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiggvk5jmnwygazaebievilzvqhohd64hi5beu3yaixquodjkx2jdu",
+    "description": "PoA Domains metadata for bench",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a9fe4beb616227f104a3bcf7283aa9e917b03d1d888953a9561443ab781e0340",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/bench.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiggvk5jmnwygazaebievilzvqhohd64hi5beu3yaixquodjkx2jdu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiggvk5jmnwygazaebievilzvqhohd64hi5beu3yaixquodjkx2jdu",
+      "document": {
+        "description": "PoA Domains metadata for bench",
+        "name": "bench",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bench",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

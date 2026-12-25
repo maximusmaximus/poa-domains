@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihtmmeeheehefohbq7fg42ua4m3to26smoqojwidfgqymoq7yyjou",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihtmmeeheehefohbq7fg42ua4m3to26smoqojwidfgqymoq7yyjou",
+    "description": "PoA Domains: primherring",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7c297e02482a344d900120b4b967b9a5840cd88cc4e68570e91cb73f32b55bbb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/primherring.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihtmmeeheehefohbq7fg42ua4m3to26smoqojwidfgqymoq7yyjou",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihtmmeeheehefohbq7fg42ua4m3to26smoqojwidfgqymoq7yyjou",
+      "document": {
+        "description": "PoA Domains: primherring",
+        "name": "primherring",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "primherring",
+  "owner": "poa1BYEXp1CeoKX7jfGTvZhBaySgujxEEitFN7aLXKAsU6Wg",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

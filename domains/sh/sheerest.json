@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidwulcy7fz72t76l3crmhzehrgu6hmxdwy3pvzxxxevy3pyuyhscm",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidwulcy7fz72t76l3crmhzehrgu6hmxdwy3pvzxxxevy3pyuyhscm",
+    "description": "PoA Domains: sheerest",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4ea50eb6ed4af5e8d23e8051752948e0c52aae2cc6d158e4593c1fb34c1c3f86",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sh/sheerest.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidwulcy7fz72t76l3crmhzehrgu6hmxdwy3pvzxxxevy3pyuyhscm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidwulcy7fz72t76l3crmhzehrgu6hmxdwy3pvzxxxevy3pyuyhscm",
+      "document": {
+        "description": "PoA Domains: sheerest",
+        "name": "sheerest",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sheerest",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

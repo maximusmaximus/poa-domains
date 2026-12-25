@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigkvruyvu3uba3xvblzzllb4w56vonpu3ee3przkx7atfu5qzjxbi",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigkvruyvu3uba3xvblzzllb4w56vonpu3ee3przkx7atfu5qzjxbi",
+    "description": "PoA Domains metadata for odds",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2f60c1e89ae243a65a0e8822b94f422024ad92648706c19da6a19a2e5d7a5cc4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/od/odds.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigkvruyvu3uba3xvblzzllb4w56vonpu3ee3przkx7atfu5qzjxbi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigkvruyvu3uba3xvblzzllb4w56vonpu3ee3przkx7atfu5qzjxbi",
+      "document": {
+        "description": "PoA Domains metadata for odds",
+        "name": "odds",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "odds",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

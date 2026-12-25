@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihcdfsbrwpxj4ewsq4kju2cdoqxrpek53psumi3p5a2dbhujr6i7e",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihcdfsbrwpxj4ewsq4kju2cdoqxrpek53psumi3p5a2dbhujr6i7e",
+    "description": "PoA Domains: coppercan",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7fe34a439ef4a07770413c9fc1e0cab47f49a246bc42d566aba8590c8bb11b79",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/coppercan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihcdfsbrwpxj4ewsq4kju2cdoqxrpek53psumi3p5a2dbhujr6i7e",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihcdfsbrwpxj4ewsq4kju2cdoqxrpek53psumi3p5a2dbhujr6i7e",
+      "document": {
+        "description": "PoA Domains: coppercan",
+        "name": "coppercan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "coppercan",
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

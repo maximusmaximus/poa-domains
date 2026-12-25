@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidde5jqgzqvvnccwldtcgsneiqde4wnjti4pg647cjlqhtis5yba4",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidde5jqgzqvvnccwldtcgsneiqde4wnjti4pg647cjlqhtis5yba4",
+    "description": "PoA Domains: wisefame",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bef8ab5011451112918a4ed5ebea2059dc104988514da2bc3e4c20ec62d7840d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wi/wisefame.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidde5jqgzqvvnccwldtcgsneiqde4wnjti4pg647cjlqhtis5yba4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidde5jqgzqvvnccwldtcgsneiqde4wnjti4pg647cjlqhtis5yba4",
+      "document": {
+        "description": "PoA Domains: wisefame",
+        "name": "wisefame",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "wisefame",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

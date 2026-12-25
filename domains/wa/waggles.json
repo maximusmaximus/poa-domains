@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih6aamppxa7bj6ajrvuzqv3f34xxnyl3htkpjyjsba22esjnwt7yu",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih6aamppxa7bj6ajrvuzqv3f34xxnyl3htkpjyjsba22esjnwt7yu",
+    "description": "PoA Domains: waggles",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "35e05378688b559097edf3f5a77deddef112aab6a0c6091da8a891f2a6933a26",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wa/waggles.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih6aamppxa7bj6ajrvuzqv3f34xxnyl3htkpjyjsba22esjnwt7yu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih6aamppxa7bj6ajrvuzqv3f34xxnyl3htkpjyjsba22esjnwt7yu",
+      "document": {
+        "description": "PoA Domains: waggles",
+        "name": "waggles",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "waggles",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

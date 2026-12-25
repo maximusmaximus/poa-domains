@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibkuz73a2w4ka67a6lzn4nqq5d6jgjrukrzufdnzkvrtbao3q2sti",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibkuz73a2w4ka67a6lzn4nqq5d6jgjrukrzufdnzkvrtbao3q2sti",
+    "description": "PoA Domains metadata for payday",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "78cb016cdfe281bf6574a7d1d25034f15bc365563a8112f9eee652f9078b8e8d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pa/payday.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibkuz73a2w4ka67a6lzn4nqq5d6jgjrukrzufdnzkvrtbao3q2sti",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibkuz73a2w4ka67a6lzn4nqq5d6jgjrukrzufdnzkvrtbao3q2sti",
+      "document": {
+        "description": "PoA Domains metadata for payday",
+        "name": "payday",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "payday",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

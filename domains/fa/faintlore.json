@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifq7o5rkue6lxtg4hnpe7jol2aydljql63yckmtysknywlritsmxq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifq7o5rkue6lxtg4hnpe7jol2aydljql63yckmtysknywlritsmxq",
+    "description": "PoA Domains: faintlore",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e72c856d29b00d7d5cc9f202c77e3ef0f9bda2a1e1d2afea8c719ccfb2a6f33d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fa/faintlore.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifq7o5rkue6lxtg4hnpe7jol2aydljql63yckmtysknywlritsmxq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifq7o5rkue6lxtg4hnpe7jol2aydljql63yckmtysknywlritsmxq",
+      "document": {
+        "description": "PoA Domains: faintlore",
+        "name": "faintlore",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "faintlore",
+  "owner": "poa1A1jExiBKS7Dro6dNe8wpVyUuZukXTkVdwznhrUGPDEfc",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifi4ggfocmaj6wdl4c3bavpwjf6nfajazsb3i67r5obbqlc2mnvmu",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifi4ggfocmaj6wdl4c3bavpwjf6nfajazsb3i67r5obbqlc2mnvmu",
+    "description": "PoA Domains: jollyramp",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "fa7779aa3a593e18a577c760a4cd6eddac286540786f34a2ab2f5b5f04633e2f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/jo/jollyramp.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifi4ggfocmaj6wdl4c3bavpwjf6nfajazsb3i67r5obbqlc2mnvmu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifi4ggfocmaj6wdl4c3bavpwjf6nfajazsb3i67r5obbqlc2mnvmu",
+      "document": {
+        "description": "PoA Domains: jollyramp",
+        "name": "jollyramp",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "jollyramp",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

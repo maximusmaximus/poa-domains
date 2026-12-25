@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreief7ff2x3tl6g2sopaf4launc3yd5piweympc3ijktv5ckkym3ixm",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreief7ff2x3tl6g2sopaf4launc3yd5piweympc3ijktv5ckkym3ixm",
+    "description": "PoA Domains metadata for clutch",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "bd67483a42e484e130e69ca63e84ddf5f3de4d2ca806865311d81b39cb8fe58e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cl/clutch.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreief7ff2x3tl6g2sopaf4launc3yd5piweympc3ijktv5ckkym3ixm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreief7ff2x3tl6g2sopaf4launc3yd5piweympc3ijktv5ckkym3ixm",
+      "document": {
+        "description": "PoA Domains metadata for clutch",
+        "name": "clutch",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "clutch",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

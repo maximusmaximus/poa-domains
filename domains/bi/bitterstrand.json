@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifvfdkwrmtteatlgu44avm6jceb2w3svfu4tvag6h2mfptim7cube",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifvfdkwrmtteatlgu44avm6jceb2w3svfu4tvag6h2mfptim7cube",
+    "description": "PoA Domains: bitterstrand",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "267617fe60a0c8ed378ab051bfc10304429def9e9de2b796d799e45b04e5fe58",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bi/bitterstrand.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifvfdkwrmtteatlgu44avm6jceb2w3svfu4tvag6h2mfptim7cube",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifvfdkwrmtteatlgu44avm6jceb2w3svfu4tvag6h2mfptim7cube",
+      "document": {
+        "description": "PoA Domains: bitterstrand",
+        "name": "bitterstrand",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bitterstrand",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

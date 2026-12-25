@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiequkkltaliax6zurnqdoyydpo4kd5rx2spk4pmof6wkh3yiiy7ju",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiequkkltaliax6zurnqdoyydpo4kd5rx2spk4pmof6wkh3yiiy7ju",
+    "description": "PoA Domains metadata for deposit",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c82e38328d5f1b8eaac9e8086b34677d9f29635e678218b830c91cacb7ee35a8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/de/deposit.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiequkkltaliax6zurnqdoyydpo4kd5rx2spk4pmof6wkh3yiiy7ju",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiequkkltaliax6zurnqdoyydpo4kd5rx2spk4pmof6wkh3yiiy7ju",
+      "document": {
+        "description": "PoA Domains metadata for deposit",
+        "name": "deposit",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "deposit",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

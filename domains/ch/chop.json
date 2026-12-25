@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie2ho7rummekbgkn2y6ncdrq4uhxsulwlf4ohoybkfsopxcewzbcy",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie2ho7rummekbgkn2y6ncdrq4uhxsulwlf4ohoybkfsopxcewzbcy",
+    "description": "PoA Domains metadata for chop",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a3bc399f1fa945e2672a032c5ab6bdd371c7a81110eb0b150fa9695ed52f54de",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ch/chop.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie2ho7rummekbgkn2y6ncdrq4uhxsulwlf4ohoybkfsopxcewzbcy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie2ho7rummekbgkn2y6ncdrq4uhxsulwlf4ohoybkfsopxcewzbcy",
+      "document": {
+        "description": "PoA Domains metadata for chop",
+        "name": "chop",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "chop",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

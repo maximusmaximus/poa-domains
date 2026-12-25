@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihq3bptdysriyfusoh3fweem7arohip5t6xzbfvjx6zhhvbutpzme",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihq3bptdysriyfusoh3fweem7arohip5t6xzbfvjx6zhhvbutpzme",
+    "description": "PoA Domains metadata for bathe",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c0c5e45a2d34744e7ad2d459a8d41925eb9bdd55165749135f1e6c81842f7e66",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ba/bathe.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihq3bptdysriyfusoh3fweem7arohip5t6xzbfvjx6zhhvbutpzme",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihq3bptdysriyfusoh3fweem7arohip5t6xzbfvjx6zhhvbutpzme",
+      "document": {
+        "description": "PoA Domains metadata for bathe",
+        "name": "bathe",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bathe",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

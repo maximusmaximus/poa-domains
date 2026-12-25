@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiea6lzaagls422gaetrjek7v3kzthmk4tttq3bzzc65ppkg3go7wq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiea6lzaagls422gaetrjek7v3kzthmk4tttq3bzzc65ppkg3go7wq",
+    "description": "PoA Domains: gurgled",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2e203a39ceb48f02d868158643be74b5d1efc814d5f3c3a9c44de75b63b723b3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gu/gurgled.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiea6lzaagls422gaetrjek7v3kzthmk4tttq3bzzc65ppkg3go7wq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiea6lzaagls422gaetrjek7v3kzthmk4tttq3bzzc65ppkg3go7wq",
+      "document": {
+        "description": "PoA Domains: gurgled",
+        "name": "gurgled",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "gurgled",
+  "owner": "poa19dH1cXxkKioHaodtxJmx813Bfh7CTs1wNZhgKgT5AjZD",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

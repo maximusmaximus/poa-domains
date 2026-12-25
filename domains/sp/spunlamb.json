@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifsj2k3yohak625euyf7sxtsvps35hitav2o2bfakfbqvu4kihpsi",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifsj2k3yohak625euyf7sxtsvps35hitav2o2bfakfbqvu4kihpsi",
+    "description": "PoA Domains: spunlamb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "db0ef28b7637cd76ff4f2af94342aa355e133496c3244cac1a1002e4c8669793",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/spunlamb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifsj2k3yohak625euyf7sxtsvps35hitav2o2bfakfbqvu4kihpsi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifsj2k3yohak625euyf7sxtsvps35hitav2o2bfakfbqvu4kihpsi",
+      "document": {
+        "description": "PoA Domains: spunlamb",
+        "name": "spunlamb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spunlamb",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

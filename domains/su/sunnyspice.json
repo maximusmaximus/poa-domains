@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiectgexxfv7va6i6k7udggweq3wdlnibbkoudkv3isknj3f5i25dy",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiectgexxfv7va6i6k7udggweq3wdlnibbkoudkv3isknj3f5i25dy",
+    "description": "PoA Domains: sunnyspice",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9c708cd38c3de315ff394256275bdf210ecccb84302307519b50dabf568583cd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/su/sunnyspice.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiectgexxfv7va6i6k7udggweq3wdlnibbkoudkv3isknj3f5i25dy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiectgexxfv7va6i6k7udggweq3wdlnibbkoudkv3isknj3f5i25dy",
+      "document": {
+        "description": "PoA Domains: sunnyspice",
+        "name": "sunnyspice",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sunnyspice",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaa32hkbdx2ft3wt4mhdjv4t6a3wyfxvg4wdxzlpnt5nlrnv2i3vm",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaa32hkbdx2ft3wt4mhdjv4t6a3wyfxvg4wdxzlpnt5nlrnv2i3vm",
+    "description": "PoA Domains: emberonion",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2a9e41c4337cd55d4e9db65f05b081cc207339b1caca1a67c3194ed22c1e51c6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/em/emberonion.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaa32hkbdx2ft3wt4mhdjv4t6a3wyfxvg4wdxzlpnt5nlrnv2i3vm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaa32hkbdx2ft3wt4mhdjv4t6a3wyfxvg4wdxzlpnt5nlrnv2i3vm",
+      "document": {
+        "description": "PoA Domains: emberonion",
+        "name": "emberonion",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "emberonion",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

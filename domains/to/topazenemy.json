@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicdb6ya6jg2uqw6kpx6g2r3o7vgmvrupyyttphmx3hor2zoasw6ly",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicdb6ya6jg2uqw6kpx6g2r3o7vgmvrupyyttphmx3hor2zoasw6ly",
+    "description": "PoA Domains: topazenemy",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c103c2ce9159661e8c6587b25dc49676cbf0667ee6626f14b5cfeae5691b47be",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/to/topazenemy.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicdb6ya6jg2uqw6kpx6g2r3o7vgmvrupyyttphmx3hor2zoasw6ly",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicdb6ya6jg2uqw6kpx6g2r3o7vgmvrupyyttphmx3hor2zoasw6ly",
+      "document": {
+        "description": "PoA Domains: topazenemy",
+        "name": "topazenemy",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "topazenemy",
+  "owner": "poa18Ei82tKqhUh3aDtwRhHssMNotXSyuiBmuc6ooKYGLDDs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

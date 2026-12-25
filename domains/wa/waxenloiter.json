@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibzk7fputh5gpidrakrdgja4vgk3w6wyvtkfdvxlsmo6jhfpr6udq",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibzk7fputh5gpidrakrdgja4vgk3w6wyvtkfdvxlsmo6jhfpr6udq",
+    "description": "PoA Domains: waxenloiter",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ea7583bbcd5fceefb01890507d0ca578021ebaf92a74d22e746500b3138a5f8f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wa/waxenloiter.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibzk7fputh5gpidrakrdgja4vgk3w6wyvtkfdvxlsmo6jhfpr6udq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibzk7fputh5gpidrakrdgja4vgk3w6wyvtkfdvxlsmo6jhfpr6udq",
+      "document": {
+        "description": "PoA Domains: waxenloiter",
+        "name": "waxenloiter",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "waxenloiter",
+  "owner": "poa19zutbFNfL6RWGWUmDWRgkWSBx43wwmyqkDaDSPR3Shg4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

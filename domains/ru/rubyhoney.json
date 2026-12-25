@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie4dcqfucvraxo7hspeltq4ip6dfvr6fnnalvbn26o5ud6hh2jvom",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie4dcqfucvraxo7hspeltq4ip6dfvr6fnnalvbn26o5ud6hh2jvom",
+    "description": "PoA Domains: rubyhoney",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f92fe451c64f852a342dcb5d9cb023521ac20f98216bacdb4946a3240e5e9e39",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ru/rubyhoney.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie4dcqfucvraxo7hspeltq4ip6dfvr6fnnalvbn26o5ud6hh2jvom",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie4dcqfucvraxo7hspeltq4ip6dfvr6fnnalvbn26o5ud6hh2jvom",
+      "document": {
+        "description": "PoA Domains: rubyhoney",
+        "name": "rubyhoney",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "rubyhoney",
+  "owner": "poa19zutbFNfL6RWGWUmDWRgkWSBx43wwmyqkDaDSPR3Shg4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

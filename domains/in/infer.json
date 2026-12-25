@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidd27jk62u6jc2g6vckfcuawitswwulwhk5pvxumusqsu6lorz5gy",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidd27jk62u6jc2g6vckfcuawitswwulwhk5pvxumusqsu6lorz5gy",
+    "description": "PoA Domains metadata for infer",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "26e8a5834cbb11a3c12cbdc43dbcbcbfbd59041b71655b27e85f88ad06612c13",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/in/infer.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidd27jk62u6jc2g6vckfcuawitswwulwhk5pvxumusqsu6lorz5gy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidd27jk62u6jc2g6vckfcuawitswwulwhk5pvxumusqsu6lorz5gy",
+      "document": {
+        "description": "PoA Domains metadata for infer",
+        "name": "infer",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "infer",
+  "owner": "poa178f9a4tTTTNTQfKS8LRVNufMnvdAZtU8gr9KwrrN3Xso",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibfrfqgik2l6ytjn7vfhnp5j7lnsavxa5t5vqh4b65n4bocxp6hgm",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibfrfqgik2l6ytjn7vfhnp5j7lnsavxa5t5vqh4b65n4bocxp6hgm",
+    "description": "PoA Domains: starkhale",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8fdfb41dc4e8739d168c2c82ae7af7b9a08d5537d094ae3b869142248ed782d8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/starkhale.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibfrfqgik2l6ytjn7vfhnp5j7lnsavxa5t5vqh4b65n4bocxp6hgm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibfrfqgik2l6ytjn7vfhnp5j7lnsavxa5t5vqh4b65n4bocxp6hgm",
+      "document": {
+        "description": "PoA Domains: starkhale",
+        "name": "starkhale",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "starkhale",
+  "owner": "poa1ERWR1ob5jYrJV1iaWddzY1UEsfjmHCPqejaBk2o69cd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

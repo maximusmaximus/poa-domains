@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiajxy5uthyttxab2geajakeee3ngrnzqjs3k535cp5ppllaylqvve",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiajxy5uthyttxab2geajakeee3ngrnzqjs3k535cp5ppllaylqvve",
+    "description": "PoA Domains: primvice",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9d879892ba720785db508f0a198eb681148874396ba112f05bedc04368506e6c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pr/primvice.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiajxy5uthyttxab2geajakeee3ngrnzqjs3k535cp5ppllaylqvve",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiajxy5uthyttxab2geajakeee3ngrnzqjs3k535cp5ppllaylqvve",
+      "document": {
+        "description": "PoA Domains: primvice",
+        "name": "primvice",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "primvice",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

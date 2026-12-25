@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiax2iqh3lj7ieccjmttpfxe7d6aznnj62cif4aln35fc4rdc626yi",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiax2iqh3lj7ieccjmttpfxe7d6aznnj62cif4aln35fc4rdc626yi",
+    "description": "PoA Domains: sprucehat",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0cacb2d121af68b2f0722e9f38da17c22d235c1db60dd6f78777951e1451bb21",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/sprucehat.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiax2iqh3lj7ieccjmttpfxe7d6aznnj62cif4aln35fc4rdc626yi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiax2iqh3lj7ieccjmttpfxe7d6aznnj62cif4aln35fc4rdc626yi",
+      "document": {
+        "description": "PoA Domains: sprucehat",
+        "name": "sprucehat",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sprucehat",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

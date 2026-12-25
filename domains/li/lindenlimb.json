@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih5n7u54maq6n7miqijt7bd6avpfr2zihr2fcrhc7zehp3co3l2ry",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih5n7u54maq6n7miqijt7bd6avpfr2zihr2fcrhc7zehp3co3l2ry",
+    "description": "PoA Domains: lindenlimb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7598279638ff03304a5c5abf757d83ad1fdfe4969983665aca190c8bf12c8553",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/li/lindenlimb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih5n7u54maq6n7miqijt7bd6avpfr2zihr2fcrhc7zehp3co3l2ry",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih5n7u54maq6n7miqijt7bd6avpfr2zihr2fcrhc7zehp3co3l2ry",
+      "document": {
+        "description": "PoA Domains: lindenlimb",
+        "name": "lindenlimb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "lindenlimb",
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

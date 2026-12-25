@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicncqpyl72rdsjcbdhcie3qeod65txjdtxpslril6keqkfxktszra",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicncqpyl72rdsjcbdhcie3qeod65txjdtxpslril6keqkfxktszra",
+    "description": "PoA Domains: chestnutmoth",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4eb4af5c37c69decf62b562c2a00bc77970ea200b3cad63b93868178b6faf19a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ch/chestnutmoth.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicncqpyl72rdsjcbdhcie3qeod65txjdtxpslril6keqkfxktszra",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicncqpyl72rdsjcbdhcie3qeod65txjdtxpslril6keqkfxktszra",
+      "document": {
+        "description": "PoA Domains: chestnutmoth",
+        "name": "chestnutmoth",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "chestnutmoth",
+  "owner": "poa15s7tSMKvY1QivnJo76CGnwuq8rpHBabcm2RTM9xt2rZP",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

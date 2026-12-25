@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia52ksakynq2mqxr2e3zeu26hv6k7x7aolarft23htpi5boajjdae",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia52ksakynq2mqxr2e3zeu26hv6k7x7aolarft23htpi5boajjdae",
+    "description": "PoA Domains metadata for celebrate",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b8da7406202edc09adb7d7da151e1e152e1d973bd8dd442b003a51669bff65f1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ce/celebrate.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia52ksakynq2mqxr2e3zeu26hv6k7x7aolarft23htpi5boajjdae",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia52ksakynq2mqxr2e3zeu26hv6k7x7aolarft23htpi5boajjdae",
+      "document": {
+        "description": "PoA Domains metadata for celebrate",
+        "name": "celebrate",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "celebrate",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

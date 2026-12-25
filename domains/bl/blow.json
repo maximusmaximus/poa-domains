@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidd3n7eoqrrmuccw4f2f64aw5ajlnnxu62w36cmpurdl7gggeglzy",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidd3n7eoqrrmuccw4f2f64aw5ajlnnxu62w36cmpurdl7gggeglzy",
+    "description": "PoA Domains metadata for blow",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d23f39b89f636585e539f322a51cc32a6b540e6e2bba5527a67eff4c0201a98b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bl/blow.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidd3n7eoqrrmuccw4f2f64aw5ajlnnxu62w36cmpurdl7gggeglzy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidd3n7eoqrrmuccw4f2f64aw5ajlnnxu62w36cmpurdl7gggeglzy",
+      "document": {
+        "description": "PoA Domains metadata for blow",
+        "name": "blow",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "blow",
+  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

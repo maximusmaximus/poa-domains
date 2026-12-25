@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreig7jpofoutva7xpdozirlxr54cekq2h6qpxoihlkkx2ahpb5ovvba",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreig7jpofoutva7xpdozirlxr54cekq2h6qpxoihlkkx2ahpb5ovvba",
+    "description": "PoA Domains: bravespire",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "68a5b345fd44bb7d8511b6a065e9c583241813a6be9dbd27c0990cabba3adb4c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/br/bravespire.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreig7jpofoutva7xpdozirlxr54cekq2h6qpxoihlkkx2ahpb5ovvba",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreig7jpofoutva7xpdozirlxr54cekq2h6qpxoihlkkx2ahpb5ovvba",
+      "document": {
+        "description": "PoA Domains: bravespire",
+        "name": "bravespire",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bravespire",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

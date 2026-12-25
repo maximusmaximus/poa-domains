@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiar56l34hh76pyfoyme24ttv7mcetcv36kzc7agv2hpnprfvbpae4",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiar56l34hh76pyfoyme24ttv7mcetcv36kzc7agv2hpnprfvbpae4",
+    "description": "PoA Domains: caravan",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "426b4cac8d1cabe3ccf28c18273fc9d02aac475109214bcd5fbb4a0365cacfc7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/caravan.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiar56l34hh76pyfoyme24ttv7mcetcv36kzc7agv2hpnprfvbpae4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiar56l34hh76pyfoyme24ttv7mcetcv36kzc7agv2hpnprfvbpae4",
+      "document": {
+        "description": "PoA Domains: caravan",
+        "name": "caravan",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "caravan",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

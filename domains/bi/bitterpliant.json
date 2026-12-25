@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicvme22cnr44qof2mrguayt4eanevc4krrcsx3bukok6zmitwdvam",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicvme22cnr44qof2mrguayt4eanevc4krrcsx3bukok6zmitwdvam",
+    "description": "PoA Domains: bitterpliant",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "be9cf9b6afeb509b7c245a60ac7620f449675e088a3fbcfcf113b7fe2c89f741",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bi/bitterpliant.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicvme22cnr44qof2mrguayt4eanevc4krrcsx3bukok6zmitwdvam",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicvme22cnr44qof2mrguayt4eanevc4krrcsx3bukok6zmitwdvam",
+      "document": {
+        "description": "PoA Domains: bitterpliant",
+        "name": "bitterpliant",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bitterpliant",
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie3qcfbjwmq2k6ovcxb5casy42k5o36vr44hqk2rjk6fkypcn6j6i",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie3qcfbjwmq2k6ovcxb5casy42k5o36vr44hqk2rjk6fkypcn6j6i",
+    "description": "PoA Domains: grassywooden",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "f161ce08d055f18f7e640884a6a29a0a937ca8ceec84dc662a4f98996ba56cb4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/gr/grassywooden.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie3qcfbjwmq2k6ovcxb5casy42k5o36vr44hqk2rjk6fkypcn6j6i",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie3qcfbjwmq2k6ovcxb5casy42k5o36vr44hqk2rjk6fkypcn6j6i",
+      "document": {
+        "description": "PoA Domains: grassywooden",
+        "name": "grassywooden",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "grassywooden",
+  "owner": "poa19zutbFNfL6RWGWUmDWRgkWSBx43wwmyqkDaDSPR3Shg4",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

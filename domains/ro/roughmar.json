@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreierj3kvamg5gr7jedsw37dm5d27glynvdpizymndisjsnsjdzdpve",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreierj3kvamg5gr7jedsw37dm5d27glynvdpizymndisjsnsjdzdpve",
+    "description": "PoA Domains: roughmar",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "aff9d86df22c8d28ab0cec210637244819e72c83d2aed7590110d1507f322f02",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ro/roughmar.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreierj3kvamg5gr7jedsw37dm5d27glynvdpizymndisjsnsjdzdpve",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreierj3kvamg5gr7jedsw37dm5d27glynvdpizymndisjsnsjdzdpve",
+      "document": {
+        "description": "PoA Domains: roughmar",
+        "name": "roughmar",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "roughmar",
+  "owner": "poa16MfMkyhkNeCNv4ZsLm1g7vQ3HCEmZdM3fPEEEqk4bN6U",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}

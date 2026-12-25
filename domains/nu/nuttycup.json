@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreib6g6qrd625ilw2eohq25digch2z3dqfh27ctadz5suoprfcl6nou",
+  "capturedAt": "2026-12-25T05:50:25.737Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreib6g6qrd625ilw2eohq25digch2z3dqfh27ctadz5suoprfcl6nou",
+    "description": "PoA Domains: nuttycup",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "4a71d33c332ca896b03dd307e1425053375526a832693dd1be555351c4242958",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/nu/nuttycup.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreib6g6qrd625ilw2eohq25digch2z3dqfh27ctadz5suoprfcl6nou",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreib6g6qrd625ilw2eohq25digch2z3dqfh27ctadz5suoprfcl6nou",
+      "document": {
+        "description": "PoA Domains: nuttycup",
+        "name": "nuttycup",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "nuttycup",
+  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 11891,
+  "stateHash": "a746106df7044989647c9aba47b5c3ab9ea18332b0b3554ece4fb55c65cc51c1",
+  "version": 1
+}
