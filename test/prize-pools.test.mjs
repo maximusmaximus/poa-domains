@@ -7,10 +7,13 @@ import { canonical } from "../dist/src/core.js";
 import {
   computePrizeLeaderboard,
   extractSettledSaleEvents,
+  parseDirectPrizeMemo,
   splitPodiumMicros,
   utcDayBounds,
   utcWeekBounds,
   parsePeriodId,
+  PRIZE_DIRECT_MEMO_EXAMPLE,
+  PRIZE_MEMO_MAX_BYTES,
   PRIZE_MIN_CONTRIBUTION,
 } from "../dist/src/prize-pools.js";
 
@@ -261,4 +264,289 @@ test("PrizePoolService enforces min 10 POA, memo/tx verification, rollover, sign
   );
   assert.equal(replayPaid.txid, paid.txid);
   assert.equal(submitted.length, 1);
+});
+
+test("parseDirectPrizeMemo parses valid 1-step memos and rejects invalid or oversized inputs", () => {
+  const full = parseDirectPrizeMemo(PRIZE_DIRECT_MEMO_EXAMPLE);
+  assert.deepEqual(full, {
+    periodKind: "daily",
+    board: "combined",
+    category: "all",
+    rank: "split",
+    label: "POA HOMIES ANNON",
+    memo: PRIZE_DIRECT_MEMO_EXAMPLE,
+  });
+
+  const minimal = parseDirectPrizeMemo("prize:daily");
+  assert.deepEqual(minimal, {
+    periodKind: "daily",
+    board: "buyers",
+    category: "all",
+    rank: "split",
+    label: "",
+    memo: "prize:daily",
+  });
+
+  const colonLabel = parseDirectPrizeMemo("PRIZE:weekly::emoji:1:Go:Team Alpha");
+  assert.deepEqual(colonLabel, {
+    periodKind: "weekly",
+    board: "buyers",
+    category: "emoji",
+    rank: "1",
+    label: "Go:Team Alpha",
+    memo: "PRIZE:weekly::emoji:1:Go:Team Alpha",
+  });
+
+  assert.equal(parseDirectPrizeMemo(`poa-prize:${"a".repeat(64)}`), null);
+  assert.equal(parseDirectPrizeMemo("prize:monthly"), null);
+  assert.equal(parseDirectPrizeMemo("prize:daily:bogus"), null);
+  assert.equal(parseDirectPrizeMemo("prize:daily:buyers:unknown"), null);
+  assert.equal(parseDirectPrizeMemo("prize:daily:buyers:all:4"), null);
+  assert.equal(parseDirectPrizeMemo("prize:daily\nline"), null);
+  assert.equal(parseDirectPrizeMemo(" prize:daily"), null);
+  assert.equal(parseDirectPrizeMemo("prize:daily:buyers:all:split:" + "x".repeat(PRIZE_MEMO_MAX_BYTES)), null);
+  assert.equal(parseDirectPrizeMemo("prize:daily:buyers:all:split:" + "🚀".repeat(40)), null);
+});
+
+test("PrizePoolService supports discovery metadata, unsigned auto-detect, direct memos, sweep throttling, and DO RPC fault codes", async () => {
+  const { PrizePoolService, parsePrizeErrorCode, prizePoolsHttp } = await import("../cloudflare/prize-pools.ts").catch(() => ({}));
+  if (!PrizePoolService) return;
+
+  // DO RPC Fault prototype stripping
+  assert.equal(parsePrizeErrorCode(new Error("PRIZE_POOL_NOT_CONFIGURED")), "PRIZE_POOL_NOT_CONFIGURED");
+  assert.equal(parsePrizeErrorCode(new Error("Error: ESCROW_COMMAND_SCHEMA")), "ESCROW_COMMAND_SCHEMA");
+  assert.equal(parsePrizeErrorCode(new Error("random network boom")), "PRIZE_UNAVAILABLE");
+
+  const strippedRes = await prizePoolsHttp(
+    new Request("https://poadomains.link/v1/prize-pools/intent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ command: {}, signature: "x" }),
+    }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() { return {}; },
+      async prizePoolsCommand() { throw new Error("PRIZE_POOL_NOT_CONFIGURED"); },
+    }),
+  );
+  assert.equal(strippedRes.status, 409);
+  assert.equal((await strippedRes.json()).code, "PRIZE_POOL_NOT_CONFIGURED");
+
+  const unknownRes = await prizePoolsHttp(
+    new Request("https://poadomains.link/v1/prize-pools/intent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ command: {}, signature: "x" }),
+    }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() { return {}; },
+      async prizePoolsCommand() { throw new Error("unexpected crash"); },
+    }),
+  );
+  assert.equal(unknownRes.status, 503);
+  assert.equal((await unknownRes.json()).code, "PRIZE_UNAVAILABLE");
+
+  // Unconfigured discovery metadata
+  const uncfg = new PrizePoolService(makeSql(), {
+    registryId: "reg-uncfg",
+    depositAddress: null,
+    signer: null,
+    network: null,
+    excludedAddresses: () => [],
+    loadEvents: () => ({}),
+  });
+  const uncfgSummary = uncfg.read("");
+  assert.equal(uncfgSummary.registryId, "reg-uncfg");
+  assert.equal(uncfgSummary.configured, false);
+  assert.equal(uncfgSummary.depositsEnabled, false);
+  assert.equal(uncfgSummary.expiresUnit, "unix_ms");
+  assert.equal(uncfgSummary.detectRequired, false);
+  assert.equal(uncfgSummary.memoMaxBytes, 160);
+  assert.equal(uncfgSummary.directMemoExample, PRIZE_DIRECT_MEMO_EXAMPLE);
+  assert.ok(uncfgSummary.disabledReason);
+
+  // Configured zero-friction direct memo + unsigned intent/check + sweep throttling
+  const poolWallet = makeWallet();
+  const sponsor = makeWallet();
+  const outsider = makeWallet();
+  let nowMs = Date.parse("2026-12-24T16:00:00.000Z");
+  const ledger = new Map();
+  let incomingList = [];
+  let incomingCalls = 0;
+  let incomingThrows = false;
+  const fakeNetwork = {
+    async lookup(id) { return ledger.get(id) ?? null; },
+    async context() { return { nextNonce: 1, parents: [], cutoff: 100 }; },
+    async submit() {},
+    async incoming() {
+      incomingCalls++;
+      if (incomingThrows) throw new Error("upstream down");
+      return incomingList;
+    },
+  };
+  const svc = new PrizePoolService(makeSql(), {
+    registryId: "reg-live",
+    depositAddress: poolWallet.address,
+    signer: null,
+    network: fakeNetwork,
+    excludedAddresses: () => [],
+    loadEvents: () => ({}),
+    now: () => nowMs,
+  });
+
+  const liveSummary = svc.read("summary");
+  assert.equal(liveSummary.depositsEnabled, true);
+  assert.equal(liveSummary.payoutsEnabled, false);
+  assert.equal(liveSummary.disabledReason, null);
+
+  // 1-step direct memo credit via unsigned GET /check?txid=
+  const directTxId = "1".repeat(64);
+  ledger.set(directTxId, {
+    id: directTxId,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 5,
+    checkpoint: { height: 200, root: "c".repeat(64), anchored: true, quorum: 5 },
+    body: signTx(sponsor, { to: poolWallet.address, amount: "10000.000000", memo: PRIZE_DIRECT_MEMO_EXAMPLE, nonce: 1, ts: Math.floor(nowMs / 1000) }),
+  });
+  const checked = await svc.readAsync("check", { txid: directTxId });
+  assert.equal(checked.mode, "direct");
+  assert.equal(checked.status, "CREDITED");
+  assert.equal(checked.contributor, sponsor.address);
+  assert.equal(checked.board, "combined");
+  assert.equal(checked.label, "POA HOMIES ANNON");
+  assert.equal(checked.amount, "10000.000000");
+
+  // Repeat check is idempotent
+  const checkedAgain = await svc.readAsync("check", { txid: directTxId });
+  assert.equal(checkedAgain.alreadyCredited, true);
+
+  // Rejections on direct memos: under min, non-final, wrong recipient, invalid memo
+  const lowTx = "2".repeat(64);
+  ledger.set(lowTx, {
+    id: lowTx,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 5,
+    checkpoint: { height: 201, root: "c".repeat(64), anchored: true, quorum: 5 },
+    body: signTx(sponsor, { to: poolWallet.address, amount: "9.999999", memo: "prize:daily", nonce: 2, ts: Math.floor(nowMs / 1000) }),
+  });
+  await assert.rejects(() => svc.readAsync("check", { txid: lowTx }), /PRIZE_MIN_CONTRIBUTION/);
+
+  const unfinalTx = "3".repeat(64);
+  ledger.set(unfinalTx, {
+    id: unfinalTx,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 2,
+    checkpoint: { height: 201, root: "c".repeat(64), anchored: false, quorum: 5 },
+    body: signTx(sponsor, { to: poolWallet.address, amount: "50.000000", memo: "prize:daily", nonce: 3, ts: Math.floor(nowMs / 1000) }),
+  });
+  await assert.rejects(() => svc.readAsync("check", { txid: unfinalTx }), /PRIZE_TX_NOT_FINAL/);
+
+  const wrongToTx = "4".repeat(64);
+  ledger.set(wrongToTx, {
+    id: wrongToTx,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 5,
+    checkpoint: { height: 201, root: "c".repeat(64), anchored: true, quorum: 5 },
+    body: signTx(sponsor, { to: outsider.address, amount: "50.000000", memo: "prize:daily", nonce: 4, ts: Math.floor(nowMs / 1000) }),
+  });
+  await assert.rejects(() => svc.readAsync("check", { txid: wrongToTx }), /PRIZE_TX_RECIPIENT/);
+
+  const badMemoTx = "5".repeat(64);
+  ledger.set(badMemoTx, {
+    id: badMemoTx,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 5,
+    checkpoint: { height: 201, root: "c".repeat(64), anchored: true, quorum: 5 },
+    body: signTx(sponsor, { to: poolWallet.address, amount: "50.000000", memo: "hello world", nonce: 5, ts: Math.floor(nowMs / 1000) }),
+  });
+  await assert.rejects(() => svc.readAsync("check", { txid: badMemoTx }), /PRIZE_TX_MEMO/);
+
+  // Unsigned GET /intent?id=&txid= credits without a second signature
+  const intent = await svc.command(
+    signCmd(sponsor, "reg-live", "k-auto", "prize-intent", { periodKind: "weekly", amount: "25.000000", board: "buyers", category: "all", rank: "split" }, nowMs + 60_000),
+    "intent",
+  );
+  const intentStatus = await svc.readAsync("intent", { id: intent.intent });
+  assert.equal(intentStatus.status, "PENDING");
+  assert.equal(intentStatus.expiresUnit, "unix_ms");
+
+  const intentTx = "6".repeat(64);
+  ledger.set(intentTx, {
+    id: intentTx,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 5,
+    checkpoint: { height: 202, root: "c".repeat(64), anchored: true, quorum: 5 },
+    body: signTx(sponsor, { to: poolWallet.address, amount: "25.000000", memo: intent.memo, nonce: 6, ts: Math.floor(nowMs / 1000) }),
+  });
+  const intentCredited = await svc.readAsync("intent", { id: intent.intent, txid: intentTx });
+  assert.equal(intentCredited.status, "CREDITED");
+  assert.equal(intentCredited.mode, "intent");
+
+  // Auto-sweep credits incoming direct transfer, throttles repeat calls, and tolerates upstream errors
+  const sweepTx = "7".repeat(64);
+  ledger.set(sweepTx, {
+    id: sweepTx,
+    chain: "poa-mainnet-1",
+    valid: true,
+    attestations: 5,
+    checkpoint: { height: 203, root: "c".repeat(64), anchored: true, quorum: 5 },
+    body: signTx(sponsor, { to: poolWallet.address, amount: "100.000000", memo: "prize:weekly:buyers:emoji:1:Sweep", nonce: 7, ts: Math.floor(nowMs / 1000) }),
+  });
+  incomingList = [badMemoTx, unfinalTx, sweepTx];
+  const afterSweep = await svc.readAsync("");
+  assert.equal(incomingCalls, 1);
+  assert.equal(afterSweep.pools.weekly.grandTotal, "125.000000");
+
+  // Throttled inside 30s
+  await svc.readAsync("summary");
+  assert.equal(incomingCalls, 1);
+
+  // Upstream failure does not break readAsync("")
+  nowMs += 35_000;
+  incomingThrows = true;
+  const resilient = await svc.readAsync("");
+  assert.equal(incomingCalls, 2);
+  assert.equal(resilient.pools.weekly.grandTotal, "125.000000");
+
+  // Now unfinalTx becomes final and is still picked up on next sweep (not poisoned into sweepSkip)
+  incomingThrows = false;
+  ledger.set(unfinalTx, {
+    ...ledger.get(unfinalTx),
+    attestations: 5,
+    checkpoint: { height: 204, root: "c".repeat(64), anchored: true, quorum: 5 },
+  });
+  nowMs += 35_000;
+  const afterRetry = await svc.readAsync("");
+  assert.equal(afterRetry.pools.daily.grandTotal, "10050.000000");
+
+  // HTTP GET/HEAD headers for mutable auto-detect routes must be no-store + CORS
+  const headCheck = await prizePoolsHttp(
+    new Request(`https://poadomains.link/v1/prize-pools/check?txid=${directTxId}`, { method: "HEAD" }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() { throw new Error("HEAD must not hit RPC"); },
+      async prizePoolsCommand() { throw new Error("unused"); },
+    }),
+  );
+  assert.equal(headCheck.status, 200);
+  assert.equal(headCheck.headers.get("cache-control"), "no-store");
+  assert.equal(headCheck.headers.get("access-control-allow-origin"), "*");
+
+  const badIntentQuery = await prizePoolsHttp(
+    new Request("https://poadomains.link/v1/prize-pools/intent?id=nothex", { method: "GET" }),
+    { PUBLIC_EXPLORER_URL: "https://poadomains.link" },
+    () => ({
+      async prizePoolsRead() { return {}; },
+      async prizePoolsCommand() { return {}; },
+    }),
+  );
+  assert.equal(badIntentQuery.status, 400);
+  assert.equal((await badIntentQuery.json()).code, "PRIZE_INTENT");
 });

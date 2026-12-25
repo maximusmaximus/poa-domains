@@ -10,6 +10,10 @@ import { poaNewNamePriceMicros } from "./new-name-prices.js";
 export const POA_MICROS = 1_000_000n;
 export const PRIZE_MIN_CONTRIBUTION_MICROS = 10n * POA_MICROS;
 export const PRIZE_MIN_CONTRIBUTION = "10.000000";
+export const PRIZE_MEMO_MAX_BYTES = 160;
+export const PRIZE_INTENT_MEMO_FORMAT = "poa-prize:<intentId>";
+export const PRIZE_DIRECT_MEMO_FORMAT = "prize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]]";
+export const PRIZE_DIRECT_MEMO_EXAMPLE = "prize:daily:combined:all:split:POA HOMIES ANNON";
 export const PRIZE_SETTLE_GRACE_MS = 60_000;
 export const DAY_MS = 86_400_000;
 export const WEEK_MS = 7 * DAY_MS;
@@ -595,4 +599,59 @@ export function computePrizeLeaderboard(
 export function sanitizeSponsorLabel(raw: unknown): string {
   if (typeof raw !== "string") return "";
   return raw.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 64);
+}
+
+export interface ParsedDirectPrizeMemo {
+  periodKind: PrizePeriodKind;
+  board: PrizeBoard;
+  category: PrizeCategory;
+  rank: "split" | "1" | "2" | "3";
+  label: string;
+  memo: string;
+}
+
+const DIRECT_MEMO_ENCODER = new TextEncoder();
+
+/**
+ * Parses a 1-step direct prize contribution memo so agents can send a single POA transfer
+ * without pre-registering a signed `prize-intent` or sending a second `prize-detect` signature.
+ *
+ * Format: `prize:<daily|weekly>[:<buyers|sellers|combined>[:<category>[:<split|1|2|3>[:<label>]]]]`
+ * Never matches `poa-prize:<intentId>`. Returns `null` on any invalid segment or length > 160 bytes.
+ */
+export function parseDirectPrizeMemo(raw: unknown): ParsedDirectPrizeMemo | null {
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > PRIZE_MEMO_MAX_BYTES) return null;
+  if (/[\u0000-\u001f\u007f]/.test(raw)) return null;
+  if (DIRECT_MEMO_ENCODER.encode(raw).byteLength > PRIZE_MEMO_MAX_BYTES) return null;
+  if (raw !== raw.trim()) return null;
+  if (!/^prize:/i.test(raw)) return null;
+
+  const rest = raw.slice("prize:".length);
+  const segs = rest.split(":");
+  const periodRaw = (segs[0] ?? "").trim().toLowerCase();
+  if (!(PRIZE_PERIOD_KINDS as readonly string[]).includes(periodRaw)) return null;
+
+  const boardRaw = segs.length > 1 ? (segs[1] ?? "").trim().toLowerCase() : "";
+  const board = boardRaw === "" ? "buyers" : boardRaw;
+  if (!(PRIZE_BOARDS as readonly string[]).includes(board)) return null;
+
+  const catRaw = segs.length > 2 ? (segs[2] ?? "").trim().toLowerCase() : "";
+  const category = catRaw === "" ? "all" : catRaw;
+  if (!(PRIZE_CATEGORIES as readonly string[]).includes(category)) return null;
+
+  const rankRaw = segs.length > 3 ? (segs[3] ?? "").trim().toLowerCase() : "";
+  const rank = rankRaw === "" ? "split" : rankRaw;
+  if (rank !== "split" && rank !== "1" && rank !== "2" && rank !== "3") return null;
+
+  const rawLabel = segs.length > 4 ? segs.slice(4).join(":") : "";
+  const label = sanitizeSponsorLabel(rawLabel);
+
+  return {
+    periodKind: periodRaw as PrizePeriodKind,
+    board: board as PrizeBoard,
+    category: category as PrizeCategory,
+    rank: rank as "split" | "1" | "2" | "3",
+    label,
+    memo: raw,
+  };
 }

@@ -15,11 +15,16 @@ import {
   type ExtractSaleEventsInput,
   formatPoaMicros6,
   nextPeriodBounds,
+  parseDirectPrizeMemo,
   parsePeriodId,
   parsePoaMicrosStrict,
   periodBoundsForKind,
   PRIZE_BOARDS,
   PRIZE_CATEGORIES,
+  PRIZE_DIRECT_MEMO_EXAMPLE,
+  PRIZE_DIRECT_MEMO_FORMAT,
+  PRIZE_INTENT_MEMO_FORMAT,
+  PRIZE_MEMO_MAX_BYTES,
   PRIZE_MIN_CONTRIBUTION,
   PRIZE_MIN_CONTRIBUTION_MICROS,
   PRIZE_PERIOD_KINDS,
@@ -50,12 +55,51 @@ const POASCAN_TX_URL = (id: string) => `https://poascan.io/tx/${encodeURICompone
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const MAX_BODY_BYTES = 65_536;
 const INTENT_TTL_MS = 24 * 60 * 60 * 1000;
+const SWEEP_INTERVAL_MS = 30_000;
+const MAX_SWEEP_LOOKUPS = 8;
+const SWEEP_SKIP_MAX = 256;
+const KNOWN_CODE_RE = /^(?:(?:Fault|Error):\s*)?((?:PRIZE|ESCROW)_[A-Z0-9_]+|BODY_TOO_LARGE|METHOD_NOT_ALLOWED|DUPLICATE_QUERY|QUERY_NOT_ALLOWED|ORIGIN|CONTENT_TYPE|EMPTY_BODY|INVALID_JSON)\b/;
+const PERMANENT_SWEEP_CODES = new Set([
+  "PRIZE_TX_MEMO",
+  "PRIZE_TX_RECIPIENT",
+  "PRIZE_TX_SENDER",
+  "PRIZE_TX_AMOUNT",
+  "PRIZE_MIN_CONTRIBUTION",
+  "PRIZE_INTENT_NOT_FOUND",
+  "PRIZE_TX_ALREADY_CREDITED",
+  "ESCROW_SIGNATURE",
+  "ESCROW_AMOUNT",
+  "ESCROW_CHAIN",
+  "ESCROW_ADDRESS",
+  "ESCROW_PARENTS",
+]);
 const CLAIM_HEADERS = {
   "cache-control": "no-store",
   "content-type": "application/json; charset=utf-8",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
 };
+const LIVE_READ_HEADERS = {
+  ...CLAIM_HEADERS,
+  "access-control-allow-origin": "*",
+};
+
+/** Extracts known PRIZE_* / ESCROW_* / HTTP error codes even after DO RPC strips Fault prototypes. */
+export function parsePrizeErrorCode(e: unknown): string {
+  if (e instanceof Fault) return e.code;
+  if (e && typeof e === "object") {
+    const rec = e as { code?: unknown; message?: unknown };
+    if (typeof rec.code === "string") {
+      const m = KNOWN_CODE_RE.exec(rec.code.trim());
+      if (m) return m[1]!;
+    }
+    if (typeof rec.message === "string") {
+      const m = KNOWN_CODE_RE.exec(rec.message.trim());
+      if (m) return m[1]!;
+    }
+  }
+  return "PRIZE_UNAVAILABLE";
+}
 const READ_HEADERS = {
   "cache-control": "public, max-age=10, stale-while-revalidate=30",
   "content-type": "application/json; charset=utf-8",
@@ -92,6 +136,24 @@ export interface PrizePoolRpc {
   prizePoolsRead(path: string, query: Record<string, string>): Promise<unknown>;
   prizePoolsCommand(packet: string, endpoint: string): Promise<unknown>;
 }
+
+type IntentRow = {
+  intent_id: string;
+  actor: string;
+  req_key?: string;
+  period_id: string;
+  period_kind: string;
+  amount_micros: string;
+  board: string;
+  category: string;
+  target_rank: string;
+  sponsor_label: string;
+  memo: string;
+  status: string;
+  txid: string | null;
+  created_at: number;
+  expires_at: number;
+};
 
 type ContributionRow = {
   id: string;
@@ -178,9 +240,283 @@ function serializeBoardEntries(entries: ReturnType<typeof computePrizeLeaderboar
 
 export class PrizePoolService {
   private readonly now: () => number;
+  private lastSweepAt = 0;
+  private sweepInFlight = false;
+  private readonly sweepSkip = new Set<string>();
   constructor(private readonly sql: PrizePoolSql, private readonly cfg: PrizePoolConfig) {
     this.now = cfg.now ?? Date.now;
     this.ensureSchema();
+  }
+
+  private rememberSweepSkip(id: string): void {
+    if (this.sweepSkip.size >= SWEEP_SKIP_MAX) {
+      const first = this.sweepSkip.values().next().value;
+      if (first) this.sweepSkip.delete(first);
+    }
+    this.sweepSkip.add(id);
+  }
+
+  private discoveryMeta(configured: boolean, payoutsEnabled: boolean) {
+    const disabledReason = !configured
+      ? "POA_PRIZE_POOL_ADDRESS is not configured on this server yet."
+      : !this.cfg.network
+        ? "Prize pool network verifier is unavailable."
+        : null;
+    return {
+      registryId: this.cfg.registryId,
+      chainId: CHAIN,
+      configured,
+      depositsEnabled: configured && Boolean(this.cfg.network),
+      payoutsEnabled,
+      disabledReason,
+      commandDomain: "poa-domains.escrow.v1",
+      expiresUnit: "unix_ms",
+      memoFormat: PRIZE_INTENT_MEMO_FORMAT,
+      directMemoFormat: PRIZE_DIRECT_MEMO_FORMAT,
+      directMemoExample: PRIZE_DIRECT_MEMO_EXAMPLE,
+      memoMaxBytes: PRIZE_MEMO_MAX_BYTES,
+      detectRequired: false,
+      endpoints: {
+        intent: "/v1/prize-pools/intent",
+        intentStatus: "/v1/prize-pools/intent?id=<intentId>",
+        check: "/v1/prize-pools/check?txid=<txid>",
+        detect: "/v1/prize-pools/detect",
+        claim: "/v1/prize-pools/claim",
+      },
+    };
+  }
+
+  private formatContributionResult(row: ContributionRow, alreadyCredited: boolean) {
+    const isDirect = row.intent_id.startsWith("direct:");
+    return {
+      mode: isDirect ? "direct" : "intent",
+      intent: isDirect ? null : row.intent_id,
+      contributionId: row.id,
+      status: "CREDITED",
+      ...(alreadyCredited ? { alreadyCredited: true } : {}),
+      txid: row.txid,
+      contributor: row.contributor,
+      periodId: row.period_id,
+      periodKind: row.period_kind,
+      board: row.board,
+      category: row.category,
+      rank: row.target_rank,
+      label: row.sponsor_label,
+      amount: formatPoaMicros6(BigInt(row.amount_micros)),
+      poascanUrl: POASCAN_TX_URL(row.txid),
+    };
+  }
+
+  private formatIntentStatus(row: IntentRow) {
+    return {
+      intent: row.intent_id,
+      depositAddress: this.cfg.depositAddress,
+      periodId: row.period_id,
+      periodKind: row.period_kind,
+      amount: formatPoaMicros6(BigInt(row.amount_micros)),
+      memo: row.memo,
+      board: row.board,
+      category: row.category,
+      rank: row.target_rank,
+      label: row.sponsor_label,
+      status: row.status,
+      txid: row.txid ?? null,
+      poascanUrl: row.txid ? POASCAN_TX_URL(row.txid) : null,
+      expiresAt: row.expires_at,
+      expiresUnit: "unix_ms",
+    };
+  }
+
+  private creditObservedContribution(
+    txId: string,
+    obs: Awaited<ReturnType<Network["lookup"]>>,
+    opts: { intent?: IntentRow; expectedActor?: string; allowDirect?: boolean; allowIdempotentSame?: boolean },
+    nowMs: number,
+  ) {
+    const existing = this.sql.exec<ContributionRow>(
+      "SELECT * FROM prize_pool_contributions WHERE txid = ?",
+      txId,
+    ).toArray()[0];
+    if (existing) {
+      if (opts.allowIdempotentSame && (!opts.intent || existing.intent_id === opts.intent.intent_id)) {
+        return this.formatContributionResult(existing, true);
+      }
+      need(false, "PRIZE_TX_ALREADY_CREDITED");
+    }
+
+    need(
+      Boolean(
+        obs &&
+          obs.valid &&
+          obs.chain === CHAIN &&
+          obs.body &&
+          obs.checkpoint &&
+          obs.checkpoint.anchored &&
+          obs.attestations >= obs.checkpoint.quorum,
+      ),
+      "PRIZE_TX_NOT_FINAL",
+    );
+    const body = obs!.body;
+    verifyTransfer(body, CHAIN);
+    need(body.to === this.cfg.depositAddress, "PRIZE_TX_RECIPIENT");
+    const paidMicros = parsePoaMicrosStrict(body.amount);
+
+    let intentRow = opts.intent ?? null;
+    if (!intentRow && typeof body.memo === "string" && body.memo.startsWith("poa-prize:")) {
+      const refId = body.memo.slice("poa-prize:".length);
+      need(HEX64_RE.test(refId), "PRIZE_TX_MEMO");
+      const found = this.sql.exec<IntentRow>(
+        "SELECT * FROM prize_pool_intents WHERE intent_id = ?",
+        refId,
+      ).toArray()[0];
+      need(Boolean(found), "PRIZE_INTENT_NOT_FOUND");
+      intentRow = found!;
+    }
+
+    if (intentRow) {
+      const latestIntent = this.sql.exec<IntentRow>(
+        "SELECT * FROM prize_pool_intents WHERE intent_id = ?",
+        intentRow.intent_id,
+      ).toArray()[0];
+      need(Boolean(latestIntent), "PRIZE_INTENT_NOT_FOUND");
+      if (latestIntent!.status === "CREDITED") {
+        if (opts.allowIdempotentSame && latestIntent!.txid === txId) {
+          const hit = this.sql.exec<ContributionRow>(
+            "SELECT * FROM prize_pool_contributions WHERE txid = ?",
+            txId,
+          ).toArray()[0];
+          if (hit) return this.formatContributionResult(hit, true);
+        }
+        need(false, "PRIZE_TX_ALREADY_CREDITED");
+      }
+      const actor = opts.expectedActor ?? latestIntent!.actor;
+      need(body.from === actor && body.from === latestIntent!.actor, "PRIZE_TX_SENDER");
+      need(body.memo === latestIntent!.memo, "PRIZE_TX_MEMO");
+      need(paidMicros !== null && paidMicros === BigInt(latestIntent!.amount_micros), "PRIZE_TX_AMOUNT");
+
+      const pRow = this.ensurePeriodRow(latestIntent!.period_id);
+      const targetPeriod = pRow.status === "OPEN"
+        ? latestIntent!.period_id
+        : periodBoundsForKind(latestIntent!.period_kind as PrizePeriodKind, nowMs).periodId;
+      this.ensurePeriodRow(targetPeriod);
+
+      const contribId = digest({ intentId: latestIntent!.intent_id, txId });
+      this.sql.exec(
+        "INSERT INTO prize_pool_contributions (id, intent_id, txid, period_id, period_kind, contributor, amount_micros, board, category, target_rank, sponsor_label, height, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        contribId,
+        latestIntent!.intent_id,
+        txId,
+        targetPeriod,
+        latestIntent!.period_kind,
+        body.from,
+        paidMicros!.toString(),
+        latestIntent!.board,
+        latestIntent!.category,
+        latestIntent!.target_rank,
+        latestIntent!.sponsor_label,
+        obs!.checkpoint!.height,
+        nowMs,
+      );
+      this.sql.exec(
+        "UPDATE prize_pool_intents SET status = 'CREDITED', txid = ? WHERE intent_id = ?",
+        txId,
+        latestIntent!.intent_id,
+      );
+      return {
+        mode: "intent",
+        intent: latestIntent!.intent_id,
+        contributionId: contribId,
+        status: "CREDITED",
+        txid: txId,
+        contributor: body.from,
+        periodId: targetPeriod,
+        periodKind: latestIntent!.period_kind,
+        board: latestIntent!.board,
+        category: latestIntent!.category,
+        rank: latestIntent!.target_rank,
+        label: latestIntent!.sponsor_label,
+        amount: formatPoaMicros6(paidMicros!),
+        poascanUrl: POASCAN_TX_URL(txId),
+      };
+    }
+
+    need(Boolean(opts.allowDirect), "PRIZE_TX_MEMO");
+    const direct = parseDirectPrizeMemo(body.memo);
+    need(direct !== null, "PRIZE_TX_MEMO");
+    need(paidMicros !== null && paidMicros >= PRIZE_MIN_CONTRIBUTION_MICROS, "PRIZE_MIN_CONTRIBUTION");
+    const targetPeriod = periodBoundsForKind(direct!.periodKind, nowMs).periodId;
+    this.ensurePeriodRow(targetPeriod);
+    const contribId = digest({ mode: "direct", txId });
+    this.sql.exec(
+      "INSERT INTO prize_pool_contributions (id, intent_id, txid, period_id, period_kind, contributor, amount_micros, board, category, target_rank, sponsor_label, height, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      contribId,
+      `direct:${txId}`,
+      txId,
+      targetPeriod,
+      direct!.periodKind,
+      body.from,
+      paidMicros!.toString(),
+      direct!.board,
+      direct!.category,
+      direct!.rank,
+      direct!.label,
+      obs!.checkpoint!.height,
+      nowMs,
+    );
+    return {
+      mode: "direct",
+      intent: null,
+      contributionId: contribId,
+      status: "CREDITED",
+      txid: txId,
+      contributor: body.from,
+      periodId: targetPeriod,
+      periodKind: direct!.periodKind,
+      board: direct!.board,
+      category: direct!.category,
+      rank: direct!.rank,
+      label: direct!.label,
+      amount: formatPoaMicros6(paidMicros!),
+      poascanUrl: POASCAN_TX_URL(txId),
+    };
+  }
+
+  /** Best-effort throttled incoming sweep to auto-credit finalized intent & direct-memo transfers. */
+  async sweepIncoming(nowMs = this.now(), force = false): Promise<number> {
+    if (!this.cfg.depositAddress || !this.cfg.network?.incoming) return 0;
+    if (this.sweepInFlight) return 0;
+    if (!force && this.lastSweepAt > 0 && nowMs - this.lastSweepAt < SWEEP_INTERVAL_MS) return 0;
+    this.sweepInFlight = true;
+    this.lastSweepAt = nowMs;
+    let credited = 0;
+    try {
+      const incomingIds = await this.cfg.network.incoming(this.cfg.depositAddress);
+      let checked = 0;
+      for (const txId of incomingIds) {
+        if (checked >= MAX_SWEEP_LOOKUPS) break;
+        if (!HEX64_RE.test(txId) || this.sweepSkip.has(txId)) continue;
+        const dup = this.sql.exec<{ id: string }>(
+          "SELECT id FROM prize_pool_contributions WHERE txid = ?",
+          txId,
+        ).toArray()[0];
+        if (dup) continue;
+        checked++;
+        try {
+          const obs = await this.cfg.network.lookup(txId);
+          if (!obs) continue;
+          this.creditObservedContribution(txId, obs, { allowDirect: true, allowIdempotentSame: true }, this.now());
+          credited++;
+        } catch (err) {
+          const code = parsePrizeErrorCode(err);
+          if (PERMANENT_SWEEP_CODES.has(code)) this.rememberSweepSkip(txId);
+        }
+      }
+    } catch {
+      // Best-effort only: never fail leaderboard reads if upstream explorer is unavailable.
+    } finally {
+      this.sweepInFlight = false;
+    }
+    return credited;
   }
 
   private ensureSchema(): void {
@@ -558,9 +894,7 @@ export class PrizePoolService {
     return {
       schema: "poa-domains.prize-pools.v1",
       serverTime: nowMs,
-      configured,
-      depositsEnabled: configured && Boolean(this.cfg.network),
-      payoutsEnabled,
+      ...this.discoveryMeta(configured, payoutsEnabled),
       depositAddress: this.cfg.depositAddress,
       depositPoascanUrl: this.cfg.depositAddress ? poascanAddressUrl(this.cfg.depositAddress) : null,
       minContribution: PRIZE_MIN_CONTRIBUTION,
@@ -626,6 +960,68 @@ export class PrizePoolService {
         paidAt: c.paid_at,
       })),
     };
+  }
+
+  /** Async read entry point supporting unsigned auto-detect (`intent`, `check`) and throttled incoming sweeps. */
+  async readAsync(path: string, query: Record<string, string> = {}): Promise<unknown> {
+    const nowMs = this.now();
+    if (path === "" || path === "summary") {
+      await this.sweepIncoming(nowMs);
+      return this.read(path, query);
+    }
+
+    if (path === "intent") {
+      this.settleExpiredPeriods(nowMs);
+      const intentId = String(query.id ?? "");
+      need(HEX64_RE.test(intentId), "PRIZE_INTENT");
+      const intent = this.sql.exec<IntentRow>(
+        "SELECT * FROM prize_pool_intents WHERE intent_id = ?",
+        intentId,
+      ).toArray()[0];
+      need(Boolean(intent), "PRIZE_INTENT_NOT_FOUND");
+      const txId = query.txid;
+      if (intent!.status === "CREDITED" || txId === undefined) {
+        return this.formatIntentStatus(intent!);
+      }
+      need(HEX64_RE.test(txId), "PRIZE_TXID");
+      need(Boolean(this.cfg.depositAddress && this.cfg.network), "PRIZE_POOL_NOT_CONFIGURED");
+      const existing = this.sql.exec<ContributionRow>(
+        "SELECT * FROM prize_pool_contributions WHERE txid = ?",
+        txId,
+      ).toArray()[0];
+      if (existing) {
+        need(existing.intent_id === intentId, "PRIZE_TX_ALREADY_CREDITED");
+        return this.formatContributionResult(existing, true);
+      }
+      const obs = await this.cfg.network!.lookup(txId);
+      return this.creditObservedContribution(
+        txId,
+        obs,
+        { intent: intent!, allowIdempotentSame: true },
+        this.now(),
+      );
+    }
+
+    if (path === "check") {
+      this.settleExpiredPeriods(nowMs);
+      const txId = String(query.txid ?? "");
+      need(HEX64_RE.test(txId), "PRIZE_TXID");
+      const existing = this.sql.exec<ContributionRow>(
+        "SELECT * FROM prize_pool_contributions WHERE txid = ?",
+        txId,
+      ).toArray()[0];
+      if (existing) return this.formatContributionResult(existing, true);
+      need(Boolean(this.cfg.depositAddress && this.cfg.network), "PRIZE_POOL_NOT_CONFIGURED");
+      const obs = await this.cfg.network!.lookup(txId);
+      return this.creditObservedContribution(
+        txId,
+        obs,
+        { allowDirect: true, allowIdempotentSame: true },
+        this.now(),
+      );
+    }
+
+    return this.read(path, query);
   }
 
   async command(packet: string, endpoint: string): Promise<unknown> {
@@ -730,23 +1126,14 @@ export class PrizePoolService {
       const txId = String(cmd.params.txid ?? "");
       need(HEX64_RE.test(intentId), "PRIZE_INTENT");
       need(HEX64_RE.test(txId), "PRIZE_TXID");
-      const intent = this.sql.exec<{
-        intent_id: string;
-        actor: string;
-        period_id: string;
-        period_kind: string;
-        amount_micros: string;
-        board: string;
-        category: string;
-        target_rank: string;
-        sponsor_label: string;
-        memo: string;
-        status: string;
-      }>("SELECT * FROM prize_pool_intents WHERE intent_id = ?", intentId).toArray()[0];
+      const intent = this.sql.exec<IntentRow>(
+        "SELECT * FROM prize_pool_intents WHERE intent_id = ?",
+        intentId,
+      ).toArray()[0];
       need(Boolean(intent), "PRIZE_INTENT_NOT_FOUND");
       need(intent!.actor === cmd.actor, "PRIZE_ACTOR");
       if (intent!.status === "CREDITED") {
-        return { intent: intentId, status: "CREDITED", txid: txId, periodId: intent!.period_id };
+        return { intent: intentId, status: "CREDITED", txid: intent!.txid ?? txId, periodId: intent!.period_id };
       }
 
       const dup = this.sql.exec<{ id: string }>(
@@ -756,64 +1143,12 @@ export class PrizePoolService {
       need(!dup, "PRIZE_TX_ALREADY_CREDITED");
 
       const obs = await this.cfg.network!.lookup(txId);
-      need(
-        Boolean(
-          obs &&
-            obs.valid &&
-            obs.chain === CHAIN &&
-            obs.body &&
-            obs.checkpoint &&
-            obs.checkpoint.anchored &&
-            obs.attestations >= obs.checkpoint.quorum,
-        ),
-        "PRIZE_TX_NOT_FINAL",
-      );
-      const body = obs!.body;
-      verifyTransfer(body, CHAIN);
-      need(body.to === this.cfg.depositAddress, "PRIZE_TX_RECIPIENT");
-      need(body.from === cmd.actor, "PRIZE_TX_SENDER");
-      need(body.memo === intent!.memo, "PRIZE_TX_MEMO");
-      const paidMicros = parsePoaMicrosStrict(body.amount);
-      need(paidMicros !== null && paidMicros === BigInt(intent!.amount_micros), "PRIZE_TX_AMOUNT");
-
-      // Credit into the intent's period, or roll into the current open period if the target period already settled.
-      const pRow = this.ensurePeriodRow(intent!.period_id);
-      const targetPeriod = pRow.status === "OPEN"
-        ? intent!.period_id
-        : periodBoundsForKind(intent!.period_kind as PrizePeriodKind, nowMs).periodId;
-      this.ensurePeriodRow(targetPeriod);
-
-      const contribId = digest({ intentId, txId });
-      this.sql.exec(
-        "INSERT INTO prize_pool_contributions (id, intent_id, txid, period_id, period_kind, contributor, amount_micros, board, category, target_rank, sponsor_label, height, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        contribId,
-        intentId,
+      return this.creditObservedContribution(
         txId,
-        targetPeriod,
-        intent!.period_kind,
-        cmd.actor,
-        paidMicros!.toString(),
-        intent!.board,
-        intent!.category,
-        intent!.target_rank,
-        intent!.sponsor_label,
-        obs!.checkpoint!.height,
+        obs,
+        { intent: intent!, expectedActor: cmd.actor, allowIdempotentSame: false },
         nowMs,
       );
-      this.sql.exec(
-        "UPDATE prize_pool_intents SET status = 'CREDITED', txid = ? WHERE intent_id = ?",
-        txId,
-        intentId,
-      );
-      return {
-        intent: intentId,
-        contributionId: contribId,
-        status: "CREDITED",
-        txid: txId,
-        periodId: targetPeriod,
-        amount: formatPoaMicros6(paidMicros!),
-        poascanUrl: POASCAN_TX_URL(txId),
-      };
     }
 
     if (endpoint === "claim") {
@@ -916,11 +1251,26 @@ export async function prizePoolsHttp(request: Request, env: PrizePoolEnv, rpc: (
       : u.pathname.startsWith("/v1/prize-pools/")
         ? u.pathname.slice("/v1/prize-pools/".length)
         : "invalid";
-    need(["", "summary", "history", "receipts", "intent", "detect", "claim"].includes(part), "PRIZE_ROUTE");
+    need(["", "summary", "history", "receipts", "intent", "check", "detect", "claim"].includes(part), "PRIZE_ROUTE");
     const keys = [...u.searchParams.keys()];
     need(new Set(keys).size === keys.length, "DUPLICATE_QUERY");
 
     if (request.method === "GET" || request.method === "HEAD") {
+      if (part === "intent") {
+        need(keys.every((k) => k === "id" || k === "txid") && keys.includes("id"), "QUERY_NOT_ALLOWED");
+        const query = Object.fromEntries(u.searchParams);
+        need(HEX64_RE.test(query.id ?? ""), "PRIZE_INTENT");
+        if (query.txid !== undefined) need(HEX64_RE.test(query.txid), "PRIZE_TXID");
+        if (request.method === "HEAD") return new Response(null, { status: 200, headers: LIVE_READ_HEADERS });
+        return json(200, await rpc().prizePoolsRead(part, query), LIVE_READ_HEADERS);
+      }
+      if (part === "check") {
+        need(keys.length === 1 && keys[0] === "txid", "QUERY_NOT_ALLOWED");
+        const query = Object.fromEntries(u.searchParams);
+        need(HEX64_RE.test(query.txid ?? ""), "PRIZE_TXID");
+        if (request.method === "HEAD") return new Response(null, { status: 200, headers: LIVE_READ_HEADERS });
+        return json(200, await rpc().prizePoolsRead(part, query), LIVE_READ_HEADERS);
+      }
       need(["", "summary", "history", "receipts"].includes(part), "METHOD_NOT_ALLOWED");
       need(keys.every((k) => k === "category"), "QUERY_NOT_ALLOWED");
       const query = Object.fromEntries(u.searchParams);
@@ -967,7 +1317,7 @@ export async function prizePoolsHttp(request: Request, env: PrizePoolEnv, rpc: (
     exact(parseJSON(text), ["command", "signature"]);
     return json(200, await rpc().prizePoolsCommand(text, part), CLAIM_HEADERS);
   } catch (e) {
-    const code = e instanceof Fault ? e.code : "PRIZE_UNAVAILABLE";
+    const code = parsePrizeErrorCode(e);
     const status = code === "BODY_TOO_LARGE"
       ? 413
       : code === "METHOD_NOT_ALLOWED"

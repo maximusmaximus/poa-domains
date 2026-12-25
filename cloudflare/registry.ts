@@ -925,7 +925,7 @@ export class PoaRegistry extends DurableObject<Env> {
     return this.prizePoolService;
   }
   async prizePoolsRead(path: string, query: Record<string, string>): Promise<unknown> {
-    return this.prizePools().read(path, query);
+    return this.prizePools().readAsync(path, query);
   }
   async prizePoolsCommand(packet: string, endpoint: string): Promise<unknown> {
     return this.prizePools().command(packet, endpoint);
