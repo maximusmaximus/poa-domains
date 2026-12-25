@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreif3isq55dkpt55cl4y343ktdwivd7n4nlrvekjzf4ab74rhnmvf5i",
-  "capturedAt": "2026-12-25T13:36:05.392Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreif3isq55dkpt55cl4y343ktdwivd7n4nlrvekjzf4ab74rhnmvf5i",
-    "description": "PoA Domains: firmlick",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": null,
   "deedId": "b976a4f69fb8ca4dc7118e79528ada9021b61ebdbad8f57c38819212ad76b6c0",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreif3isq55dkpt55cl4y343ktdwivd7n4nlrvekjzf4ab74rhnmvf5i",
       "document": {
         "description": "PoA Domains: firmlick",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "firmlick",
-  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
-  "ownerVersion": 1,
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12197,
-  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
-  "version": 1
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 2
 }

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreie2ic6ueehozw2swrthik2vd5xbs7ivxw632ceszwnlkui5mbumai",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreie2ic6ueehozw2swrthik2vd5xbs7ivxw632ceszwnlkui5mbumai",
+    "description": "PoA Domains metadata for bola",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ae39f78192858c3d80f0b31eb89aabfff7d57363eb9848771666bed17cd05a7f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bo/bola.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreie2ic6ueehozw2swrthik2vd5xbs7ivxw632ceszwnlkui5mbumai",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreie2ic6ueehozw2swrthik2vd5xbs7ivxw632ceszwnlkui5mbumai",
+      "document": {
+        "description": "PoA Domains metadata for bola",
+        "name": "bola",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bola",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

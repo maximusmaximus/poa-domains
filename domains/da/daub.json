@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifrly7mbwik3fyoyfaeqnyxvds2alq3cdw5ojwlb5yzgnoz6zluze",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifrly7mbwik3fyoyfaeqnyxvds2alq3cdw5ojwlb5yzgnoz6zluze",
+    "description": "PoA Domains metadata for daub",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "62387b7eae97778821805b6954b697ea3e4215ca04a288e74c897a00b764b420",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/daub.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifrly7mbwik3fyoyfaeqnyxvds2alq3cdw5ojwlb5yzgnoz6zluze",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifrly7mbwik3fyoyfaeqnyxvds2alq3cdw5ojwlb5yzgnoz6zluze",
+      "document": {
+        "description": "PoA Domains metadata for daub",
+        "name": "daub",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "daub",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

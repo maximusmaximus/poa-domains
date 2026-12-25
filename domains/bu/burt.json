@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihqqxk6jaes4sgcmn4jyu4usmolrnwxwtlfh5kergpaa3f36dt5am",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihqqxk6jaes4sgcmn4jyu4usmolrnwxwtlfh5kergpaa3f36dt5am",
+    "description": "PoA Domains metadata for burt",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0b982233265cc703fd54d84074659d4f97f4fc56d874051aa5df0a970d3a5e16",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bu/burt.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihqqxk6jaes4sgcmn4jyu4usmolrnwxwtlfh5kergpaa3f36dt5am",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihqqxk6jaes4sgcmn4jyu4usmolrnwxwtlfh5kergpaa3f36dt5am",
+      "document": {
+        "description": "PoA Domains metadata for burt",
+        "name": "burt",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "burt",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

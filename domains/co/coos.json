@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidbvynevmttjjfw6eb756uaxhipy7ltg6dbj735k4uvl6tfumvkzy",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidbvynevmttjjfw6eb756uaxhipy7ltg6dbj735k4uvl6tfumvkzy",
+    "description": "PoA Domains metadata for coos",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0ef69f45241134d6d52b97f89e2dc755d2f61c5c665ca55cdf960f7bcd037d0f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/coos.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidbvynevmttjjfw6eb756uaxhipy7ltg6dbj735k4uvl6tfumvkzy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidbvynevmttjjfw6eb756uaxhipy7ltg6dbj735k4uvl6tfumvkzy",
+      "document": {
+        "description": "PoA Domains metadata for coos",
+        "name": "coos",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "coos",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

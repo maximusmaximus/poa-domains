@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigkm7zrew33ksnn6wlmvwbn7v7ddgsizm2jdkgopwcgcude2hi5pa",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigkm7zrew33ksnn6wlmvwbn7v7ddgsizm2jdkgopwcgcude2hi5pa",
+    "description": "PoA Domains metadata for coif",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "32f922156561282a40bf4fc2edf55c44aaa7c8ad35aa31d2dc180a0764361ab7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/coif.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigkm7zrew33ksnn6wlmvwbn7v7ddgsizm2jdkgopwcgcude2hi5pa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigkm7zrew33ksnn6wlmvwbn7v7ddgsizm2jdkgopwcgcude2hi5pa",
+      "document": {
+        "description": "PoA Domains metadata for coif",
+        "name": "coif",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "coif",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

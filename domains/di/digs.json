@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiac2p7tqw7iyi6flplopfjjbg6surtnjrx3vutoc2mnwecdgqkvgu",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiac2p7tqw7iyi6flplopfjjbg6surtnjrx3vutoc2mnwecdgqkvgu",
+    "description": "PoA Domains metadata for digs",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "cb392e1fe257a3858590ecd5f3252e603ad38fe9209aad69b44d7ab1b75509df",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/di/digs.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiac2p7tqw7iyi6flplopfjjbg6surtnjrx3vutoc2mnwecdgqkvgu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiac2p7tqw7iyi6flplopfjjbg6surtnjrx3vutoc2mnwecdgqkvgu",
+      "document": {
+        "description": "PoA Domains metadata for digs",
+        "name": "digs",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "digs",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

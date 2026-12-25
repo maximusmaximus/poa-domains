@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidamdwi5lqijujdxjfrjsfek7yflnpbrh52atjyjm74orforu32oa",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidamdwi5lqijujdxjfrjsfek7yflnpbrh52atjyjm74orforu32oa",
+    "description": "PoA Domains metadata for caws",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "563cc950e326df2d2ab2a43a08305287e6dff7c21e00fd9b87f8442d19a3b7bc",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/caws.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidamdwi5lqijujdxjfrjsfek7yflnpbrh52atjyjm74orforu32oa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidamdwi5lqijujdxjfrjsfek7yflnpbrh52atjyjm74orforu32oa",
+      "document": {
+        "description": "PoA Domains metadata for caws",
+        "name": "caws",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "caws",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

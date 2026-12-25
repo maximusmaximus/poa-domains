@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreiemd2a3ws7lnoyiyre3dnkdyf4hbz3ydwzr4zg6cdafzrynuza3jy",
-  "capturedAt": "2026-12-25T13:36:05.392Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreiemd2a3ws7lnoyiyre3dnkdyf4hbz3ydwzr4zg6cdafzrynuza3jy",
-    "description": "PoA Domains: castigator",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": null,
   "deedId": "3f0f01f04a8991156e4543316caf61bb87ea0b29a3a3193f789e41402641a278",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreiemd2a3ws7lnoyiyre3dnkdyf4hbz3ydwzr4zg6cdafzrynuza3jy",
       "document": {
         "description": "PoA Domains: castigator",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "castigator",
-  "owner": "poa16MfMkyhkNeCNv4ZsLm1g7vQ3HCEmZdM3fPEEEqk4bN6U",
-  "ownerVersion": 1,
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12197,
-  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
-  "version": 1
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 2
 }

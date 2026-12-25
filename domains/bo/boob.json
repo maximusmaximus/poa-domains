@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibmcivcxpvi7c42pfraenkn3ne5rxsqa4ee5gaphw5amfzwjiyvja",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibmcivcxpvi7c42pfraenkn3ne5rxsqa4ee5gaphw5amfzwjiyvja",
+    "description": "PoA Domains metadata for boob",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7dd03b4d5f4edd0717b17f92822d57976006e07c56750266bb53d27a5fbe7028",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bo/boob.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibmcivcxpvi7c42pfraenkn3ne5rxsqa4ee5gaphw5amfzwjiyvja",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibmcivcxpvi7c42pfraenkn3ne5rxsqa4ee5gaphw5amfzwjiyvja",
+      "document": {
+        "description": "PoA Domains metadata for boob",
+        "name": "boob",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "boob",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

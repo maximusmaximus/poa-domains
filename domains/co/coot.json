@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidletzf6ynwge6hjatexp3n2yjc3mnjcsqgt6pwmb3hiism3uwn2y",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidletzf6ynwge6hjatexp3n2yjc3mnjcsqgt6pwmb3hiism3uwn2y",
+    "description": "PoA Domains metadata for coot",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "52a82afe1f175e9a8ced353c594008a483eb7a21b080c33373febccd98abf98d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/coot.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidletzf6ynwge6hjatexp3n2yjc3mnjcsqgt6pwmb3hiism3uwn2y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidletzf6ynwge6hjatexp3n2yjc3mnjcsqgt6pwmb3hiism3uwn2y",
+      "document": {
+        "description": "PoA Domains metadata for coot",
+        "name": "coot",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "coot",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

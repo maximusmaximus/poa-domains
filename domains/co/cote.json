@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifa2slj4o7pr7hu6m7kc6z6jtrcufqv2mvcs6ug74dyq2pot3yhk4",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifa2slj4o7pr7hu6m7kc6z6jtrcufqv2mvcs6ug74dyq2pot3yhk4",
+    "description": "PoA Domains metadata for cote",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a6bf37647b436063e7cf9a114a3ce3658a947881b141278df89acf0f8539cd8a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cote.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifa2slj4o7pr7hu6m7kc6z6jtrcufqv2mvcs6ug74dyq2pot3yhk4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifa2slj4o7pr7hu6m7kc6z6jtrcufqv2mvcs6ug74dyq2pot3yhk4",
+      "document": {
+        "description": "PoA Domains metadata for cote",
+        "name": "cote",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cote",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

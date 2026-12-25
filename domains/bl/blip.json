@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihjxw2reyffr4izzx5wmaccr2hsfkc65jxg7rgpqo2zx5zqmtieo4",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihjxw2reyffr4izzx5wmaccr2hsfkc65jxg7rgpqo2zx5zqmtieo4",
+    "description": "PoA Domains metadata for blip",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e0f7352a1dc07a28dca78983db229b3e7d293ca61b7d9b293bf8677ea5d70ae7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bl/blip.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihjxw2reyffr4izzx5wmaccr2hsfkc65jxg7rgpqo2zx5zqmtieo4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihjxw2reyffr4izzx5wmaccr2hsfkc65jxg7rgpqo2zx5zqmtieo4",
+      "document": {
+        "description": "PoA Domains metadata for blip",
+        "name": "blip",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "blip",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

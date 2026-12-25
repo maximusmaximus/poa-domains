@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiegesbbcqw2cud7xjepdwjtblvswtlnrwzdz5he2d44fg6citjyhm",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiegesbbcqw2cud7xjepdwjtblvswtlnrwzdz5he2d44fg6citjyhm",
+    "description": "PoA Domains metadata for bert",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "53d6321c4456a870aa37e5354e6c84404b0d76eafb9933bb91c234ec592870bb",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/bert.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiegesbbcqw2cud7xjepdwjtblvswtlnrwzdz5he2d44fg6citjyhm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiegesbbcqw2cud7xjepdwjtblvswtlnrwzdz5he2d44fg6citjyhm",
+      "document": {
+        "description": "PoA Domains metadata for bert",
+        "name": "bert",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bert",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

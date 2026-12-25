@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidwzevrnuc656ughygzt4kgvuhjzkvkx2auqu2tfzfke76cgdyzza",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidwzevrnuc656ughygzt4kgvuhjzkvkx2auqu2tfzfke76cgdyzza",
+    "description": "PoA Domains metadata for beep",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "038ca8f258f6255e092e1a4acc7d8ab073f1c62c1a8b7308df3deb144971aaff",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/beep.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidwzevrnuc656ughygzt4kgvuhjzkvkx2auqu2tfzfke76cgdyzza",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidwzevrnuc656ughygzt4kgvuhjzkvkx2auqu2tfzfke76cgdyzza",
+      "document": {
+        "description": "PoA Domains metadata for beep",
+        "name": "beep",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "beep",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

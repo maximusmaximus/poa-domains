@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigwk6z4sfbeufhq6v4sos77el4tpta22pglfp2vmm3cnzk6jbivoy",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigwk6z4sfbeufhq6v4sos77el4tpta22pglfp2vmm3cnzk6jbivoy",
+    "description": "PoA Domains metadata for clem",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "643f5c039e0d75066ab9880973b6236610326d5334a1e6256976531183ea8ec8",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cl/clem.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigwk6z4sfbeufhq6v4sos77el4tpta22pglfp2vmm3cnzk6jbivoy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigwk6z4sfbeufhq6v4sos77el4tpta22pglfp2vmm3cnzk6jbivoy",
+      "document": {
+        "description": "PoA Domains metadata for clem",
+        "name": "clem",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "clem",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

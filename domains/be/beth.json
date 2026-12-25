@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreige2kag4c2jennsrnhhejzjo2ffae2omex3w5u6rekyb2452iemhm",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreige2kag4c2jennsrnhhejzjo2ffae2omex3w5u6rekyb2452iemhm",
+    "description": "PoA Domains metadata for beth",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "8a23a8ec873cd1f514d3b35c3ab8361c766d31879f419d479e5c30be0ccbd275",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/beth.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreige2kag4c2jennsrnhhejzjo2ffae2omex3w5u6rekyb2452iemhm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreige2kag4c2jennsrnhhejzjo2ffae2omex3w5u6rekyb2452iemhm",
+      "document": {
+        "description": "PoA Domains metadata for beth",
+        "name": "beth",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "beth",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

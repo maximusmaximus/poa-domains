@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiae24ptebpy6ytc2tpd4jxwmwvl2zuyecwvsx2qmxxtkq5qf7bekq",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiae24ptebpy6ytc2tpd4jxwmwvl2zuyecwvsx2qmxxtkq5qf7bekq",
+    "description": "PoA Domains metadata for cull",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "07b9339e8c686579a95c0750246a3af5e823d184fdd78c37f1e257f36febead7",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/cu/cull.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiae24ptebpy6ytc2tpd4jxwmwvl2zuyecwvsx2qmxxtkq5qf7bekq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiae24ptebpy6ytc2tpd4jxwmwvl2zuyecwvsx2qmxxtkq5qf7bekq",
+      "document": {
+        "description": "PoA Domains metadata for cull",
+        "name": "cull",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cull",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifelr6yrtoashbrpkqboxenee6bki4i6et3roy5igj736yqpqaudu",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifelr6yrtoashbrpkqboxenee6bki4i6et3roy5igj736yqpqaudu",
+    "description": "PoA Domains metadata for cody",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c3be7ca8cc559df77ba17e1a76dff179e9ce4f81f7c4fd77aa6774709756adce",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cody.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifelr6yrtoashbrpkqboxenee6bki4i6et3roy5igj736yqpqaudu",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifelr6yrtoashbrpkqboxenee6bki4i6et3roy5igj736yqpqaudu",
+      "document": {
+        "description": "PoA Domains metadata for cody",
+        "name": "cody",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cody",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

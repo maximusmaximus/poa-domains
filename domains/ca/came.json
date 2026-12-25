@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifcyek7tgja4rmvp7c5weqs6tqj24pbq6otdlys3xq3cpcgs4kv3a",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifcyek7tgja4rmvp7c5weqs6tqj24pbq6otdlys3xq3cpcgs4kv3a",
+    "description": "PoA Domains metadata for came",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "2fb08c473aae47e3b5685cf0ae612c5d853bbbe7fcb0d17688366ea8e7d13707",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ca/came.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifcyek7tgja4rmvp7c5weqs6tqj24pbq6otdlys3xq3cpcgs4kv3a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifcyek7tgja4rmvp7c5weqs6tqj24pbq6otdlys3xq3cpcgs4kv3a",
+      "document": {
+        "description": "PoA Domains metadata for came",
+        "name": "came",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "came",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

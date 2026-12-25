@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreietro6irwknfxr3ohfiympu2xzz5uodaxa3pxm4uzyix4thjo342q",
-  "capturedAt": "2026-12-25T13:36:05.392Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreietro6irwknfxr3ohfiympu2xzz5uodaxa3pxm4uzyix4thjo342q",
-    "description": "PoA Domains: embertint",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": null,
   "deedId": "46b018b8f172895a9ae80c0238c365c04f6dd946d7827ac62213fdf13e8520c2",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreietro6irwknfxr3ohfiympu2xzz5uodaxa3pxm4uzyix4thjo342q",
       "document": {
         "description": "PoA Domains: embertint",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "embertint",
-  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
-  "ownerVersion": 1,
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12197,
-  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
-  "version": 1
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 2
 }

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaicblqgrnbjb2nt77szhma5agr7lqcqms4k5ga5sdublonblbmg4",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaicblqgrnbjb2nt77szhma5agr7lqcqms4k5ga5sdublonblbmg4",
+    "description": "PoA Domains metadata for buds",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "858c0828512b85a99390ba233e7ecd41ac821a8c44442ed6ecac391e11d0448d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bu/buds.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaicblqgrnbjb2nt77szhma5agr7lqcqms4k5ga5sdublonblbmg4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaicblqgrnbjb2nt77szhma5agr7lqcqms4k5ga5sdublonblbmg4",
+      "document": {
+        "description": "PoA Domains metadata for buds",
+        "name": "buds",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "buds",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

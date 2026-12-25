@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreient636hqfrcqkjj6vvme2ihjv2bcww5p7ghhcnrbuksxcjxwal2u",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreient636hqfrcqkjj6vvme2ihjv2bcww5p7ghhcnrbuksxcjxwal2u",
+    "description": "PoA Domains metadata for bore",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "88a37a2c60827b78b55c90a397e2ca194a793d7eac0049adcec27527a602092b",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/bo/bore.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreient636hqfrcqkjj6vvme2ihjv2bcww5p7ghhcnrbuksxcjxwal2u",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreient636hqfrcqkjj6vvme2ihjv2bcww5p7ghhcnrbuksxcjxwal2u",
+      "document": {
+        "description": "PoA Domains metadata for bore",
+        "name": "bore",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bore",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

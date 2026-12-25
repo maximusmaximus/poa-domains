@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreibqsnuglyln47hwv3trxxzeagh7jowwgdlto7gpoubd4aso3hxwpm",
-  "capturedAt": "2026-12-25T13:36:05.392Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreibqsnuglyln47hwv3trxxzeagh7jowwgdlto7gpoubd4aso3hxwpm",
-    "description": "PoA Domains: encased",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": null,
   "deedId": "7ce8951ef264467de9237a10bce28ba31a674499b6737739a5687e6d63fc1021",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreibqsnuglyln47hwv3trxxzeagh7jowwgdlto7gpoubd4aso3hxwpm",
       "document": {
         "description": "PoA Domains: encased",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "encased",
-  "owner": "poa14GZBwXPDZrVnhSPKpBA58Rgs4XrsUPFerv9wmcCyxakw",
-  "ownerVersion": 1,
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12197,
-  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
-  "version": 1
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 2
 }

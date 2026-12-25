@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibii5dzkvx6c5kdhmgndfyckwtn3zgddy6qfrncfqrgnn66tygjkm",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibii5dzkvx6c5kdhmgndfyckwtn3zgddy6qfrncfqrgnn66tygjkm",
+    "description": "PoA Domains metadata for dion",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a5f941239ab2cce64f431ab3aaa111cfceeda544abeae7c4c91e1ccdb8ce5009",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/di/dion.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibii5dzkvx6c5kdhmgndfyckwtn3zgddy6qfrncfqrgnn66tygjkm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibii5dzkvx6c5kdhmgndfyckwtn3zgddy6qfrncfqrgnn66tygjkm",
+      "document": {
+        "description": "PoA Domains metadata for dion",
+        "name": "dion",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dion",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreia22ybskfgnkjy2j3eyndt5woawrhwkqgtirc4qpv6tsqvzdyn7ae",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreia22ybskfgnkjy2j3eyndt5woawrhwkqgtirc4qpv6tsqvzdyn7ae",
+    "description": "PoA Domains metadata for dave",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "a6e4a7e4f4e983e7e8e81542f2a3104fbe89f7d22aa3acbccfc57696d579d0de",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/da/dave.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreia22ybskfgnkjy2j3eyndt5woawrhwkqgtirc4qpv6tsqvzdyn7ae",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreia22ybskfgnkjy2j3eyndt5woawrhwkqgtirc4qpv6tsqvzdyn7ae",
+      "document": {
+        "description": "PoA Domains metadata for dave",
+        "name": "dave",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "dave",
+  "owner": "poa1357dgTbsR1NYGVovSQGQsg81XERAJ4W9rf51oHKNgAx7",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

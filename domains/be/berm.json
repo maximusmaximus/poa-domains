@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreigylirncfymbhcb3btqbubb3ualpakt73wtbgk2crmixtuco3wrkq",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreigylirncfymbhcb3btqbubb3ualpakt73wtbgk2crmixtuco3wrkq",
+    "description": "PoA Domains metadata for berm",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0a24e1579d59b5a80330de9c2c4c9db9bd837e46d824bb27866ab7c71b96b00a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/berm.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreigylirncfymbhcb3btqbubb3ualpakt73wtbgk2crmixtuco3wrkq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreigylirncfymbhcb3btqbubb3ualpakt73wtbgk2crmixtuco3wrkq",
+      "document": {
+        "description": "PoA Domains metadata for berm",
+        "name": "berm",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "berm",
+  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

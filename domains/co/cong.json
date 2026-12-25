@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidytacoeohdwfnwuhkzokxyicfnk42lpsjjxccugeurq3d3vr6dsq",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidytacoeohdwfnwuhkzokxyicfnk42lpsjjxccugeurq3d3vr6dsq",
+    "description": "PoA Domains metadata for cong",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "0a3a07dcec43ea236ce5b04c3497b9307838bad72f2f859b5dd7f8b61bd8fc28",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/cong.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidytacoeohdwfnwuhkzokxyicfnk42lpsjjxccugeurq3d3vr6dsq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidytacoeohdwfnwuhkzokxyicfnk42lpsjjxccugeurq3d3vr6dsq",
+      "document": {
+        "description": "PoA Domains metadata for cong",
+        "name": "cong",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "cong",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}

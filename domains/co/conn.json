@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibmbkpsw5yh6cefs3vctj4yu56tqd5wjdvcxzlmhyktsf567gqbze",
+  "capturedAt": "2026-12-25T22:47:46.976Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibmbkpsw5yh6cefs3vctj4yu56tqd5wjdvcxzlmhyktsf567gqbze",
+    "description": "PoA Domains metadata for conn",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b682aeab25ea2d01702a30d37257acd9e2aff2b096b21d8c848634f2bddb63b6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/conn.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibmbkpsw5yh6cefs3vctj4yu56tqd5wjdvcxzlmhyktsf567gqbze",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibmbkpsw5yh6cefs3vctj4yu56tqd5wjdvcxzlmhyktsf567gqbze",
+      "document": {
+        "description": "PoA Domains metadata for conn",
+        "name": "conn",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "conn",
+  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12600,
+  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
+  "version": 1
+}
