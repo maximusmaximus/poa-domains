@@ -49,6 +49,7 @@ import {
   type Transfer,
 } from "./escrow-codec.js";
 import type { Network } from "./escrow.js";
+import { sanitizeErrorForLog, type SanitizedErrorLog } from "./escrow-http.js";
 import { poascanAddressUrl } from "./treasury.js";
 
 const POASCAN_TX_URL = (id: string) => `https://poascan.io/tx/${encodeURIComponent(id)}`;
@@ -115,6 +116,32 @@ export interface PrizePoolSql {
   ): { toArray(): T[]; one(): T };
 }
 
+export interface PrizePoolHttpErrorInfo extends SanitizedErrorLog {
+  part: string;
+  status: number;
+  code: string;
+  dispatched: boolean;
+  readingRpc: boolean;
+  retried: boolean;
+}
+
+export interface PrizePoolHttpOptions {
+  onError?: (info: PrizePoolHttpErrorInfo) => void;
+  retryDelayMs?: number;
+}
+
+const DO_RESET_ERROR_RE = /exceeded its memory limit|durable object.{0,24}reset|network connection lost|internal error;\s*reference/i;
+
+/** Returns true only for Cloudflare Durable Object isolate resets / dropped RPC connections. */
+export function isTransientDoResetError(e: unknown): boolean {
+  const msg = e instanceof Error
+    ? e.message
+    : (e && typeof e === "object" && typeof (e as { message?: unknown }).message === "string"
+      ? (e as { message: string }).message
+      : "");
+  return DO_RESET_ERROR_RE.test(msg);
+}
+
 export interface PrizePoolConfig {
   registryId: string;
   depositAddress: string | null;
@@ -122,6 +149,7 @@ export interface PrizePoolConfig {
   network: Network | null;
   excludedAddresses: () => string[];
   loadEvents: () => ExtractSaleEventsInput;
+  eventsVersion?: () => string;
   now?: () => number;
 }
 
@@ -238,11 +266,42 @@ function serializeBoardEntries(entries: ReturnType<typeof computePrizeLeaderboar
   }));
 }
 
+type SerializedLeaderboard = {
+  salesCount: number;
+  totalVolume: string;
+  excludedSelfCount: number;
+  excludedProtocolCount: number;
+  excludedRoundTripCount: number;
+  buyers: ReturnType<typeof serializeBoardEntries>;
+  sellers: ReturnType<typeof serializeBoardEntries>;
+  combined: ReturnType<typeof serializeBoardEntries>;
+  categories: Array<Omit<ReturnType<typeof computePrizeLeaderboard>["categories"][number], "volumeMicros"> & { volumeMicros: undefined }>;
+};
+
+function serializeLeaderboardView(lb: ReturnType<typeof computePrizeLeaderboard>): SerializedLeaderboard {
+  return {
+    salesCount: lb.salesCount,
+    totalVolume: lb.totalVolume,
+    excludedSelfCount: lb.excludedSelfCount,
+    excludedProtocolCount: lb.excludedProtocolCount,
+    excludedRoundTripCount: lb.excludedRoundTripCount,
+    buyers: serializeBoardEntries(lb.buyers),
+    sellers: serializeBoardEntries(lb.sellers),
+    combined: serializeBoardEntries(lb.combined),
+    categories: lb.categories.map((c) => ({ ...c, volumeMicros: undefined })),
+  };
+}
+
 export class PrizePoolService {
   private readonly now: () => number;
   private lastSweepAt = 0;
   private sweepInFlight = false;
   private readonly sweepSkip = new Set<string>();
+  private cachedLeaderboards?: {
+    version: string;
+    dayKey: string;
+    byCategory: Map<PrizeCategory, { daily: SerializedLeaderboard; weekly: SerializedLeaderboard; all: SerializedLeaderboard }>;
+  };
   constructor(private readonly sql: PrizePoolSql, private readonly cfg: PrizePoolConfig) {
     this.now = cfg.now ?? Date.now;
     this.ensureSchema();
@@ -879,11 +938,36 @@ export class PrizePoolService {
 
     need(path === "" || path === "summary", "PRIZE_ROUTE");
     const cat = validCategory(query.category);
-    const events = extractSettledSaleEvents(this.cfg.loadEvents());
-    const excluded = this.cfg.excludedAddresses();
-    const dailyLb = computePrizeLeaderboard(events, { window: "daily", category: cat, excludedAddresses: excluded, nowMs });
-    const weeklyLb = computePrizeLeaderboard(events, { window: "weekly", category: cat, excludedAddresses: excluded, nowMs });
-    const allLb = computePrizeLeaderboard(events, { window: "all", category: cat, excludedAddresses: excluded, nowMs });
+    const dayKey = periodBoundsForKind("daily", nowMs).periodId;
+    const version = this.cfg.eventsVersion ? this.cfg.eventsVersion() : null;
+    let cached =
+      version !== null &&
+      this.cachedLeaderboards?.version === version &&
+      this.cachedLeaderboards.dayKey === dayKey
+        ? this.cachedLeaderboards.byCategory.get(cat)
+        : undefined;
+    if (!cached) {
+      const events = extractSettledSaleEvents(this.cfg.loadEvents());
+      const excluded = this.cfg.excludedAddresses();
+      const dailyLb = computePrizeLeaderboard(events, { window: "daily", category: cat, excludedAddresses: excluded, nowMs });
+      const weeklyLb = computePrizeLeaderboard(events, { window: "weekly", category: cat, excludedAddresses: excluded, nowMs });
+      const allLb = computePrizeLeaderboard(events, { window: "all", category: cat, excludedAddresses: excluded, nowMs });
+      cached = {
+        daily: serializeLeaderboardView(dailyLb),
+        weekly: serializeLeaderboardView(weeklyLb),
+        all: serializeLeaderboardView(allLb),
+      };
+      if (version !== null) {
+        if (
+          !this.cachedLeaderboards ||
+          this.cachedLeaderboards.version !== version ||
+          this.cachedLeaderboards.dayKey !== dayKey
+        ) {
+          this.cachedLeaderboards = { version, dayKey, byCategory: new Map() };
+        }
+        this.cachedLeaderboards.byCategory.set(cat, cached);
+      }
+    }
     const openClaims = this.sql.exec<ClaimRow>(
       "SELECT * FROM prize_pool_claims WHERE status = 'CLAIMABLE' ORDER BY created_at DESC LIMIT 60",
     ).toArray();
@@ -903,41 +987,7 @@ export class PrizePoolService {
         weekly: this.buildPoolCard("weekly", nowMs),
       },
       category: cat,
-      leaderboards: {
-        daily: {
-          salesCount: dailyLb.salesCount,
-          totalVolume: dailyLb.totalVolume,
-          excludedSelfCount: dailyLb.excludedSelfCount,
-          excludedProtocolCount: dailyLb.excludedProtocolCount,
-          excludedRoundTripCount: dailyLb.excludedRoundTripCount,
-          buyers: serializeBoardEntries(dailyLb.buyers),
-          sellers: serializeBoardEntries(dailyLb.sellers),
-          combined: serializeBoardEntries(dailyLb.combined),
-          categories: dailyLb.categories.map((c) => ({ ...c, volumeMicros: undefined })),
-        },
-        weekly: {
-          salesCount: weeklyLb.salesCount,
-          totalVolume: weeklyLb.totalVolume,
-          excludedSelfCount: weeklyLb.excludedSelfCount,
-          excludedProtocolCount: weeklyLb.excludedProtocolCount,
-          excludedRoundTripCount: weeklyLb.excludedRoundTripCount,
-          buyers: serializeBoardEntries(weeklyLb.buyers),
-          sellers: serializeBoardEntries(weeklyLb.sellers),
-          combined: serializeBoardEntries(weeklyLb.combined),
-          categories: weeklyLb.categories.map((c) => ({ ...c, volumeMicros: undefined })),
-        },
-        all: {
-          salesCount: allLb.salesCount,
-          totalVolume: allLb.totalVolume,
-          excludedSelfCount: allLb.excludedSelfCount,
-          excludedProtocolCount: allLb.excludedProtocolCount,
-          excludedRoundTripCount: allLb.excludedRoundTripCount,
-          buyers: serializeBoardEntries(allLb.buyers),
-          sellers: serializeBoardEntries(allLb.sellers),
-          combined: serializeBoardEntries(allLb.combined),
-          categories: allLb.categories.map((c) => ({ ...c, volumeMicros: undefined })),
-        },
-      },
+      leaderboards: cached,
       claimableAwards: openClaims.map((c) => ({
         claimId: c.claim_id,
         periodId: c.period_id,
@@ -1243,10 +1293,32 @@ export function createPrizePoolSigner(env: PrizePoolEnv, wallet: string | null):
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
   new Response(JSON.stringify(body), { status, headers });
 
-export async function prizePoolsHttp(request: Request, env: PrizePoolEnv, rpc: () => PrizePoolRpc): Promise<Response> {
+const sleepMs = (ms: number) => ms > 0 ? new Promise<void>((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+
+export async function prizePoolsHttp(
+  request: Request,
+  env: PrizePoolEnv,
+  rpc: () => PrizePoolRpc,
+  opts?: PrizePoolHttpOptions,
+): Promise<Response> {
+  let part = "invalid";
+  let readingRpc = false;
+  let dispatched = false;
+  let retried = false;
+  const retryDelayMs = opts?.retryDelayMs ?? 300;
+  const callWithRetry = async <T>(safeToRetry: boolean, fn: () => Promise<T>): Promise<T> => {
+    try {
+      return await fn();
+    } catch (err) {
+      if (!safeToRetry || retried || !isTransientDoResetError(err)) throw err;
+      retried = true;
+      await sleepMs(retryDelayMs);
+      return await fn();
+    }
+  };
   try {
     const u = new URL(request.url);
-    const part = u.pathname === "/v1/prize-pools"
+    part = u.pathname === "/v1/prize-pools"
       ? ""
       : u.pathname.startsWith("/v1/prize-pools/")
         ? u.pathname.slice("/v1/prize-pools/".length)
@@ -1262,19 +1334,22 @@ export async function prizePoolsHttp(request: Request, env: PrizePoolEnv, rpc: (
         need(HEX64_RE.test(query.id ?? ""), "PRIZE_INTENT");
         if (query.txid !== undefined) need(HEX64_RE.test(query.txid), "PRIZE_TXID");
         if (request.method === "HEAD") return new Response(null, { status: 200, headers: LIVE_READ_HEADERS });
-        return json(200, await rpc().prizePoolsRead(part, query), LIVE_READ_HEADERS);
+        readingRpc = true;
+        return json(200, await callWithRetry(true, () => rpc().prizePoolsRead(part, query)), LIVE_READ_HEADERS);
       }
       if (part === "check") {
         need(keys.length === 1 && keys[0] === "txid", "QUERY_NOT_ALLOWED");
         const query = Object.fromEntries(u.searchParams);
         need(HEX64_RE.test(query.txid ?? ""), "PRIZE_TXID");
         if (request.method === "HEAD") return new Response(null, { status: 200, headers: LIVE_READ_HEADERS });
-        return json(200, await rpc().prizePoolsRead(part, query), LIVE_READ_HEADERS);
+        readingRpc = true;
+        return json(200, await callWithRetry(true, () => rpc().prizePoolsRead(part, query)), LIVE_READ_HEADERS);
       }
       need(["", "summary", "history", "receipts"].includes(part), "METHOD_NOT_ALLOWED");
       need(keys.every((k) => k === "category"), "QUERY_NOT_ALLOWED");
       const query = Object.fromEntries(u.searchParams);
-      const body = await rpc().prizePoolsRead(part, query);
+      readingRpc = true;
+      const body = await callWithRetry(true, () => rpc().prizePoolsRead(part, query));
       return request.method === "HEAD"
         ? new Response(null, { status: 200, headers: READ_HEADERS })
         : json(200, body, READ_HEADERS);
@@ -1315,7 +1390,10 @@ export async function prizePoolsHttp(request: Request, env: PrizePoolEnv, rpc: (
     }
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     exact(parseJSON(text), ["command", "signature"]);
-    return json(200, await rpc().prizePoolsCommand(text, part), CLAIM_HEADERS);
+    dispatched = true;
+    // Only idempotent intent/detect commands may retry after a DO isolate reset; claim never auto-retries.
+    const safePostRetry = part === "intent" || part === "detect";
+    return json(200, await callWithRetry(safePostRetry, () => rpc().prizePoolsCommand(text, part)), CLAIM_HEADERS);
   } catch (e) {
     const code = parsePrizeErrorCode(e);
     const status = code === "BODY_TOO_LARGE"
@@ -1327,6 +1405,19 @@ export async function prizePoolsHttp(request: Request, env: PrizePoolEnv, rpc: (
           : ["PRIZE_POOL_NOT_CONFIGURED", "PRIZE_PAYOUTS_DISABLED", "PRIZE_CLAIM_IN_FLIGHT", "PRIZE_TX_ALREADY_CREDITED", "PRIZE_TX_NOT_FINAL"].includes(code)
             ? 409
             : 400;
+    if (opts?.onError) {
+      try {
+        opts.onError({
+          part,
+          status,
+          code,
+          dispatched,
+          readingRpc,
+          retried,
+          ...sanitizeErrorForLog(e),
+        });
+      } catch { /* Logging callback must never mask HTTP error replies. */ }
+    }
     return json(status, { code, accepted: false }, CLAIM_HEADERS);
   }
 }

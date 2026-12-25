@@ -27,6 +27,7 @@ import {
 } from "../src/registry-reads.js";
 import { sanitizeErrorForLog } from "./escrow-http.js";
 import { createPrizePoolSigner, PrizePoolService } from "./prize-pools.js";
+import type { ExtractSaleEventsInput } from "../src/prize-pools.js";
 import { marketPage, marketView, publicCommand, subnameView, waitTimeTelemetry } from "./escrow-public.js";
 import { escrowPacketBlocked, registryTitles, STANDARD_POA_AUCTION_MS } from "./escrow-titles.js";
 import { backupCommittedProfile } from "./profiles-storage.js";
@@ -896,28 +897,63 @@ export class PoaRegistry extends DurableObject<Env> {
         if (depositAddress) out.push(depositAddress);
         return out;
       },
+      eventsVersion: () => {
+        const regSeq = this.engine.sequence;
+        let escSeq = 0;
+        if (String(this.env.POA_ESCROW_ENABLED) === "true") {
+          const sql = this.ctx.storage.sql;
+          try {
+            const j = sql.exec<{ seq: number | null }>("SELECT MAX(sequence) AS seq FROM escrow_journal").one().seq;
+            const c = sql.exec<{ sequence: number }>("SELECT sequence FROM escrow_checkpoint WHERE id=1").toArray()[0]?.sequence;
+            escSeq = Math.max(j === null ? 0 : Number(j), c === undefined ? 0 : Number(c));
+          } catch {
+            escSeq = 0;
+          }
+        }
+        return `${regSeq}:${escSeq}`;
+      },
       loadEvents: () => {
         const snap = this.engine.peekState();
         const escrowEnabled = String(this.env.POA_ESCROW_ENABLED) === "true";
         const es = escrowEnabled ? this.escrow().peekState() : null;
+        const escrowMarket: NonNullable<ExtractSaleEventsInput["escrowMarket"]> extends readonly (infer T)[] ? T[] : never = [];
+        if (es) {
+          for (const a of Object.values(es.auctions)) {
+            if (a.status !== "COMPLETE" || !a.high?.payer || !a.high?.amount) continue;
+            escrowMarket.push({
+              id: a.id,
+              kind: a.kind,
+              name: a.name,
+              seller: a.seller,
+              status: a.status,
+              closes: a.closes,
+              createdAt: a.createdAt,
+              high: { payer: a.high.payer, amount: decimal(BigInt(a.high.amount)) },
+              history: a.history,
+            });
+          }
+        }
+        const escrowSubnames: NonNullable<ExtractSaleEventsInput["escrowSubnames"]> extends readonly (infer T)[] ? T[] : never = [];
+        if (es) {
+          for (const l of Object.values(es.subListings ?? {})) {
+            if (!Array.isArray(l.sold) || l.sold.length === 0) continue;
+            escrowSubnames.push({
+              id: l.id,
+              parent: l.parent,
+              seller: l.seller,
+              price: decimal(BigInt(l.price)),
+              sold: l.sold,
+            });
+          }
+        }
         return {
           state: {
             names: snap.names as Record<string, { activeId?: string | null }>,
             deeds: snap.deeds as Record<string, { id?: string; name?: string; owner?: string; parentId?: string | null }>,
             receipts: snap.receipts as Record<string, { status?: string; sequence?: number; time?: number; signer?: string; result?: { deedId?: string; owner?: string; name?: string; auctionId?: string } }>,
           },
-          escrowMarket: es
-            ? Object.values(es.auctions).map((a) => ({
-                ...a,
-                high: a.high ? { payer: a.high.payer, amount: decimal(BigInt(a.high.amount)) } : null,
-              }))
-            : [],
-          escrowSubnames: es
-            ? Object.values(es.subListings ?? {}).map((l) => ({
-                ...l,
-                price: decimal(BigInt(l.price)),
-              }))
-            : [],
+          escrowMarket,
+          escrowSubnames,
         };
       },
       now: () => Date.now(),

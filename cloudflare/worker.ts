@@ -12,7 +12,7 @@ import { handleOgImageRequest, warmOgImage } from "./og-http.js";
 import {mcpHttp} from "./mcp-http.js";
 import { correlationId, errorReply, envelopeResponse } from '../src/errors.js';
 import { escrowHttp, type EscrowHttpErrorInfo } from "./escrow-http.js";
-import { prizePoolsHttp } from "./prize-pools.js";
+import { prizePoolsHttp, type PrizePoolHttpErrorInfo } from "./prize-pools.js";
 import { Fault, need, parseJSON } from "../src/core.js";
 import { parseRestoreInput, RESTORE_INPUT_LIMIT } from "./restore-input.js";
 import { SINGLETON } from "./registry.js";
@@ -464,10 +464,48 @@ const gateway = {
       }
       if (u.pathname === "/v1/prize-pools" || u.pathname.startsWith("/v1/prize-pools/")) {
         dispatched = true;
-        return envelopeResponse(
-          await prizePoolsHttp(request, env, () => env.REGISTRY.getByName(SINGLETON)),
+        let lastError: PrizePoolHttpErrorInfo | null = null;
+        const res = await envelopeResponse(
+          await prizePoolsHttp(request, env, () => env.REGISTRY.getByName(SINGLETON), {
+            onError: (info) => { lastError = info; },
+          }),
           requestId,
         );
+        if (res.status >= 400) {
+          let code: string | null = null;
+          try {
+            const body = await res.clone().json() as { code?: unknown };
+            if (typeof body?.code === "string") code = body.code;
+          } catch {}
+          const diag = lastError as PrizePoolHttpErrorInfo | null;
+          if (res.status >= 500) {
+            console.error(JSON.stringify({
+              event: "prize-pools-http-error",
+              part: diag?.part ?? u.pathname,
+              status: res.status,
+              code,
+              requestId,
+              ...(diag ? {
+                dispatched: diag.dispatched,
+                readingRpc: diag.readingRpc,
+                retried: diag.retried,
+                errorName: diag.errorName,
+                ...(diag.errorCode ? { errorCode: diag.errorCode } : {}),
+                ...(diag.errorMessage ? { errorMessage: diag.errorMessage } : {}),
+                ...(diag.httpStatus !== undefined ? { httpStatus: diag.httpStatus } : {}),
+              } : {}),
+            }));
+          } else {
+            console.warn(JSON.stringify({
+              event: "prize-pools-http-reject",
+              part: diag?.part ?? u.pathname,
+              status: res.status,
+              code,
+              requestId,
+            }));
+          }
+        }
+        return res;
       }
       if (u.pathname.startsWith("/v1/escrow/")) {
         const part=u.pathname.slice("/v1/escrow/".length);

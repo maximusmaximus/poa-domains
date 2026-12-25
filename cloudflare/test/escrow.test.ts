@@ -4,7 +4,7 @@ import { sign, verify, createPublicKey, createPrivateKey } from "node:crypto";
 import { base58 } from "../../src/native-crypto.js";
 import { canonical } from "../../src/core.js";
 import { DOMAIN } from "../../src/auth.js";
-import { clearSQLiteSnapshot, SNAPSHOT_INTERVAL, SQLiteJournal } from "../sqlite-journal.js";
+import { clearSQLiteSnapshot, parseSnapshotChunks, SNAPSHOT_INTERVAL, SQLiteJournal } from "../sqlite-journal.js";
 import { COMPACTED_ADMISSION_LIMIT, COMPACTED_JOURNAL_LIMIT, COMPACT_KEEP_TAIL, COMPACT_TRIGGER_ROWS, Escrow, PILOT_ADMISSION_LIMIT, PILOT_JOURNAL_LIMIT, REVIEWED_CREDITS, SQLiteEscrowJournal, exportEscrow, invariant, nextEntry, nextEscrowAlarmDelayMs, recoveryReserve, replay, restoreEscrow, reviewedCredit, streamEscrowArchiveJson } from "../escrow.js";
 import { accountView, subnameView } from "../escrow-public.js";
 import { CHAIN, WorkerSecretSigner, digest, micros, decimal, txid, verifyCommand, verifyTransfer } from "../escrow-codec.js";
@@ -2683,6 +2683,32 @@ test("SQLiteJournal chunked verified snapshot restores cold starts in O(1), repl
  clearSQLiteSnapshot(storage);
  assert.equal(snapMeta,null);
  assert.equal(snapChunks.size,0);
+});
+
+test("parseSnapshotChunks streams arbitrary tiny chunk boundaries (strings, escapes, unicode, nested objects, arrays) and rejects bad framing",()=>{
+ const sample={
+  state:{
+   revision:"rev-1",
+   sequence:3,
+   time:123456,
+   names:{alpha:{activeId:"d1"},"🔥":{activeId:"d2"},"quote\\\"key":{activeId:"d3"}},
+   deeds:{d1:{id:"d1",name:"alpha",note:"line1\n\"quoted\" \\ slash 🚀"},d2:{id:"d2",nested:{arr:[1,true,false,null,"x"]}}},
+   emptyMap:{},
+  },
+  history:[{sequence:1,name:"alpha"},{sequence:2,name:"🔥",note:"end"}],
+ };
+ const json=JSON.stringify(sample);
+ // Split across 1, 2, 3, and 7 char boundaries so splits hit opening quotes, keys, escapes, surrogates, numbers, and braces.
+ for(const step of [1,2,3,7]){
+  const splitChunks: { chunk_index: number; data: string }[] = [];
+  for(let i=0,idx=0;i<json.length;i+=step,idx++) splitChunks.push({chunk_index:idx,data:json.slice(i,i+step)});
+  assert.deepEqual(parseSnapshotChunks(splitChunks,splitChunks.length),sample,`step=${step}`);
+ }
+ const chunks: { chunk_index: number; data: string }[] = [];
+ for(let i=0,idx=0;i<json.length;i+=3,idx++) chunks.push({chunk_index:idx,data:json.slice(i,i+3)});
+ assert.throws(()=>parseSnapshotChunks(chunks,chunks.length+1),/REPLAY_MISMATCH/);
+ assert.throws(()=>parseSnapshotChunks([...chunks].reverse(),chunks.length),/REPLAY_MISMATCH/);
+ assert.throws(()=>parseSnapshotChunks([{chunk_index:0,data:json+"{}"}],1),/REPLAY_MISMATCH/);
 });
 
 test("minimum 100 POA listing/auction/subname enforcement: rejects < 100 POA, accepts >= 100 POA, and preserves grandfathered < 100 POA listings",async()=>{
