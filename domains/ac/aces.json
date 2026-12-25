@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreih7htp3zk3yhrlq2efl4rd5uc35nwjdba2qacgyvucewpuhprd2pa",
+  "capturedAt": "2026-12-25T13:36:05.392Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreih7htp3zk3yhrlq2efl4rd5uc35nwjdba2qacgyvucewpuhprd2pa",
+    "description": "PoA Domains metadata for aces",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "358ef69d55b2581493145e91060e7f24f8209dee1834ca6f90f7e8e7a7e81c4e",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ac/aces.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreih7htp3zk3yhrlq2efl4rd5uc35nwjdba2qacgyvucewpuhprd2pa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreih7htp3zk3yhrlq2efl4rd5uc35nwjdba2qacgyvucewpuhprd2pa",
+      "document": {
+        "description": "PoA Domains metadata for aces",
+        "name": "aces",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "aces",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12197,
+  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
+  "version": 1
+}

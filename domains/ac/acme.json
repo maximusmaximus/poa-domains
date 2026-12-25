@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiasaz36kdf3c6rq5kb5itzbhli3zcitbd4u7i5dtapcplblk6j3qq",
+  "capturedAt": "2026-12-25T13:36:05.392Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiasaz36kdf3c6rq5kb5itzbhli3zcitbd4u7i5dtapcplblk6j3qq",
+    "description": "PoA Domains metadata for acme",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7be03d2cd191cb2756c38ba1248b922906c88af164bf171474c484e941c05821",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ac/acme.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiasaz36kdf3c6rq5kb5itzbhli3zcitbd4u7i5dtapcplblk6j3qq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiasaz36kdf3c6rq5kb5itzbhli3zcitbd4u7i5dtapcplblk6j3qq",
+      "document": {
+        "description": "PoA Domains metadata for acme",
+        "name": "acme",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "acme",
+  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12197,
+  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
+  "version": 1
+}

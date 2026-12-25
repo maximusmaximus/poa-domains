@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreicwyq3euswdnk4hbenug5j5vziknpw5rlojdbzitxcmwc5f2pyhcy",
+  "capturedAt": "2026-12-25T13:36:05.392Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreicwyq3euswdnk4hbenug5j5vziknpw5rlojdbzitxcmwc5f2pyhcy",
+    "description": "PoA Domains metadata for stove",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "329fa555c6c1d6ebb374664a22acd5460d134d5011f1aa62af8727d2b0cce96c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/st/stove.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreicwyq3euswdnk4hbenug5j5vziknpw5rlojdbzitxcmwc5f2pyhcy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreicwyq3euswdnk4hbenug5j5vziknpw5rlojdbzitxcmwc5f2pyhcy",
+      "document": {
+        "description": "PoA Domains metadata for stove",
+        "name": "stove",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "stove",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12197,
+  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreighnsru32sonxgxbqmijam4fwt4nqxau3dgov764qi7m7xnqo6gkm",
+  "capturedAt": "2026-12-25T13:36:05.392Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreighnsru32sonxgxbqmijam4fwt4nqxau3dgov764qi7m7xnqo6gkm",
+    "description": "PoA Domains metadata for spine",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9cf3b3cb7a3c7f547ee0259491ad7fad98ba0b33eb8d4c84535e9cdbf277ea63",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sp/spine.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreighnsru32sonxgxbqmijam4fwt4nqxau3dgov764qi7m7xnqo6gkm",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreighnsru32sonxgxbqmijam4fwt4nqxau3dgov764qi7m7xnqo6gkm",
+      "document": {
+        "description": "PoA Domains metadata for spine",
+        "name": "spine",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "spine",
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12197,
+  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
+  "version": 1
+}

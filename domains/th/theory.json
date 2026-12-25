@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaybnbfuvnimyoayerpj4l6yav3k5tgf4uesrc7knzo57jqj44a2y",
+  "capturedAt": "2026-12-25T13:36:05.392Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaybnbfuvnimyoayerpj4l6yav3k5tgf4uesrc7knzo57jqj44a2y",
+    "description": "PoA Domains metadata for theory",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c3e947a64658b60a087e81de21b1c7be2bf5fc516336d9bb23314fa1ad699a51",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/th/theory.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaybnbfuvnimyoayerpj4l6yav3k5tgf4uesrc7knzo57jqj44a2y",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaybnbfuvnimyoayerpj4l6yav3k5tgf4uesrc7knzo57jqj44a2y",
+      "document": {
+        "description": "PoA Domains metadata for theory",
+        "name": "theory",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "theory",
+  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12197,
+  "stateHash": "624a2f27490d1afe13c27f63b14095ea91534997abd3e5765325fdb8e0c78c7d",
+  "version": 1
+}
