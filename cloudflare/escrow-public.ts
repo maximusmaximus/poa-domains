@@ -416,7 +416,56 @@ export function subnameView(s: State, parent?: string, isLive?: (listing: SubLis
   const emptyClosed = mapped.filter(l=>l.status!=="OPEN"&&l.sold.length===0).slice(-100);
   return [...active,...soldHistory,...emptyClosed];
 }
-export function accountView(s:State,payer:string,archive?:EscrowArchiveStore){address(payer);
+const ORDER_KEY_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+const SAFE_ORDER_RESULT_KEYS = ["issued","price","payment","intent","memo","to","payer","auction","listing","ok","alreadyCredited","subname","name","refund","status","amount"] as const;
+export interface RequestArchiveSql {
+  exec(query: string, ...bindings: unknown[]): { toArray(): Record<string, unknown>[] };
+}
+function sanitizeOrderResult(raw: unknown): Record<string, string | number | boolean | null> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const src = raw as Record<string, unknown>;
+  const out: Record<string, string | number | boolean | null> = {};
+  for (const k of SAFE_ORDER_RESULT_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+    const v = src[k];
+    if (v === null || typeof v === "string" || typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v))) {
+      out[k] = v;
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+function parseViewOrderKeys(params: Record<string, unknown>): string[] {
+  const names = Object.keys(params);
+  if (names.length === 0) return [];
+  if (names.length === 1 && names[0] === "key") {
+    const k = params.key;
+    need(typeof k === "string" && ORDER_KEY_RE.test(k), "ESCROW_COMMAND_SCHEMA");
+    return [k as string];
+  }
+  if (names.length === 1 && names[0] === "keys") {
+    const list = params.keys;
+    need(Array.isArray(list) && list.length >= 1 && list.length <= 20, "ESCROW_COMMAND_SCHEMA");
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of list as unknown[]) {
+      need(typeof item === "string" && ORDER_KEY_RE.test(item), "ESCROW_COMMAND_SCHEMA");
+      if (!seen.has(item as string)) { seen.add(item as string); out.push(item as string); }
+    }
+    return out;
+  }
+  need(false, "ESCROW_COMMAND_SCHEMA");
+}
+function escapeSqlLike(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+export function accountView(
+  s:State,
+  payer:string,
+  archive?:EscrowArchiveStore,
+  requestArchiveSql?:RequestArchiveSql,
+  orderKeys?:readonly string[],
+){
+  address(payer);
   const lockedMicros=Object.values(s.auctions).reduce((sum,a)=>a.status==="OPEN"&&a.high?.payer===payer?sum+BigInt(a.high.amount):sum,0n);
   const liveDeposits=Object.entries(s.deposits).filter(([,d])=>d.payer===payer).map(([id,d])=>({intent:id,amount:d.amount,status:d.tx?"final":"waiting",txid:d.tx,createdAt:d.createdAt??null}));
   const liveDepIds=new Set(liveDeposits.map(d=>d.intent));
@@ -428,22 +477,68 @@ export function accountView(s:State,payer:string,archive?:EscrowArchiveStore){ad
   const archivedRefunds=archive&&liveRefunds.length<100
     ? archive.listRefunds(payer,100-liveRefunds.length).filter(r=>!liveRefundIds.has(r.id)).map(r=>({id:r.id,amount:decimal(BigInt(r.amount)),status:r.status,txid:r.txid,day:r.day}))
     : [];
+  const prefix=payer+":";
+  const seenOrderKeys=new Set<string>();
+  const recentOrders:{key:string;status:"COMMITTED";source:"live"|"archive";result:Record<string,string|number|boolean|null>|null}[]=[];
+  const liveEntries=Object.entries(s.requests).filter(([rk])=>rk.startsWith(prefix));
+  for(let i=liveEntries.length-1;i>=0&&recentOrders.length<50;i--){
+    const [rk,rec]=liveEntries[i]!;
+    const key=rk.slice(prefix.length);
+    if(!ORDER_KEY_RE.test(key)||seenOrderKeys.has(key))continue;
+    seenOrderKeys.add(key);
+    recentOrders.push({key,status:"COMMITTED",source:"live",result:sanitizeOrderResult(rec?.result)});
+  }
+  if(requestArchiveSql&&recentOrders.length<50){
+    try{
+      const rows=requestArchiveSql.exec(
+        "SELECT rk, result FROM escrow_request_archive WHERE rk LIKE ? ESCAPE '\\' ORDER BY rk DESC LIMIT 50",
+        escapeSqlLike(prefix)+"%",
+      ).toArray();
+      for(const row of rows){
+        if(recentOrders.length>=50)break;
+        const rk=String(row.rk??"");
+        if(!rk.startsWith(prefix))continue;
+        const key=rk.slice(prefix.length);
+        if(!ORDER_KEY_RE.test(key)||seenOrderKeys.has(key))continue;
+        let parsed:unknown=null;
+        try{parsed=JSON.parse(String(row.result??"null"));}catch{parsed=null;}
+        seenOrderKeys.add(key);
+        recentOrders.push({key,status:"COMMITTED",source:"archive",result:sanitizeOrderResult(parsed)});
+      }
+    }catch{ /* Table may be absent in synthetic unit-test stores. */ }
+  }
+  const orderLookups=orderKeys&&orderKeys.length>0
+    ? orderKeys.map((key)=>{
+      const rk=prefix+key;
+      const liveHit=Object.prototype.hasOwnProperty.call(s.requests,rk)?s.requests[rk]:undefined;
+      if(liveHit){
+        return {key,status:"COMMITTED" as const,source:"live" as const,result:sanitizeOrderResult(liveHit.result)};
+      }
+      const archHit=archive?.getRequest(rk)??null;
+      if(archHit){
+        return {key,status:"COMMITTED" as const,source:"archive" as const,result:sanitizeOrderResult(archHit.result)};
+      }
+      return {key,status:"NOT_FOUND" as const,source:null,result:null};
+    })
+    : undefined;
   return {
     payer,available:decimal(BigInt(s.available[payer]??"0")),lockedInAuctions:decimal(lockedMicros),
     deposits:[...archivedDeposits,...liveDeposits].slice(-100),
     refunds:[...archivedRefunds,...liveRefunds].slice(-100),
+    recentOrders,
+    ...(orderLookups?{orderLookups}:{}),
   };
 }
-export async function publicCommand(getEscrow:()=>Escrow,packetText:string,registryId:string,endpoint:string,now=Date.now(),operational=true){
+export async function publicCommand(getEscrow:()=>Escrow,packetText:string,registryId:string,endpoint:string,now=Date.now(),operational=true,requestArchiveSql?:RequestArchiveSql){
   need(["intent","withdraw","account","command"].includes(endpoint),"ESCROW_ROUTE");
   const packet=parseJSON(packetText),c=verifyCommand(packet,registryId,Math.floor(now/1000));
   need(c.expires<=Math.floor(now/1000)+3600,"ESCROW_COMMAND_EXPIRY");need(PUBLIC_ACTIONS.has(c.action),"ESCROW_ACTION");
   const expected:Record<string,string>={intent:"intent",withdraw:"withdraw",account:"view"};
   if(expected[endpoint])need(c.action===expected[endpoint],"ESCROW_ENDPOINT_ACTION");
   const escrow=getEscrow();
-  if(c.action==="view"){exact(c.params,[]);return {action:c.action,account:accountView(escrow.peekState(),c.actor,escrow.journal.archive)};}
+  if(c.action==="view"){const orderKeys=parseViewOrderKeys(c.params);return {action:c.action,account:accountView(escrow.peekState(),c.actor,escrow.journal.archive,requestArchiveSql,orderKeys)};}
   need(operational,"ESCROW_OPERATOR_SETUP_HELD");
   if(c.action==="intent")need(micros(c.params.amount)<=micros(escrow.policy.perTx),"ESCROW_PAYOUT_LIMIT");
   const result=await escrow.command(c);
-  return {action:c.action,result,account:accountView(escrow.peekState(),c.actor,escrow.journal.archive)};
+  return {action:c.action,result,account:accountView(escrow.peekState(),c.actor,escrow.journal.archive,requestArchiveSql)};
 }

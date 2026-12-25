@@ -17,7 +17,51 @@ async function call(e:ReturnType<typeof fixture>,actor:number,action:string,para
 async function fund(e:ReturnType<typeof fixture>,actor:number,amount:string,id:string,final=true){const x:any=await call(e,actor,'intent',{amount},id,'intent'),intent=x.result.intent;const txid=e.net.add(depositBody(actor,policy.wallet,amount,intent),final?5:0,final);if(final)await call(e,actor,'detect',{intent,txid},id+'-detect');return {intent,txid};}
 test('public signatures reject impersonation, changed fields, wrong chain/registry, expiry and admin actions before initializing escrow',async()=>{let calls=0;const get=()=>{calls++;throw Error('MUST_NOT_INIT');};for(const text of ['{}',packet(3,'intent',{amount:'1.000000'},'x',{actor:who(4)}),packet(3,'intent',{amount:'1.000000'},'x',{chainId:'wrong'}),packet(3,'intent',{amount:'1.000000'},'x',{registryId:'wrong'}),packet(3,'intent',{amount:'1.000000'},'x',{expires:1800000000}),packet(3,'intent',{amount:'1.000000'},'x',{expires:1800003601}),packet(3,'pause',{paused:false})])await assert.rejects(()=>publicCommand(get,text,'test-registry','intent',1800000000000));assert.equal(calls,0);});
 test('every intent/withdraw/account endpoint binds its own signed action and limits without accepting redirection',async()=>{const e=fixture();await e.escrow.pause(false);for(const [action,endpoint] of [['withdraw','intent'],['intent','withdraw'],['intent','account']] as const)await assert.rejects(()=>call(e,3,action,{amount:'1.000000'},action,endpoint),/ESCROW_ENDPOINT_ACTION/);await assert.rejects(()=>call(e,3,'intent',{amount:'10000.000001'},'oversize','intent'),/ESCROW_PAYOUT_LIMIT/);await assert.rejects(()=>call(e,3,'withdraw',{amount:'1.000000',to:who(4)},'redirect','withdraw'));assert.equal(e.escrow.state().sequence,1);});
-test('signed account is read-only, payer-scoped, repeatable, and available while operator setup is held',async()=>{const e=fixture();await e.escrow.pause(false);await fund(e,3,'3.000000','fund');const seq=e.escrow.state().sequence;const a:any=await publicCommand(()=>e.escrow,packet(4,'view',{}),'test-registry','account',e.net.now,false);assert.equal(a.account.payer,who(4));assert.equal(a.account.available,'0.000000');assert.equal(a.account.deposits.length,0);assert.equal(e.escrow.state().sequence,seq);assert.equal(e.net.calls,0);await assert.rejects(()=>publicCommand(()=>e.escrow,packet(3,'withdraw',{amount:'1.000000'}),'test-registry','withdraw',e.net.now,false),/ESCROW_OPERATOR_SETUP_HELD/);});
+test('signed account is read-only, payer-scoped, repeatable, and available while operator setup is held',async()=>{const e=fixture();await e.escrow.pause(false);await fund(e,3,'3.000000','fund');const seq=e.escrow.state().sequence;const a:any=await publicCommand(()=>e.escrow,packet(4,'view',{}),'test-registry','account',e.net.now,false);assert.equal(a.account.payer,who(4));assert.equal(a.account.available,'0.000000');assert.equal(a.account.deposits.length,0);assert.equal(a.account.recentOrders.length,0);assert.equal(e.escrow.state().sequence,seq);assert.equal(e.net.calls,0);await assert.rejects(()=>publicCommand(()=>e.escrow,packet(3,'withdraw',{amount:'1.000000'}),'test-registry','withdraw',e.net.now,false),/ESCROW_OPERATOR_SETUP_HELD/);});
+test('signed account returns payer-scoped recentOrders and exact live/archived orderLookups without exposing foreign or signed fields',async()=>{
+ const e=fixture();await e.escrow.pause(false);
+ await fund(e,3,'3.000000','my-fund');
+ await fund(e,4,'2.000000','other-fund');
+ const archivedRow={rk:`${who(3)}:wsjf-dec20-issue-7fbd817343b88cbc1d82aa9699`,result:{issued:'alpha',price:'100.000000',payment:'issue-abc',signature:'MUST_NOT_LEAK'}};
+ const fakeArchive={
+  getRequest:(rk:string)=>rk===archivedRow.rk?{fingerprint:'fp-secret',result:archivedRow.result}:null,
+  hasTxConflict:()=>false,getDeposit:()=>null,listDeposits:()=>[],listRefunds:()=>[],writeBatch:()=>{},exportAll:()=>({requests:[],txs:[],deposits:[],refunds:[]}),
+ };
+ const fakeSql={
+  exec:(q:string,likeArg:unknown)=>{
+   assert.match(q,/escrow_request_archive/);
+   assert.equal(typeof likeArg,'string');
+   return {toArray:()=>[{rk:archivedRow.rk,result:JSON.stringify(archivedRow.result)},{rk:`${who(4)}:other-secret`,result:JSON.stringify({issued:'hidden'})}]};
+  },
+ };
+ const prevArchive=e.escrow.journal.archive;
+ (e.escrow.journal as any).archive=fakeArchive;
+ try{
+  const view:any=await publicCommand(
+   ()=>e.escrow,
+   packet(3,'view',{keys:['my-fund','wsjf-dec20-issue-7fbd817343b88cbc1d82aa9699','missing-key','other-fund']}),
+   'test-registry','account',e.net.now,false,fakeSql,
+  );
+  assert.deepEqual(view.account.orderLookups.map((x:any)=>({key:x.key,status:x.status,source:x.source})),[
+   {key:'my-fund',status:'COMMITTED',source:'live'},
+   {key:'wsjf-dec20-issue-7fbd817343b88cbc1d82aa9699',status:'COMMITTED',source:'archive'},
+   {key:'missing-key',status:'NOT_FOUND',source:null},
+   {key:'other-fund',status:'NOT_FOUND',source:null},
+  ]);
+  assert.deepEqual(view.account.orderLookups[1].result,{issued:'alpha',price:'100.000000',payment:'issue-abc'});
+  assert.ok(view.account.recentOrders.some((x:any)=>x.key==='my-fund'&&x.source==='live'));
+  assert.ok(view.account.recentOrders.some((x:any)=>x.key==='wsjf-dec20-issue-7fbd817343b88cbc1d82aa9699'&&x.source==='archive'));
+  assert.ok(!view.account.recentOrders.some((x:any)=>x.key==='other-fund'||x.key==='other-secret'));
+  const raw=JSON.stringify(view.account);
+  for(const forbidden of ['MUST_NOT_LEAK','fp-secret','"requests"','"signature"','"sig"','"body"','"packet"','"journal"'])assert(!raw.includes(forbidden),forbidden);
+  const single:any=await publicCommand(()=>e.escrow,packet(3,'view',{key:'missing-key'}),'test-registry','account',e.net.now,false,fakeSql);
+  assert.deepEqual(single.account.orderLookups,[{key:'missing-key',status:'NOT_FOUND',source:null,result:null}]);
+  await assert.rejects(()=>publicCommand(()=>e.escrow,packet(3,'view',{key:'bad key!'}),'test-registry','account',e.net.now,false),/ESCROW_COMMAND_SCHEMA/);
+  await assert.rejects(()=>publicCommand(()=>e.escrow,packet(3,'view',{keys:Array.from({length:21},(_,i)=>`k${i}`)}),'test-registry','account',e.net.now,false),/ESCROW_COMMAND_SCHEMA/);
+ } finally {
+  (e.escrow.journal as any).archive=prevArchive;
+ }
+});
 test('public intent replay is exact; changed payload cannot create a second obligation',async()=>{const e=fixture();await e.escrow.pause(false);const a:any=await call(e,3,'intent',{amount:'1.000000'},'once','intent');assert.equal(a.result.payer,who(3));const b:any=await call(e,3,'intent',{amount:'1.000000'},'once','intent');assert.deepEqual(a,b);await assert.rejects(()=>call(e,3,'intent',{amount:'2.000000'},'once','intent'),/ESCROW_IDEMPOTENCY_CONFLICT/);assert.equal(Object.keys(e.escrow.state().deposits).length,1);});
 test('read-only receipt states wait, surface binding mismatch diagnostics, see a verified bound transfer, and show final only after signed credit',async()=>{
  const e=fixture();await e.escrow.pause(false);
@@ -71,7 +115,7 @@ for(const [name,request] of [
 ] as const)test('HTTP rejects '+name+' before dispatch',async()=>{let calls=0;const r=await escrowHttp(request,env,()=>{calls++;throw Error('MUST_NOT_DISPATCH');});assert(r.status>=400);assert.equal(calls,0);assert.equal(r.headers.get('cache-control'),'no-store');});
 test('OFF capabilities are neutral; every other public route is absent without initializing RPC or networking',async()=>{for(const path of ['capabilities','market','domain?name=x','intent?id='+'a'.repeat(64)]){let calls=0;const r=await escrowHttp(new Request('https://app.example/v1/escrow/'+path),{...env,POA_ESCROW_ENABLED:'false'},()=>{calls++;throw Error('MUST_NOT_INIT');});assert.equal(r.status,path==='capabilities'?200:404);if(path==='capabilities')assert.deepEqual((await r.json() as any).enabled,false);assert.equal(calls,0);}});
 
-test('post-dispatch storage/outcome failures are UNKNOWN, never falsely rejected',async()=>{for(const error of [Error('ESCROW_UNAVAILABLE'),Error('storage failed after commit')]){const r=await escrowHttp(req('intent',packet(3,'intent',{amount:'1.000000'})),env,()=>({escrowRead:async()=>({}),escrowCommand:async()=>{throw error;}}));assert.equal(r.status,503);assert.equal((await r.json() as any).accepted,'unknown');}});
+test('post-dispatch storage/outcome failures are UNKNOWN, never falsely rejected',async()=>{for(const error of [Error('ESCROW_UNAVAILABLE'),Error('storage failed after commit')]){const r=await escrowHttp(req('intent',packet(3,'intent',{amount:'1.000000'})),env,()=>({escrowRead:async()=>({}),escrowCommand:async()=>{throw error;}}));assert.equal(r.status,503);const body=await r.json() as any;assert.equal(body.accepted,'unknown');assert.match(body.message,/POST \/v1\/escrow\/account/);assert.match(body.message,/atomic/);}});
 test('known pre-write business failure stays rejected without exposing details',async()=>{const r=await escrowHttp(req('withdraw',packet(3,'withdraw',{amount:'1.000000'})),env,()=>({escrowRead:async()=>({}),escrowCommand:async()=>{throw Error('ESCROW_PAUSED');}}));assert.equal(r.status,409);assert.equal((await r.json() as any).accepted,false);});
 
 test('slow overlapping display probes are one flight even after 10s; cache TTL starts when settled',async()=>{
