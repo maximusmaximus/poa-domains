@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreibvoxg56epwzpa3njmmvtej3g2blij2ctgc45evfxndbqvyabl6ta",
-  "capturedAt": "2026-12-25T22:47:46.976Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreibvoxg56epwzpa3njmmvtej3g2blij2ctgc45evfxndbqvyabl6ta",
-    "description": "PoA Domains: mutedomit",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-26T05:43:46.835Z",
+  "currentProfile": null,
   "deedId": "2baaa8450db295600b961fa26789ac48c563296ad3db21b8bc0dcaac2130f025",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreibvoxg56epwzpa3njmmvtej3g2blij2ctgc45evfxndbqvyabl6ta",
       "document": {
         "description": "PoA Domains: mutedomit",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "mutedomit",
-  "owner": "poa184PHx5R2eoDGr54zUbMv4Abjhb1wrU7jY4oo8vCJ2A3p",
-  "ownerVersion": 1,
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12600,
-  "stateHash": "7d526ebf139888b0caa36e1b417424092c7145afd4b2876150b859ee68448a16",
-  "version": 1
+  "sequence": 12692,
+  "stateHash": "bab3c1265100f42ad85afd30f6086fb609fdf76432791cd7cdbd0ffc93b5111f",
+  "version": 2
 }
