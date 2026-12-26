@@ -4,7 +4,7 @@ import { integer, need } from "../src/core.js";
 import { CHAIN, Transfer, address, digest, micros, txid, verifyTransfer } from "./escrow-codec.js";
 import { Context, Cut, Network, Observation, Status } from "./escrow.js";
 export const MAINNET_ENGINE_SHA256 = "fc30f12c33f828935e8fdfad7de40b4559016b9ed20b00f29e111da95e151c25";
-export const MAINNET_PARAMS_SHA256 = "b152150853616683955b4ded129f6089413f49c6665b97585709805bf71ab84f";
+export const MAINNET_PARAMS_SHA256 = "d7c2e4fa0d21322c380796f5536d812ed46514e95af604ac879e699a36d0205a";
 export const PILOT_PER_TX = "250000.000000";
 export const PILOT_DAILY = "1000000.000000";
 /** K=5 peer attestations: the same threshold Escrow.final() requires for open-window money. */

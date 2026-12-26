@@ -15,7 +15,7 @@ import { base58 } from "../../dist/src/native-crypto.js";
 const root = resolve(import.meta.dirname, "../..");
 const adminToken = "local-quote-admin-".padEnd(32, "q");
 const engineSha = "fc30f12c33f828935e8fdfad7de40b4559016b9ed20b00f29e111da95e151c25";
-const paramsSha = "b152150853616683955b4ded129f6089413f49c6665b97585709805bf71ab84f";
+const paramsSha = "d7c2e4fa0d21322c380796f5536d812ed46514e95af604ac879e699a36d0205a";
 
 // Synthetic ephemeral escrow & buyer Ed25519 keypairs (generated per run, never committed).
 const escrowPair = generateKeyPairSync("ed25519");
