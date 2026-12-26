@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreiervn77xoityg3f5iigxurgkiipm7h5zlkcal7tcbdboofbxoj34i",
-  "capturedAt": "2026-12-26T12:52:49.623Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreiervn77xoityg3f5iigxurgkiipm7h5zlkcal7tcbdboofbxoj34i",
-    "description": "PoA Domains: tuliplike",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-26T21:43:17.617Z",
+  "currentProfile": null,
   "deedId": "9ba3695655d596dd8cd46f0f9b23fe878fc81d6a0c129ebd20f9ae819e4d16eb",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreiervn77xoityg3f5iigxurgkiipm7h5zlkcal7tcbdboofbxoj34i",
       "document": {
         "description": "PoA Domains: tuliplike",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "tuliplike",
-  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
-  "ownerVersion": 1,
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12830,
-  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
-  "version": 1
+  "sequence": 12891,
+  "stateHash": "58b54e71f16b218acada21843f7b386eb1a931a9353464d7367df33d077e2013",
+  "version": 2
 }
