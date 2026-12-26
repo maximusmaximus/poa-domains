@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreic7cmym33qdyj7yffncdnsw7ugnjynihvlkbkpqvobd2bqwfbd5xy",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreic7cmym33qdyj7yffncdnsw7ugnjynihvlkbkpqvobd2bqwfbd5xy",
+    "description": "PoA Domains: patina",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "81936bb0e57be698c54ae55ab0aba7421b23b6f2eab5762eb268f1510bae57b6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pa/patina.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreic7cmym33qdyj7yffncdnsw7ugnjynihvlkbkpqvobd2bqwfbd5xy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreic7cmym33qdyj7yffncdnsw7ugnjynihvlkbkpqvobd2bqwfbd5xy",
+      "document": {
+        "description": "PoA Domains: patina",
+        "name": "patina",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "patina",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

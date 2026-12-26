@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreiakv7owmvlhvo7pgnyvmhzdflr4fqcegcxk45yislirunke7n2eci",
-  "capturedAt": "2026-12-26T05:43:46.835Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreiakv7owmvlhvo7pgnyvmhzdflr4fqcegcxk45yislirunke7n2eci",
-    "description": "PoA Domains: skewer",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": null,
   "deedId": "6e9ab1ab80454cbcdf54802759124427fde4ebd6a6a49fc766f132c320a428c4",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreiakv7owmvlhvo7pgnyvmhzdflr4fqcegcxk45yislirunke7n2eci",
       "document": {
         "description": "PoA Domains: skewer",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "skewer",
-  "owner": "poa1EQLQVjisnWkfKiydYct4AAmZMtTxxkP9r3YVrPE8FuvX",
-  "ownerVersion": 1,
+  "owner": "poa1HWy9THfS8BQAqq1WzvpF2c423KWJodxigizs6JrUbggj",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12692,
-  "stateHash": "bab3c1265100f42ad85afd30f6086fb609fdf76432791cd7cdbd0ffc93b5111f",
-  "version": 1
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 2
 }

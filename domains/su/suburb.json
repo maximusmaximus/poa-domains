@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreid4bbeapzrx2t2skvbxxt55zdkgq5wm4hogr74iam5bfs7qxcqbyy",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreid4bbeapzrx2t2skvbxxt55zdkgq5wm4hogr74iam5bfs7qxcqbyy",
+    "description": "PoA Domains: suburb",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "400b4d3a871d4d4378051a59cdd6e1f4ed330491f86a6e3689de6737248dbb1a",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/su/suburb.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreid4bbeapzrx2t2skvbxxt55zdkgq5wm4hogr74iam5bfs7qxcqbyy",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreid4bbeapzrx2t2skvbxxt55zdkgq5wm4hogr74iam5bfs7qxcqbyy",
+      "document": {
+        "description": "PoA Domains: suburb",
+        "name": "suburb",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "suburb",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

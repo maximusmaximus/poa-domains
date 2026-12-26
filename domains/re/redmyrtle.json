@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreigjm4rkzcndyiq34yuy36hwtqbellmsoicp6kw2jpk3qowz25kkfq",
-  "capturedAt": "2026-12-26T05:43:46.835Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreigjm4rkzcndyiq34yuy36hwtqbellmsoicp6kw2jpk3qowz25kkfq",
-    "description": "PoA Domains: redmyrtle",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": null,
   "deedId": "136720e0affb172d6b330fa16d0b87a00631835b75f3948eb3f98d8325a39868",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreigjm4rkzcndyiq34yuy36hwtqbellmsoicp6kw2jpk3qowz25kkfq",
       "document": {
         "description": "PoA Domains: redmyrtle",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "redmyrtle",
-  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
-  "ownerVersion": 1,
+  "owner": "poa1CNpxaXVMg2j25qCNRkqnLRYqfXfbRMHmKKet6soHWiaK",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12692,
-  "stateHash": "bab3c1265100f42ad85afd30f6086fb609fdf76432791cd7cdbd0ffc93b5111f",
-  "version": 1
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 2
 }

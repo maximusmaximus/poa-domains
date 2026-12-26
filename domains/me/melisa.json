@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidbxomdg7wmu562m5xfdn3eegoz2aeyezbomt7igx4xkhrefxxhmi",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidbxomdg7wmu562m5xfdn3eegoz2aeyezbomt7igx4xkhrefxxhmi",
+    "description": "PoA Domains: melisa",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9b159dd4f058e4949c8612efc095036d2f73ef41ff4210e1ca846d654255bfdd",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/me/melisa.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidbxomdg7wmu562m5xfdn3eegoz2aeyezbomt7igx4xkhrefxxhmi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidbxomdg7wmu562m5xfdn3eegoz2aeyezbomt7igx4xkhrefxxhmi",
+      "document": {
+        "description": "PoA Domains: melisa",
+        "name": "melisa",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "melisa",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihkznmhwzidgbs7x2y2tuxi5xa3kpwp2aqv2nj2t7khzeyfrlrlfi",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihkznmhwzidgbs7x2y2tuxi5xa3kpwp2aqv2nj2t7khzeyfrlrlfi",
+    "description": "PoA Domains: battier",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "ece56720b929592c89a71ac4f40a28717e708e423377e4298beb2fc000e5d98f",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ba/battier.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihkznmhwzidgbs7x2y2tuxi5xa3kpwp2aqv2nj2t7khzeyfrlrlfi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihkznmhwzidgbs7x2y2tuxi5xa3kpwp2aqv2nj2t7khzeyfrlrlfi",
+      "document": {
+        "description": "PoA Domains: battier",
+        "name": "battier",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "battier",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

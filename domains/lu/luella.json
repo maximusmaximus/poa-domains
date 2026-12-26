@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihpwcphffairrpc6tnaxj23pypv6jervfxxrgt2erpfeiofimlivq",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihpwcphffairrpc6tnaxj23pypv6jervfxxrgt2erpfeiofimlivq",
+    "description": "PoA Domains: luella",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "7055a28bccea50e1cbd2a6cee700d57d933594eda37baaa6acca0b44cd4cbd24",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/lu/luella.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihpwcphffairrpc6tnaxj23pypv6jervfxxrgt2erpfeiofimlivq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihpwcphffairrpc6tnaxj23pypv6jervfxxrgt2erpfeiofimlivq",
+      "document": {
+        "description": "PoA Domains: luella",
+        "name": "luella",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "luella",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

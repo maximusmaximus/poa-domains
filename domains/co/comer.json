@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaix5ofybvo3su7j7kurm3tgnr7akvdlb3ak4dujxlu3ko42zvsd4",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaix5ofybvo3su7j7kurm3tgnr7akvdlb3ak4dujxlu3ko42zvsd4",
+    "description": "PoA Domains: comer",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "d74ec6815c8abab747dd5f1de60bdce19470433fd127cbde25b5a5b5026b2ee4",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/co/comer.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaix5ofybvo3su7j7kurm3tgnr7akvdlb3ak4dujxlu3ko42zvsd4",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaix5ofybvo3su7j7kurm3tgnr7akvdlb3ak4dujxlu3ko42zvsd4",
+      "document": {
+        "description": "PoA Domains: comer",
+        "name": "comer",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "comer",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

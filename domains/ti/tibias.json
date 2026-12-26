@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibfm7ttcreon2r6k5qelitolt4nycwrr56eqq26xve5dxb3ipdqgi",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibfm7ttcreon2r6k5qelitolt4nycwrr56eqq26xve5dxb3ipdqgi",
+    "description": "PoA Domains: tibias",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "92827b33dcff0339a21800dee7261547598b190285bada9ba6d2005d2131d830",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ti/tibias.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibfm7ttcreon2r6k5qelitolt4nycwrr56eqq26xve5dxb3ipdqgi",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibfm7ttcreon2r6k5qelitolt4nycwrr56eqq26xve5dxb3ipdqgi",
+      "document": {
+        "description": "PoA Domains: tibias",
+        "name": "tibias",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "tibias",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

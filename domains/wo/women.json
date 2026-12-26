@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidpzspx26zjo3lajnnpvccse6cgp3xgjzpenqmj4umqkk7fqzbf24",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidpzspx26zjo3lajnnpvccse6cgp3xgjzpenqmj4umqkk7fqzbf24",
+    "description": "PoA Domains: women",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "1dcb7fdc4cc24b4ef25062a518822fa49e7a71f868466ee1a9e48072c6f2fc91",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/wo/women.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidpzspx26zjo3lajnnpvccse6cgp3xgjzpenqmj4umqkk7fqzbf24",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidpzspx26zjo3lajnnpvccse6cgp3xgjzpenqmj4umqkk7fqzbf24",
+      "document": {
+        "description": "PoA Domains: women",
+        "name": "women",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "women",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

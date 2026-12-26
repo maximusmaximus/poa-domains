@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihta4ifwe4uof2d5ct4wbsklkxxctdhum4pwfyljjsqofjmppumzq",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihta4ifwe4uof2d5ct4wbsklkxxctdhum4pwfyljjsqofjmppumzq",
+    "description": "PoA Domains: piddle",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "b23682ade7f1f97e020be191dc6d7e62a36c44071fd255eae2b923dd38297955",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pi/piddle.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihta4ifwe4uof2d5ct4wbsklkxxctdhum4pwfyljjsqofjmppumzq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihta4ifwe4uof2d5ct4wbsklkxxctdhum4pwfyljjsqofjmppumzq",
+      "document": {
+        "description": "PoA Domains: piddle",
+        "name": "piddle",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "piddle",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}

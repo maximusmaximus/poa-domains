@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidzo3utzcicvkxx26csecawzrkgjdswcvaltaoo37l7glskc5hq3a",
+  "capturedAt": "2026-12-26T12:52:49.623Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidzo3utzcicvkxx26csecawzrkgjdswcvaltaoo37l7glskc5hq3a",
+    "description": "PoA Domains: bergman",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6632436fe6760bba17953965bf7dfad0a0c4ff8412b29b2a1a2cbba9228db9c2",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/be/bergman.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidzo3utzcicvkxx26csecawzrkgjdswcvaltaoo37l7glskc5hq3a",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidzo3utzcicvkxx26csecawzrkgjdswcvaltaoo37l7glskc5hq3a",
+      "document": {
+        "description": "PoA Domains: bergman",
+        "name": "bergman",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "bergman",
+  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 12830,
+  "stateHash": "112ab3032387843bbfce0e4cfaefea00dba20fcc101f2b6a592c379cdf9267e8",
+  "version": 1
+}
