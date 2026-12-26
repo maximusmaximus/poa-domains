@@ -269,6 +269,13 @@ export function checkoutPlan(expected, liveBindings) {
 // Text diff +71 / -9 lines, all node-side ledger/checkpoint code: an incremental state-blob builder for light restarts (blobForReanchor), a gated
 // grade-recovery rule that ignores covered grades that never consumed their nonce slot, and an optional pinned checkpoint-signer list for checkpoint
 // quorum. Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
+// Params-only repin, Dec 25 2026: /api/params on minepoa.com hashed on the box to the live params while
+// network-facts on minepoa.com and minepoa.org advertised engine fc30f12c… (unchanged) / params d7c2e4fa….
+// /api/release current is still v0.167.4-v2-time-bind and still records params b1521508: the params changed live, with no new release observed.
+// The params change adds six keys and removes or changes none: join_gate_from_epoch = 248, join_ticket_key, join_ticket_skew_s = 120,
+// join_void_after_s = 3600, join_max_attempts = 3, and join_grandfather_extra = []. The unchanged fc30f12c client bundle already reads these
+// join-gate keys. This repin only updates the recorded params hash; it does not change canonical encoding, signBody/verifyBody, txidOf,
+// transfer body or receipt code. Engine remains in this allowlist.
 // Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
