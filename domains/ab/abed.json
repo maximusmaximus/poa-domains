@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreihdaag7rylm24fiz3gxkdcb5bsnpz3cpeswmoubm3p6qoyd7wo42e",
-  "capturedAt": "2026-12-27T13:03:15.684Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreihdaag7rylm24fiz3gxkdcb5bsnpz3cpeswmoubm3p6qoyd7wo42e",
-    "description": "PoA Domains metadata for abed",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-27T22:09:00.990Z",
+  "currentProfile": null,
   "deedId": "049d932ee39fb0f4926e07c04156a8a8cfbc499076b4a5e86f90f1eb98b76e51",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreihdaag7rylm24fiz3gxkdcb5bsnpz3cpeswmoubm3p6qoyd7wo42e",
       "document": {
         "description": "PoA Domains metadata for abed",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "abed",
-  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
-  "ownerVersion": 1,
+  "owner": "poa1HYwcsbjTQz7ez38PJhJquwqrHRGRnWNPYDPqyQKvGZZE",
+  "ownerVersion": 3,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 13025,
-  "stateHash": "6b569c168852298568ccbcd8907f5421648df8017858aa313ffce913ecc71cc7",
-  "version": 1
+  "sequence": 13127,
+  "stateHash": "39d9c2d2e47f5f3ca5fb9bf8508c9bc054d7f70a6a7fedd37e0befdb2aa39365",
+  "version": 3
 }
