@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreidi3g7pp4ncer3hczsj5vjo2xwkumzoychlfqpl5rnacdhug54hoi",
-  "capturedAt": "2026-12-26T21:43:17.617Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreidi3g7pp4ncer3hczsj5vjo2xwkumzoychlfqpl5rnacdhug54hoi",
-    "description": "PoA Domains: violetwhiff",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-27T05:34:09.194Z",
+  "currentProfile": null,
   "deedId": "debfb6302ed19dbe6e6b75607aa696d8d0d6c99603c6bf23fadde1fd798a94e4",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreidi3g7pp4ncer3hczsj5vjo2xwkumzoychlfqpl5rnacdhug54hoi",
       "document": {
         "description": "PoA Domains: violetwhiff",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "violetwhiff",
-  "owner": "poa1HS3nm94C2B3cCEbVr3ERhFdArtwRfX5BhzjRM148VGSu",
-  "ownerVersion": 1,
+  "owner": "poa15DjKHSUSS283Zh969WikFpe2JaWvqDUcRcCadYWjdXjH",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12891,
-  "stateHash": "58b54e71f16b218acada21843f7b386eb1a931a9353464d7367df33d077e2013",
-  "version": 1
+  "sequence": 12950,
+  "stateHash": "f4bdade9d509f14e1fc07dab5c48e58adaa6e8ca5e237f74c141f792be2f655b",
+  "version": 2
 }
