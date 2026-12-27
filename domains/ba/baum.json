@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreicatuznqiysw526b5zt667d3bm6gsefidl5hw3bcv77pjngphjzma",
-  "capturedAt": "2026-12-27T05:34:09.194Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreicatuznqiysw526b5zt667d3bm6gsefidl5hw3bcv77pjngphjzma",
-    "description": "PoA Domains metadata for baum",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-27T13:03:15.684Z",
+  "currentProfile": null,
   "deedId": "d6d65c91fc460eab75653cd0f891fa17814ce6dc71fb6da032536a24903314c7",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreicatuznqiysw526b5zt667d3bm6gsefidl5hw3bcv77pjngphjzma",
       "document": {
         "description": "PoA Domains metadata for baum",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "baum",
-  "owner": "poa12Wr7k2RC8hLFLsssn66UpLRntr2EaXNCJtfcHAhynjf6",
-  "ownerVersion": 1,
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12950,
-  "stateHash": "f4bdade9d509f14e1fc07dab5c48e58adaa6e8ca5e237f74c141f792be2f655b",
-  "version": 1
+  "sequence": 13025,
+  "stateHash": "6b569c168852298568ccbcd8907f5421648df8017858aa313ffce913ecc71cc7",
+  "version": 2
 }

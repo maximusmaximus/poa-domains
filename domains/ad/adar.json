@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreibl2piprcfw7gf66rxdvnxqzumfrsrgfgncf27i5kldrrul6nkhka",
-  "capturedAt": "2026-12-27T05:34:09.194Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreibl2piprcfw7gf66rxdvnxqzumfrsrgfgncf27i5kldrrul6nkhka",
-    "description": "PoA Domains metadata for adar",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-27T13:03:15.684Z",
+  "currentProfile": null,
   "deedId": "bec4265d2042ef1fa3925f77726f4cced9d709fac4344886f6b4d2d3f5f4f30f",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreibl2piprcfw7gf66rxdvnxqzumfrsrgfgncf27i5kldrrul6nkhka",
       "document": {
         "description": "PoA Domains metadata for adar",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "adar",
-  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
-  "ownerVersion": 1,
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12950,
-  "stateHash": "f4bdade9d509f14e1fc07dab5c48e58adaa6e8ca5e237f74c141f792be2f655b",
-  "version": 1
+  "sequence": 13025,
+  "stateHash": "6b569c168852298568ccbcd8907f5421648df8017858aa313ffce913ecc71cc7",
+  "version": 2
 }

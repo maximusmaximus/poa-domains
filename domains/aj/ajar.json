@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreih4smjnvvhuza7cf25w25727vhwprjl6qdst5wxkeq7dpdolp7oiy",
-  "capturedAt": "2026-12-27T05:34:09.194Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreih4smjnvvhuza7cf25w25727vhwprjl6qdst5wxkeq7dpdolp7oiy",
-    "description": "PoA Domains metadata for ajar",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-27T13:03:15.684Z",
+  "currentProfile": null,
   "deedId": "3c77a52cf20dc3101e6d858faaab1606552c9250eb2e1f86f73766e4105b429e",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreih4smjnvvhuza7cf25w25727vhwprjl6qdst5wxkeq7dpdolp7oiy",
       "document": {
         "description": "PoA Domains metadata for ajar",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "ajar",
-  "owner": "poa1H5BwwPudTyPtFiUjqPAhjumCa84JiEFY1UWZT8KgSiJQ",
-  "ownerVersion": 1,
+  "owner": "poa1Bn6w6uoHyJ4pn8N8vMhGNhs1Vb2Dh1uSHuhAfWRA3Fnj",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 12950,
-  "stateHash": "f4bdade9d509f14e1fc07dab5c48e58adaa6e8ca5e237f74c141f792be2f655b",
-  "version": 1
+  "sequence": 13025,
+  "stateHash": "6b569c168852298568ccbcd8907f5421648df8017858aa313ffce913ecc71cc7",
+  "version": 2
 }

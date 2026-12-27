@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiaev5fbenofmh2hr4f7rynuj4buqekgjcmklnohjghota4qmoibey",
+  "capturedAt": "2026-12-27T13:03:15.684Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiaev5fbenofmh2hr4f7rynuj4buqekgjcmklnohjghota4qmoibey",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "9e4d98bf928d6b58138829801cc8fda4a8fca16a927e79f25fce98629124e53d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/am/amer1ca.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiaev5fbenofmh2hr4f7rynuj4buqekgjcmklnohjghota4qmoibey",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiaev5fbenofmh2hr4f7rynuj4buqekgjcmklnohjghota4qmoibey",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "amer1ca",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "amer1ca",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13025,
+  "stateHash": "6b569c168852298568ccbcd8907f5421648df8017858aa313ffce913ecc71cc7",
+  "version": 1
+}
