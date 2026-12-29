@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreihp75vvjqmob3ywxgnoomta2h3yhkf6t2tmv4k267yfioucut5bfa",
-  "capturedAt": "2026-12-29T14:54:51.232Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreihp75vvjqmob3ywxgnoomta2h3yhkf6t2tmv4k267yfioucut5bfa",
-    "description": "PoA Domains: torpedo",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-29T23:29:24.663Z",
+  "currentProfile": null,
   "deedId": "19f21b3899610a906a2db6a9e4ec05a490d6edc4512fb5db82b08322fc1288e9",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreihp75vvjqmob3ywxgnoomta2h3yhkf6t2tmv4k267yfioucut5bfa",
       "document": {
         "description": "PoA Domains: torpedo",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "torpedo",
-  "owner": "poa1FC8eoCaWNL6tYj8UXvv8k2QwMmT3HE1pFYCKQrQChguJ",
-  "ownerVersion": 1,
+  "owner": "poa1C9K2grg6oLb67ETqMLacfmbirdcfaajy4YcgvkU1LdJM",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 13291,
-  "stateHash": "512dcd14ea1ab0464b2fc74ec44dc0a9b04fd7118028baee9ef5c6c3d2ba85d4",
-  "version": 1
+  "sequence": 13313,
+  "stateHash": "33ea41677eb08e5716c4c54bdc9bfb9014e7b2367d7e6d2b980ee5101c9ca8fe",
+  "version": 2
 }
