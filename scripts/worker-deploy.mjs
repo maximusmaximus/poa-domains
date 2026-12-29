@@ -276,6 +276,17 @@ export function checkoutPlan(expected, liveBindings) {
 // join_void_after_s = 3600, join_max_attempts = 3, and join_grandfather_extra = []. The unchanged fc30f12c client bundle already reads these
 // join-gate keys. This repin only updates the recorded params hash; it does not change canonical encoding, signBody/verifyBody, txidOf,
 // transfer body or receipt code. Engine remains in this allowlist.
+// Full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs (619345 bytes, Last-Modified 2026-12-29T00:02:13Z) hashed on the box on Dec 28 2026 while
+// network-facts on minepoa.com and minepoa.org advertised engine 382cf485… / params d7c2e4fa… (unchanged). /api/release current is v0.168.0-2473-refused-grade-bridge
+// (txid 90325e52…, engine/client 382cf485, params d7c2e4fa), which matches the live network.
+// Structural diff against the fc30f12c surface snapshot: 0 breaking, 0 review, 10 informational (new exports ENGINE_BRIDGE_DIR, engineBridgeBody, engineBridgeOk,
+// engineBridgeSha, engineBridgeSign, sbPrevEngineOk, slotWinnersWarm; new record types engine-bridge and engine-bridge-sig, which are quorum-signed files under
+// engine-bridges/, not ledger transactions).
+// Text diff +59 / -2 lines, all node-side ledger/checkpoint code: an ENGINE BRIDGE record lets a state blob built by the previous engine seed the new engine
+// at light boot, and lets the checkpoint bake name that blob, only when the checkpoint quorum signed a bridge binding exactly that blob to this engine (with no
+// bridge record the behaviour is unchanged); slotWinnersWarm loads and root-verifies the slot log once at server boot; and the gated grade-recovery rule
+// (grade_recovery_slot_from_epoch, not in the live params) treats a deferred contested slot with two or more covered txs and no slot-log entry as undecided.
+// Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
 // Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
@@ -309,6 +320,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "0aa46cf293a1d83d3e2421b2c5aaec00f3b26bec3dc11cb23fe1c4b6d6232482": true,
   "d0af9405a7b00871be3e8aa9eac81f1be099e82b73f9250f96312fa871850e9f": true,
   "fc30f12c33f828935e8fdfad7de40b4559016b9ed20b00f29e111da95e151c25": true,
+  "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
