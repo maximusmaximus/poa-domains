@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreibbj5x25sgqknyxjpu3dttacso2kktmegkc7rnoi52vri323ldlr4",
-  "capturedAt": "2026-12-29T01:47:30.587Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreibbj5x25sgqknyxjpu3dttacso2kktmegkc7rnoi52vri323ldlr4",
-    "description": "PoA Domains metadata for hq.agi",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2026-12-29T14:54:51.232Z",
+  "currentProfile": null,
   "deedId": "d2609ff8e5abd6e09211066bda06d806aed19064e769d2406c5cf379224c6c33",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreibbj5x25sgqknyxjpu3dttacso2kktmegkc7rnoi52vri323ldlr4",
       "document": {
         "description": "PoA Domains metadata for hq.agi",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "hq.agi",
-  "owner": "poa1GzJQJ2zsUkG698fdUHn3azHVU5fNxH4ZX6x8HrSLQKz8",
-  "ownerVersion": 1,
+  "owner": "poa1CgUKXbGPibjxYUdmNLaYnKn3h77azTBmPpYFrsGC7Jrh",
+  "ownerVersion": 2,
   "parent": "agi",
   "parentId": "389291ed0e3819790a671504c50818d74d20c87b0b61f73ca18c291922005ce1",
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "3a8b937d8da3e382be2665165f2862748b759535a22e1c6f377b4f55a73b1ef0",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 13268,
-  "stateHash": "b98377fad7bc3f3ef4e1df860defdd5c54a9cacb2fa6f2d0117ecd0da5a9c1d5",
-  "version": 1
+  "sequence": 13291,
+  "stateHash": "512dcd14ea1ab0464b2fc74ec44dc0a9b04fd7118028baee9ef5c6c3d2ba85d4",
+  "version": 2
 }
