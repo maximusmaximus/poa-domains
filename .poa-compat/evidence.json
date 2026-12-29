@@ -1739,7 +1739,7 @@
       ]
     },
     {
-      "at": "2026-12-29T07:28:46.707Z",
+      "at": "2026-12-29T12:55:07.889Z",
       "classification": "breaking",
       "reasons": [
         "pinned params no longer match the network, and this project refuses to run on unpinned values"
@@ -1748,7 +1748,7 @@
         "engine": "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f",
         "params": "d7c2e4fa0d21322c380796f5536d812ed46514e95af604ac879e699a36d0205a",
         "client": "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f",
-        "release": "v0.168.0-2473-refused-grade-bridge"
+        "release": "v0.168.1-2473-s261-activation"
       },
       "to": {
         "engine": "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f",
@@ -1776,9 +1776,7 @@
         "docs/worker-deploy.md",
         "cloudflare/test/display-freshness-runtime.mjs",
         "cloudflare/test/escrow-admin-runtime.mjs",
-        ".poa-compat/surface.json",
-        "scripts/worker-deploy.mjs",
-        "test/worker-deploy.test.mjs"
+        ".poa-compat/surface.json"
       ]
     }
   ],
