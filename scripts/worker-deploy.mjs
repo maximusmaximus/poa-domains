@@ -287,6 +287,14 @@ export function checkoutPlan(expected, liveBindings) {
 // bridge record the behaviour is unchanged); slotWinnersWarm loads and root-verifies the slot log once at server boot; and the gated grade-recovery rule
 // (grade_recovery_slot_from_epoch, not in the live params) treats a deferred contested slot with two or more covered txs and no slot-log entry as undecided.
 // Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
+// Params-only repin, Dec 28 2026: /api/params on minepoa.com and minepoa.org hashed on the box to the live params while
+// network-facts on minepoa.com and minepoa.org advertised engine 382cf485… (unchanged) / params f43475be….
+// /api/release current is v0.168.1-2473-s261-activation (txid 7c85e49a…, published Dec 28 2026 10:58 PM PT), engine/client 382cf485, params f43475be.
+// The params change adds two keys and removes or changes none: grade_recovery_slot_from_epoch = 261 and grade_recovery_drop_pairs (three
+// "<answer id>:<grader>" entries). From epoch 261, the unchanged 382cf485 client bundle uses the first key to count a covered grade in
+// checkpoint recovery only if that grade consumed its sender nonce slot, and uses the second to leave the listed stored grades out of
+// pending-answer settlement at epoch close. Both are node-side grading and settlement rules. This repin only updates the recorded params hash;
+// it does not change canonical encoding, signBody/verifyBody, txidOf, transfer body or receipt code. Engine remains in this allowlist.
 // Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
