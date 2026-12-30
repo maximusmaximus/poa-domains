@@ -1778,6 +1778,47 @@
         "cloudflare/test/escrow-admin-runtime.mjs",
         ".poa-compat/surface.json"
       ]
+    },
+    {
+      "at": "2026-12-30T19:26:04.043Z",
+      "classification": "breaking",
+      "reasons": [
+        "pinned params no longer match the network, and this project refuses to run on unpinned values"
+      ],
+      "from": {
+        "engine": "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f",
+        "params": "f43475bee21f19bd350b1c927d8df73c2da842f40ee6971a469b79efe14e4022",
+        "client": "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f",
+        "release": "v0.168.1-2473-s261-activation"
+      },
+      "to": {
+        "engine": "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f",
+        "params": "991dd9f98703f38bf73258565e3fdbc6268ff59aef1eff7e26c6543fa93a410c",
+        "client": "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f",
+        "clientSize": 619345,
+        "clientLastModified": "Tue, 29 Dec 2026 00:02:13 GMT",
+        "release": "v0.168.5-2668-phase1-txcmp",
+        "releaseTxid": "f0f79d1cbc4ab6bb5cfeb9812c8f913787d2f17c985fc8f33623a96bc9cf4a16"
+      },
+      "sources": {
+        "facts": "https://minepoa.com/chain/poa-mainnet-1/api/network-facts",
+        "release": "https://minepoa.com/api/release",
+        "client": "https://minepoa.com/chain/poa-mainnet-1/client/poa.mjs"
+      },
+      "surface": {
+        "state": "unchanged"
+      },
+      "files": [
+        "wrangler.jsonc",
+        "wrangler.staging.jsonc",
+        "cloudflare/escrow-network.ts",
+        "cloudflare/test/quote-live-runtime.mjs",
+        "worker-configuration.d.ts",
+        "docs/worker-deploy.md",
+        "cloudflare/test/display-freshness-runtime.mjs",
+        "cloudflare/test/escrow-admin-runtime.mjs",
+        ".poa-compat/surface.json"
+      ]
     }
   ],
   "selftestAt": "2026-11-27T06:24:35.547Z"
