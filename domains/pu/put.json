@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreibgey4efnnsjpjfpqzhgzbtaxd3yrej7hg2rfkezfknolsm4s6hni",
+  "capturedAt": "2026-12-30T23:32:07.330Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreibgey4efnnsjpjfpqzhgzbtaxd3yrej7hg2rfkezfknolsm4s6hni",
+    "description": "PoA Domains metadata for put",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "6701278392c7052e5a8b91e3ee43abbf8aac46b7a00399e0490fa21a505df24c",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/pu/put.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreibgey4efnnsjpjfpqzhgzbtaxd3yrej7hg2rfkezfknolsm4s6hni",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreibgey4efnnsjpjfpqzhgzbtaxd3yrej7hg2rfkezfknolsm4s6hni",
+      "document": {
+        "description": "PoA Domains metadata for put",
+        "name": "put",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "put",
+  "owner": "poa1FTnHqet2b3NhznYC7xj4dZ78XeqaJAwWDyj3yRJgrFBd",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13381,
+  "stateHash": "518b523d0c10e60f24441bf8862a0443ab4d719c3e462a7d939cb7f7322b7ea8",
+  "version": 1
+}

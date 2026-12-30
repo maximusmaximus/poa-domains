@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihxb42y7p6ort4k2tvraxfvpcslyu6l5v2im7netwcqfq5oxq37ee",
+  "capturedAt": "2026-12-30T23:32:07.330Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihxb42y7p6ort4k2tvraxfvpcslyu6l5v2im7netwcqfq5oxq37ee",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c2b364d6abdcf1e32e1885d53a280474258a479d06b82bed4a9dfd1d58ea26d1",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ke/kek.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihxb42y7p6ort4k2tvraxfvpcslyu6l5v2im7netwcqfq5oxq37ee",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihxb42y7p6ort4k2tvraxfvpcslyu6l5v2im7netwcqfq5oxq37ee",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "kek",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kek",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13381,
+  "stateHash": "518b523d0c10e60f24441bf8862a0443ab4d719c3e462a7d939cb7f7322b7ea8",
+  "version": 1
+}

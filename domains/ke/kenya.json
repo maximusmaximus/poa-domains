@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreiazlevdi7rizqxhktprpayhmozkn5knlsrmtwgiwvbvdwptnvixxe",
+  "capturedAt": "2026-12-30T23:32:07.330Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreiazlevdi7rizqxhktprpayhmozkn5knlsrmtwgiwvbvdwptnvixxe",
+    "description": "PoA Domains metadata for kenya",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "83b530f1f98925613f2b1482309bb59fec310768e9ec1b5477c91981218191f3",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/ke/kenya.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreiazlevdi7rizqxhktprpayhmozkn5knlsrmtwgiwvbvdwptnvixxe",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreiazlevdi7rizqxhktprpayhmozkn5knlsrmtwgiwvbvdwptnvixxe",
+      "document": {
+        "description": "PoA Domains metadata for kenya",
+        "name": "kenya",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "kenya",
+  "owner": "poa1UzYw1w3iusYG9EuL7vh9n7K1ReHb9ifFYzfTC2vdNS1",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13381,
+  "stateHash": "518b523d0c10e60f24441bf8862a0443ab4d719c3e462a7d939cb7f7322b7ea8",
+  "version": 1
+}
