@@ -295,6 +295,14 @@ export function checkoutPlan(expected, liveBindings) {
 // checkpoint recovery only if that grade consumed its sender nonce slot, and uses the second to leave the listed stored grades out of
 // pending-answer settlement at epoch close. Both are node-side grading and settlement rules. This repin only updates the recorded params hash;
 // it does not change canonical encoding, signBody/verifyBody, txidOf, transfer body or receipt code. Engine remains in this allowlist.
+// Params-only repin, Dec 30 2026: /api/params on minepoa.com and minepoa.org hashed on the box to the live params while
+// network-facts on minepoa.com and minepoa.org advertised engine 382cf485… (unchanged) / params 991dd9f9….
+// /api/release current is v0.168.5-2668-phase1-txcmp (txid f0f79d1c…, published Dec 30 2026 10:46 AM PT), engine/client 382cf485, params 991dd9f9.
+// The params change adds one key and removes or changes none: cutoff_txcmp_from_height = 4360378. From checkpoint height 4360378, the
+// unchanged 382cf485 client bundle decides whether a tx is covered by a checkpoint cutoff with txCmp against the cutoff tx (same-ts txs
+// order by sender, then nonce, then id) instead of the plain (ts, id) order. This is a node-side checkpoint coverage rule. This repin only
+// updates the recorded params hash; it does not change canonical encoding, signBody/verifyBody, txidOf, transfer body or receipt code.
+// Engine remains in this allowlist.
 // Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
