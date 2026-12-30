@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreifwtsptwfdmqoan2w35ghbs4geranrsqqwlu7iiyyy6izmydzgeve",
+  "capturedAt": "2026-12-30T14:08:28.550Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreifwtsptwfdmqoan2w35ghbs4geranrsqqwlu7iiyyy6izmydzgeve",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "628fc5c618c061c03c12221690b7350d1bf1410834025bcdfbde6e0e073b4022",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/b1/b1tcoin.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreifwtsptwfdmqoan2w35ghbs4geranrsqqwlu7iiyyy6izmydzgeve",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreifwtsptwfdmqoan2w35ghbs4geranrsqqwlu7iiyyy6izmydzgeve",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "b1tcoin",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "b1tcoin",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13353,
+  "stateHash": "7138c3043d2ce65ad847e52fdad12f83678ca66b9e7461bfd42ad6dd592f4e4c",
+  "version": 1
+}

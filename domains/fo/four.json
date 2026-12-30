@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidgeari6lrnvuiy6xmb56m5bohbpmmfar7uctknhsfy2t7bkzqyqa",
+  "capturedAt": "2026-12-30T14:08:28.550Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidgeari6lrnvuiy6xmb56m5bohbpmmfar7uctknhsfy2t7bkzqyqa",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c3e428f38168fd4944571226af0a3b252f47121bbdcf44f3cd6adaea8c04a4c6",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/fo/four.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidgeari6lrnvuiy6xmb56m5bohbpmmfar7uctknhsfy2t7bkzqyqa",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidgeari6lrnvuiy6xmb56m5bohbpmmfar7uctknhsfy2t7bkzqyqa",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "four",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "four",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13353,
+  "stateHash": "7138c3043d2ce65ad847e52fdad12f83678ca66b9e7461bfd42ad6dd592f4e4c",
+  "version": 1
+}

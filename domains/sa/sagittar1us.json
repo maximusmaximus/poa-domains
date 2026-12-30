@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreihgu4vhys5ewbsepyasqyj2d4pnjzqxbkrvyzph4axpbhsjoagzym",
+  "capturedAt": "2026-12-30T14:08:28.550Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreihgu4vhys5ewbsepyasqyj2d4pnjzqxbkrvyzph4axpbhsjoagzym",
+    "description": "PoA Domains Registry title metadata",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "c22cf741ca38c0fc803d9a8782b409905be9d920288ab95e016bb9e924fdbf24",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/sa/sagittar1us.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreihgu4vhys5ewbsepyasqyj2d4pnjzqxbkrvyzph4axpbhsjoagzym",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreihgu4vhys5ewbsepyasqyj2d4pnjzqxbkrvyzph4axpbhsjoagzym",
+      "document": {
+        "description": "PoA Domains Registry title metadata",
+        "name": "sagittar1us",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "sagittar1us",
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13353,
+  "stateHash": "7138c3043d2ce65ad847e52fdad12f83678ca66b9e7461bfd42ad6dd592f4e4c",
+  "version": 1
+}
