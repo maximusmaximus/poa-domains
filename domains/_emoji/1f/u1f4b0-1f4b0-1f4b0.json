@@ -1,17 +1,7 @@
 {
-  "activeCid": "bafkreiaxoveltxw4ogg6kppevsixdrmovelaqk6rfjiojyasl4oc4j67oq",
-  "capturedAt": "2027-01-01T06:41:02.972Z",
-  "currentProfile": {
-    "btc": null,
-    "cid": "bafkreiaxoveltxw4ogg6kppevsixdrmovelaqk6rfjiojyasl4oc4j67oq",
-    "description": "PoA Domains metadata for 💰💰💰",
-    "eth": null,
-    "extra": null,
-    "image": null,
-    "poa": null,
-    "schema": "poa-domains.metadata.v1",
-    "version": null
-  },
+  "activeCid": null,
+  "capturedAt": "2027-01-01T19:45:42.173Z",
+  "currentProfile": null,
   "deedId": "1758bd5dd7e03e514720b5aa43be17fdb060eda0e8e4f898e92b27e3642b0de5",
   "encumbranceVersion": 0,
   "expiry": null,
@@ -24,7 +14,7 @@
   "metadataCount": 1,
   "metadataHistory": [
     {
-      "archived": false,
+      "archived": true,
       "cid": "bafkreiaxoveltxw4ogg6kppevsixdrmovelaqk6rfjiojyasl4oc4j67oq",
       "document": {
         "description": "PoA Domains metadata for 💰💰💰",
@@ -36,12 +26,12 @@
     }
   ],
   "name": "💰💰💰",
-  "owner": "poa14y4Lw6Vu8ZHT2HkUSLF1gmxfBdybg8FLLALmmWX5ViMn",
-  "ownerVersion": 1,
+  "owner": "poa1EKSKPEJEP6R4vZNRjuuBbJuD1ZWNA3otrzPDB6CdnsNo",
+  "ownerVersion": 2,
   "parent": null,
   "parentId": null,
   "previousFields": [],
-  "profileResetAt": 0,
+  "profileResetAt": 1,
   "records": [],
   "recordsVersion": 0,
   "renewals": 0,
@@ -51,7 +41,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 13412,
-  "stateHash": "b80ec858ac9197a81b283dc185454dd77bf2c63ecde59ab1e7959e47da7b32cd",
-  "version": 1
+  "sequence": 13427,
+  "stateHash": "047cf76533802e548e4f3f8d9b5df187706048e1327354d21fca4f234924a1c8",
+  "version": 2
 }
