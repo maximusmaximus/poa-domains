@@ -3,8 +3,8 @@ import { DisplayReadError, FreshnessError, type ReadTiming } from "./display-fre
 import { integer, need } from "../src/core.js";
 import { CHAIN, Transfer, address, digest, micros, txid, verifyTransfer } from "./escrow-codec.js";
 import { Context, Cut, Network, Observation, Status } from "./escrow.js";
-export const MAINNET_ENGINE_SHA256 = "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f";
-export const MAINNET_PARAMS_SHA256 = "991dd9f98703f38bf73258565e3fdbc6268ff59aef1eff7e26c6543fa93a410c";
+export const MAINNET_ENGINE_SHA256 = "2a8aa013c2e13555631ea4e213565313eb536db9a07dde7cb3b827723a7f62f4";
+export const MAINNET_PARAMS_SHA256 = "83197acd8a23aa058a818ba7c17223e6b72aa0d934273a259e8971ca98109f3e";
 export const PILOT_PER_TX = "250000.000000";
 export const PILOT_DAILY = "1000000.000000";
 /** K=5 peer attestations: the same threshold Escrow.final() requires for open-window money. */
