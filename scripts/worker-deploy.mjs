@@ -303,6 +303,15 @@ export function checkoutPlan(expected, liveBindings) {
 // order by sender, then nonce, then id) instead of the plain (ts, id) order. This is a node-side checkpoint coverage rule. This repin only
 // updates the recorded params hash; it does not change canonical encoding, signBody/verifyBody, txidOf, transfer body or receipt code.
 // Engine remains in this allowlist.
+// Engine and params repin, Jan 1 2027: full download of /client/poa.mjs and /chain/poa-mainnet-1/client/poa.mjs on minepoa.com and minepoa.org
+// (619891 bytes, Last-Modified 2027-01-01T19:02:26Z) hashed on the box to 2a8aa013… while network-facts on both hosts advertised
+// engine 2a8aa013… / params 83197acd…. /api/release current is still v0.168.7-rn-anchors-deeptxs (txid 3b12b3db…, engine/client 382cf485,
+// params 991dd9f9): the engine and params changed live, with no new release record observed.
+// Structural diff against the 382cf485 surface snapshot: 0 breaking, 0 review, 1 informational (new field params.sweep_posok_from_ts).
+// Text diff +4 / -0 lines, node-side ledger code (comment E270): the fill-release sweep now applies the _posOk position rule to batch
+// attestation records when the batch ts is at or after sweep_posok_from_ts.
+// The params change adds one key and removes or changes none: sweep_posok_from_ts = 1798839000 (Jan 1 2027 1:30 PM PT), 156 -> 157 keys.
+// Exports used here, tx types, transfer body and receipt shapes unchanged. Canonical encoding, signBody/verifyBody, txidOf unchanged.
 // Canonical encoding, signBody/verifyBody, txidOf unchanged.
 export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "e01abd959dd0439dd89af8e8c187d1bed3897deb2a855a615e7dfa2d0222f1fb": true,
@@ -337,6 +346,7 @@ export const REPIN_CLIENT_EVIDENCE = Object.freeze({
   "d0af9405a7b00871be3e8aa9eac81f1be099e82b73f9250f96312fa871850e9f": true,
   "fc30f12c33f828935e8fdfad7de40b4559016b9ed20b00f29e111da95e151c25": true,
   "382cf48597da9b347c855fb89b0b7123cc09448a566e78d29c33dc85f3f9647f": true,
+  "2a8aa013c2e13555631ea4e213565313eb536db9a07dde7cb3b827723a7f62f4": true,
 });
 export function hasReviewedClientEvidence(engineSha256, root = process.cwd()) {
   if (REPIN_CLIENT_EVIDENCE[engineSha256] === true) return true;
