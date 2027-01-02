@@ -1,0 +1,57 @@
+{
+  "activeCid": "bafkreidf35mdk4de77ecd7tspa2zfnveher6lb4jk6e6rcrloemibkb7eq",
+  "capturedAt": "2027-01-02T05:57:26.672Z",
+  "currentProfile": {
+    "btc": null,
+    "cid": "bafkreidf35mdk4de77ecd7tspa2zfnveher6lb4jk6e6rcrloemibkb7eq",
+    "description": "Root domain hermesminer",
+    "eth": null,
+    "extra": null,
+    "image": null,
+    "poa": null,
+    "schema": "poa-domains.metadata.v1",
+    "version": null
+  },
+  "deedId": "e848688a834cae6f61fd43a28a0362f8b0bd43165bbec4a0a3cadacf51c1e99d",
+  "encumbranceVersion": 0,
+  "expiry": null,
+  "file": "domains/he/hermesminer.json",
+  "generation": 1,
+  "isPrimary": false,
+  "kind": "root",
+  "latestCid": "bafkreidf35mdk4de77ecd7tspa2zfnveher6lb4jk6e6rcrloemibkb7eq",
+  "lock": null,
+  "metadataCount": 1,
+  "metadataHistory": [
+    {
+      "archived": false,
+      "cid": "bafkreidf35mdk4de77ecd7tspa2zfnveher6lb4jk6e6rcrloemibkb7eq",
+      "document": {
+        "description": "Root domain hermesminer",
+        "name": "hermesminer",
+        "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+        "schema": "poa-domains.metadata.v1"
+      },
+      "version": 1
+    }
+  ],
+  "name": "hermesminer",
+  "owner": "poa15VkF3s5hK7AxJnU77nhnLtfy9GgxpFboHoToStxB3oSs",
+  "ownerVersion": 1,
+  "parent": null,
+  "parentId": null,
+  "previousFields": [],
+  "profileResetAt": 0,
+  "records": [],
+  "recordsVersion": 0,
+  "renewals": 0,
+  "retired": false,
+  "rights": {
+    "kind": "permanent"
+  },
+  "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
+  "schemaVersion": "poa-domains.public-ownership.v1",
+  "sequence": 13438,
+  "stateHash": "31c575d1c7d84f22442b63f2ccdb6fabd7ac2e916e143cd7ca4a1cfb198dcc4c",
+  "version": 1
+}

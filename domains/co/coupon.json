@@ -1,6 +1,6 @@
 {
   "activeCid": "bafkreihfq75sxgkmi6c5gmeedcdkzgd3qdjxsqegitcdws5wf4clxac4h4",
-  "capturedAt": "2027-01-01T19:45:42.173Z",
+  "capturedAt": "2027-01-02T05:57:26.672Z",
   "currentProfile": {
     "btc": null,
     "cid": "bafkreihfq75sxgkmi6c5gmeedcdkzgd3qdjxsqegitcdws5wf4clxac4h4",
@@ -13,7 +13,7 @@
     "version": 1
   },
   "deedId": "be20843826f009e730b24632b56fef0d6f2280bbeadd37990b642a39876166b6",
-  "encumbranceVersion": 48,
+  "encumbranceVersion": 49,
   "expiry": null,
   "file": "domains/co/coupon.json",
   "generation": 1,
@@ -88,7 +88,7 @@
   },
   "rightsHash": "c30bc16d87793aa345a6432362f4f06385fb3f02cb6b481ef1163e8dcf939b98",
   "schemaVersion": "poa-domains.public-ownership.v1",
-  "sequence": 13427,
-  "stateHash": "047cf76533802e548e4f3f8d9b5df187706048e1327354d21fca4f234924a1c8",
-  "version": 51
+  "sequence": 13438,
+  "stateHash": "31c575d1c7d84f22442b63f2ccdb6fabd7ac2e916e143cd7ca4a1cfb198dcc4c",
+  "version": 52
 }
